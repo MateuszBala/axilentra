@@ -1,0 +1,54 @@
+# Contribution guidelines
+
+This document describes how to introduce changes to the project.
+
+## Language rule
+
+Throughout the contribution workflow we use Polish for:
+- commit messages,
+- pull request titles and descriptions,
+- descriptions of the tests performed and validation notes in pull requests.
+
+Exception:
+- technical names and elements imposed by tools may remain in their original form.
+
+## Environment setup
+
+1. Clone the repository.
+2. Read the documents in the docs directory.
+3. Verify that the local build and test tools work.
+
+## Branching strategy
+
+1. Do not work directly on the main branch.
+2. Create a separate working branch for each change.
+3. Keep pull requests small and readable.
+
+## Rules for working on a change
+
+1. Make minimal, targeted modifications.
+2. Do not mix in refactoring unrelated to the task.
+3. Update the documentation when behavior, an interface or a data format changes.
+4. Add or update tests if the change affects the program logic.
+
+## Submitting a PR
+
+A PR submission should include:
+- a short description of the purpose of the change,
+- a list of the most important modifications,
+- information about the validation performed,
+- known limitations or risks.
+
+## Code review
+
+1. Respond to review comments substantively and specifically.
+2. When something is unclear, add technical context.
+3. Record post-review fixes in small, readable commits.
+
+## Pre-merge checklist
+
+- the code builds correctly,
+- the required tests pass,
+- the documentation is up to date,
+- commit messages comply with docs/COMMIT_CONVENTIONS.md,
+- the change does not contain accidental temporary files.

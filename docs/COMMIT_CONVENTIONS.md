@@ -1,0 +1,65 @@
+# Commit conventions
+
+This document defines the required format and style of commit messages in the repository.
+
+## Language rule
+
+Commit messages are written only in Polish.
+
+Exception:
+- technical names, abbreviations and symbols imposed by tools or standards may remain in their original form.
+
+## Basic format
+
+Commit format:
+
+<type>: <subject>
+
+Format with a scope:
+
+<type>(<scope>): <subject>
+
+## Allowed types
+
+- feat: new functionality
+- fix: bug fix
+- docs: documentation-only changes
+- test: adding or modifying tests
+- refactor: restructuring code without changing behavior
+- style: formatting and style changes
+- perf: performance improvement
+- ci: CI/CD changes
+- config: configuration changes
+- chore: maintenance tasks
+- build: changes to the build system or dependencies
+- revert: reverting an earlier commit
+
+## Subject rules
+
+- Use the imperative mood.
+- Start with a lowercase letter.
+- Do not end with a period.
+- Write concisely and unambiguously.
+- Recommended subject length: up to 110 characters.
+
+## Scope rules
+
+- Add a scope when the change concerns a single component or directory.
+- The scope should be short and stable, for example tools/measure, docs, simulations.
+- Omit the scope when the change spans multiple areas.
+
+## Extended body (optional)
+
+When the subject is not enough, add a description in the following lines and explain:
+- why the change was needed,
+- what the side effects are,
+- what the limitations are,
+- which tests were run.
+
+## Examples
+
+- feat(simulacje): dodaj wariant źródła dyskowego
+- fix(tools/events-extractor): popraw parsowanie nagłówka csv
+- docs: ujednolić opis konwencji testów
+- test(measure): dodaj przypadki brzegowe dla pustych danych wejściowych
+- chore: zaktualizuj wersję zależności
