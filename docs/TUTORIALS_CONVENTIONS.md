@@ -8,6 +8,7 @@ running is a bug report about the package, the data, or itself.
 
 - [Where Tutorials Live](#where-tutorials-live)
 - [What A Notebook Contains](#what-a-notebook-contains)
+- [Tutorial Data](#tutorial-data)
 - [When To Add One](#when-to-add-one)
 - [The Cycle](#the-cycle)
 - [Rules Of Thumb](#rules-of-thumb)
@@ -85,6 +86,14 @@ One to three sentences: what was covered, and what the reader can now do.
 The changelog is filled in whenever the version is raised, and says why the
 change was needed — not only what moved.
 
+## Tutorial Data
+
+Do not commit tutorial datasets to the repository. If a notebook needs a
+dataset, include a cell that fetches it from its source using an appropriate
+Python package. For example, use `pandas` to read a CSV file from a URL or
+`scikit-learn` to fetch a dataset from OpenML. Cite the source in the
+notebook's bibliography and keep any downloaded files under `.tmp/`.
+
 ## When To Add One
 
 A pull request that adds a feature a user will reach for carries the tutorial
@@ -131,8 +140,7 @@ claim more than it knows.
   and it makes the directory on first use.
 - **Add a row to the index** in `tutorials/notebooks/README.md`. A tutorial
   nobody can find is a tutorial nobody reads.
-- **Describe what you add** — a file in `data/README.md`, a simulation in its
-  own README.
+- **Document each simulation** in its own README.
 - **Run every notebook after a change to the package**, even one that needed no
   new test. A release must not go out with a tutorial that no longer runs.
 - **Say which version you ran against.** The header states it, and the notebook

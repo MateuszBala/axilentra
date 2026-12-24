@@ -1,0 +1,26 @@
+# Jupyter Notebook Index
+
+Use this index to find worked Axilentra notebooks by topic.
+
+## Table Of Contents
+
+- [Setup](#setup)
+- [Available Notebooks](#available-notebooks)
+- [Shared Helpers](#shared-helpers)
+
+## Setup
+
+Follow the [Jupyter setup instructions](../README.md#quick-start) to launch JupyterLab.
+
+## Available Notebooks
+
+No worked notebooks are listed yet. To write the first one, start from
+[`template.ipynb`](template.ipynb) and follow the
+[contributor instructions](../README.md#writing-a-tutorial). Add a link and a
+short description here when you publish a notebook.
+
+## Shared Helpers
+
+The [notebook tools](tools/README.md) cover local output paths, environment
+information, and plotting. Store generated files under `.tmp/` and keep
+tutorial datasets out of the repository.
