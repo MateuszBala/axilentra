@@ -2,6 +2,17 @@
 
 This document defines the Python code standard that applies in the project.
 
+## Table Of Contents
+
+- [Language](#language)
+- [General rules](#general-rules)
+- [Formatting](#formatting)
+- [Imports](#imports)
+- [Naming](#naming)
+- [Typing](#typing)
+- [Docstrings and comments](#docstrings-and-comments)
+- [Good practices](#good-practices)
+
 ## Language
 
 - Write comments, docstrings and messages in English.

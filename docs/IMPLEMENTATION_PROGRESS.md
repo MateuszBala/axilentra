@@ -2,6 +2,46 @@
 
 Canonical implementation backlog for the Axilentra Python package. All entries start unchecked because no repository implementation has been inspected. This document tracks **catalog entries**, not necessarily distinct executable algorithms.
 
+## Table Of Contents
+
+- [How to use this checklist](#how-to-use-this-checklist)
+- [Scope](#scope)
+- [axilentra.statistics (48)](#axilentrastatistics-48)
+- [axilentra.probability (40)](#axilentraprobability-40)
+- [axilentra.numerical (30)](#axilentranumerical-30)
+- [axilentra.validation (64)](#axilentravalidation-64)
+- [axilentra.signal (51)](#axilentrasignal-51)
+- [axilentra.smoothing (89)](#axilentrasmoothing-89)
+- [axilentra.interpolation (15)](#axilentrainterpolation-15)
+- [axilentra.extrapolation (73)](#axilentraextrapolation-73)
+- [axilentra.timeseries (30)](#axilentratimeseries-30)
+- [axilentra.stochastic (85)](#axilentrastochastic-85)
+- [axilentra.spectral (18)](#axilentraspectral-18)
+- [axilentra.fractals (21)](#axilentrafractals-21)
+- [axilentra.rmt (17)](#axilentrarmt-17)
+- [axilentra.information (24)](#axilentrainformation-24)
+- [axilentra.dynamics (39)](#axilentradynamics-39)
+- [axilentra.geometry (14)](#axilentrageometry-14)
+- [axilentra.transport (9)](#axilentratransport-9)
+- [axilentra.topology (18)](#axilentratopology-18)
+- [axilentra.networks (25)](#axilentranetworks-25)
+- [axilentra.tensors (9)](#axilentratensors-9)
+- [axilentra.optimization (21)](#axilentraoptimization-21)
+- [axilentra.extremes (17)](#axilentraextremes-17)
+- [axilentra.survival (9)](#axilentrasurvival-9)
+- [axilentra.anomalies (34)](#axilentraanomalies-34)
+- [axilentra.causal (7)](#axilentracausal-7)
+- [axilentra.synthetic (47)](#axilentrasynthetic-47)
+- [axilentra.risk (70)](#axilentrarisk-70)
+- [axilentra.finance.returns (35)](#axilentrafinancereturns-35)
+- [axilentra.finance.volume (37)](#axilentrafinancevolume-37)
+- [axilentra.finance.volatility (30)](#axilentrafinancevolatility-30)
+- [axilentra.finance.orderbook (28)](#axilentrafinanceorderbook-28)
+- [axilentra.finance.execution (14)](#axilentrafinanceexecution-14)
+- [axilentra.finance (9)](#axilentrafinance-9)
+- [axilentra.ml (38)](#axilentraml-38)
+- [Source fragments — audit only (8)](#source-fragments--audit-only-8)
+
 ## How to use this checklist
 
 - [ ] Establish the method registry and canonical IDs (see `ROADMAP.md`, 0.1.0).

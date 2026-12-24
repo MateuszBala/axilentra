@@ -2,6 +2,15 @@
 
 This document defines the testing standard for Python code.
 
+## Table Of Contents
+
+- [Language](#language)
+- [General rules](#general-rules)
+- [Test organization](#test-organization)
+- [Test style](#test-style)
+- [Coverage scope](#coverage-scope)
+- [Running and validation](#running-and-validation)
+
 ## Language
 
 - Write test names, descriptions and comments in English.

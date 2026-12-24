@@ -2,6 +2,16 @@
 
 This document describes how to introduce changes to the project.
 
+## Table Of Contents
+
+- [Language rule](#language-rule)
+- [Environment setup](#environment-setup)
+- [Branching strategy](#branching-strategy)
+- [Rules for working on a change](#rules-for-working-on-a-change)
+- [Submitting a PR](#submitting-a-pr)
+- [Code review](#code-review)
+- [Pre-merge checklist](#pre-merge-checklist)
+
 ## Language rule
 
 Throughout the contribution workflow we use Polish for:

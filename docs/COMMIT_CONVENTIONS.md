@@ -2,6 +2,16 @@
 
 This document defines the required format and style of commit messages in the repository.
 
+## Table Of Contents
+
+- [Language rule](#language-rule)
+- [Basic format](#basic-format)
+- [Allowed types](#allowed-types)
+- [Subject rules](#subject-rules)
+- [Scope rules](#scope-rules)
+- [Extended body (optional)](#extended-body-optional)
+- [Examples](#examples)
+
 ## Language rule
 
 Commit messages are written only in Polish.
@@ -58,8 +68,8 @@ When the subject is not enough, add a description in the following lines and exp
 
 ## Examples
 
-- feat(simulacje): dodaj wariant źródła dyskowego
-- fix(tools/events-extractor): popraw parsowanie nagłówka csv
-- docs: ujednolić opis konwencji testów
-- test(measure): dodaj przypadki brzegowe dla pustych danych wejściowych
-- chore: zaktualizuj wersję zależności
+- feat(simulations): add a disk-backed source option
+- fix(tools/events-extractor): fix CSV header parsing
+- docs: standardize the description of testing conventions
+- test(measure): add edge cases for empty input
+- chore: update the dependency version
