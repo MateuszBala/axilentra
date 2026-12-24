@@ -1,3 +1,29 @@
+<p align="center">
+  <picture>
+    <source
+      media="(prefers-color-scheme: dark)"
+      srcset="assets/branding/axilentra-logo-dark.svg">
+    <source
+      media="(prefers-color-scheme: light)"
+      srcset="assets/branding/axilentra-logo-light.svg">
+    <img
+      alt="Axilentra"
+      src="assets/branding/axilentra-logo.svg"
+      width="500">
+  </picture>
+</p>
+
+[![CI](https://github.com/MateuszBala/axilentra/actions/workflows/ci.yaml/badge.svg)](https://github.com/MateuszBala/axilentra/actions/workflows/ci.yaml)
+[![Version](https://img.shields.io/badge/version-0.0.0-informational)](https://github.com/MateuszBala/axilentra/releases)
+[![Standard Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)]()
+[![Standard Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)]()
+[![Standard Python](https://img.shields.io/badge/Python-3.14-blue?logo=python&logoColor=white)]()
+[![Documentation Status](https://readthedocs.org/projects/axilentra/badge/?version=stable)](https://axilentra.readthedocs.io/en/stable/?badge=stable)
+[![license](https://img.shields.io/badge/license-MIT-brightgreen)](LICENSE)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![Checked with mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+
 # Axilentra
 
 **Mathematics without boundaries.**
@@ -6,15 +32,53 @@
 
 ## Overview
 
-Numvexa is an extensible mathematical and scientific computing framework designed to unify hundreds of mathematical, statistical, and numerical methods within a single, consistent Python API.
+Axilentra is an extensible mathematical and scientific computing framework designed to unify hundreds of mathematical, statistical, and numerical methods within a single, consistent Python API.
 
-Rather than reinventing established algorithms, Numvexa aims to integrate mature scientific libraries, provide native implementations of missing methods, and deliver an intelligent computational layer for efficient, scalable, and hardware-aware data processing.
+Rather than reinventing established algorithms, Axilentra aims to integrate mature scientific libraries, provide native implementations of missing methods, and deliver an intelligent computational layer for efficient, scalable, and hardware-aware data processing.
 
-Numvexa is designed for researchers, scientists, quantitative analysts, data scientists, AI engineers, and software developers working with complex numerical and multidimensional data.
+Axilentra is designed for researchers, scientists, quantitative analysts, data scientists, AI engineers, and software developers working with complex numerical and multidimensional data.
+
+## Table Of Contents
+
+- [Overview](#overview)
+- [Quick Start](#quick-start)
+  - [Install From PyPI](#install-from-pypi)
+  - [Install From Source](#install-from-source)
+- [Core Vision](#core-vision)
+- [Mathematical Domains](#mathematical-domains)
+- [Computational Intelligence](#computational-intelligence)
+- [Computational Architecture](#computational-architecture)
+- [Applications](#applications)
+- [Design Principles](#design-principles)
+- [Project Status](#project-status)
+- [Mission](#mission)
+- [Development](#development)
+  - [Pre-commit setup](#pre-commit-setup)
+    - [Option A (recommended): use `uv` in this repository](#option-a-recommended-use-uv-in-this-repository)
+    - [Option B: install `pre-commit` from Debian packages](#option-b-install-pre-commit-from-debian-packages)
+  - [Documentation](#documentation)
+- [License](#license)
+- [Author](#author)
+- [Contribution](#contribution)
+
+## Quick Start
+
+### Install From PyPI
+
+```bash
+pip3 install axilentra
+```
+
+### Install From Source
+
+```bash
+make init
+make install
+```
 
 ## Core Vision
 
-The Numvexa project aims to provide:
+The Axilentra project aims to provide:
 
 - A unified interface targeting 700+ mathematical and statistical methods.
 - Integration with established scientific Python libraries.
@@ -65,7 +129,7 @@ The planned mathematical ecosystem encompasses:
 
 ## Computational Intelligence
 
-Numvexa is designed to bridge traditional mathematical computing and modern artificial intelligence.
+Axilentra is designed to bridge traditional mathematical computing and modern artificial intelligence.
 
 Its mathematical methods can support:
 
@@ -100,7 +164,7 @@ This architecture aims to select suitable implementations based on computational
 
 ## Applications
 
-Numvexa is intended for a broad range of scientific and industrial applications:
+Axilentra is intended for a broad range of scientific and industrial applications:
 
 - Quantitative Finance and FinTech
 - Data Science and Artificial Intelligence
@@ -132,7 +196,7 @@ Numvexa is intended for a broad range of scientific and industrial applications:
 
 ## Project Status
 
-Numvexa is an evolving research and development project.
+Axilentra is an evolving research and development project.
 
 The complete mathematical catalog, unified interfaces, native implementations, hardware acceleration, and computational intelligence capabilities represent the project's development roadmap. Individual features will become available progressively as they are implemented, tested, benchmarked, and documented.
 
@@ -140,4 +204,91 @@ The complete mathematical catalog, unified interfaces, native implementations, h
 
 To make advanced mathematics accessible, interoperable, scalable, and computationally efficient through a unified scientific computing ecosystem.
 
-**Numvexa — The unified engine for mathematical intelligence.**
+**Axilentra — The unified engine for mathematical intelligence.**
+
+## Development
+
+Common development commands:
+
+```bash
+make lint
+make format
+make typecheck
+make test
+make check
+```
+
+### Pre-commit setup
+
+You can install and activate `pre-commit` in two supported ways.
+
+#### Option A (recommended): use `uv` in this repository
+
+```bash
+uv add --dev pre-commit
+uv sync
+uv run pre-commit install --hook-type pre-commit
+```
+
+Optional one-time verification on all files:
+
+```bash
+uv run pre-commit run --all-files
+```
+
+#### Option B: install `pre-commit` from Debian packages
+
+```bash
+sudo apt update
+sudo apt install -y pre-commit
+pre-commit --version
+pre-commit install --hook-type pre-commit
+```
+
+Optional one-time verification on all files:
+
+```bash
+pre-commit run --all-files
+```
+
+The configured hook runs `make check` before each commit and blocks the commit if validation fails.
+
+### Documentation
+
+The user documentation is built with Sphinx:
+
+```bash
+make docs        # build docs/_build/html
+make docs-check  # build with warnings treated as errors, as ReadTheDocs does
+```
+
+Project conventions and contribution standards:
+
+- [Coding conventions](docs/CODING_CONVENTIONS.md)
+- [Testing conventions](docs/TESTING_CONVENTIONS.md)
+- [Commit conventions](docs/COMMIT_CONVENTIONS.md)
+- [Contribution guide](docs/CONTRIBUTION.md)
+
+## License
+
+MIT License
+
+Contact: [GitHub](https://github.com/MateuszBala)
+
+## Author
+
+The project was designed and implemented by Mateusz Jakub Bała.
+
+GitHub Copilot and Claude assist with development. Perplexity is used to find sources for the project's bibliography, including scientific publications, textbooks, and articles.
+
+Contact: [GitHub](https://github.com/MateuszBala)
+
+
+## Contribution
+
+To contribute new functionality:
+
+- create a branch from `develop`
+- follow the [commit conventions](docs/COMMIT_CONVENTIONS.md)
+- open a PR using the [PR template](.github/PULL_REQUEST_TEMPLATE.md)
+- follow the [contribution guide](docs/CONTRIBUTION.md)
