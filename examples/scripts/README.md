@@ -1,12 +1,12 @@
-# Examples (python scripts)
+# Examples (Python scripts)
 
-Zbiór przykładów praktycznego użycia pakietu **axilentra** z wykorzystaniem skryptów python.
+A collection of Python scripts demonstrating practical uses of the **axilentra** package.
 
-Każdy podfolder jest poświęcony innej podkategorii pakietu **axilentra**.
+Each subfolder focuses on a different area of the **axilentra** package.
 
 ## Setup
 
-Poniższy zestaw komend pozwala na zbudowanie środowiska do użycia przykładów.
+Use the commands below to set up an environment for running the examples.
 
 ...
 
