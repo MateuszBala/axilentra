@@ -13,6 +13,18 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 | M07 — Execution backends and catalog closure | 0.71.0 | planned | — |
 | M08 — Stable public release | 1.0.0 | planned | — |
 
+## Table Of Contents
+
+- [M01 — Foundation and backend contracts](#m01--foundation-and-backend-contracts)
+- [M02 — Numerical and signal foundation](#m02--numerical-and-signal-foundation)
+- [M03 — Time-series and mathematical intelligence](#m03--time-series-and-mathematical-intelligence)
+- [M04 — Geometry and optimization](#m04--geometry-and-optimization)
+- [M05 — Specialist analysis and simulation](#m05--specialist-analysis-and-simulation)
+- [M06 — Financial and optional ML modules](#m06--financial-and-optional-ml-modules)
+- [M07 — Execution backends and catalog closure](#m07--execution-backends-and-catalog-closure)
+- [M08 — Stable public release](#m08--stable-public-release)
+- [Project-wide completion criteria](#project-wide-completion-criteria)
+
 ## M01 — Foundation and backend contracts
 
 **Target:** `{v}`  
