@@ -10,7 +10,7 @@ For each entry, verify its definition and module, then select an implementation 
 
 Check an item only after implementation and tests, or after a documented non-implementation disposition (alias, duplicate, non-algorithm, rejected or deferred). For the latter, append the disposition and link to the canonical ID or decision; do not count it as implemented. For actual implementation completion require API registration, reference tests, edge cases, documented numerical tolerances, optional-dependency behavior and documentation.
 
-Source: `numvexa_mapa_metod.xlsx`, sheets `Katalog 766` (C IDs preserve original source IDs) and `Rozszerzenia` (E IDs assigned in source order). Names are preserved, including annotations. The old project prefix is replaced by `axilentra`.
+Source: the source workbook, sheets `Catalog 766` (C IDs preserve original source IDs) and `Extensions` (E IDs assigned in source order). Names and annotations are translated where needed. The old project prefix is replaced by `axilentra`.
 
 ## Scope
 
@@ -25,7 +25,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 ## axilentra.statistics (48)
 
 - [ ] **C0088** — Conditional Empirical Distribution — NATIVE? — no candidate identified — `0.4.0`
-- [ ] **C0092** — Conditional Quantiles (empiryczne) — NATIVE? — no candidate identified — `0.4.0`
+- [ ] **C0092** — Conditional Quantiles (empirical) — NATIVE? — no candidate identified — `0.4.0`
 - [ ] **C0126** — Distance Correlation — ADAPTER? `dcor` — `0.3.0`
 - [ ] **C0127** — Distance Correlation Matrix (naive O(n²d²)) — ADAPTER? `dcor` — `0.3.0`
 - [ ] **C0169** — Empirical Characteristic Function (O(nk)) — NATIVE? — no candidate identified — `0.4.0`
@@ -35,31 +35,31 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0180** — Shrinkage Estimators — ADAPTER? `scikit-learn` — `0.3.0`
 - [ ] **C0191** — Expectiles — ADAPTER? `scipy` — `0.3.0`
 - [ ] **C0228** — Gaussian Mixture Models (for diagonal covariance: O(Inkd)) — ADAPTER? `scikit-learn` — `0.3.0`
-- [ ] **C0243** — Graphical LASSO (O(I d³), d = wymiar) — ADAPTER? `scikit-learn` — `0.3.0`
+- [ ] **C0243** — Graphical LASSO (O(I d³), d = dimension) — ADAPTER? `scikit-learn` — `0.3.0`
 - [ ] **C0275** — Hotelling T² (O(nd²+d³) fit) — NATIVE? — no candidate identified — `0.4.0`
-- [ ] **C0279** — ICA (po wybieleniu — ADAPTER? `scikit-learn` — `0.3.0`
+- [ ] **C0279** — ICA (after whitening) — ADAPTER? `scikit-learn` — `0.3.0`
 - [ ] **C0292** — IQR — ADAPTER? `scipy` — `0.3.0`
 - [ ] **C0301** — KDE — ADAPTER? `scikit-learn` — `0.3.0`
 - [ ] **C0303** — Kernel Density Estimation — ADAPTER? `scikit-learn` — `0.3.0`
-- [ ] **C0305** — Kernel Mean Embedding (macierz Grama) — NATIVE? — no candidate identified — `0.4.0`
+- [ ] **C0305** — Kernel Mean Embedding (Gram matrix) — NATIVE? — no candidate identified — `0.4.0`
 - [ ] **C0313** — Higher-Order Cumulants (O(n) per moment) — ADAPTER? `scipy` — `0.3.0`
 - [ ] **C0316** — Lagged Correlation Matrix — NATIVE? — no candidate identified — `0.4.0`
 - [ ] **C0319** — Ledoit–Wolf Shrinkage — ADAPTER? `scikit-learn` — `0.3.0`
 - [ ] **C0344** — Correlation Matrix — ADAPTER? `numpy` — `0.3.0`
 - [ ] **C0345** — Cross-Correlation Matrix — NATIVE? — no candidate identified — `0.4.0`
-- [ ] **C0348** — Macierz kowariancji — ADAPTER? `numpy` — `0.3.0`
+- [ ] **C0348** — Covariance Matrix — ADAPTER? `numpy` — `0.3.0`
 - [ ] **C0349** — Lagged Correlation Matrix (single lag) — NATIVE? — no candidate identified — `0.4.0`
 - [ ] **C0351** — MAD — ADAPTER? `scipy` — `0.3.0`
 - [ ] **C0391** — Minimum Covariance Determinant (O(I(nd²+d³)) for I trials) — ADAPTER? `scikit-learn` — `0.3.0`
 - [ ] **C0427** — NMF — NATIVE? — no candidate identified — `0.4.0`
 - [ ] **C0466** — PCA — ADAPTER? `scikit-learn` — `0.3.0`
 - [ ] **C0502** — Quantile Regression (1D uproszczona) — NATIVE? — no candidate identified — `0.4.0`
-- [ ] **C0536** — Regresja kwantylowa — ADAPTER? `statsmodels` — `0.3.0`
+- [ ] **C0536** — Quantile Regression — ADAPTER? `statsmodels` — `0.3.0`
 - [ ] **C0569** — Robust Covariance (standard baseline estimation) — ADAPTER? `scikit-learn` — `0.3.0`
 - [ ] **C0573** — Robust PCA — NATIVE? — no candidate identified — `0.4.0`
 - [ ] **C0575** — Rolling MAD — NATIVE? — no candidate identified — `0.4.0`
 - [ ] **C0659** — SVD — ADAPTER? `numpy` — `0.3.0`
-- [ ] **C0763** — Z-score (O(n), bez sortowania) — ADAPTER? `scipy` — `0.3.0`
+- [ ] **C0763** — Z-score (O(n), no sorting) — ADAPTER? `scipy` — `0.3.0`
 - [ ] **E0273** — Arithmetic Mean — AUDIT — select adapter or native — `0.3.0`
 - [ ] **E0274** — Convex Regression — AUDIT — select adapter or native — `0.4.0`
 - [ ] **E0275** — Isotonic Regression — AUDIT — select adapter or native — `0.4.0`
@@ -78,8 +78,8 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0014** — Alpha-Stable Distribution (additional density evaluation cost) — ADAPTER? `scipy` — `0.5.0`
 - [ ] **C0048** — Bayesian Inference (sampling) — ADAPTER? `pymc` — `0.5.0`
 - [ ] **C0049** — Bayesian Model Averaging — NATIVE? — no candidate identified — `0.5.0`
-- [ ] **C0050** — Bayesian Model Averaging (M modeli, C koszt modelu) — NATIVE? — no candidate identified — `0.5.0`
-- [ ] **C0096** — Copula Functions (empiryczna kopula) — ADAPTER? `copulae` — `0.5.0`
+- [ ] **C0050** — Bayesian Model Averaging (M models, C model cost) — NATIVE? — no candidate identified — `0.5.0`
+- [ ] **C0096** — Copula Functions (empirical copula) — ADAPTER? `copulae` — `0.5.0`
 - [ ] **C0117** — Dempster–Shafer Theory (exact up to O(4^d) for dense mass functions) — NATIVE? — no candidate identified — `0.5.0`
 - [ ] **C0170** — Empirical Copula — ADAPTER? `copulae` — `0.5.0`
 - [ ] **C0230** — Generalized Error Distribution — ADAPTER? `arch` — `0.5.0`
@@ -93,7 +93,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0431** — Normal Inverse Gaussian — ADAPTER? `scipy` — `0.5.0`
 - [ ] **C0455** — P-boxes — NATIVE? — no candidate identified — `0.6.0`
 - [ ] **C0468** — Pearson System — NATIVE? — no candidate identified — `0.6.0`
-- [ ] **C0485** — Polynomial Chaos Expansion (ewaluacja bazy) — ADAPTER? `chaospy` — `0.5.0`
+- [ ] **C0485** — Polynomial Chaos Expansion (basis evaluation) — ADAPTER? `chaospy` — `0.5.0`
 - [ ] **C0486** — Possibility Theory — NATIVE? — no candidate identified — `0.6.0`
 - [ ] **C0489** — Power Law Distributions — NATIVE? — no candidate identified — `0.6.0`
 - [ ] **C0491** — Probability Boxes — NATIVE? — no candidate identified — `0.6.0`
@@ -102,7 +102,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0594** — Saddlepoint Approximation (1D, O(I C) function evaluation cost) — NATIVE? — no candidate identified — `0.6.0`
 - [ ] **C0616** — Skewed Student-t — ADAPTER? `arch` — `0.5.0`
 - [ ] **C0648** — Student-t — ADAPTER? `arch` — `0.5.0`
-- [ ] **C0650** — Superstatystyka — NATIVE? — no candidate identified — `0.6.0`
+- [ ] **C0650** — Superstatistics — NATIVE? — no candidate identified — `0.6.0`
 - [ ] **C0668** — Tempered Stable Distribution (additional density evaluation cost) — NATIVE? — no candidate identified — `0.6.0`
 - [ ] **C0701** — Tsallis Nonextensive Statistics — NATIVE? — no candidate identified — `0.6.0`
 - [ ] **C0708** — Variance Gamma — NATIVE? — no candidate identified — `0.6.0`
@@ -118,7 +118,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.numerical (30)
 
-- [ ] **C0216** — Fractional Calculus (dyskretna konwolucja) — ADAPTER? `differint` — `0.7.0`
+- [ ] **C0216** — Fractional Calculus (discrete convolution) — ADAPTER? `differint` — `0.7.0`
 - [ ] **C0382** — Mellin Transform (kwadratura O(nk)) — NATIVE? — no candidate identified — `0.7.0`
 - [ ] **E0111** — Adams–Bashforth — AUDIT — select adapter or native — `0.8.0`
 - [ ] **E0112** — Affine Arithmetic — AUDIT — select adapter or native — `0.8.0`
@@ -151,7 +151,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.validation (64)
 
-- [ ] **C0004** — Adaptive Conformal Prediction (sortowanie okna) — ADAPTER? `mapie` — `0.10.0`
+- [ ] **C0004** — Adaptive Conformal Prediction (window sorting) — ADAPTER? `mapie` — `0.10.0`
 - [ ] **C0041** — Average Run Length (simulation O(Mn)) — NATIVE? — no candidate identified — `0.10.0`
 - [ ] **C0043** — Backtesting — ADAPTER? `backtrader` — `0.10.0`
 - [ ] **C0056** — BDS Test — ADAPTER? `statsmodels` — `0.10.0`
@@ -176,7 +176,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0314** — Kupiec Test — NATIVE? — no candidate identified — `0.11.0`
 - [ ] **C0333** — Ljung–Box (O(nk)) — ADAPTER? `statsmodels` — `0.10.0`
 - [ ] **C0336** — LORD (O(n) przy rekurencji) — NATIVE? — no candidate identified — `0.11.0`
-- [ ] **C0338** — Lo–MacKinlay Variance Ratio (O(n) na horyzont) — ADAPTER? `arch` — `0.10.0`
+- [ ] **C0338** — Lo–MacKinlay Variance Ratio (O(n) per horizon) — ADAPTER? `arch` — `0.10.0`
 - [ ] **C0352** — MAE — NATIVE? — no candidate identified — `0.11.0`
 - [ ] **C0375** — Martingale Difference Tests (fixed moment) — NATIVE? — no candidate identified — `0.11.0`
 - [ ] **C0394** — Model Confidence Set (bootstrap O(M C)) — ADAPTER? `arch` — `0.10.0`
@@ -220,7 +220,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 - [ ] **C0011** — Allan Variance (single scale) — ADAPTER? `allantools` — `0.14.0`
 - [ ] **C0012** — Allan Variance (multiple scales) — ADAPTER? `allantools` — `0.14.0`
-- [ ] **C0024** — Analiza wieloskalowa — NATIVE? — no candidate identified — `0.14.0`
+- [ ] **C0024** — Multiscale Analysis — NATIVE? — no candidate identified — `0.14.0`
 - [ ] **C0079** — CEEMDAN (additional factor M) — ADAPTER? `emd-signal` — `0.14.0`
 - [ ] **C0112** — CWT — ADAPTER? `pywavelets` — `0.14.0`
 - [ ] **C0139** — DWT — ADAPTER? `pywavelets` — `0.14.0`
@@ -277,7 +277,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0248** — Hampel Filter (fixed window) — ADAPTER? `hampel` — `0.17.0`
 - [ ] **C0249** — Hampel Filter (variable window) — ADAPTER? `hampel` — `0.17.0`
 - [ ] **C0463** — Particle Filters — ADAPTER? `filterpy` — `0.17.0`
-- [ ] **C0661** — Switching Kalman Filter (na stan) — NATIVE? — no candidate identified — `0.17.0`
+- [ ] **C0661** — Switching Kalman Filter (per state) — NATIVE? — no candidate identified — `0.17.0`
 - [ ] **E0190** — Adaptive Bandwidth KDE — AUDIT — select adapter or native — `0.18.0`
 - [ ] **E0191** — Adaptive Moving Average — AUDIT — select adapter or native — `0.18.0`
 - [ ] **E0192** — Adaptive Total Variation — AUDIT — select adapter or native — `0.18.0`
@@ -466,8 +466,8 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0035** — Autocorrelation Function (FFT) — ADAPTER? `statsmodels` — `0.26.0`
 - [ ] **C0037** — Autokorelacja — ADAPTER? `statsmodels` — `0.26.0`
 - [ ] **C0055** — Bayesian VAR — NATIVE? — no candidate identified — `0.26.0`
-- [ ] **C0106** — Cross-Quantilogram (jedna para i lag) — ADAPTER? `qqfrontier` — `0.26.0`
-- [ ] **C0107** — Cross-Quantilogram Matrix (d² par: O(nd²) po kwantylach) — NATIVE? — no candidate identified — `0.26.0`
+- [ ] **C0106** — Cross-Quantilogram (one pair and lag) — ADAPTER? `qqfrontier` — `0.26.0`
+- [ ] **C0107** — Cross-Quantilogram Matrix (d² pairs: O(nd²) per quantile) — NATIVE? — no candidate identified — `0.26.0`
 - [ ] **C0125** — Directional Change Analysis — NATIVE? — no candidate identified — `0.26.0`
 - [ ] **C0150** — Dynamic Time Warping (equal lengths) — ADAPTER? `tslearn` — `0.26.0`
 - [ ] **C0184** — Event Time — NATIVE? — no candidate identified — `0.26.0`
@@ -476,7 +476,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0373** — Markov Switching — ADAPTER? `statsmodels` — `0.26.0`
 - [ ] **C0398** — State-Space Models — ADAPTER? `statsmodels` — `0.26.0`
 - [ ] **C0399** — Regime Modeling — NATIVE? — no candidate identified — `0.26.0`
-- [ ] **C0426** — Nieliniowa autoregresja — NATIVE? — no candidate identified — `0.26.0`
+- [ ] **C0426** — Nonlinear Autoregression — NATIVE? — no candidate identified — `0.26.0`
 - [ ] **C0461** — Partial Autocorrelation (O(k²) po ACF) — ADAPTER? `statsmodels` — `0.26.0`
 - [ ] **C0490** — Price Change Time — NATIVE? — no candidate identified — `0.26.0`
 - [ ] **C0504** — Quantilogram (single lag) — NATIVE? — no candidate identified — `0.27.0`
@@ -491,7 +491,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.stochastic (85)
 
-- [ ] **C0003** — Absorbing Markov Chains (propagacja — ADAPTER? `quantecon` — `0.28.0`
+- [ ] **C0003** — Absorbing Markov Chains (propagation) — ADAPTER? `quantecon` — `0.28.0`
 - [ ] **C0025** — Anomalous Diffusion (local approximation) — NATIVE? — no candidate identified — `0.28.0`
 - [ ] **C0038** — Autoregressive Conditional Duration — NATIVE? — no candidate identified — `0.29.0`
 - [ ] **C0039** — Autoregressive Conditional Duration (O(Inp)) — NATIVE? — no candidate identified — `0.29.0`
@@ -505,7 +505,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0215** — Fractional Brownian Motion (Cholesky: additional O(n³)) — ADAPTER? `fbm` — `0.28.0`
 - [ ] **C0221** — Freidlin–Wentzell Theory (path optimization) — NATIVE? — no candidate identified — `0.29.0`
 - [ ] **C0224** — Gambler’s Ruin (simulation) — NATIVE? — no candidate identified — `0.29.0`
-- [ ] **C0237** — Geometryczny ruch Browna — ADAPTER? `stochastic` — `0.28.0`
+- [ ] **C0237** — Geometric Brownian Motion — ADAPTER? `stochastic` — `0.28.0`
 - [ ] **C0251** — Hawkes Contagion Models — NATIVE? — no candidate identified — `0.29.0`
 - [ ] **C0252** — Hawkes Multi-Kernel — NATIVE? — no candidate identified — `0.29.0`
 - [ ] **C0253** — Hawkes Networks — NATIVE? — no candidate identified — `0.29.0`
@@ -514,21 +514,21 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0256** — Hawkes Simulation (intensity cost) — ADAPTER? `tick` — `0.28.0`
 - [ ] **C0260** — Hidden Markov Models (HMM) — ADAPTER? `hmmlearn` — `0.28.0`
 - [ ] **C0262** — Hidden Semi-Markov Models (HSMM) — ADAPTER? `hsmmlearn` — `0.28.0`
-- [ ] **C0277** — Hydrodynamic Limits (1D siatka) — NATIVE? — no candidate identified — `0.29.0`
+- [ ] **C0277** — Hydrodynamic Limits (1D grid) — NATIVE? — no candidate identified — `0.29.0`
 - [ ] **C0285** — Instanton Methods — NATIVE? — no candidate identified — `0.29.0`
 - [ ] **C0286** — Interacting Particle Systems (C depends on the interaction) — NATIVE? — no candidate identified — `0.29.0`
 - [ ] **C0290** — Inverse Statistics — NATIVE? — no candidate identified — `0.29.0`
 - [ ] **C0291** — Inverse Statistics (naive O(n²)) — NATIVE? — no candidate identified — `0.29.0`
 - [ ] **C0296** — Jump Diffusion — NATIVE? — no candidate identified — `0.29.0`
 - [ ] **C0312** — Kramers–Moyal Expansion (histogram) — NATIVE? — no candidate identified — `0.30.0`
-- [ ] **C0334** — Local Time Theory (dyskretyzacja) — NATIVE? — no candidate identified — `0.30.0`
+- [ ] **C0334** — Local Time Theory (discretization) — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0342** — Lévy First Passage (simulation) — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0354** — Malliavin Calculus — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0355** — Malliavin Calculus (Monte Carlo) — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0360** — Marked Hawkes Processes — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0361** — Marked Point Processes — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0370** — Markov Additive Processes — NATIVE? — no candidate identified — `0.30.0`
-- [ ] **C0371** — Markov Chain (propagacja) — ADAPTER? `quantecon` — `0.28.0`
+- [ ] **C0371** — Markov Chain (propagation) — ADAPTER? `quantecon` — `0.28.0`
 - [ ] **C0372** — Markov Jump Processes (event-driven simulation) — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0376** — Martingale Methods — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0383** — Merton Jump Diffusion — NATIVE? — no candidate identified — `0.30.0`
@@ -542,9 +542,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0482** — Point Process Likelihood — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0483** — Point Process Residual Analysis — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0484** — Point Process Theory — NATIVE? — no candidate identified — `0.30.0`
-- [ ] **C0492** — Proces Poissona — ADAPTER? `scipy` — `0.28.0`
-- [ ] **C0493** — Procesy Lévy’ego — NATIVE? — no candidate identified — `0.30.0`
-- [ ] **C0494** — Procesy Markowa — ADAPTER? `quantecon` — `0.28.0`
+- [ ] **C0492** — Poisson Process — ADAPTER? `scipy` — `0.28.0`
+- [ ] **C0493** — Lévy Processes — NATIVE? — no candidate identified — `0.30.0`
+- [ ] **C0494** — Markov Processes — ADAPTER? `quantecon` — `0.28.0`
 - [ ] **C0498** — Quadratic Variation — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0517** — Reaction–Diffusion Models — ADAPTER? `py-pde` — `0.28.0`
 - [ ] **C0540** — Renewal Reward Processes — NATIVE? — no candidate identified — `0.30.0`
@@ -552,7 +552,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0577** — Rough Hawkes Processes — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0578** — Rough Path Theory — NATIVE? — no candidate identified — `0.30.0`
 - [ ] **C0579** — Rough Paths — NATIVE? — no candidate identified — `0.30.0`
-- [ ] **C0584** — Ruch Browna — ADAPTER? `stochastic` — `0.28.0`
+- [ ] **C0584** — Brownian Motion — ADAPTER? `stochastic` — `0.28.0`
 - [ ] **C0589** — Diffusion Equations — ADAPTER? `py-pde` — `0.28.0`
 - [ ] **C0590** — Langevin Equation — NATIVE? — no candidate identified — `0.31.0`
 - [ ] **C0591** — Navier–Stokes Equation (local explicit scheme, b = number of cells) — NATIVE? — no candidate identified — `0.31.0`
@@ -579,7 +579,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.spectral (18)
 
-- [ ] **C0021** — Analiza spektralna — ADAPTER? `scipy` — `0.32.0`
+- [ ] **C0021** — Spectral Analysis — ADAPTER? `scipy` — `0.32.0`
 - [ ] **C0065** — Bispectrum (O(n²) na blok) — ADAPTER? `stingray` — `0.32.0`
 - [ ] **C0098** — Copula Spectral Density — NATIVE? — no candidate identified — `0.32.0`
 - [ ] **C0196** — FFT — ADAPTER? `scipy` — `0.32.0`
@@ -629,18 +629,18 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0164** — Eigenvector Dynamics — NATIVE? — no candidate identified — `0.34.0`
 - [ ] **C0219** — Free Convolution — NATIVE? — no candidate identified — `0.34.0`
 - [ ] **C0220** — Free Probability (numerical convolution depends on the method) — NATIVE? — no candidate identified — `0.34.0`
-- [ ] **C0289** — Inverse Participation Ratio (jeden wektor) — NATIVE? — no candidate identified — `0.34.0`
+- [ ] **C0289** — Inverse Participation Ratio (single vector) — NATIVE? — no candidate identified — `0.34.0`
 - [ ] **C0310** — Eigenvalue Concentration — NATIVE? — no candidate identified — `0.34.0`
-- [ ] **C0350** — Macierze losowe (RMT) — NATIVE? — no candidate identified — `0.34.0`
-- [ ] **C0358** — Marchenko–Pastur (analiza widma) — NATIVE? — no candidate identified — `0.34.0`
+- [ ] **C0350** — Random Matrices (RMT) — NATIVE? — no candidate identified — `0.34.0`
+- [ ] **C0358** — Marchenko–Pastur (spectral analysis) — NATIVE? — no candidate identified — `0.34.0`
 - [ ] **C0428** — Non-Hermitian RMT — NATIVE? — no candidate identified — `0.34.0`
 - [ ] **C0443** — Operator-Valued Free Probability — NATIVE? — no candidate identified — `0.34.0`
 - [ ] **C0512** — R-transform — NATIVE? — no candidate identified — `0.34.0`
 - [ ] **C0514** — Random Matrix Spectral Outliers — NATIVE? — no candidate identified — `0.34.0`
 - [ ] **C0576** — Rotationally Invariant Estimator — NATIVE? — no candidate identified — `0.34.0`
-- [ ] **C0622** — Spectral Analysis macierzy — NATIVE? — no candidate identified — `0.34.0`
-- [ ] **C0623** — Spectral Entropy (macierzy) — NATIVE? — no candidate identified — `0.34.0`
-- [ ] **C0689** — Tracy–Widom (test widmowy) — ADAPTER? `tracywidom` — `0.34.0`
+- [ ] **C0622** — Matrix Spectral Analysis — NATIVE? — no candidate identified — `0.34.0`
+- [ ] **C0623** — Spectral Entropy (matrix) — NATIVE? — no candidate identified — `0.34.0`
+- [ ] **C0689** — Tracy–Widom (spectral test) — ADAPTER? `tracywidom` — `0.34.0`
 
 ## axilentra.information (24)
 
@@ -671,8 +671,8 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.dynamics (39)
 
-- [ ] **C0017** — Analiza chaosu — NATIVE? — no candidate identified — `0.36.0`
-- [ ] **C0019** — Analiza nieliniowa — NATIVE? — no candidate identified — `0.36.0`
+- [ ] **C0017** — Chaos Analysis — NATIVE? — no candidate identified — `0.36.0`
+- [ ] **C0019** — Nonlinear Analysis — NATIVE? — no candidate identified — `0.36.0`
 - [ ] **C0063** — Bifurcation Analysis (kontynuacja numeryczna) — NATIVE? — no candidate identified — `0.36.0`
 - [ ] **C0076** — Catastrophe Theory (numeryczna eksploracja) — NATIVE? — no candidate identified — `0.36.0`
 - [ ] **C0095** — Convergent Cross Mapping (naive nearest-neighbor search) — ADAPTER? `pyedm` — `0.36.0`
@@ -685,7 +685,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0304** — Kernel DMD (full matrix) — ADAPTER? `pydmd` — `0.36.0`
 - [ ] **C0340** — Lppl – Log-Periodic Power Law (O(In) for a fixed model) — ADAPTER? `lppls` — `0.36.0`
 - [ ] **C0403** — Mori–Zwanzig Formalism (truncated memory) — NATIVE? — no candidate identified — `0.37.0`
-- [ ] **C0414** — Multiresolution DMD (na okno) — ADAPTER? `pydmd` — `0.36.0`
+- [ ] **C0414** — Multiresolution DMD (per window) — ADAPTER? `pydmd` — `0.36.0`
 - [ ] **C0442** — Operator Koopmana (EDMD) — ADAPTER? `pykoopman` — `0.36.0`
 - [ ] **C0488** — Potts Models (Monte Carlo) — NATIVE? — no candidate identified — `0.37.0`
 - [ ] **C0530** — Reconstruction Phase Space (dystanse) — NATIVE? — no candidate identified — `0.37.0`
@@ -715,7 +715,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 - [ ] **C0122** — Diffusion Maps (kernel construction — NATIVE? — no candidate identified — `0.38.0`
 - [ ] **C0207** — Fisher–Rao Distance (for SPD: O(d³)) — NATIVE? — no candidate identified — `0.38.0`
-- [ ] **C0222** — Fréchet Distance (dyskretna) — NATIVE? — no candidate identified — `0.38.0`
+- [ ] **C0222** — Fréchet Distance (discrete) — NATIVE? — no candidate identified — `0.38.0`
 - [ ] **C0284** — Information Geometry (SPD, O(d³)) — ADAPTER? `geomstats` — `0.38.0`
 - [ ] **C0356** — Manifold Learning (distance-based methods) — ADAPTER? `scikit-learn` — `0.38.0`
 - [ ] **C0429** — Noncommutative Geometry (no single algorithm) — NATIVE? — no candidate identified — `0.38.0`
@@ -742,7 +742,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.topology (18)
 
-- [ ] **C0022** — Analiza spektralno-topologiczna — NATIVE? — no candidate identified — `0.40.0`
+- [ ] **C0022** — Spectral-Topological Analysis — NATIVE? — no candidate identified — `0.40.0`
 - [ ] **C0061** — Betti Numbers (redukcja) — ADAPTER? `gudhi` — `0.40.0`
 - [ ] **C0071** — Bottleneck Distance — ADAPTER? `gudhi` — `0.40.0`
 - [ ] **C0149** — Dynamic TDA (per filtration) — NATIVE? — no candidate identified — `0.40.0`
@@ -751,7 +751,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0357** — Mapper Algorithm (clustering-dependent) — ADAPTER? `kmapper` — `0.40.0`
 - [ ] **C0404** — Morse Theory (representation-dependent) — NATIVE? — no candidate identified — `0.40.0`
 - [ ] **C0473** — Persistence Diagrams — ADAPTER? `gudhi` — `0.40.0`
-- [ ] **C0474** — Persistent Entropy (po redukcji O(S)) — ADAPTER? `giotto-tda` — `0.40.0`
+- [ ] **C0474** — Persistent Entropy (O(S) after reduction) — ADAPTER? `giotto-tda` — `0.40.0`
 - [ ] **C0475** — Persistent Homology — ADAPTER? `gudhi` — `0.40.0`
 - [ ] **C0476** — Persistent Laplacians (O(S³) per filtration) — NATIVE? — no candidate identified — `0.40.0`
 - [ ] **C0608** — Sheaf Theory (complex-dependent) — NATIVE? — no candidate identified — `0.40.0`
@@ -772,7 +772,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0242** — Graph Signal Processing (full spectrum) — ADAPTER? `pygsp` — `0.41.0`
 - [ ] **C0265** — Higher-Order Networks — ADAPTER? `xgi` — `0.41.0`
 - [ ] **C0274** — Horizontal Visibility Graph (O(n) stosem) — ADAPTER? `ts2vg` — `0.41.0`
-- [ ] **C0278** — Hypergraph Theory (E = liczba incydencji) — ADAPTER? `xgi` — `0.41.0`
+- [ ] **C0278** — Hypergraph Theory (E = number of incidences) — ADAPTER? `xgi` — `0.41.0`
 - [ ] **C0392** — Minimum Spanning Tree (MST) — ADAPTER? `networkx` — `0.41.0`
 - [ ] **C0412** — Multilayer Networks (per iteration) — NATIVE? — no candidate identified — `0.41.0`
 - [ ] **C0457** — PageRank — ADAPTER? `networkx` — `0.41.0`
@@ -780,8 +780,8 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0481** — PMFG — NATIVE? — no candidate identified — `0.41.0`
 - [ ] **C0549** — Ricci Volume Networks — NATIVE? — no candidate identified — `0.41.0`
 - [ ] **C0625** — Spectral Graph Theory — NATIVE? — no candidate identified — `0.41.0`
-- [ ] **C0684** — TMFG (naiwny) — NATIVE? — no candidate identified — `0.41.0`
-- [ ] **C0716** — Visibility Graph (naiwny) — ADAPTER? `ts2vg` — `0.41.0`
+- [ ] **C0684** — TMFG (naive) — NATIVE? — no candidate identified — `0.41.0`
+- [ ] **C0716** — Visibility Graph (naive) — ADAPTER? `ts2vg` — `0.41.0`
 - [ ] **E0105** — Diffusion Wavelets — AUDIT — select adapter or native — `0.41.0`
 - [ ] **E0106** — Graph Fourier Filtering — AUDIT — select adapter or native — `0.41.0`
 - [ ] **E0107** — Graph Laplacian Regularization — AUDIT — select adapter or native — `0.41.0`
@@ -810,7 +810,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0247** — Hamilton–Jacobi–Bellman (dense solver) — NATIVE? — no candidate identified — `0.43.0`
 - [ ] **C0381** — Mean Field Games (approximate simulation) — NATIVE? — no candidate identified — `0.43.0`
 - [ ] **C0396** — Model Predictive Control — ADAPTER? `do-mpc` — `0.43.0`
-- [ ] **C0444** — Optimal Control Theory (dyskretyzacja) — NATIVE? — no candidate identified — `0.43.0`
+- [ ] **C0444** — Optimal Control Theory (discretization) — NATIVE? — no candidate identified — `0.43.0`
 - [ ] **C0446** — Optymalizacja stochastyczna — NATIVE? — no candidate identified — `0.43.0`
 - [ ] **C0447** — Convex Optimization — ADAPTER? `cvxpy` — `0.43.0`
 - [ ] **C0464** — Particle Swarm Optimization — ADAPTER? `pyswarms` — `0.43.0`
@@ -830,7 +830,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0090** — Conditional Extremes (fixed dimension) — NATIVE? — no candidate identified — `0.44.0`
 - [ ] **C0129** — Distributionally Robust EVT — NATIVE? — no candidate identified — `0.44.0`
 - [ ] **C0186** — EVT — ADAPTER? `pyextremes` — `0.44.0`
-- [ ] **C0192** — Extremal Index (sortowanie/progowanie) — NATIVE? — no candidate identified — `0.44.0`
+- [ ] **C0192** — Extremal Index (sorting/thresholding) — NATIVE? — no candidate identified — `0.44.0`
 - [ ] **C0193** — Extreme Value Copulas (fixed model) — NATIVE? — no candidate identified — `0.44.0`
 - [ ] **C0194** — Extreme Value Mixture Models — NATIVE? — no candidate identified — `0.44.0`
 - [ ] **C0232** — Generalized Extreme Value — ADAPTER? `scipy` — `0.44.0`
@@ -842,7 +842,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0479** — Pickands Estimator — NATIVE? — no candidate identified — `0.44.0`
 - [ ] **C0487** — POT — ADAPTER? `pot` — `0.44.0`
 - [ ] **C0537** — Regular Variation Theory (tail estimation) — NATIVE? — no candidate identified — `0.44.0`
-- [ ] **C0663** — Tail Dependence (empiryczne rangi) — NATIVE? — no candidate identified — `0.44.0`
+- [ ] **C0663** — Tail Dependence (empirical ranks) — NATIVE? — no candidate identified — `0.44.0`
 - [ ] **C0664** — Tail Dependence Matrix (d² par) — NATIVE? — no candidate identified — `0.44.0`
 
 ## axilentra.survival (9)
@@ -872,7 +872,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0154** — E-detectors — NATIVE? — no candidate identified — `0.46.0`
 - [ ] **C0155** — E-detectors (recursive variant) — NATIVE? — no candidate identified — `0.46.0`
 - [ ] **C0231** — Generalized ESD (O(kn)) — ADAPTER? `outliers` — `0.46.0`
-- [ ] **C0239** — GLR (wszystkie punkty zmiany, skan online O(n)) — NATIVE? — no candidate identified — `0.46.0`
+- [ ] **C0239** — GLR (all change points, online scan O(n)) — NATIVE? — no candidate identified — `0.46.0`
 - [ ] **C0246** — Grubbs Test (O(n)) — ADAPTER? `pyastronomy` — `0.46.0`
 - [ ] **C0264** — Higher Criticism — NATIVE? — no candidate identified — `0.46.0`
 - [ ] **C0320** — Lee–Mykland Jump Test (fixed window) — NATIVE? — no candidate identified — `0.46.0`
@@ -881,7 +881,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0400** — Modified Z-score — NATIVE? — no candidate identified — `0.46.0`
 - [ ] **C0405** — MOSUM (fixed window O(n)) — NATIVE? — no candidate identified — `0.46.0`
 - [ ] **C0458** — Page–Hinkley — ADAPTER? `river` — `0.46.0`
-- [ ] **C0469** — PELT (najgorszy przypadek — ADAPTER? `ruptures` — `0.46.0`
+- [ ] **C0469** — PELT (worst case) — ADAPTER? `ruptures` — `0.46.0`
 - [ ] **C0477** — Pettitt Test (rangowy) — NATIVE? — no candidate identified — `0.46.0`
 - [ ] **C0551** — Ripley’s K-function — ADAPTER? `pointpats` — `0.46.0`
 - [ ] **C0598** — Scan Likelihood Ratio (all intervals) — NATIVE? — no candidate identified — `0.47.0`
@@ -901,7 +901,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0288** — Invariant Causal Prediction — NATIVE? — no candidate identified — `0.48.0`
 - [ ] **C0322** — LiNGAM (DirectLiNGAM variant: O(nd³)) — ADAPTER? `lingam` — `0.48.0`
 - [ ] **C0339** — LPCMCI — ADAPTER? `tigramite` — `0.48.0`
-- [ ] **C0432** — NOTEARS (iteracyjna optymalizacja macierzy) — ADAPTER? `causalnex` — `0.48.0`
+- [ ] **C0432** — NOTEARS (iterative matrix optimization) — ADAPTER? `causalnex` — `0.48.0`
 - [ ] **C0467** — PCMCI+ (conditional tests, depends on the number of subsets) — ADAPTER? `tigramite` — `0.48.0`
 
 ## axilentra.synthetic (47)
@@ -1021,8 +1021,8 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0702** — Ulcer Index — ADAPTER? `quantstats` — `0.52.0`
 - [ ] **C0704** — Upper Partial Moments — ADAPTER? `riskfolio-lib` — `0.52.0`
 - [ ] **C0707** — VaR historyczny — ADAPTER? `riskfolio-lib` — `0.52.0`
-- [ ] **C0712** — Viability Theory (dyskretyzacja) — NATIVE? — no candidate identified — `0.54.0`
-- [ ] **C0757** — Wielopoziomowa analiza ryzyka — NATIVE? — no candidate identified — `0.54.0`
+- [ ] **C0712** — Viability Theory (discretization) — NATIVE? — no candidate identified — `0.54.0`
+- [ ] **C0757** — Multilevel Risk Analysis — NATIVE? — no candidate identified — `0.54.0`
 - [ ] **C0766** — ΔCoVaR — ADAPTER? `financetoolkit` — `0.52.0`
 - [ ] **E0149** — Robust Reachability — AUDIT — select adapter or native — `0.54.0`
 - [ ] **E0150** — Zonotope Reachability — AUDIT — select adapter or native — `0.54.0`
@@ -1063,7 +1063,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0718** — Volatility-Adjusted Return — NATIVE? — no candidate identified — `0.56.0`
 - [ ] **C0719** — Volume Adjusted Return — NATIVE? — no candidate identified — `0.56.0`
 - [ ] **C0736** — Volume-Time Return — NATIVE? — no candidate identified — `0.56.0`
-- [ ] **C0756** — Wielohoryzontowa stopa zwrotu — NATIVE? — no candidate identified — `0.56.0`
+- [ ] **C0756** — Multi-Horizon Return — NATIVE? — no candidate identified — `0.56.0`
 
 ## axilentra.finance.volume (37)
 
@@ -1094,9 +1094,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0727** — Volume Imbalance — NATIVE? — no candidate identified — `0.58.0`
 - [ ] **C0728** — Volume Imbalance Bars — ADAPTER? `mlfinpy` — `0.57.0`
 - [ ] **C0729** — Volume Profile — NATIVE? — no candidate identified — `0.58.0`
-- [ ] **C0730** — Volume Profile Entropy (O(b) po histogramie) — NATIVE? — no candidate identified — `0.58.0`
+- [ ] **C0730** — Volume Profile Entropy (O(b) after histogram construction) — NATIVE? — no candidate identified — `0.58.0`
 - [ ] **C0731** — Volume Profile Migration — NATIVE? — no candidate identified — `0.58.0`
-- [ ] **C0732** — Volume Profile Migration (sortowane poziomy) — NATIVE? — no candidate identified — `0.58.0`
+- [ ] **C0732** — Volume Profile Migration (sorted levels) — NATIVE? — no candidate identified — `0.58.0`
 - [ ] **C0733** — Volume Profile Migration Velocity — NATIVE? — no candidate identified — `0.58.0`
 - [ ] **C0734** — Volume Tensor Analysis — NATIVE? — no candidate identified — `0.58.0`
 - [ ] **C0735** — Volume-at-Price — NATIVE? — no candidate identified — `0.58.0`
@@ -1123,10 +1123,10 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0521** — Realized Kernel (fixed kernel bandwidth) — ADAPTER? `mfe-toolbox` — `0.59.0`
 - [ ] **C0522** — Realized Kurtosis — NATIVE? — no candidate identified — `0.59.0`
 - [ ] **C0523** — Realized Quarticity — NATIVE? — no candidate identified — `0.59.0`
-- [ ] **C0524** — Realized Semicovariance (macierz O(nd²)) — NATIVE? — no candidate identified — `0.59.0`
+- [ ] **C0524** — Realized Semicovariance (matrix O(nd²)) — NATIVE? — no candidate identified — `0.59.0`
 - [ ] **C0525** — Realized Semicovariances — NATIVE? — no candidate identified — `0.59.0`
 - [ ] **C0526** — Realized Semivariance — NATIVE? — no candidate identified — `0.59.0`
-- [ ] **C0527** — Realized Semivariance (asymetria) — NATIVE? — no candidate identified — `0.59.0`
+- [ ] **C0527** — Realized Semivariance (asymmetry) — NATIVE? — no candidate identified — `0.59.0`
 - [ ] **C0528** — Realized Skewness — NATIVE? — no candidate identified — `0.59.0`
 - [ ] **C0529** — Realized Variance — ADAPTER? `mfe-toolbox` — `0.59.0`
 - [ ] **C0534** — Regime Switching GARCH (aproksymacja) — NATIVE? — no candidate identified — `0.59.0`
@@ -1171,11 +1171,11 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.finance.execution (14)
 
-- [ ] **C0013** — Almgren–Chriss (numerical variant — NATIVE? — no candidate identified — `0.63.0`
+- [ ] **C0013** — Almgren–Chriss (numerical variant) — NATIVE? — no candidate identified — `0.63.0`
 - [ ] **C0015** — Amihud Illiquidity — ADAPTER? `financetoolkit` — `0.63.0`
 - [ ] **C0020** — Slippage Analysis — NATIVE? — no candidate identified — `0.63.0`
 - [ ] **C0040** — Avellaneda–Stoikov (classical formula O(1)) — NATIVE? — no candidate identified — `0.63.0`
-- [ ] **C0315** — Kyle’s Lambda (jedna regresja) — ADAPTER? `lobflow` — `0.63.0`
+- [ ] **C0315** — Kyle’s Lambda (single regression) — ADAPTER? `lobflow` — `0.63.0`
 - [ ] **C0362** — Market Impact — NATIVE? — no candidate identified — `0.63.0`
 - [ ] **C0363** — Market Impact (empiryczny) — NATIVE? — no candidate identified — `0.63.0`
 - [ ] **C0364** — Market Impact Models (dopasowanie) — NATIVE? — no candidate identified — `0.63.0`
@@ -1188,21 +1188,21 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.finance (9)
 
-- [ ] **C0018** — Analiza fundamentalna — NATIVE? — no candidate identified — `0.64.0`
-- [ ] **C0023** — Analiza techniczna — NATIVE? — no candidate identified — `0.64.0`
+- [ ] **C0018** — Fundamental Analysis — NATIVE? — no candidate identified — `0.64.0`
+- [ ] **C0023** — Technical Analysis — NATIVE? — no candidate identified — `0.64.0`
 - [ ] **C0027** — Statistical Arbitrage — NATIVE? — no candidate identified — `0.64.0`
 - [ ] **C0183** — Event Study (single event) — NATIVE? — no candidate identified — `0.64.0`
 - [ ] **C0368** — Market Profile — ADAPTER? `marketprofile` — `0.64.0`
-- [ ] **C0369** — Market Profile TPO (gotowe przypisania) — ADAPTER? `marketprofile` — `0.64.0`
+- [ ] **C0369** — Market Profile TPO (precomputed assignments) — ADAPTER? `marketprofile` — `0.64.0`
 - [ ] **C0397** — Modele czynnikowe (PCA) — ADAPTER? `scikit-learn` — `0.64.0`
 - [ ] **C0459** — Pairs Trading — NATIVE? — no candidate identified — `0.64.0`
-- [ ] **C0535** — Regresja czynnikowa — ADAPTER? `statsmodels` — `0.64.0`
+- [ ] **C0535** — Factor Regression — ADAPTER? `statsmodels` — `0.64.0`
 
 ## axilentra.ml (38)
 
 - [ ] **C0036** — Autoencoders — NATIVE? — no candidate identified — `0.65.0`
 - [ ] **C0077** — CatBoost — ADAPTER? `catboost` — `0.65.0`
-- [ ] **C0113** — DBSCAN (najgorszy O(n²)) — ADAPTER? `scikit-learn` — `0.65.0`
+- [ ] **C0113** — DBSCAN (worst-case O(n²)) — ADAPTER? `scikit-learn` — `0.65.0`
 - [ ] **C0115** — DeepLOB — NATIVE? — no candidate identified — `0.66.0`
 - [ ] **C0123** — Diffusion Models — ADAPTER? `diffusers` — `0.65.0`
 - [ ] **C0141** — Dynamic Graph Networks (na snapshot) — NATIVE? — no candidate identified — `0.66.0`
