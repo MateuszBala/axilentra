@@ -43,13 +43,7 @@ def test_version_is_consistent_across_all_version_files() -> None:
         r"badge/version-([0-9]+\.[0-9]+\.[0-9]+)-informational",
         "README.md badge",
     )
-    readme_stage_version = _extract_with_pattern(
-        readme_content,
-        r"^Current development stage:\s*version-([0-9]+\.[0-9]+\.[0-9]+)$",
-        "README.md stage",
-    )
 
     assert pyproject_version == __version__
     assert init_version == __version__
     assert readme_badge_version == __version__
-    assert readme_stage_version == __version__

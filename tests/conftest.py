@@ -1,5 +1,5 @@
-"""Shared test fixtures.
-"""
+"""Shared test fixtures."""
+
 from pathlib import Path
 
 # Directory holding the test fixtures.
