@@ -1162,34 +1162,6 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 - [ ] Reference agreement and measured performance/memory reports; no unsupported speed claims.
 - [ ] Common Definition of Done satisfied.
 
-## 0.69.0 (planned, —)
-
-**Scope:** GPU acceleration.
-
-### TODO
-
-- [ ] Add optional GPU dispatch and device-aware arrays for selected methods.
-- [ ] Measure transfer overhead and CPU/GPU agreement.
-
-### DoD
-
-- [ ] GPU tests on supported hardware and clear fallback policy; publish measured capability matrix.
-- [ ] Common Definition of Done satisfied.
-
-## 0.70.0 (planned, —)
-
-**Scope:** FPGA feasibility and plugin protocol.
-
-### TODO
-
-- [ ] Audit FPGA-based inference entry C0213; define hardware plugin interface.
-- [ ] Prototype only if hardware and toolchain available; otherwise document deferral.
-
-### DoD
-
-- [ ] Explicit feasibility decision, reference equivalence for any shipped accelerator, no claim of untested support.
-- [ ] Common Definition of Done satisfied.
-
 ## 0.71.0 (planned, —)
 
 **Scope:** Catalog closure and integration.

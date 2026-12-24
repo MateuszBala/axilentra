@@ -22,7 +22,7 @@ The Numvexa project aims to provide:
 - Standardized input and output structures.
 - Computational complexity and memory complexity metadata.
 - Intelligent backend selection.
-- CPU, GPU, and FPGA acceleration where supported.
+- CPU acceleration where supported.
 - Batch, parallel, streaming, and real-time computation.
 - Multiscale and multidimensional data analysis.
 - Reproducible mathematical and numerical experiments.
@@ -93,8 +93,6 @@ Supported backend development may include:
 - Numba and Cython
 - C++ and Rust
 - Multicore CPU computation
-- CUDA and GPU acceleration
-- FPGA acceleration
 - Distributed computing
 - Streaming and incremental algorithms
 

@@ -106,7 +106,7 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 ### Acceptance checklist
 
-- [ ] Streaming, CPU, GPU and FPGA feasibility audited; support and catalog gaps documented.
+- [ ] Streaming and CPU feasibility audited; support and catalog gaps documented.
 - [ ] All roadmap versions through this gate satisfy their DoD.
 - [ ] Implemented, aliased, rejected and deferred entries are separately reported; no deferred item is counted as implemented.
 - [ ] Evidence links (release tags, CI runs, test reports and relevant decisions) recorded.

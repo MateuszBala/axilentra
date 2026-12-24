@@ -1239,10 +1239,6 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0709** — Variational Autoencoders — NATIVE? — no candidate identified — `0.66.0`
 - [ ] **C0761** — XGBoost — ADAPTER? `xgboost` — `0.65.0`
 
-## axilentra.backends (1)
-
-- [ ] **C0213** — FPGA-based inference (hardware, not an algorithm) — AUDIT — infrastructure, not an algorithm — `0.70.0`
-
 ## Source fragments — audit only (8)
 
 - [ ] **C0308** — classical closed-form O(n)) — AUDIT — source fragment — `0.1.0`
