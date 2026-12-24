@@ -71,11 +71,6 @@ disallow_incomplete_defs = true
 check_untyped_defs = true
 strict_optional = true
 
-[[tool.mypy.overrides]]
-# Third-party scientific libraries that do not ship type information.
-module = ["uproot.*", "awkward.*", "h5py.*"]
-ignore_missing_imports = true
-
 [tool.pytest.ini_options]
 # The source is collected as well as the tests, for the examples in the
 # docstrings: they are published on the API pages, and nothing else runs them.
