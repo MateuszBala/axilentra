@@ -7,9 +7,13 @@
 
 # Documentation
 
-Axilentra is an open-source Python framework for mathematical,
-scientific, statistical, and numerical computing, providing a unified,
-extensible, scalable, and hardware-aware computational ecosystem.
+Axilentra is an open-source project building a unified Python API for
+mathematical, scientific, and numerical computing.
+
+**Project status: pre-alpha.** You can install the package from source and
+verify its version. Numerical methods and computational backends are planned
+but not yet implemented. Start with the [user guide](guide/guide.md), or see
+the [roadmap](ROADMAP.md) for planned work.
 
 
 ## Index
@@ -27,6 +31,14 @@ guide/guide.md
 :maxdepth: 2
 
 api/api.md
+```
+
+```{toctree}
+:caption: Help and terminology
+:maxdepth: 1
+
+FAQ.md
+glossary.md
 ```
 
 ```{toctree}

@@ -42,7 +42,6 @@ Axilentra is designed for researchers, scientists, quantitative analysts, data s
 
 - [Overview](#overview)
 - [Quick Start](#quick-start)
-  - [Install From PyPI](#install-from-pypi)
   - [Install From Source](#install-from-source)
 - [Core Vision](#core-vision)
 - [Mathematical Domains](#mathematical-domains)
@@ -63,18 +62,21 @@ Axilentra is designed for researchers, scientists, quantitative analysts, data s
 
 ## Quick Start
 
-### Install From PyPI
-
-```bash
-pip3 install axilentra
-```
+Axilentra is pre-alpha and is not currently published on PyPI. The package
+can be installed from source, but it does not yet provide numerical methods.
 
 ### Install From Source
 
+From the root of your checkout, with Python 3.12 or later and
+[uv](https://docs.astral.sh/uv/) available:
+
 ```bash
-make init
-make install
+uv sync --no-dev
+uv run --no-dev python -c "import axilentra; print(axilentra.__version__)"
 ```
+
+See the [installation guide](docs/guide/installation.md) for pip and Conda
+environments, or the [user guide](docs/guide/guide.md) for next steps.
 
 ## Core Vision
 
