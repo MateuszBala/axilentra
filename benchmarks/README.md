@@ -1,6 +1,8 @@
 # Axilentra benchmarks
 
-Benchmarking Axilentra with Airspeed Velocity.
+Benchmarking Axilentra with Airspeed Velocity. See the
+[benchmarking conventions](../docs/BENCHMARKING_CONVENTIONS.md) for what to
+measure and how to report results in a pull request.
 
 
 ## Usage

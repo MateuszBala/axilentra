@@ -51,7 +51,7 @@ Import order:
 
 ## Docstrings and comments
 
-- Use docstrings where they help maintain the code.
+- Follow the [docstring conventions](DOCSTRING_CONVENTIONS.md) for public interfaces.
 - Comments should explain intent, not repeat the code.
 - Update comments together with changes in logic.
 

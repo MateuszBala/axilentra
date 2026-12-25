@@ -43,6 +43,8 @@ Exception:
 2. Do not mix in refactoring unrelated to the task.
 3. Update the documentation when behavior, an interface or a data format changes.
 4. Add or update tests if the change affects the program logic.
+5. Follow the [dependency policy](DEPENDENCY_POLICY.md) when adding or changing dependencies.
+6. Follow the [benchmarking conventions](BENCHMARKING_CONVENTIONS.md) when making performance claims.
 
 ## Using LLMs to implement code
 

@@ -38,6 +38,8 @@ This document defines the testing standard for Python code.
 
 - Test valid paths, error paths and edge cases.
 - For fixed bugs, add a regression test.
+- For new or changed numerical methods, follow the
+  [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md).
 
 ## Running and validation
 
