@@ -39,6 +39,7 @@ api/api.md
 
 FAQ.md
 glossary.md
+Support <https://github.com/MateuszBala/axilentra/blob/main/SUPPORT.md>
 ```
 
 ```{toctree}
@@ -66,6 +67,15 @@ CONTRIBUTION.md
 TESTING_PYTHON_CONVENTIONS.md
 TUTORIALS_CONVENTIONS.md
 VERSION_UPGRADE_CONVENTIONS.md
+```
+
+```{toctree}
+:caption: Project policies
+:maxdepth: 1
+
+API_STABILITY_POLICY.md
+SUPPORT_POLICY.md
+DEPENDENCY_POLICY.md
 ```
 
 ```{toctree}

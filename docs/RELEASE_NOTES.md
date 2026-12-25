@@ -22,6 +22,9 @@ entries.
 8. **Always mark incompatible changes** as **BREAKING** and explain how to update existing code.
 9. **The version number must match** the one in `pyproject.toml` (or wherever you define it) and the Git tag, e.g. `v1.2.0`.
 
+See the [API stability policy](API_STABILITY_POLICY.md) for deprecation and
+compatibility requirements.
+
 ### Change categories
 
 | Category | What it covers |

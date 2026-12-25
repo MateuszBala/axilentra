@@ -12,6 +12,8 @@ checkout to try the pre-alpha package.
 
 The package has no runtime dependencies at this stage. The `docs` extra
 installs tools for building the documentation, not numerical backends.
+See the [support policy](../SUPPORT_POLICY.md) for how compatibility
+requirements are maintained.
 
 ## Choosing Python on a computing cluster
 

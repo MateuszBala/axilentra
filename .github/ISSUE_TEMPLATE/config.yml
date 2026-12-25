@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Support and reporting guide
+    url: https://github.com/MateuszBala/axilentra/blob/main/SUPPORT.md
+    about: Find installation help, known limitations, and the right issue template.
   - name: Report a security vulnerability privately
     url: https://github.com/MateuszBala/axilentra/security/advisories/new
     about: Do not disclose vulnerabilities, credentials, or sensitive data in public issues.

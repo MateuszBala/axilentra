@@ -1,0 +1,43 @@
+# Support Policy
+
+## Table Of Contents
+
+- [Current compatibility](#current-compatibility)
+- [Minimum version changes](#minimum-version-changes)
+- [Release maintenance](#release-maintenance)
+
+## Current compatibility
+
+| Area | Current status |
+| --- | --- |
+| Python | The package requires Python 3.12 or newer. CI tests CPython 3.12, 3.13, and 3.14. Being accepted by the installer does not mean a newer runtime has been tested. |
+| Operating systems | CI tests on Ubuntu. Other platforms are not currently covered by the CI matrix. |
+| Numerical dependencies | The base package has no runtime dependencies, so there is no minimum supported NumPy or SciPy version yet. |
+| Releases | The project is pre-alpha and has no supported release series. |
+
+See [Installation](guide/installation.md) for source installation and
+environments on computing clusters.
+
+## Minimum version changes
+
+Use [Scientific Python SPEC 0](https://scientific-python.org/specs/spec-0000/)
+as a review guideline: three years from a Python feature release and two years
+from a feature release of a core scientific dependency. These are review
+windows, not automatic removal dates or guarantees of upstream fixes. In
+particular, Python 3.12 remains in the CI matrix until an explicit change is
+made.
+
+When raising a minimum, explain the reason, update package metadata and the
+relevant test environments, and list the affected configurations and a
+migration path in the changelog. Avoid raising compatibility floors in patch
+releases unless a security or serious correctness issue requires it. The
+[dependency policy](DEPENDENCY_POLICY.md) covers selecting and testing
+dependency bounds.
+
+## Release maintenance
+
+There is currently no long-term support branch or commitment to backport fixes
+to older releases. Security fixes target the `main` branch as described in the
+[Security Policy](https://github.com/MateuszBala/axilentra/blob/main/SECURITY.md).
+See [Support](https://github.com/MateuszBala/axilentra/blob/main/SUPPORT.md)
+for where to ask for help or report a problem.

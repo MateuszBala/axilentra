@@ -1,0 +1,51 @@
+# API Stability Policy
+
+## Table Of Contents
+
+- [What counts as public API](#what-counts-as-public-api)
+- [Compatibility before and after 1.0](#compatibility-before-and-after-10)
+- [How deprecations work](#how-deprecations-work)
+
+## What counts as public API
+
+The [API reference](api/api.md) identifies supported public interfaces. For a
+documented method, the contract includes its import path, accepted arguments
+and defaults, return structure, and any documented guarantees about shape,
+dtype, exceptions, or numerical behavior. Private implementation details,
+undocumented names, and catalog entries are not public interfaces. The
+pre-alpha package currently exposes only version information.
+
+An interface explicitly marked **experimental** is exempt from the normal
+compatibility and deprecation guarantees. Mark it in its reference page and
+note changes to it in the changelog.
+
+## Compatibility before and after 1.0
+
+During `0.x` development, interfaces may change between releases. Avoid
+unnecessary breakage and give advance notice or a migration path when feasible.
+Mark incompatible changes as **BREAKING** in the changelog, explain which
+users are affected, and show what to use instead.
+
+From `1.0` onward, follow [Semantic Versioning](https://semver.org/) for the
+stable public API: patch releases correct defects, minor releases add
+compatible functionality, and major releases may introduce incompatible
+changes. A numerical bug fix may change previously incorrect results without
+changing the method's contract. Explain material changes to results in the
+[release notes](RELEASE_NOTES.md) and add regression coverage.
+
+## How deprecations work
+
+1. Document the replacement and how to migrate in the API reference and
+   changelog. State the version that introduces the deprecation and the
+   earliest planned removal.
+2. For a deprecated Python call, emit `DeprecationWarning` where practical,
+   pointing to the caller. Test that the documented warning is emitted and
+   that the replacement works.
+3. From `1.0` onward, introduce deprecations in minor releases and retain the
+   deprecated stable interface for the rest of that major version series.
+   For example, an interface deprecated in `1.3` may be removed in `2.0`,
+   not in `1.4`. Security or serious correctness issues may require earlier
+   action; document the reason, impact, and mitigations.
+
+See the [support policy](SUPPORT_POLICY.md) for Python and dependency
+compatibility, which is distinct from public API stability.
