@@ -39,8 +39,7 @@ the linked project documents remain the source of truth.
   deliverables apply. Consult the [dependency policy](docs/DEPENDENCY_POLICY.md)
   before adding dependencies.
 - Write code comments, docstrings, repository documentation, and commit
-  messages in English unless another language is explicitly requested. The
-  [code review conventions](docs/CODE_REVIEW_CONVENTIONS.md) are in Polish.
+  messages in English unless another language is explicitly requested.
   Write PR titles, descriptions, and validation notes in Polish.
 
 ## Validation

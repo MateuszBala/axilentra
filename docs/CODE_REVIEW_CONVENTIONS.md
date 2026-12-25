@@ -1,125 +1,125 @@
-# Konwencje przeglądu zmian
+# Code Review Conventions
 
-Dokument określa zasady przeglądu zmian w Axilentrze. Dotyczy kodu, testów,
-dokumentacji, tutoriali, benchmarków i automatyzacji. Przegląd mogą wspierać
-narzędzia oparte na LLM, ale nie zastępują one oceny człowieka ani wymaganych
-testów. Za zaakceptowane zmiany odpowiadają osoby uczestniczące w przeglądzie.
+This document defines the review process for changes to Axilentra. It covers
+code, tests, documentation, tutorials, benchmarks, and automation. LLM-based
+tools may assist with review, but they do not replace human judgment or
+required tests. People participating in the review are responsible for accepted
+changes.
 
-## Spis treści
+## Table Of Contents
 
-- [Cele i zasady](#cele-i-zasady)
-- [Przygotowanie pull requesta](#przygotowanie-pull-requesta)
-- [Zakres przeglądu](#zakres-przeglądu)
-- [Komentarze i rozwiązywanie uwag](#komentarze-i-rozwiązywanie-uwag)
-- [Udział narzędzi LLM](#udział-narzędzi-llm)
-- [Zakończenie przeglądu](#zakończenie-przeglądu)
+- [Goals and principles](#goals-and-principles)
+- [Preparing a pull request](#preparing-a-pull-request)
+- [Review scope](#review-scope)
+- [Comments and resolving feedback](#comments-and-resolving-feedback)
+- [Use of LLM tools](#use-of-llm-tools)
+- [Completing the review](#completing-the-review)
 
-## Cele i zasady
+## Goals and principles
 
-Przegląd ma wykrywać błędy i regresje, weryfikować zgodność ze standardami
-projektu oraz pomagać w utrzymaniu czytelnej dokumentacji i kodu. Krytykuj
-zmianę, nie jej autora; wyjaśnij przyczynę uwagi i jej możliwe skutki.
-Komentuj kwestie istotne dla poprawności, bezpieczeństwa, użyteczności lub
-utrzymania. Automatyczny linter nie zastępuje przeglądu, ale nie trzeba
-powielać jego oczywistych komunikatów.
+Review aims to detect defects and regressions, verify compliance with project
+standards, and help maintain readable code and documentation. Critique the
+change, not its author; explain the reason for a comment and its possible
+consequences. Comment on issues that matter to correctness, security,
+usability, or maintenance. An automated linter does not replace review, but
+there is no need to repeat its obvious findings.
 
-Utrzymuj pull requesty możliwie niewielkie i spójne tematycznie, bez sztywnego
-limitu liczby linii. Kod i testy powinny pozostać razem, a dokumentacja,
-tutoriale i benchmarki w osobnych commitach, gdy mają zastosowanie. Całość
-wymagana do ukończenia funkcji należy jednak do tego samego PR. Szczegóły
-opisują [konwencje commitów](COMMIT_CONVENTIONS.md#commit-granularity).
+Keep pull requests as small and focused as practical, without a rigid line
+limit. Keep code and tests together, and place documentation, tutorials, and
+benchmarks in separate commits when applicable. All work required to complete
+a feature still belongs in the same PR. See the
+[commit conventions](COMMIT_CONVENTIONS.md#commit-granularity) for details.
 
-## Przygotowanie pull requesta
+## Preparing a pull request
 
-1. Autor przegląda własny diff, usuwa przypadkowe pliki i opisuje cel,
-   zakres, powiązane zgłoszenia, ryzyka oraz sposób odtworzenia weryfikacji.
-   Tytuł i opis PR oraz opis wykonanych testów i wyniki walidacji są po polsku.
-2. Autor uruchamia kontrole odpowiednie do zmiany, w szczególności
-   `make check`, a dla dokumentacji również `make docs-check`. Podaje wyniki
-   i powody pominięcia kontroli. CI wykonuje walidację Pythona 3.12–3.14 oraz
-   budowanie dokumentacji; nie należy przypisywać mu testów, których nie
-   wykonuje.
-3. Przy zmianach metod numerycznych autor korzysta z
-   [listy kontrolnej implementacji](IMPLEMENTATION_CHECKLIST.md), wskazuje
-   źródła odniesienia, kryteria porównania, tolerancje i ograniczenia.
-4. Autor prosi o przegląd zgodnie z praktyką projektu. Weryfikacja przez LLM
-   jest opcjonalnym wsparciem, a nie warunkiem zastępującym recenzję człowieka.
+1. The author reviews their own diff, removes accidental files, and describes
+   the purpose, scope, related issues, risks, and how to reproduce validation.
+   PR titles and descriptions, descriptions of tests performed, and
+   validation results are written in Polish.
+2. The author runs checks relevant to the change, particularly `make check`
+   and, for documentation, `make docs-check`. Report results and reasons for
+   skipped checks. CI validates Python 3.12–3.14 and builds the documentation;
+   do not attribute tests to it that it does not run.
+3. For changes to numerical methods, the author uses the
+   [implementation checklist](IMPLEMENTATION_CHECKLIST.md) and identifies
+   reference sources, comparison criteria, tolerances, and limitations.
+4. The author requests review according to project practice. LLM review is
+   optional assistance, not a requirement that replaces human review.
 
-## Zakres przeglądu
+## Review scope
 
-Recenzent sprawdza kwestie mające zastosowanie do danej zmiany:
+The reviewer checks the matters relevant to the change:
 
-- **Poprawność i kontrakt:** zgodność z opisem PR, przypadki brzegowe,
-  walidację danych i błędy. Dla interfejsów publicznych także domyślne
-  wartości, kształty, typy danych, osie, wyjątki i zgodność API.
-- **Metody numeryczne:** definicję i wariant metody, źródło oczekiwanych
-  wyników niezależne od badanego kodu, uzasadnione tolerancje, zachowanie
-  dla `NaN` i nieskończoności oraz warunki brzegowe. Stosuj
-  [standard walidacji numerycznej](NUMERICAL_VALIDATION_STANDARD.md).
-- **Backendy i zależności:** zgodność kontraktu obsługiwanych backendów,
-  mapowanie argumentów i wyników adaptera oraz zachowanie przy braku
-  zależności opcjonalnych. Odwołuj się do
-  [polityki zależności](DEPENDENCY_POLICY.md).
-- **Testy:** czy obejmują zmianę zachowania i regresje, są niezależne i
-  deterministyczne oraz nie zastępują odniesienia numerycznego wynikami
-  wygenerowanymi przez ten sam kod.
-- **Dokumentację i tutoriale:** zgodność docstringów i dokumentacji API z
-  kodem, ograniczenia i źródła teorii, a dla funkcji dostępnych użytkownikowi
-  wymagany tutorial. Wyniki uruchomienia notebooków należy podać osobno;
-  CI ich obecnie nie wykonuje.
-- **Wydajność:** dla deklaracji poprawy lub istotnej zmiany algorytmu,
-  backendu albo alokacji sprawdź pomiary zgodne z
-  [konwencjami benchmarków](BENCHMARKING_CONVENTIONS.md), w tym porównywalność
-  wyników, środowisko i ograniczenia. Nie wnioskuj o szybkości z samego kodu.
-- **Bezpieczeństwo i utrzymywalność:** walidację wejścia, obsługę błędów,
-  przypadkowe ujawnienie sekretów, skutki operacji na plikach oraz zgodność
-  z architekturą i konwencjami projektu.
+- **Correctness and contract:** agreement with the PR description, edge cases,
+  input validation, and errors. For public interfaces also check defaults,
+  shapes, dtypes, axes, exceptions, and API compatibility.
+- **Numerical methods:** the method's definition and variant, an expected
+  result source independent of the code under test, justified tolerances,
+  behavior for `NaN` and infinities, and boundary cases. Follow the
+  [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md).
+- **Backends and dependencies:** contract compliance across supported
+  backends, adapter argument and result mapping, and behavior when optional
+  dependencies are absent. Consult the [dependency policy](DEPENDENCY_POLICY.md).
+- **Tests:** whether they cover changed behavior and regressions, are
+  independent and deterministic, and do not replace a numerical reference
+  with results generated by the same code.
+- **Documentation and tutorials:** agreement of docstrings and API
+  documentation with the code, limitations and theory sources, and the
+  required tutorial for user-facing features. Report notebook execution
+  results separately; CI does not currently run notebooks.
+- **Performance:** for performance claims or material changes to an algorithm,
+  backend, or allocation pattern, check measurements against the
+  [benchmarking conventions](BENCHMARKING_CONVENTIONS.md), including
+  comparable results, environment, and limitations. Do not infer speed from
+  code alone.
+- **Security and maintainability:** input validation, error handling,
+  accidental secret disclosure, effects of file operations, and consistency
+  with the project's architecture and conventions.
 
-Nie traktuj planów z roadmapy ani proponowanych ADR jako istniejącej
-funkcjonalności. Weryfikuj twierdzenia względem bieżącej implementacji.
+Do not treat roadmap plans or proposed ADRs as existing functionality.
+Verify claims against the current implementation.
 
-## Komentarze i rozwiązywanie uwag
+## Comments and resolving feedback
 
-Używaj prefiksów, aby jasno wskazać intencję komentarza:
+Use prefixes to make the intent of each comment clear:
 
-| Prefiks | Znaczenie |
+| Prefix | Meaning |
 | --- | --- |
-| `blocker:` lub `issue:` | Problem wymagający rozwiązania przed scaleniem; podaj warunki, skutek i miejsce w kodzie. |
-| `question:` | Prośba o wyjaśnienie; jeśli odpowiedź ujawni problem, ustalcie jego dalsze kroki. |
-| `suggestion:` | Propozycja poprawy; zaznacz, jeśli jest nieblokująca. |
-| `nit:` | Drobna uwaga nieblokująca. |
-| `thought:` | Obserwacja lub pomysł do rozważenia, nieblokujący. |
-| `praise:` | Wskazanie wartościowego rozwiązania, nieblokujące. |
+| `blocker:` or `issue:` | A problem that must be resolved before merging; give the conditions, impact, and location in the code. |
+| `question:` | A request for clarification; if the answer reveals a problem, agree on the next steps. |
+| `suggestion:` | A proposed improvement; indicate if it is non-blocking. |
+| `nit:` | A minor, non-blocking comment. |
+| `thought:` | A non-blocking observation or idea to consider. |
+| `praise:` | Recognition of a valuable solution; non-blocking. |
 
-O ile to możliwe, podaj przykład wejścia, warunki wystąpienia i wpływ na
-użytkownika. Niepewność lub brak kontekstu należy zaznaczyć zamiast
-przedstawiać przypuszczenie jako fakt. Propozycja kodu jest pomocna tylko
-wtedy, gdy recenzent może uzasadnić jej poprawność.
+Where possible, give an example input, conditions under which the problem
+occurs, and its impact on users. State uncertainty or missing context instead
+of presenting an assumption as fact. A code suggestion is helpful only when
+the reviewer can justify its correctness.
 
-Autor odpowiada na uwagi merytorycznie, poprawia potwierdzone problemy i
-wyjaśnia odrzucone sugestie. Nie zamykaj wątku blokującego bez wyjaśnienia,
-jak został rozwiązany. Nierozstrzygnięte kwestie można omówić poza PR, ale
-decyzję i jej uzasadnienie należy zapisać w PR.
+The author responds substantively, fixes confirmed problems, and explains
+rejected suggestions. Do not close a blocking thread without explaining how
+it was resolved. Unresolved matters may be discussed outside the PR, but the
+decision and its rationale must be recorded in the PR.
 
-## Udział narzędzi LLM
+## Use of LLM tools
 
-LLM może pomóc w analizie diffu, testów, dokumentacji i przypadków
-brzegowych. Jego uwagi wymagają sprawdzenia względem kodu, standardów i
-wyników testów. Narzędzie nie powinno zgłaszać spekulacji jako
-potwierdzonych błędów, wymyślać wyników pomiarów ani deklarować wykonania
-kontroli, których nie uruchomiono. Dla niejasnych kwestii użyj `question:`
-i podaj brakujący kontekst.
+An LLM can help analyze the diff, tests, documentation, and edge cases. Its
+comments must be checked against the code, standards, and test results. The
+tool must not present speculation as a confirmed defect, invent measurements,
+or claim that checks were run when they were not. For unclear matters, use
+`question:` and identify the missing context.
 
-Nie przekazuj narzędziom nieuprawnionym do ich przetwarzania sekretów ani
-innych poufnych danych. LLM nie podejmuje ostatecznej decyzji o scaleniu.
-Autor pozostaje odpowiedzialny za weryfikację również wtedy, gdy komentarz
-lub proponowaną poprawkę przygotował model.
+Do not provide secrets or other confidential data to tools not authorized to
+process them. An LLM does not make the final merge decision. The author remains
+responsible for verification even when a model prepared a comment or
+suggested fix.
 
-## Zakończenie przeglądu
+## Completing the review
 
-Przed scaleniem sprawdź, czy rozwiązano problemy blokujące, wymagane kontrole
-przeszły lub ograniczenia zostały jawnie przedstawione, a dokumentacja i
-testy odpowiadają zmianie. Komentarze nieblokujące można pozostawić po
-odnotowaniu decyzji. Zatwierdzenie i scalenie podlegają uprawnieniom oraz
-ochronie gałęzi skonfigurowanym w repozytorium; nie zakładaj konkretnej
-liczby wymaganych zatwierdzeń.
+Before merging, check that blocking issues are resolved, required checks pass
+or limitations are explicitly disclosed, and documentation and tests match
+the change. Non-blocking comments may remain after the decision is recorded.
+Approval and merging are subject to the permissions and branch protections
+configured in the repository; do not assume a particular number of approvals
+is required.

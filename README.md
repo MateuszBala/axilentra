@@ -278,7 +278,7 @@ Project conventions and contribution standards:
 - [Numerical validation standard](docs/NUMERICAL_VALIDATION_STANDARD.md)
 - [Tutorial conventions](docs/TUTORIALS_CONVENTIONS.md)
 - [Benchmarking conventions](docs/BENCHMARKING_CONVENTIONS.md)
-- [Code review conventions](docs/CODE_REVIEW_CONVENTIONS.md) (in Polish)
+- [Code review conventions](docs/CODE_REVIEW_CONVENTIONS.md)
 - [Commit conventions](docs/COMMIT_CONVENTIONS.md)
 - [Version upgrade conventions](docs/VERSION_UPGRADE_CONVENTIONS.md)
 - [Contribution guide](CONTRIBUTING.md)
