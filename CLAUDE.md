@@ -5,6 +5,9 @@ and GitHub Copilot; keep project-wide rules in the shared file.
 
 @.github/copilot-instructions.md
 
+Always follow the [implementation checklist](docs/IMPLEMENTATION_CHECKLIST.md)
+when adding or changing a numerical method. Read it before starting work.
+
 ## Claude attribution
 
 When Claude contributes code to a commit, use Claude's official Git

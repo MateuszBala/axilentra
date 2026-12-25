@@ -26,6 +26,10 @@
 
 ## Numerical methods and documentation
 
+- Always read the [implementation checklist](../docs/IMPLEMENTATION_CHECKLIST.md)
+  before starting work on a new or changed numerical method. Follow every
+  applicable item, explain any that do not apply, and report unmet
+  requirements rather than calling the implementation complete.
 - For a new or changed numerical method, identify the corresponding catalog
   entry when applicable. Validate against an independent reference with
   justified tolerances and relevant edge cases. Follow the
