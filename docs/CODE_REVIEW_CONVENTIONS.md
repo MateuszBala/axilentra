@@ -50,8 +50,11 @@ When an LLM implements a change autonomously, it must also perform a local
 self-review of its own task-related changes before reporting completion. The
 [code-review skill](https://github.com/MateuszBala/axilentra/blob/main/.agents/skills/code-review/SKILL.md) describes that
 workflow and distinguishes it from a requested review of a PR, branch, commit,
-or diff. Local self-review is not an independent review or a substitute for
-human judgment, required checks, or repository approval requirements.
+or diff. Conduct up to three review rounds in total, stopping earlier after a
+round finds no actionable task-related issues. Report unresolved issues and
+any fixes made after the last round without another review. Local self-review
+is not an independent review or a substitute for human judgment, required
+checks, or repository approval requirements.
 
 ## Review scope
 
