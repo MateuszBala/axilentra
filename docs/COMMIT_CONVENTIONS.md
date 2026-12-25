@@ -1,10 +1,11 @@
 # Commit conventions
 
-This document defines the required format and style of commit messages in the repository.
+This document defines how to organize commits and write their messages.
 
 ## Table Of Contents
 
 - [Language rule](#language-rule)
+- [Commit granularity](#commit-granularity)
 - [Basic format](#basic-format)
 - [Allowed types](#allowed-types)
 - [Subject rules](#subject-rules)
@@ -19,6 +20,29 @@ Write commit messages in English, including the subject and any body text.
 
 Exception:
 - technical names, abbreviations and symbols imposed by tools or standards may remain in their original form.
+
+## Commit granularity
+
+Split implementations, fixes, and other changes into focused commits. Each
+commit must have one purpose and include only the files needed for it. A
+commit may span multiple files when they must change together. Keep each
+commit buildable and passing the checks relevant to that step. Do not create
+a commit per file if that would split a single working change.
+
+For a new implementation, use this sequence:
+
+1. **Code and tests:** commit the implementation and its unit, reference, or
+   regression tests together so the behavior can be verified at that commit.
+2. **Documentation:** add or update the API reference, theory, and release
+   notes as applicable. Keep docstrings with the code they describe.
+3. **Tutorial:** add or update the runnable tutorial and its index when
+   required.
+4. **Benchmark:** add or update ASV benchmarks when required by the
+   [benchmarking conventions](BENCHMARKING_CONVENTIONS.md).
+
+Skip steps that do not apply. A small fix with its regression test can be
+one commit. Keep all required follow-up commits in the same PR: separating
+them does not make an implementation complete or ready for release sooner.
 
 ## Basic format
 

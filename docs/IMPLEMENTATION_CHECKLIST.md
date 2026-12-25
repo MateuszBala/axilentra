@@ -67,6 +67,9 @@ standards give the details. In the PR, explain why any item does not apply.
 
 ## Before merge and release
 
+- [ ] Organize the PR into [focused commits](COMMIT_CONVENTIONS.md#commit-granularity):
+  code and tests first, then documentation, tutorial, and benchmark commits
+  as applicable.
 - [ ] Run `make check` and `make docs-check`. In the PR, record the commands,
   results, numerical references and tolerances, and any skipped checks or
   known risks.

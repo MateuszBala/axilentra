@@ -50,6 +50,10 @@ For a new or changed numerical method, use the
 [new implementation checklist](IMPLEMENTATION_CHECKLIST.md) before submitting
 the pull request.
 
+Break the work into [focused commits](COMMIT_CONVENTIONS.md#commit-granularity).
+Keep code and its tests together, and commit documentation, tutorials, and
+benchmarks separately when they apply.
+
 ## Using LLMs to implement code
 
 If you use a large language model (LLM) to write or modify code, instruct
@@ -88,5 +92,5 @@ A PR submission should include:
 - the code builds correctly,
 - the required tests pass,
 - the documentation is up to date,
-- commit messages follow the [commit conventions](COMMIT_CONVENTIONS.md), including required LLM attribution,
+- commits are focused, and their messages follow the [commit conventions](COMMIT_CONVENTIONS.md), including required LLM attribution,
 - the change does not contain accidental temporary files.
