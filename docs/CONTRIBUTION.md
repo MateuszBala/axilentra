@@ -46,6 +46,10 @@ Exception:
 5. Follow the [dependency policy](DEPENDENCY_POLICY.md) when adding or changing dependencies.
 6. Follow the [benchmarking conventions](BENCHMARKING_CONVENTIONS.md) when making performance claims.
 
+For a new or changed numerical method, use the
+[new implementation checklist](IMPLEMENTATION_CHECKLIST.md) before submitting
+the pull request.
+
 ## Using LLMs to implement code
 
 If you use a large language model (LLM) to write or modify code, instruct

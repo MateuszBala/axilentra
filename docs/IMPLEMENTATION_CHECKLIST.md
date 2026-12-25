@@ -1,0 +1,81 @@
+# New Implementation Checklist
+
+Use this checklist before submitting a pull request for a new or changed
+numerical method, whether native or provided through an adapter. The linked
+standards give the details. In the PR, explain why any item does not apply.
+
+## Table Of Contents
+
+- [Scope and contract](#scope-and-contract)
+- [Tests and numerical validation](#tests-and-numerical-validation)
+- [Documentation and tutorial](#documentation-and-tutorial)
+- [Benchmarks](#benchmarks)
+- [Before merge and release](#before-merge-and-release)
+
+## Scope and contract
+
+- [ ] Identify the [catalog entry](IMPLEMENTATION_PROGRESS.md), canonical
+  method, and mathematical variant. Explain why a native implementation or
+  adapter fits the method and cite the definition it implements.
+- [ ] Define the public import path and typed signature. Specify defaults,
+  accepted inputs, shapes, dtypes, axes, missing values, output, exceptions,
+  and limitations where relevant. Flag compatibility changes under the
+  [API stability policy](API_STABILITY_POLICY.md).
+- [ ] For a new dependency or backend, document installation and supported
+  capabilities. Check the license and supported versions, keep optional
+  imports out of the base import path, and follow the
+  [dependency policy](DEPENDENCY_POLICY.md). Record cross-cutting design
+  choices in an [ADR](adr/README.md) when appropriate.
+
+## Tests and numerical validation
+
+- [ ] Test normal inputs, relevant boundary and invalid inputs, and the
+  documented shape, dtype, and behavior. Add a regression case if fixing
+  a defect.
+- [ ] Compare results with an independent analytical or published result, or
+  another independently validated implementation. Justify absolute and
+  relative tolerances, and record seeds when randomness is involved.
+- [ ] Exercise each supported backend with shared contract tests where
+  possible. For an adapter, also check argument and result translation and
+  behavior when its optional dependency is absent. Follow the
+  [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md).
+
+## Documentation and tutorial
+
+- [ ] Update the generated API reference through
+  [NumPy-style docstrings](DOCSTRING_CONVENTIONS.md). Document parameters,
+  results, errors, and a small executable usage example for the public method.
+- [ ] Add or update the canonical theory page. Link it to the API reference
+  and include the mathematical definition, assumptions, limitations, verified
+  sources, and a worked problem reproduced with Axilentra. Describe time and
+  memory complexity with its assumptions when known. Complete the
+  [theory documentation review](AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md).
+- [ ] For a user-facing feature, include a tutorial in the same PR. Follow the
+  [tutorial conventions](TUTORIALS_CONVENTIONS.md), index the notebook, and
+  run `make -C tutorials/notebooks verify` from the repository root. Cite
+  external datasets and fetch them at runtime instead of committing them.
+  A tutorial does not replace the worked example on the theory page.
+
+## Benchmarks
+
+- [ ] Add or update an ASV benchmark for a materially changed algorithm,
+  backend, or allocation pattern, or when making a performance claim.
+  Measure representative sizes and dtypes. Report runtime or peak memory
+  as relevant, with the environment and reproduction command. Compare
+  against a baseline when one exists; see the
+  [benchmarking conventions](BENCHMARKING_CONVENTIONS.md).
+
+## Before merge and release
+
+- [ ] Run `make check` and `make docs-check`. In the PR, record the commands,
+  results, numerical references and tolerances, and any skipped checks or
+  known risks.
+- [ ] Add user-facing changes to the [changelog](RELEASE_NOTES.md). Explain
+  breaking changes and how to migrate. Follow the
+  [commit conventions](COMMIT_CONVENTIONS.md), including LLM attribution
+  where required.
+- [ ] Record the mapping from catalog or registry ID to the public callable
+  and theory page. Mark the catalog entry as implemented only after the
+  implementation, tests, and required documentation meet their acceptance
+  criteria. Record aliases, exclusions, or deferrals separately; do not
+  count them as implemented methods.

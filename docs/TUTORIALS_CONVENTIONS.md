@@ -125,8 +125,8 @@ pushed:
     again, and if a regression appears, fix it and run them again before
     committing.
 
-Step 11 is where `make verify` earns its place. Run it from `tutorials/` before
-every push. It never runs in continuous integration: executing a notebook needs
+Step 11 is where `make verify` earns its place. Run it from `tutorials/notebooks/`
+before every push. It never runs in continuous integration: executing a notebook needs
 data that CI does not have, and a green build that skipped the notebooks would
 claim more than it knows.
 
@@ -138,7 +138,7 @@ claim more than it knows.
   environment, and a notebook without outputs shows them nothing.
 - **Write only under `.tmp/`.** `tools.paths.output_dir()` is the way there,
   and it makes the directory on first use.
-- **Add a row to the index** in `tutorials/notebooks/README.md`. A tutorial
+- **Add a row to the index** in `tutorials/notebooks/notebooks/README.md`. A tutorial
   nobody can find is a tutorial nobody reads.
 - **Document each simulation** in its own README.
 - **Run every notebook after a change to the package**, even one that needed no

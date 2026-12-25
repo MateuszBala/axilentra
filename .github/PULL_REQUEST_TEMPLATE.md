@@ -31,7 +31,7 @@
 
 ## Checklist
 
-<!-- Check only applicable items. -->
+<!-- Check only applicable items. For a new or changed numerical method, also use docs/IMPLEMENTATION_CHECKLIST.md. -->
 
 - [ ] `make check` passes.
 - [ ] Tests cover the new behavior or reproduce the regression.
