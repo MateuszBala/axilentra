@@ -16,8 +16,13 @@
   `make init` sets up the development environment. Check `pyproject.toml`
   and the [support policy](../docs/SUPPORT_POLICY.md) for Python compatibility.
 - Keep changes focused. Follow the [Python coding conventions](../docs/CODING_CONVENTIONS_PYTHON.md)
-  and [testing conventions](../docs/TESTING_PYTHON_CONVENTIONS.md). Add regression
-  tests for changed behavior.
+  for Python changes and the
+  [shell script coding conventions](../docs/CODING_CONVENTIONS_SHELL_SCRIPT.md)
+  for Bash scripts. Follow the
+  [docstring conventions](../docs/DOCSTRING_CONVENTIONS.md) for public
+  interfaces and the
+  [Python testing conventions](../docs/TESTING_PYTHON_CONVENTIONS.md) for
+  tests. Add regression tests for changed behavior.
 - Use `make check` for linting, format checks, types, and tests. Use
   `make docs-check` for Markdown or public docstring changes. Inspect the
   generated HTML when changing autodoc or cross-references.
@@ -38,8 +43,13 @@
   Use [NumPy-style docstrings](../docs/DOCSTRING_CONVENTIONS.md) and follow the
   [theory documentation standard](../docs/AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md).
   Do not mark a catalog entry implemented without the required tests and docs.
+- For numerical methods, follow the
+  [numerical validation standard](../docs/NUMERICAL_VALIDATION_STANDARD.md).
 - Base performance claims on measured results using the
   [benchmarking conventions](../docs/BENCHMARKING_CONVENTIONS.md).
+- Follow the [tutorial conventions](../docs/TUTORIALS_CONVENTIONS.md) when
+  adding or updating tutorials. For release work, follow the
+  [version upgrade conventions](../docs/VERSION_UPGRADE_CONVENTIONS.md).
 
 ## Contribute
 

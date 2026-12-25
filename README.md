@@ -270,9 +270,16 @@ make docs-check  # build with warnings treated as errors, as ReadTheDocs does
 
 Project conventions and contribution standards:
 
-- [Coding conventions](docs/CODING_CONVENTIONS_PYTHON.md)
-- [Testing conventions](docs/TESTING_PYTHON_CONVENTIONS.md)
+- [Python coding conventions](docs/CODING_CONVENTIONS_PYTHON.md)
+- [Shell script coding conventions](docs/CODING_CONVENTIONS_SHELL_SCRIPT.md)
+- [Docstring conventions](docs/DOCSTRING_CONVENTIONS.md)
+- [Python testing conventions](docs/TESTING_PYTHON_CONVENTIONS.md)
+- [Theory documentation standard](docs/AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md)
+- [Numerical validation standard](docs/NUMERICAL_VALIDATION_STANDARD.md)
+- [Tutorial conventions](docs/TUTORIALS_CONVENTIONS.md)
+- [Benchmarking conventions](docs/BENCHMARKING_CONVENTIONS.md)
 - [Commit conventions](docs/COMMIT_CONVENTIONS.md)
+- [Version upgrade conventions](docs/VERSION_UPGRADE_CONVENTIONS.md)
 - [Contribution guide](CONTRIBUTING.md)
 - [Project governance](GOVERNANCE.md)
 - [Support and reporting](SUPPORT.md)

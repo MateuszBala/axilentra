@@ -41,14 +41,29 @@ Exception:
 
 1. Make minimal, targeted modifications.
 2. Do not mix in refactoring unrelated to the task.
-3. Update the documentation when behavior, an interface or a data format changes.
-4. Add or update tests if the change affects the program logic.
-5. Follow the [dependency policy](DEPENDENCY_POLICY.md) when adding or changing dependencies.
-6. Follow the [benchmarking conventions](BENCHMARKING_CONVENTIONS.md) when making performance claims.
+3. Follow the [Python coding conventions](CODING_CONVENTIONS_PYTHON.md) for
+   Python changes and the
+   [shell script coding conventions](CODING_CONVENTIONS_SHELL_SCRIPT.md) for
+   Bash scripts.
+4. Follow the [docstring conventions](DOCSTRING_CONVENTIONS.md) for public
+   interfaces.
+5. Follow the [Python testing conventions](TESTING_PYTHON_CONVENTIONS.md) and
+   add or update tests when program logic changes.
+6. Update the documentation when behavior, an interface or a data format changes.
+   Use the [theory documentation standard](AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md)
+   for theory documents.
+7. Follow the [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md)
+   when implementing or changing a numerical method.
+8. Follow the [tutorial conventions](TUTORIALS_CONVENTIONS.md) when adding or
+   updating tutorials.
+9. Follow the [dependency policy](DEPENDENCY_POLICY.md) when adding or changing dependencies.
+10. Follow the [benchmarking conventions](BENCHMARKING_CONVENTIONS.md) when making performance claims.
 
 For a new or changed numerical method, use the
 [new implementation checklist](IMPLEMENTATION_CHECKLIST.md) before submitting
 the pull request.
+
+For releases, follow the [version upgrade conventions](VERSION_UPGRADE_CONVENTIONS.md).
 
 Break the work into [focused commits](COMMIT_CONVENTIONS.md#commit-granularity).
 Keep code and its tests together, and commit documentation, tutorials, and
