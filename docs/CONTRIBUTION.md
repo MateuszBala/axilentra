@@ -8,6 +8,7 @@ This document describes how to introduce changes to the project.
 - [Environment setup](#environment-setup)
 - [Branching strategy](#branching-strategy)
 - [Rules for working on a change](#rules-for-working-on-a-change)
+- [Reporting an issue](#reporting-an-issue)
 - [Submitting a PR](#submitting-a-pr)
 - [Code review](#code-review)
 - [Pre-merge checklist](#pre-merge-checklist)
@@ -40,6 +41,14 @@ Exception:
 2. Do not mix in refactoring unrelated to the task.
 3. Update the documentation when behavior, an interface or a data format changes.
 4. Add or update tests if the change affects the program logic.
+
+## Reporting an issue
+
+Choose the appropriate [issue template](https://github.com/MateuszBala/axilentra/issues/new/choose).
+For numerical bugs or performance regressions, include a small reproducible example
+and the versions and backend used. Report security vulnerabilities
+[privately](https://github.com/MateuszBala/axilentra/security/advisories/new),
+not in a public issue.
 
 ## Submitting a PR
 
