@@ -49,6 +49,9 @@ the linked project documents remain the source of truth.
   `make docs-check` for documentation changes.
 - After changing a tutorial or package behavior used by tutorials, run
   `make -C tutorials/notebooks verify`.
+- Before completing an autonomous implementation or fix, perform the local
+  self-review in the [code-review skill](.agents/skills/code-review/SKILL.md).
+  Fix confirmed task-related issues and report unresolved risks or limitations.
 - Report the exact checks run and any skipped checks.
 
 ## Contributions and commits
@@ -72,6 +75,7 @@ the linked project documents remain the source of truth.
 
 Load and follow the applicable skill for:
 
+- code review and autonomous local self-review: [code-review](.agents/skills/code-review/SKILL.md)
 - numerical methods: [numerical-method-implementation](.agents/skills/numerical-method-implementation/SKILL.md)
 - Python tests: [python-testing](.agents/skills/python-testing/SKILL.md)
 - public docstrings: [python-docstrings](.agents/skills/python-docstrings/SKILL.md)

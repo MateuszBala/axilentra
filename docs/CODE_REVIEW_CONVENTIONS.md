@@ -46,6 +46,13 @@ a feature still belongs in the same PR. See the
 4. The author requests review according to project practice. LLM review is
    optional assistance, not a requirement that replaces human review.
 
+When an LLM implements a change autonomously, it must also perform a local
+self-review of its own task-related changes before reporting completion. The
+[code-review skill](https://github.com/MateuszBala/axilentra/blob/main/.agents/skills/code-review/SKILL.md) describes that
+workflow and distinguishes it from a requested review of a PR, branch, commit,
+or diff. Local self-review is not an independent review or a substitute for
+human judgment, required checks, or repository approval requirements.
+
 ## Review scope
 
 The reviewer checks the matters relevant to the change:
