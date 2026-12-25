@@ -267,7 +267,9 @@ Project conventions and contribution standards:
 - [Coding conventions](docs/CODING_CONVENTIONS.md)
 - [Testing conventions](docs/TESTING_CONVENTIONS.md)
 - [Commit conventions](docs/COMMIT_CONVENTIONS.md)
-- [Contribution guide](docs/CONTRIBUTION.md)
+- [Contribution guide](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+- [Security policy](SECURITY.md)
 
 ## License
 
@@ -281,6 +283,8 @@ The project was designed and implemented by Mateusz Jakub Bała.
 
 GitHub Copilot and Claude assist with development. Perplexity is used to find sources for the project's bibliography, including scientific publications, textbooks, and articles.
 
+For research use, see [CITATION.cff](CITATION.cff) and record the release tag or commit used in your work.
+
 Contact: [GitHub](https://github.com/MateuszBala)
 
 
@@ -291,4 +295,4 @@ To contribute new functionality:
 - create a branch from `develop`
 - follow the [commit conventions](docs/COMMIT_CONVENTIONS.md)
 - open a PR using the [PR template](.github/PULL_REQUEST_TEMPLATE.md)
-- follow the [contribution guide](docs/CONTRIBUTION.md)
+- follow the [contribution guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md)
