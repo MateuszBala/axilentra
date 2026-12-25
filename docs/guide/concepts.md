@@ -16,6 +16,8 @@ know the details of the underlying library. That is not a promise that every
 planned method will have multiple backends, that they will all accept the
 same input types, or that their results will be bit-for-bit identical.
 Backend discovery, selection, and fallback are not available yet.
+See the [architecture overview](../architecture/overview.md) for the planned
+call flow and responsibilities of each layer.
 
 ## Reading the catalog
 

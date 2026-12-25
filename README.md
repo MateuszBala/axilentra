@@ -164,6 +164,10 @@ Supported backend development may include:
 
 This architecture aims to select suitable implementations based on computational complexity, memory requirements, hardware availability, numerical accuracy, and processing constraints.
 
+See the [architecture overview](docs/architecture/overview.md) for the
+current package boundaries and the proposed path from the public API to a
+computational backend.
+
 ## Applications
 
 Axilentra is intended for a broad range of scientific and industrial applications:
