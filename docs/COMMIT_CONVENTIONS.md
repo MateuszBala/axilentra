@@ -14,7 +14,7 @@ This document defines the required format and style of commit messages in the re
 
 ## Language rule
 
-Commit messages are written only in Polish.
+Write commit messages in English, including the subject and any body text.
 
 Exception:
 - technical names, abbreviations and symbols imposed by tools or standards may remain in their original form.

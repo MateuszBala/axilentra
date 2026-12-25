@@ -15,8 +15,9 @@ This document describes how to introduce changes to the project.
 
 ## Language rule
 
-Throughout the contribution workflow we use Polish for:
-- commit messages,
+Write commit messages in English, following the [commit conventions](COMMIT_CONVENTIONS.md).
+
+Use Polish for:
 - pull request titles and descriptions,
 - descriptions of the tests performed and validation notes in pull requests.
 
