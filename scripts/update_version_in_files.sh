@@ -5,11 +5,11 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Usage:
-  bash script/update_version_in_files.sh X.Y.Z
+  bash scripts/update_version_in_files.sh X.Y.Z
 
 Examples:
-  bash script/update_version_in_files.sh 1.2.3
-  bash script/update_version_in_files.sh v1.2.3
+  bash scripts/update_version_in_files.sh 1.2.3
+  bash scripts/update_version_in_files.sh v1.2.3
 EOF
 }
 
@@ -63,15 +63,9 @@ if ! grep -qE 'badge/version-[0-9]+\.[0-9]+\.[0-9]+-informational' "$README_FILE
   exit 1
 fi
 
-if ! grep -qE '^Current development stage:[[:space:]]*version-[0-9]+\.[0-9]+\.[0-9]+$' "$README_FILE"; then
-  echo "Error: could not locate the current development stage in README.md" >&2
-  exit 1
-fi
-
 sed -E -i "0,/^version[[:space:]]*=[[:space:]]*\"[^\"]+\"/s//version = \"${VERSION}\"/" "$PYPROJECT_FILE"
 sed -E -i "0,/^__version__[[:space:]]*=[[:space:]]*\"[^\"]+\"/s//__version__ = \"${VERSION}\"/" "$INIT_FILE"
 sed -E -i "0,/badge\/version-[0-9]+\.[0-9]+\.[0-9]+-informational/s//badge\/version-${VERSION}-informational/" "$README_FILE"
-sed -E -i "0,/^Current development stage:[[:space:]]*version-[0-9]+\.[0-9]+\.[0-9]+$/s//Current development stage: version-${VERSION}/" "$README_FILE"
 
 UPDATED_VERSION="$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]+)"/\1/p' "$PYPROJECT_FILE" | head -n1)"
 if [[ "$UPDATED_VERSION" != "$VERSION" ]]; then
@@ -87,11 +81,6 @@ fi
 
 if ! grep -qE "badge/version-${VERSION//./\.}-informational" "$README_FILE"; then
   echo "Error: README.md badge verification failed." >&2
-  exit 1
-fi
-
-if ! grep -qE "^Current development stage:[[:space:]]*version-${VERSION//./\.}$" "$README_FILE"; then
-  echo "Error: README.md current development stage verification failed." >&2
   exit 1
 fi
 

@@ -39,9 +39,12 @@ EXISTING_COUNT="$({
 ORDER_NUMBER="$(printf '%02d' "$((EXISTING_COUNT + 1))")"
 OUTPUT_FILE="${OUTPUT_DIR}/pr-code-review-${BRANCH_SAFE}-${FETCH_DATE}-${ORDER_NUMBER}.md"
 
-PRS_JSON="$(gh pr list --state open --head "$BRANCH" --json number,title,url,headRefName,author 2>/dev/null || true)"
+if ! PRS_JSON="$(gh pr list --state open --head "$BRANCH" --json number,title,url,headRefName,author)"; then
+  echo "Error: failed to list open pull requests for branch: $BRANCH." >&2
+  exit 1
+fi
 
-if [[ -z "$PRS_JSON" || "$PRS_JSON" == "[]" ]]; then
+if [[ "$PRS_JSON" == "[]" ]]; then
   {
     echo "# Review tasks"
     echo
