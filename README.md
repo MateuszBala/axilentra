@@ -266,10 +266,12 @@ make docs-check  # build with warnings treated as errors, as ReadTheDocs does
 
 Project conventions and contribution standards:
 
-- [Coding conventions](docs/CODING_CONVENTIONS.md)
-- [Testing conventions](docs/TESTING_CONVENTIONS.md)
+- [Coding conventions](docs/CODING_CONVENTIONS_PYTHON.md)
+- [Testing conventions](docs/TESTING_PYTHON_CONVENTIONS.md)
 - [Commit conventions](docs/COMMIT_CONVENTIONS.md)
 - [Contribution guide](CONTRIBUTING.md)
+- [Project governance](GOVERNANCE.md)
+- [Support and reporting](SUPPORT.md)
 - [Changelog](CHANGELOG.md)
 - [Security policy](SECURITY.md)
 

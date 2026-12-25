@@ -79,6 +79,7 @@ DEPENDENCY_POLICY.md
 NUMERICAL_VALIDATION_STANDARD.md
 BENCHMARKING_CONVENTIONS.md
 DOCSTRING_CONVENTIONS.md
+Governance <https://github.com/MateuszBala/axilentra/blob/main/GOVERNANCE.md>
 ```
 
 ```{toctree}
