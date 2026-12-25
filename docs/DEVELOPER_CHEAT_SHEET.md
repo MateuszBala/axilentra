@@ -7,6 +7,7 @@ A collection of quick references to help contributors save time when working on 
 - [Install pyenv](#install-pyenv)
 - [Install a specific Python version](#install-a-specific-python-version)
 - [Use that Python for Axilentra](#use-that-python-for-axilentra)
+- [Makefile commands](#makefile-commands)
 
 ## Install pyenv
 
@@ -67,3 +68,42 @@ Both Python version checks should print the version you selected.
 
 For installation without the development dependencies, especially on an HPC
 system, see [Choosing Python on a computing cluster](guide/installation.md#choosing-python-on-a-computing-cluster).
+
+## Makefile commands
+
+Run these targets from the repository root. The development and documentation
+targets use `uv` to run tools in the project's local environment.
+
+### Set up the environment
+
+| Command | What it does |
+| --- | --- |
+| `make init` | Runs `uv sync` to create or update `.venv` and install the project and its development dependencies. |
+| `make install` | Runs `make init`, then prints how to use the environment. |
+| `make install-user` | Installs the checkout in editable mode into the user site-packages for `python3`, outside `.venv`. Prefer `make init` for an isolated environment. |
+
+### Validate changes and build the docs
+
+| Command | What it does |
+| --- | --- |
+| `make test` | Runs the project test suite with pytest. |
+| `make lint` | Runs Ruff's lint checks without changing files. |
+| `make format` | Reformats files in place with Ruff. |
+| `make typecheck` | Runs mypy on `src/`. |
+| `make check` | Runs lint, checks formatting without rewriting files, runs mypy, and runs the tests. Use this before submitting a pull request. |
+| `make docs` | Builds the Sphinx HTML documentation. Open `docs/_build/html/index.html` to preview it. |
+| `make docs-check` | Builds the same HTML but treats Sphinx warnings as errors. Use this to validate documentation changes. |
+
+### Work on a separate branch
+
+```bash
+make worktree BRANCH_NAME=feature/my-change
+make switch-to-worktree BRANCH_NAME=feature/my-change
+```
+
+`make worktree` creates a separate checkout under `worktrees/` by default.
+It uses the named local branch if it exists; otherwise, it creates the branch
+from the local `develop` branch, which must already exist.
+`make switch-to-worktree` opens an interactive shell in an existing worktree
+and locks it for that session. Run `exit` to leave the shell and release the
+lock.
