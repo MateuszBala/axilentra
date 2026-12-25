@@ -27,7 +27,6 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 ## M01 — Foundation and backend contracts
 
-**Target:** `{v}`  
 **Status:** planned  
 **Completed:** —  
 **Evidence:** —
@@ -41,7 +40,6 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 ## M02 — Numerical and signal foundation
 
-**Target:** `{v}`  
 **Status:** planned  
 **Completed:** —  
 **Evidence:** —
@@ -55,7 +53,6 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 ## M03 — Time-series and mathematical intelligence
 
-**Target:** `{v}`  
 **Status:** planned  
 **Completed:** —  
 **Evidence:** —
@@ -69,7 +66,6 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 ## M04 — Geometry and optimization
 
-**Target:** `{v}`  
 **Status:** planned  
 **Completed:** —  
 **Evidence:** —
@@ -83,7 +79,6 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 ## M05 — Specialist analysis and simulation
 
-**Target:** `{v}`  
 **Status:** planned  
 **Completed:** —  
 **Evidence:** —
@@ -97,7 +92,6 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 ## M06 — Financial and optional ML modules
 
-**Target:** `{v}`  
 **Status:** planned  
 **Completed:** —  
 **Evidence:** —
@@ -111,7 +105,6 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 ## M07 — Execution backends and catalog closure
 
-**Target:** `{v}`  
 **Status:** planned  
 **Completed:** —  
 **Evidence:** —
@@ -125,7 +118,6 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 ## M08 — Stable public release
 
-**Target:** `{v}`  
 **Status:** planned  
 **Completed:** —  
 **Evidence:** —
