@@ -1,9 +1,4 @@
-"""axilentra package
+"""Axilentra package."""
 
-Public attributes:
-
-__version__ : str
-    Package version consistent with ``pyproject.toml``.
-"""
-
+#: The package version as a string, matching the version in ``pyproject.toml``.
 __version__ = "0.0.0"
