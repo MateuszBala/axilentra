@@ -98,6 +98,9 @@ A PR submission should include:
 
 ## Code review
 
+Follow the [code review conventions](CODE_REVIEW_CONVENTIONS.md) (in Polish)
+when preparing or reviewing a pull request.
+
 1. Respond to review comments substantively and specifically.
 2. When something is unclear, add technical context.
 3. Record post-review fixes in small, readable commits.

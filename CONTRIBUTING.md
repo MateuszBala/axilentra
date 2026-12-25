@@ -20,6 +20,8 @@ development environment, report an issue, and submit a pull request.
   [version upgrade conventions](docs/VERSION_UPGRADE_CONVENTIONS.md) for releases.
 - Split work into [focused commits](docs/COMMIT_CONVENTIONS.md#commit-granularity)
   and follow the [commit conventions](docs/COMMIT_CONVENTIONS.md).
+- Follow the [code review conventions](docs/CODE_REVIEW_CONVENTIONS.md)
+  when preparing, reviewing, or responding to a pull request.
 - If you use an LLM to write or modify code, make sure it adds its own
   [attribution trailer](docs/COMMIT_CONVENTIONS.md#llm-attribution) to each affected commit.
 - Run `make check` before submitting a pull request. Run `make docs-check` if

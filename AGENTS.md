@@ -39,8 +39,9 @@ the linked project documents remain the source of truth.
   deliverables apply. Consult the [dependency policy](docs/DEPENDENCY_POLICY.md)
   before adding dependencies.
 - Write code comments, docstrings, repository documentation, and commit
-  messages in English. Write PR titles, descriptions, and validation notes in
-  Polish.
+  messages in English unless another language is explicitly requested. The
+  [code review conventions](docs/CODE_REVIEW_CONVENTIONS.md) are in Polish.
+  Write PR titles, descriptions, and validation notes in Polish.
 
 ## Validation
 
@@ -58,6 +59,8 @@ the linked project documents remain the source of truth.
   [focused commit rules](docs/COMMIT_CONVENTIONS.md#commit-granularity).
   Keep implementation and its tests together; separate documentation,
   tutorials, and benchmarks into purpose-focused commits when applicable.
+- When preparing, reviewing, or responding to a pull request, follow the
+  [code review conventions](docs/CODE_REVIEW_CONVENTIONS.md).
 - Follow the [commit conventions](docs/COMMIT_CONVENTIONS.md). Credit every
   assistant that contributed code in each affected commit, using its official
   `Co-authored-by` identity or `Assisted-by` when no official identity exists.

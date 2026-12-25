@@ -45,3 +45,4 @@
 ## Reviewer Notes
 
 <!-- Optional: call out design trade-offs, known limitations, follow-up work, or areas that need closer review. -->
+<!-- Follow the code review conventions: docs/CODE_REVIEW_CONVENTIONS.md -->
