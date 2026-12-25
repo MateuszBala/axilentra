@@ -8,6 +8,7 @@ This document describes how to introduce changes to the project.
 - [Environment setup](#environment-setup)
 - [Branching strategy](#branching-strategy)
 - [Rules for working on a change](#rules-for-working-on-a-change)
+- [Using LLMs to implement code](#using-llms-to-implement-code)
 - [Reporting an issue](#reporting-an-issue)
 - [Submitting a PR](#submitting-a-pr)
 - [Code review](#code-review)
@@ -43,6 +44,17 @@ Exception:
 3. Update the documentation when behavior, an interface or a data format changes.
 4. Add or update tests if the change affects the program logic.
 
+## Using LLMs to implement code
+
+If you use a large language model (LLM) to write or modify code, instruct
+each assistant that contributed code to add its own attribution trailer to
+every commit containing its work. If the assistant cannot create the commit,
+ask it for the trailer and add it yourself. Check that the trailers are
+present before submitting a pull request.
+
+Follow the [LLM attribution format](COMMIT_CONVENTIONS.md#llm-attribution).
+You remain responsible for reviewing and testing the code you commit.
+
 ## Reporting an issue
 
 Choose the appropriate [issue template](https://github.com/MateuszBala/axilentra/issues/new/choose).
@@ -70,5 +82,5 @@ A PR submission should include:
 - the code builds correctly,
 - the required tests pass,
 - the documentation is up to date,
-- commit messages comply with docs/COMMIT_CONVENTIONS.md,
+- commit messages follow the [commit conventions](COMMIT_CONVENTIONS.md), including required LLM attribution,
 - the change does not contain accidental temporary files.

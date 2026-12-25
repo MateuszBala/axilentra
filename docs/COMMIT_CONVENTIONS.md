@@ -10,6 +10,7 @@ This document defines the required format and style of commit messages in the re
 - [Subject rules](#subject-rules)
 - [Scope rules](#scope-rules)
 - [Extended body (optional)](#extended-body-optional)
+- [LLM attribution](#llm-attribution)
 - [Examples](#examples)
 
 ## Language rule
@@ -65,6 +66,24 @@ When the subject is not enough, add a description in the following lines and exp
 - what the side effects are,
 - what the limitations are,
 - which tests were run.
+
+## LLM attribution
+
+Commits containing code written or modified with an LLM must credit each
+assistant that contributed to that commit. Put one trailer per assistant at
+the end of the commit message, separated from the subject or body by a blank
+line.
+
+Use `Co-authored-by: Name <email>` when the assistant has an official Git
+attribution identity. For example:
+
+```text
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+```
+
+If the assistant has no official Git identity, use `Assisted-by: <tool or model name>`
+instead. Do not invent an email address. These trailers belong in the commit
+message, not in the source file or only in the pull request description.
 
 ## Examples
 

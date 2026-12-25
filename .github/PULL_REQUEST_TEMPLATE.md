@@ -39,6 +39,7 @@
 - [ ] Affected tutorial notebooks have been rerun.
 - [ ] The implementation checklist is updated for any catalog entries delivered by this PR.
 - [ ] Commit messages follow the project's commit conventions.
+- [ ] Each commit containing LLM-assisted code includes an attribution trailer for each assistant that contributed to it.
 
 ## Reviewer Notes
 

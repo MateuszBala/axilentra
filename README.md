@@ -283,7 +283,11 @@ Contact: [GitHub](https://github.com/MateuszBala)
 
 The project was designed and implemented by Mateusz Jakub Bała.
 
-GitHub Copilot and Claude assist with development. Perplexity is used to find sources for the project's bibliography, including scientific publications, textbooks, and articles.
+GitHub Copilot and Claude assist with development. Commits containing code
+written or modified with an LLM must include
+[attribution for each contributing assistant](docs/COMMIT_CONVENTIONS.md#llm-attribution).
+Perplexity is used to find sources for the project's bibliography, including
+scientific publications, textbooks, and articles.
 
 For research use, see [CITATION.cff](CITATION.cff) and record the release tag or commit used in your work.
 
