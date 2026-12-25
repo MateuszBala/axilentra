@@ -9,7 +9,7 @@ This document defines the mandatory procedure for publishing a new package versi
 - [Release Variables](#release-variables)
 - [Release Procedure](#release-procedure)
   - [1. Synchronize local `main`](#1-synchronize-local-main)
-  - [2. Update version in `pyproject.toml` and README badge](#2-update-version-in-pyprojecttoml-and-readme-badge)
+  - [2. Update the package version and README badge](#2-update-the-package-version-and-readme-badge)
   - [3. Run validation (mandatory)](#3-run-validation-mandatory)
   - [4. Commit release metadata](#4-commit-release-metadata)
   - [5. Create release tag](#5-create-release-tag)
@@ -40,10 +40,7 @@ Required tools and access:
 Verify access and repository state:
 
 ```bash
-git status --porcelain
-git branch --show-current
-gh auth status
-gh repo view --json viewerPermission -q '.viewerPermission'
+bash scripts/check_release_readiness.sh
 ```
 
 Expected conditions before release:
@@ -51,6 +48,10 @@ Expected conditions before release:
 - working tree is clean
 - current branch is `main`
 - `viewerPermission` is `ADMIN`
+- versions in `pyproject.toml`, `src/axilentra/__init__.py`, and the README badge match
+
+Run this check before changing release files; it requires a clean working
+tree and does not modify files, create tags, or publish a release.
 
 ## Release Variables
 
@@ -79,7 +80,7 @@ git checkout main
 git pull --ff-only origin main
 ```
 
-### 2. Update version in `pyproject.toml` and README badge
+### 2. Update the package version and README badge
 
 Run the dedicated version-update script:
 
@@ -87,12 +88,14 @@ Run the dedicated version-update script:
 bash scripts/update_version_in_files.sh "$VERSION"
 ```
 
-Verify updated values:
+The script updates `pyproject.toml`, `src/axilentra/__init__.py`, and the
+README version badge. Verify the changes:
 
 ```bash
 rg -n '^version\s*=\s*"' pyproject.toml
+rg -n '^__version__\s*=\s*"' src/axilentra/__init__.py
 rg -n 'badge/version-' README.md
-git diff -- pyproject.toml README.md
+git diff -- pyproject.toml src/axilentra/__init__.py README.md
 ```
 
 ### 3. Run validation (mandatory)
