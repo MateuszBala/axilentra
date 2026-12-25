@@ -2,8 +2,7 @@
 
 This directory contains architecture decision records (ADRs) specific to this repository.
 
-System-wide decisions are recorded in the central [ADR directory](../../../adr/README.md).
-Local ADRs link to those decisions rather than duplicating them.
+When a local ADR depends on a system-wide decision, link to its source rather than duplicating it.
 
 ## Table Of Contents
 
@@ -16,7 +15,7 @@ Local ADRs link to those decisions rather than duplicating them.
 1. Number local ADRs sequentially (`0001`, ...). Never delete an ADR.
 2. To change a decision, write a new ADR and mark the previous one as `superseded by ADR-NNNN`.
 3. Use the same sections in every ADR: Status, Context, Options Considered, Decision, and Consequences.
-4. A local ADR describes **how** `broker-service` is built. Consult the central ADRs for **what** the system-wide decisions require.
+4. A local ADR describes **how** Axilentra is built and references any system-wide requirements that apply.
 
 
 ## Index
@@ -28,4 +27,4 @@ Local ADRs link to those decisions rather than duplicating them.
 ## Related documents
 
 - [architecture/README.md](../architecture/README.md) — component architecture.
-- [README.md](../../README.md) — responsibilities and boundaries.
+- [Axilentra repository](https://github.com/MateuszBala/axilentra) — project overview and scope.

@@ -1,0 +1,13 @@
+.wy-side-nav-search > a img.logo {
+    width: 195px;
+    max-width: 100%;
+}
+
+.wy-menu-vertical p.caption {
+    color: #b7c8d5;
+}
+
+.rst-content img.axilentra-hero {
+    display: block;
+    margin: 1.75rem auto;
+}

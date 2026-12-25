@@ -1,6 +1,15 @@
-# axilentra
+```{image} _static/branding/axilentra-logo.svg
+:alt: Axilentra
+:width: 380px
+:align: center
+:class: axilentra-hero
+```
 
-...
+# Documentation
+
+Axilentra is an open-source Python framework for mathematical,
+scientific, statistical, and numerical computing, providing a unified,
+extensible, scalable, and hardware-aware computational ecosystem.
 
 
 ## Index
@@ -50,6 +59,7 @@ VERSION_UPGRADE_CONVENTIONS.md
 :caption: Project development
 :maxdepth: 1
 
+DEVELOPER_CHEAT_SHEET.md
 IMPLEMENTATION_PROGRESS.md
 MILESTONES.md
 RELEASE_NOTES.md

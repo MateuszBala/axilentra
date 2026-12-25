@@ -5,7 +5,29 @@ Usage:
   make docs-check  build with warnings treated as errors
 """
 
+from pathlib import Path
+from shutil import copy2
+
 from axilentra import __version__
+
+DOCS_DIR = Path(__file__).resolve().parent
+BRANDING_DIR = DOCS_DIR.parent / "assets" / "branding"
+STATIC_BRANDING_DIR = DOCS_DIR / "_static" / "branding"
+
+STATIC_BRANDING_DIR.mkdir(parents=True, exist_ok=True)
+
+copy2(
+    BRANDING_DIR / "axilentra-logo.svg",
+    STATIC_BRANDING_DIR / "axilentra-logo.svg",
+)
+copy2(
+    BRANDING_DIR / "axilentra-logo-dark.svg",
+    STATIC_BRANDING_DIR / "axilentra-logo-dark.svg",
+)
+copy2(
+    BRANDING_DIR / "axilentra-icon.svg",
+    STATIC_BRANDING_DIR / "axilentra-icon.svg",
+)
 
 project = "axilentra"
 author = "Mateusz Jakub Bała"
@@ -47,5 +69,17 @@ myst_heading_anchors = 3
 # environments a case distinction needs.
 myst_enable_extensions = ["dollarmath", "amsmath"]
 
-html_theme = "furo"
 html_title = f"{project} {release}"
+
+html_theme = "sphinx_rtd_theme"
+html_theme_options = {
+    "logo_only": True,
+    "style_nav_header_background": "#267caf",
+    "collapse_navigation": True,
+}
+html_static_path = ["_static"]
+html_css_files = ["axilentra.css"]
+
+html_logo = "_static/branding/axilentra-logo-dark.svg"
+
+html_favicon = str(STATIC_BRANDING_DIR / "axilentra-icon.svg")
