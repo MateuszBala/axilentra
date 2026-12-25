@@ -47,6 +47,7 @@ usecase/usecase.md
 :caption: Project conventions
 :maxdepth: 1
 
+AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md
 CODING_CONVENTIONS_PYTHON.md
 COMMIT_CONVENTIONS.md
 CONTRIBUTION.md
