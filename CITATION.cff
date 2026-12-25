@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use Axilentra in your research, please cite the software and record the release tag or commit you used."
+title: Axilentra
+type: software
+authors:
+  - family-names: Bała
+    given-names: Mateusz Jakub
+    orcid: https://orcid.org/0000-0002-2505-7949
+repository-code: https://github.com/MateuszBala/axilentra
+license: MIT
