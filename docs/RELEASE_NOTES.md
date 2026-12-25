@@ -1,12 +1,14 @@
 # Release Notes
 
-This file describes the changes introduced in each version of the package.
+The [changelog](https://github.com/MateuszBala/axilentra/blob/main/CHANGELOG.md)
+records user-facing changes. This page explains how to write and maintain its
+entries.
 
 ## How to add notes for a new version
 
 ### Rules
 
-1. **Newest version goes first** in the [Version history](#version-history) section.
+1. **Newest version goes first**, immediately below `[Unreleased]`.
 2. **Version numbers follow [Semantic Versioning](https://semver.org/)**: `MAJOR.MINOR.PATCH`.
    - `MAJOR`: backward-incompatible changes,
    - `MINOR`: backward-compatible new features,
@@ -57,16 +59,3 @@ A short, 1-2 sentence summary of the release.
 ### Security
 - Updated `dependency_name` to version ... because of ...
 ```
-
----
-
-## Version history
-
-## [Unreleased]
-
-## [0.1.0] - YYYY-MM-DD
-
-Initial release of the package.
-
-### Added
-- _Fill in: the main features available in the first version._

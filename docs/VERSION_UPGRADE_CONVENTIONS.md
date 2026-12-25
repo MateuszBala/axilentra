@@ -97,6 +97,9 @@ git diff -- pyproject.toml README.md
 
 ### 3. Run validation (mandatory)
 
+Before validation, finalize the `CHANGELOG.md` entry for the release and add a
+fresh `[Unreleased]` section. Follow the [release notes guide](RELEASE_NOTES.md).
+
 ```bash
 make check
 ```
@@ -106,7 +109,7 @@ make check
 Commit message format is fixed:
 
 ```bash
-git add pyproject.toml README.md
+git add pyproject.toml README.md CHANGELOG.md
 git commit -m "chore: ${TAG}"
 ```
 
