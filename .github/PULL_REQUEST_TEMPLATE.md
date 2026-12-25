@@ -38,6 +38,7 @@
 - [ ] Documentation, docstrings, and examples are updated where needed; `make docs-check` passes for documentation changes.
 - [ ] Affected tutorial notebooks have been rerun.
 - [ ] The implementation checklist is updated for any catalog entries delivered by this PR.
+- [ ] Commits are focused: code and its tests are together; documentation, tutorials, and benchmarks are separate when applicable.
 - [ ] Commit messages follow the project's commit conventions.
 - [ ] Each commit containing LLM-assisted code includes an attribution trailer for each assistant that contributed to it.
 

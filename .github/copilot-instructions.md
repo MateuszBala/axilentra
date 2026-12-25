@@ -45,6 +45,9 @@
 
 - Follow the [contribution guide](../docs/CONTRIBUTION.md). Use a working
   branch rather than committing directly to `main`.
+- Follow the [commit granularity rules](../docs/COMMIT_CONVENTIONS.md#commit-granularity).
+  Commit code and tests together, then documentation, tutorials, and
+  benchmarks separately as applicable. Group by purpose, not file count.
 - Write code comments, docstrings, repository documentation, and commit
   messages in English. Write PR titles, descriptions, and validation notes
   in Polish.
