@@ -21,7 +21,7 @@ init:
 # Install project dependencies and package into the local .venv.
 install: init
 	@echo "Installed in local virtual environment: .venv"
-	@echo "Run via uv: uv run axilentra --help"
+	@echo 'Verify the installation: uv run python -c "import axilentra; print(axilentra.__version__)"'
 	@echo "Or activate the environment: source .venv/bin/activate"
 
 # Install the package for the current user (outside project .venv).
