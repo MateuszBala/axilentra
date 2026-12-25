@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Task: Update the package version in project metadata and the README badge.
+# Arguments: <version> (X.Y.Z or vX.Y.Z)
+# Last edited: 2026-12-25
+# Script version: 1.0.0
 
 set -euo pipefail
 

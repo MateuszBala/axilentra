@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Task: Save unresolved review threads for the current branch's open pull request.
+# Arguments: None
+# Last edited: 2026-12-25
+# Script version: 1.0.0
 
 set -euo pipefail
 

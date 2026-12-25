@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Task: Check whether the repository is ready for a release.
+# Arguments: None
+# Last edited: 2026-12-25
+# Script version: 1.0.0
 
 set -euo pipefail
 
