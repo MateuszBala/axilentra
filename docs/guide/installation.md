@@ -13,6 +13,62 @@ checkout to try the pre-alpha package.
 The package has no runtime dependencies at this stage. The `docs` extra
 installs tools for building the documentation, not numerical backends.
 
+## Choosing Python on a computing cluster
+
+Check for a site-provided Python before building your own. If the cluster
+uses environment modules, run `module avail python` or consult its software
+catalog. Load a module supplying Python 3.12 or newer using the site's
+instructions and verify the version before creating a virtual environment.
+Use the same module when running the environment in a batch job.
+
+### If the cluster has no suitable Python
+
+If your site permits user-built software, [pyenv](https://github.com/pyenv/pyenv)
+can build Python in a directory you own without `sudo`. Install it and build
+Python on a node approved for software builds, not inside a scheduled job.
+The build needs access to the Python source archive and a toolchain with the
+required development libraries, including OpenSSL and zlib. Your site may
+provide them through modules or an approved software environment.
+
+In a Bash shell, if pyenv is not already installed:
+
+```bash
+export PYENV_ROOT="$HOME/.pyenv"
+git clone https://github.com/pyenv/pyenv.git "$PYENV_ROOT"
+export PATH="$PYENV_ROOT/bin:$PATH"
+```
+
+Then install a specific version; `3.13.12` is an example:
+
+```bash
+pyenv install 3.13.12
+PYENV_VERSION=3.13.12 pyenv exec python --version
+```
+
+See the [developer cheat sheet](../DEVELOPER_CHEAT_SHEET.md#install-a-specific-python-version)
+for the build requirements and version selection. If builds or outbound
+downloads are restricted, ask the cluster support team about an approved
+Python environment or mirror.
+
+### Prepare the environment before submitting a job
+
+From your Axilentra checkout, use a fresh `.venv` with the interpreter you
+selected. For the pyenv example:
+
+```bash
+PYENV_VERSION=3.13.12 pyenv exec python -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/python -c "import axilentra; print(axilentra.__version__)"
+```
+
+If you loaded a Python module instead, use its `python -m venv .venv` for
+the first command, or `python3 -m venv .venv` if that is the module's command.
+The pip install may still need access to build dependencies. Keep the
+interpreter and virtual environment in paths accessible from compute nodes.
+In your job script, load the required runtime modules and call the
+environment's `.venv/bin/python` by absolute path. This avoids depending on
+interactive shell setup, downloads, or builds in the job.
+
 ## Install from source
 
 Clone the repository if you do not already have a checkout:
@@ -70,7 +126,8 @@ Axilentra with pip from the checkout, not from a Conda channel.
   the commands above rather than running `pip install axilentra`.
 - **Python version rejected:** check the version used to create the
   environment with `python --version` (or `python3 --version`). Recreate the
-  environment with Python 3.12 or later.
+  environment with Python 3.12 or later. If the cluster's default Python is
+  too old, see [Choosing Python on a computing cluster](#choosing-python-on-a-computing-cluster).
 - **`ModuleNotFoundError: No module named 'axilentra'`:** use `uv run` from
   the checkout if you installed with uv. If you used pip, activate the
   environment in which you ran `python -m pip install .` before importing.
