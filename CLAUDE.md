@@ -1,12 +1,8 @@
 # Claude Code instructions for Axilentra
 
-Use the shared repository instructions below. They apply to both Claude Code
-and GitHub Copilot; keep project-wide rules in the shared file.
-
-@.github/copilot-instructions.md
-
-Always follow the [implementation checklist](docs/IMPLEMENTATION_CHECKLIST.md)
-when adding or changing a numerical method. Read it before starting work.
+Follow the shared, model-independent repository instructions in `AGENTS.md`.
+Load and follow the applicable project skill from `.agents/skills/` for
+specialized workflows.
 
 ## Claude attribution
 

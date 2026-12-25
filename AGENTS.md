@@ -1,0 +1,80 @@
+# Axilentra agent instructions
+
+These are the shared repository instructions for every coding agent. Follow
+the relevant project skill in `.agents/skills/` when one matches the task;
+the linked project documents remain the source of truth.
+
+## Repository state and architecture
+
+- Axilentra is a pre-alpha Python scientific-computing library. Verify what
+  exists in the code before implementing planned work described in the
+  roadmap, catalog, or proposed ADRs.
+- Package code is in `src/axilentra/`, tests are in `tests/`, documentation is
+  in `docs/`, tutorials are in `tutorials/`, and benchmarks are in
+  `benchmarks/`.
+- Check `pyproject.toml` and the
+  [support policy](docs/SUPPORT_POLICY.md) before changing Python-version
+  compatibility.
+- Consult [the architecture overview](docs/architecture/overview.md) before
+  changing module or backend boundaries. Keep optional backends out of the
+  base import path.
+
+## Code, tests, and documentation
+
+- Keep changes focused and follow the
+  [Python coding conventions](docs/CODING_CONVENTIONS_PYTHON.md) for Python
+  and [shell script conventions](docs/CODING_CONVENTIONS_SHELL_SCRIPT.md) for
+  Bash.
+- Follow [docstring conventions](docs/DOCSTRING_CONVENTIONS.md) for public
+  interfaces and [Python testing conventions](docs/TESTING_PYTHON_CONVENTIONS.md)
+  for tests. Add regression tests for changed behavior.
+- Before adding or changing a numerical method, read and complete the
+  [implementation checklist](docs/IMPLEMENTATION_CHECKLIST.md). Follow the
+  [numerical validation standard](docs/NUMERICAL_VALIDATION_STANDARD.md);
+  explain any inapplicable checklist items and report unmet requirements.
+- Follow the
+  [theory documentation standard](docs/AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md),
+  [tutorial conventions](docs/TUTORIALS_CONVENTIONS.md), and
+  [benchmarking conventions](docs/BENCHMARKING_CONVENTIONS.md) when those
+  deliverables apply. Consult the [dependency policy](docs/DEPENDENCY_POLICY.md)
+  before adding dependencies.
+- Write code comments, docstrings, repository documentation, and commit
+  messages in English. Write PR titles, descriptions, and validation notes in
+  Polish.
+
+## Validation
+
+- Use `uv` and run root Makefile targets from the repository root.
+- Run `make check` for lint, formatting, type checking, and tests. Run
+  `make docs-check` for documentation changes.
+- After changing a tutorial or package behavior used by tutorials, run
+  `make -C tutorials/notebooks verify`.
+- Report the exact checks run and any skipped checks.
+
+## Contributions and commits
+
+- Work on a branch; do not commit directly to `main`.
+- Follow the contribution guide and
+  [focused commit rules](docs/COMMIT_CONVENTIONS.md#commit-granularity).
+  Keep implementation and its tests together; separate documentation,
+  tutorials, and benchmarks into purpose-focused commits when applicable.
+- Follow the [commit conventions](docs/COMMIT_CONVENTIONS.md). Credit every
+  assistant that contributed code in each affected commit, using its official
+  `Co-authored-by` identity or `Assisted-by` when no official identity exists.
+  Never invent an email address.
+- For releases, follow
+  [version upgrade conventions](docs/VERSION_UPGRADE_CONVENTIONS.md). Do not
+  tag, push, or publish unless explicitly asked and authorized.
+
+## Project skills
+
+Load and follow the applicable skill for:
+
+- numerical methods: [numerical-method-implementation](.agents/skills/numerical-method-implementation/SKILL.md)
+- Python tests: [python-testing](.agents/skills/python-testing/SKILL.md)
+- public docstrings: [python-docstrings](.agents/skills/python-docstrings/SKILL.md)
+- project documentation: [documentation-authoring](.agents/skills/documentation-authoring/SKILL.md)
+- tutorials: [tutorial-authoring](.agents/skills/tutorial-authoring/SKILL.md)
+- performance measurements: [benchmark-authoring](.agents/skills/benchmark-authoring/SKILL.md)
+- Bash scripts: [shell-script-maintenance](.agents/skills/shell-script-maintenance/SKILL.md)
+- releases: [release-preparation](.agents/skills/release-preparation/SKILL.md)
