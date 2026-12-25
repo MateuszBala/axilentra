@@ -1,28 +1,45 @@
-## Description
-Brief description of what this PR does.
+## Purpose
+
+<!-- What problem does this PR solve, and why is the change needed? -->
 
 ## Related Issues
-Closes #123
-Related to #456
+
+<!-- Use "Closes #..." only for issues this PR fully resolves. Link related issues, roadmap releases, or catalog IDs when applicable. -->
 
 ## Changes
-- Change 1
-- Change 2
-- Change 3
+
+<!-- Summarize the main changes and affected modules. For a new or revised numerical method, cite the reference implementation or publication. -->
 
 ## Type of Change
 - [ ] Bug fix (non-breaking)
 - [ ] New feature (non-breaking)
 - [ ] Breaking change
+- [ ] Performance improvement
 - [ ] Documentation update
+- [ ] Tests, build, or CI
+- [ ] Refactor (no intended behavior change)
 
-## Testing
-Describe tests added or how changes were tested.
+## Compatibility And Risks
+
+<!-- Note changes to the public API, defaults, output shape or dtype, numerical results, or supported backends and dependencies. Explain migration steps for breaking changes. State "Not applicable" if none. -->
+
+## Validation
+
+<!-- List the commands run and their results. Explain relevant checks that were not run. -->
+<!-- For numerical changes, describe reference comparisons, tolerances, edge cases, and analysis consistency tests where applicable. -->
+<!-- For performance claims, provide before/after ASV results, representative input sizes, and the test environment. -->
 
 ## Checklist
-- [ ] Code follows style guidelines
-- [ ] Tests added and passing
-- [ ] Documentation updated
-- [ ] Commit messages are clear
-- [ ] No merge conflicts
-- [ ] Analysis consistency tests pass, if the change touches an analysis they check
+
+<!-- Check only applicable items. -->
+
+- [ ] `make check` passes.
+- [ ] Tests cover the new behavior or reproduce the regression.
+- [ ] Documentation, docstrings, and examples are updated where needed; `make docs-check` passes for documentation changes.
+- [ ] Affected tutorial notebooks have been rerun.
+- [ ] The implementation checklist is updated for any catalog entries delivered by this PR.
+- [ ] Commit messages follow the project's commit conventions.
+
+## Reviewer Notes
+
+<!-- Optional: call out design trade-offs, known limitations, follow-up work, or areas that need closer review. -->
