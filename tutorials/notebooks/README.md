@@ -1,6 +1,7 @@
 # Jupyter Notebook Tutorials
 
-Worked examples of what `axilentra` does, written as Jupyter notebooks.
+Tooling and a template for worked Axilentra examples in Jupyter.
+There are no worked notebooks yet.
 For command-line examples, see the [Python script tutorials](../scripts/README.md).
 
 They are documentation meant to be read by a person,
@@ -32,22 +33,28 @@ notebooks/
 
 ## Quick Start
 
-From this directory:
+Use Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
+From the repository root:
 
 ```bash
-make init      # an environment of its own, with this package installed from the repository
-make kernel    # register that environment with Jupyter
-make lab       # open JupyterLab in notebooks/
+cd tutorials/notebooks
+make init
+.venv/bin/python -c "import axilentra; print(axilentra.__version__)"
 ```
 
-`make init` needs [uv](https://github.com/astral-sh/uv), which this repository
-already builds on. The environment is separate from the one at the root of the
-repository, because notebooks pull in JupyterLab and matplotlib and the package
-itself pulls in neither.
+`make init` creates a separate `.venv` for JupyterLab and Matplotlib and
+installs Axilentra in editable mode from the repository root. The import
+check prints the version from that checkout. If your system Python is too
+old, see the [installation guide](../../docs/guide/installation.md).
 
-The package is installed from the working tree, not from PyPI, so a notebook
-run after a change to `src/` sees that change. This is what makes a tutorial a
-test of the package rather than a description of it.
+From the same directory, register the kernel and open JupyterLab:
+
+```bash
+make kernel
+make lab
+```
+
+Select **Python (axilentra tutorials)** when opening a notebook.
 
 ## Make Targets
 
@@ -57,14 +64,13 @@ test of the package rather than a description of it.
 | `make install` | install the requirements again, into an existing `.venv` |
 | `make kernel` | register the environment with Jupyter as `axilentra-tutorials` |
 | `make lab` | start JupyterLab in `notebooks/` |
-| `make verify` | run every tutorial start to finish, each from an empty output directory, and fail on the first error |
+| `make verify` | execute `notebooks/tutorial-*.ipynb`, stopping on the first error; save executed copies under `notebooks/.tmp/verify/` |
 | `make clean` | remove `.venv`, the checkpoints and everything under `.tmp/` |
 
-`make verify` is the author's job before pushing, and again after every change
-made in answer to a review. It runs the notebooks with the kernel of `.venv`
-itself, so it needs no `make kernel` and always checks the code of this clone. It does not run in CI: executing a notebook needs
-data that CI does not have, and a green build that skipped the notebooks would
-say more than it knows.
+Run `make verify` before pushing a worked notebook and after applying review
+changes. It uses the notebook environment and does not require `make kernel`.
+The template is not a worked notebook and is not run by this command.
+Verification does not run in CI.
 
 ## The Tutorials
 
