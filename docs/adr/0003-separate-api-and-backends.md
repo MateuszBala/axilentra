@@ -36,6 +36,13 @@ for the proposed behavioral rules and acceptance tests.
 Defer public plugin discovery and performance-based routing until there is
 evidence that the initial contract works across representative methods.
 
+For 0.1.0, the registry is internal and records provided methods rather than
+the full planning catalog. Use readable canonical identifiers with separate
+catalog ID associations. Before releasing 0.2.0, add a documented public
+read-only interface for discovery and lookup. The exact public signatures,
+stability guarantees and detailed representation remain to be decided; this
+staging decision does not by itself validate the proposed backend contract.
+
 ## Consequences
 
 The public method contract can remain separate from dependency-specific

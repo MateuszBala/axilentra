@@ -14,6 +14,13 @@ of that operation. A single canonical method identifier may have multiple
 backends; distinct labels within that method identify them. Catalog IDs
 track work and do not, on their own, make an entry callable.
 
+The [registry delivery plan](overview.md#registry-delivery) starts with
+internal metadata and validation in 0.1.0. Public read-only discovery and
+lookup, along with backend integration, are due before 0.2.0 is released.
+Confirmed relationships used by the API belong in the registry; record their
+rationale in tracked documentation, not solely in the local audit. Unresolved
+catalog relationships remain in the backlog until verified.
+
 For each implementation, record:
 
 | Information | Purpose |

@@ -92,7 +92,11 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 
 - [ ] Create src-layout package, pyproject.toml, license and contribution policy.
 - [ ] Set supported Python/platform matrix and CI; configure formatting, linting, typing and tests.
-- [ ] Create public API conventions, errors, result types, registry and stable method IDs.
+- [ ] Create public API conventions, errors and result types.
+- [ ] Implement a minimal internal method registry with readable canonical
+      identifiers and separate catalog ID associations. Track planned,
+      excluded and unresolved entries in the backlog, not the registry.
+- [ ] Define stability and change rules for canonical method identifiers.
 - [x] Audit the 1,124 source IDs and record preliminary dispositions,
       relationships, rationale, and follow-up in the local 0.1.0 audit.
       Method-level verification remains due before each method release.
@@ -100,7 +104,10 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 ### DoD
 
 - [ ] Clean install and import in supported CI environments.
-- [ ] Registry schema and API contract tests pass.
+- [ ] Registry model and validation tests pass, including duplicate
+      identifiers and catalog ID associations; test fixtures are not
+      exposed as product methods.
+- [ ] API contract tests pass.
 - [x] All source IDs are present in the backlog, with the eight original
       fragments and the additional unresolved entry tracked for catalog closure.
 - [ ] Define how the future registry records and validates accepted alias and
@@ -115,6 +122,9 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 ### TODO
 
 - [ ] Implement lazy optional dependencies, adapters, native backend protocol, explicit backend override.
+- [ ] Add a documented public read-only interface for listing and looking up
+      registered methods, with defined unknown-method behavior and stability
+      guarantees; expose verified backend and dependency metadata.
 - [ ] Add reference fixtures, deterministic seeds, numerical tolerances and benchmark harness.
 - [ ] Define capability metadata for time/memory complexity, streaming, devices and domains.
 
@@ -122,6 +132,8 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 
 - [ ] Missing extras produce actionable errors without breaking base import.
 - [ ] Adapter and native reference implementation pass identical contract tests.
+- [ ] Public registry discovery and lookup tests pass, including empty
+      registries, unknown methods and access without optional dependencies.
 - [ ] CI verifies clean installation, no eager optional imports and reproducible fixtures.
 - [ ] Common Definition of Done satisfied.
 

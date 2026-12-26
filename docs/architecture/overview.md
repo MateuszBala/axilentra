@@ -42,6 +42,22 @@ Dispatcher (backend selection)
 | Native backend | Executes an implementation maintained in Axilentra. *Native* does not imply compiled code. |
 | Library adapter | Translates arguments and results for an external library and keeps that dependency out of the base import path. |
 
+## Registry delivery
+
+The [0.1.0 roadmap](../ROADMAP.md#010-planned-) targets a minimal internal
+registry. It records methods actually provided by the package, using readable
+canonical identifiers and separate associations with catalog IDs. Planned,
+excluded and unresolved catalog entries remain in the backlog; the registry
+is not an inventory of all 1,124 source entries. A registered implementation
+may still require an optional dependency.
+
+The registry may initially be empty. Tests can use controlled fixtures without
+exposing a fictitious method as product functionality. Its internal
+representation is not a public stability promise. Before the 0.2.0 release,
+the roadmap adds a documented, read-only public interface to list and inspect
+registered methods. Its exact signatures and stability guarantees remain to
+be defined.
+
 ## How a planned call would flow
 
 1. The public API resolves the method and validates the input against its
