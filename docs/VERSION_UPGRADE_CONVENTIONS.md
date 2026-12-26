@@ -92,9 +92,9 @@ The script updates `pyproject.toml`, `src/axilentra/__init__.py`, and the
 README version badge. Verify the changes:
 
 ```bash
-rg -n '^version\s*=\s*"' pyproject.toml
-rg -n '^__version__\s*=\s*"' src/axilentra/__init__.py
-rg -n 'badge/version-' README.md
+grep -nE '^version[[:space:]]*=[[:space:]]*"' pyproject.toml
+grep -nE '^__version__[[:space:]]*=[[:space:]]*"' src/axilentra/__init__.py
+grep -n 'badge/version-' README.md
 git diff -- pyproject.toml src/axilentra/__init__.py README.md
 ```
 

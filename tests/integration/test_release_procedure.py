@@ -23,6 +23,12 @@ def test_release_commit_and_tag_include_all_version_updates(tmp_path: Path) -> N
     repository.mkdir()
     template = tmp_path / "empty-git-template"
     template.mkdir()
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    for tool in ("bash", "git", "sed", "grep", "head", "dirname"):
+        executable = shutil.which(tool)
+        assert executable is not None, f"Required tool not found: {tool}"
+        (bin_dir / tool).symlink_to(executable)
     files = (
         "pyproject.toml",
         "README.md",
@@ -49,6 +55,7 @@ def test_release_commit_and_tag_include_all_version_updates(tmp_path: Path) -> N
             "GIT_AUTHOR_EMAIL": "release-test@example.invalid",
             "GIT_COMMITTER_NAME": "Release test",
             "GIT_COMMITTER_EMAIL": "release-test@example.invalid",
+            "PATH": str(bin_dir),
             "VERSION": version,
             "TAG": tag,
         }
