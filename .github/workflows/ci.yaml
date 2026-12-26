@@ -67,3 +67,6 @@ jobs:
 
       - name: Build the documentation
         run: make docs-check
+
+      - name: Test bibliography integration
+        run: uv run --extra docs pytest -q -o addopts='' tests/documentation/test_bibtex.py
