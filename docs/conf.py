@@ -41,7 +41,10 @@ extensions = [
     "sphinx.ext.napoleon",
     "sphinx.ext.intersphinx",
     "sphinx.ext.viewcode",
+    "sphinxcontrib.bibtex",
 ]
+
+bibtex_bibfiles = ["theory/theory.bib"]
 
 # The repository root holds files that are not part of the documentation.
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]

@@ -277,6 +277,36 @@ Each entry MUST provide sufficient information to identify and locate the source
 
 Cite sources near the claims they support and collect the full references here. Clearly distinguish mathematical/theoretical references from software implementation references. A third-party API manual may explain software behavior, but it does not necessarily establish a mathematical theorem.
 
+#### Shared bibliography and citations
+
+Maintain `docs/theory/theory.bib` as the shared BibTeX database for theory
+pages. When adding a citation, first look for the source there and reuse its
+key; otherwise add a complete, verified BibTeX entry in the same change.
+Use a unique, stable key, an appropriate entry type such as `@article` or
+`@book`, and the applicable identifying fields listed above. Include a verified
+DOI or stable URL when available. Do not duplicate a work or replace a
+verified source with an invented one.
+
+Use the Sphinx BibTeX footnote citation roles in MyST, with the key from the
+shared database, and render the cited references at the end of each theory
+page. For example, replace `source-key` with a real entry:
+
+````markdown
+The supported claim appears here {footcite:p}`source-key`.
+
+## References and Further Reading
+
+```{footbibliography}
+```
+````
+
+Use `{footcite:t}` for a textual citation when appropriate. Cite relevant
+sections or page numbers in the surrounding text when they can be verified.
+The final references section may also include clearly distinguished software
+references or further reading. Build with `make docs-check` and inspect the
+rendered page and reference links. A successful build checks resolution, not
+the truth or relevance of a source; the verification protocol still applies.
+
 #### Source verification protocol
 
 For every source, the author MUST:
@@ -411,6 +441,7 @@ A theory page is accepted only when the following conditions are satisfied:
 - [ ] Example code has executed successfully and agreed with the independent mathematical reference within justified tolerance.
 - [ ] Relevant visualizations or justified alternative representations are included, reproducible, and correctly described.
 - [ ] All cited sources are real, independently verified, traceable, and support the relevant claims.
+- [ ] Theory citations resolve to verified entries in the shared `docs/theory/theory.bib` database.
 - [ ] Documentation builds and renders correctly; relevant internal links, equations, navigation, and assets work.
 - [ ] The negative-prompt checklist has been completed with no unresolved mandatory defects.
 - [ ] A reviewer has accepted the page and the review evidence is recorded.

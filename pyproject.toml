@@ -26,6 +26,7 @@ docs = [
     "sphinx>=8",
     "myst-parser>=4",
     "sphinx-rtd-theme>=3",
+    "sphinxcontrib-bibtex>=2.7.0",
 ]
 
 [project.urls]

@@ -48,7 +48,8 @@ standards give the details. In the PR, explain why any item does not apply.
 - [ ] Add or update the canonical theory page. Link it to the API reference
   and include the mathematical definition, assumptions, limitations, verified
   sources, and a worked problem reproduced with Axilentra. Describe time and
-  memory complexity with its assumptions when known. Complete the
+  memory complexity with its assumptions when known. Reuse or add verified
+  sources in `docs/theory/theory.bib` for theory citations. Complete the
   [theory documentation review](AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md).
 - [ ] For a user-facing feature, include a tutorial in the same PR. Follow the
   [tutorial conventions](TUTORIALS_CONVENTIONS.md), index the notebook, and

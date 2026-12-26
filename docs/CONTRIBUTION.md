@@ -51,7 +51,8 @@ Exception:
    add or update tests when program logic changes.
 6. Update the documentation when behavior, an interface or a data format changes.
    Use the [theory documentation standard](AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md)
-   for theory documents.
+   for theory documents. Reuse or add verified entries in
+   `docs/theory/theory.bib` whenever adding theory citations.
 7. Follow the [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md)
    when implementing or changing a numerical method.
 8. Follow the [tutorial conventions](TUTORIALS_CONVENTIONS.md) when adding or

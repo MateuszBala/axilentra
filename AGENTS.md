@@ -38,6 +38,10 @@ the linked project documents remain the source of truth.
   [benchmarking conventions](docs/BENCHMARKING_CONVENTIONS.md) when those
   deliverables apply. Consult the [dependency policy](docs/DEPENDENCY_POLICY.md)
   before adding dependencies.
+- For theory citations, reuse or add verified entries in
+  `docs/theory/theory.bib` in the same change; follow the
+  [theory documentation standard](docs/AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md)
+  for citation syntax and source verification.
 - Write code comments, docstrings, repository documentation, and commit
   messages in English unless another language is explicitly requested.
   Write PR titles, descriptions, and validation notes in Polish.

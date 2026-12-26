@@ -13,6 +13,7 @@ development environment, report an issue, and submit a pull request.
 - For numerical methods, follow the
   [numerical validation standard](docs/NUMERICAL_VALIDATION_STANDARD.md) and
   [theory documentation standard](docs/AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md).
+  Reuse or add verified sources in `docs/theory/theory.bib` for theory citations.
 - Follow the [tutorial conventions](docs/TUTORIALS_CONVENTIONS.md) when
   adding or updating tutorials, the
   [benchmarking conventions](docs/BENCHMARKING_CONVENTIONS.md) for performance
