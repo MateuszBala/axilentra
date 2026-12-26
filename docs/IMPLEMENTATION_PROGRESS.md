@@ -41,10 +41,16 @@ Canonical implementation backlog for the Axilentra Python package. All entries s
 - [axilentra.finance (9)](#axilentrafinance-9)
 - [axilentra.ml (38)](#axilentraml-38)
 - [Source fragments — audit only (8)](#source-fragments--audit-only-8)
+- [Excluded source entries (1)](#excluded-source-entries-1)
 
 ## How to use this checklist
 
 - [ ] Establish the method registry and canonical IDs (see `ROADMAP.md`, 0.1.0).
+
+The 0.1.0 catalog audit recorded preliminary dispositions and relationships.
+Audit reports are kept locally in `.tmp/audtit/<version>/` and are not tracked
+in Git; preserve accepted decisions in the backlog. Audit dispositions do not
+indicate implementation status and do not replace the public method registry.
 
 For each entry, verify its definition and module, then select an implementation route. `ADAPTER?` is an unverified candidate from the prior package audit; `NATIVE?` means no package was identified, not that none exists; `AUDIT` means no candidate was assigned or the entry needs reconstruction. Prefer a mature compatible adapter, otherwise implement natively. Record the final backend and callable in the registry.
 
@@ -2685,7 +2691,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.geometry (14)
 
-- [ ] **C0122** — Diffusion Maps (kernel construction — NATIVE? — no candidate identified — `0.38.0`
+- [ ] **C0122** — Diffusion Maps — NATIVE? — variant to be specified — `0.38.0`
 
   (c0122)=
   <a name="c0122"></a>
@@ -2717,7 +2723,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0439)=
   <a name="c0439"></a>
-- [ ] **C0548** — Ricci Curvature (Forman: O(E) or higher — NATIVE? — no candidate identified — `0.38.0`
+- [ ] **C0548** — Ricci Curvature — AUDIT — family; Forman variant to be specified — `0.38.0`
 
   (c0548)=
   <a name="c0548"></a>
@@ -2862,11 +2868,11 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0051)=
   <a name="c0051"></a>
-- [ ] **C0062** — betweenness O(dE)) — NATIVE? — no candidate identified — `0.41.0`
+- [ ] **C0062** — Betweenness Centrality — AUDIT — working name; variant to be verified — `0.41.0`
 
   (c0062)=
   <a name="c0062"></a>
-- [ ] **C0080** — Centrality Measures (PageRank — NATIVE? — no candidate identified — `0.41.0`
+- [ ] **C0080** — Centrality Measures — AUDIT — family; source annotation is incomplete — `0.41.0`
 
   (c0080)=
   <a name="c0080"></a>
@@ -2969,7 +2975,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0671)=
   <a name="c0671"></a>
-- [ ] **C0672** — Tensor Networks (example CP compression — NATIVE? — no candidate identified — `0.42.0`
+- [ ] **C0672** — Tensor Networks — AUDIT — family; source annotation is incomplete — `0.42.0`
 
   (c0672)=
   <a name="c0672"></a>
@@ -4519,7 +4525,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0240)=
   <a name="c0240"></a>
-- [ ] **C0241** — Graph Neural Networks (dense analysis example only — NATIVE? — no candidate identified — `0.66.0`
+- [ ] **C0241** — Graph Neural Networks — AUDIT — unresolved truncated source (dense analysis example only) — `0.66.0`
 
   (c0241)=
   <a name="c0241"></a>
@@ -4634,3 +4640,10 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 - [ ] **C0582** — fundamental solution O(k³)) — AUDIT — source fragment — `0.1.0`
 - [ ] **C0610** — general networks depend on the contraction) — AUDIT — source fragment — `0.1.0`
 - [ ] **C0697** — training depends on the architecture) — AUDIT — source fragment — `0.1.0`
+
+## Excluded source entries (1)
+
+- [x] **C0213** — FPGA-based inference — EXCLUDED — hardware technology, not a mathematical algorithm; outside the CPU-only scope. This is an audit disposition, not an implementation.
+
+  (c0213)=
+  <a name="c0213"></a>

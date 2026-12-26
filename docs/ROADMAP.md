@@ -93,13 +93,18 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 - [ ] Create src-layout package, pyproject.toml, license and contribution policy.
 - [ ] Set supported Python/platform matrix and CI; configure formatting, linting, typing and tests.
 - [ ] Create public API conventions, errors, result types, registry and stable method IDs.
-- [ ] Audit original catalog: duplicates, malformed entries, families versus executable algorithms; record dispositions.
+- [x] Audit the 1,124 source IDs and record preliminary dispositions,
+      relationships, rationale, and follow-up in the local 0.1.0 audit.
+      Method-level verification remains due before each method release.
 
 ### DoD
 
 - [ ] Clean install and import in supported CI environments.
 - [ ] Registry schema and API contract tests pass.
-- [ ] Eight malformed entries have explicit audit decisions or remain tracked as unresolved blockers for catalog-complete release.
+- [x] All source IDs are present in the backlog, with the eight original
+      fragments and the additional unresolved entry tracked for catalog closure.
+- [ ] Define how the future registry records and validates accepted alias and
+      variant relationships without treating audit dispositions as implementations.
 - [ ] Publish a minimal release with changelog and reproducible build.
 - [ ] Common Definition of Done satisfied.
 
@@ -1248,6 +1253,9 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 ### DoD
 
 - [ ] Every catalog ID has a disposition; unsupported methods clearly excluded from supported API.
+- [ ] Resolve or formally reject unresolved source fragments, review possible
+      overlaps, and verify definitions and relations for entries entering the
+      supported API; do not require 1,124 distinct implementations.
 - [ ] All published methods pass contract tests and installation matrix; release candidate accepted.
 - [ ] Common Definition of Done satisfied.
 
