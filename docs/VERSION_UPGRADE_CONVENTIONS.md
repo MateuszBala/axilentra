@@ -109,10 +109,17 @@ make check
 
 ### 4. Commit release metadata
 
-Commit message format is fixed:
+Stage all three version files together with the changelog and inspect the
+staged changes:
 
 ```bash
-git add pyproject.toml README.md CHANGELOG.md
+git add pyproject.toml src/axilentra/__init__.py README.md CHANGELOG.md
+git diff --cached -- pyproject.toml src/axilentra/__init__.py README.md CHANGELOG.md
+```
+
+Once the staged changes are correct, commit them using the fixed message format:
+
+```bash
 git commit -m "chore: ${TAG}"
 ```
 
