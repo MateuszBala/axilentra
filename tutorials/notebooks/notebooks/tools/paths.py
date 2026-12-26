@@ -19,6 +19,7 @@ TUTORIALS_DIR, NOTEBOOKS_DIR, TEMPORARY_DIR : pathlib.Path
     The directories of the tutorials folder.
 """
 
+import re
 from pathlib import Path
 from typing import Final
 
@@ -26,3 +27,35 @@ from typing import Final
 NOTEBOOKS_DIR: Final[Path] = Path(__file__).resolve().parent.parent
 TUTORIALS_DIR: Final[Path] = NOTEBOOKS_DIR.parent
 TEMPORARY_DIR: Final[Path] = NOTEBOOKS_DIR / ".tmp"
+
+
+def output_dir(notebook: str) -> Path:
+    """Create and return the temporary output directory for a tutorial.
+
+    Parameters
+    ----------
+    notebook : str
+        Tutorial filename or stem, beginning with ``tutorial-``. The remainder
+        must contain only ASCII letters, digits, underscores, and hyphens.
+
+    Returns
+    -------
+    pathlib.Path
+        The tutorial's directory under ``notebooks/.tmp/``.
+
+    Raises
+    ------
+    ValueError
+        If the name is invalid or the output directory resolves outside
+        the temporary directory.
+    OSError
+        If the directory cannot be created.
+    """
+    stem = notebook.removesuffix(".ipynb")
+    if re.fullmatch(r"tutorial-[A-Za-z0-9][A-Za-z0-9_-]*", stem) is None:
+        raise ValueError(f"Invalid tutorial name: {notebook!r}")
+    path = TEMPORARY_DIR / stem
+    if path.resolve().parent != TEMPORARY_DIR.resolve():
+        raise ValueError(f"Tutorial output directory is outside temporary directory: {path}")
+    path.mkdir(parents=True, exist_ok=True)
+    return path

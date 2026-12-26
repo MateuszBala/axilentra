@@ -136,8 +136,9 @@ claim more than it knows.
   translated before it is published.
 - **Keep the outputs in the notebook.** Somebody reading it on GitHub has no
   environment, and a notebook without outputs shows them nothing.
-- **Write only under `.tmp/`.** `tools.paths.output_dir()` is the way there,
-  and it makes the directory on first use.
+- **Write only under `.tmp/`.** Call
+  `tools.paths.output_dir("tutorial-01-example.ipynb")` with the notebook's
+  filename or stem; it creates the tutorial's directory on first use.
 - **Add a row to the index** in `tutorials/notebooks/notebooks/README.md`. A tutorial
   nobody can find is a tutorial nobody reads.
 - **Document each simulation** in its own README.

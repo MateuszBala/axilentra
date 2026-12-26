@@ -23,6 +23,9 @@ was started from JupyterLab, from `make verify`, or from an editor somewhere
 else.
 
 - `TUTORIALS_DIR`, `NOTEBOOKS_DIR`, `TEMPORARY_DIR` - the directories themselves.
+- `output_dir("tutorial-01-example.ipynb")` - create and return the notebook's
+  output directory under `.tmp/`. Pass its filename or stem using letters,
+  digits, underscores and hyphens after `tutorial-`.
 
 ## `environment.py`
 
