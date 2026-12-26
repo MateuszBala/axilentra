@@ -7,6 +7,19 @@ import subprocess
 import tomllib
 from pathlib import Path
 
+import pytest
+
+
+def _run(command: tuple[str, ...], repository: Path, env: dict[str, str]) -> str:
+    result = subprocess.run(
+        command, cwd=repository, env=env, check=False, capture_output=True, text=True
+    )
+    assert result.returncode == 0, (
+        f"Command {command!r} exited with {result.returncode}\n"
+        f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+    )
+    return result.stdout
+
 
 def _release_commands(document: str, heading: str) -> str:
     section = document.split(f"### {heading}\n", maxsplit=1)[1]
@@ -62,9 +75,7 @@ def test_release_commit_and_tag_include_all_version_updates(tmp_path: Path) -> N
     )
 
     def run(*command: str) -> str:
-        return subprocess.run(
-            command, cwd=repository, env=env, check=True, capture_output=True, text=True
-        ).stdout
+        return _run(command, repository, env)
 
     run("git", "-c", f"init.templateDir={template}", "init", "-q")
     run("git", "add", *files)
@@ -92,3 +103,10 @@ def test_release_commit_and_tag_include_all_version_updates(tmp_path: Path) -> N
             assert re.search(pattern, contents, re.MULTILINE), f"{ref}:{name} has no release update"
 
     assert run("git", "status", "--porcelain") == ""
+
+
+def test_failed_release_command_reports_stderr(tmp_path: Path) -> None:
+    command = ("bash", "-c", "echo 'specific failure' >&2; exit 23")
+    with pytest.raises(AssertionError, match="specific failure") as error:
+        _run(command, tmp_path, os.environ.copy())
+    assert "exited with 23" in str(error.value)
