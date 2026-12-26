@@ -8,6 +8,7 @@ A collection of quick references to help contributors save time when working on 
 - [Install a specific Python version](#install-a-specific-python-version)
 - [Use that Python for Axilentra](#use-that-python-for-axilentra)
 - [Makefile commands](#makefile-commands)
+- [Export review threads](#export-review-threads)
 
 ## Install pyenv
 
@@ -107,3 +108,12 @@ from the local `develop` branch, which must already exist.
 `make switch-to-worktree` opens an interactive shell in an existing worktree
 and locks it for that session. Run `exit` to leave the shell and release the
 lock.
+
+## Export review threads
+
+From the repository root, run `bash .github/get_review.sh` to save unresolved
+review threads for the current branch's first open pull request under
+`.tmp/code-reviews/`. The report includes all retrieved comments, including
+replies, and follows pagination for both threads and comments. The helper
+requires `gh`, authenticated with access to the repository, and `jq`; API
+failures stop the export rather than reporting an empty review.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Task: Save unresolved review threads for the current branch's open pull request.
 # Arguments: None
-# Last edited: 2026-12-25
-# Script version: 1.0.0
+# Last edited: 2026-12-26
+# Script version: 1.1.0
 
 set -euo pipefail
 
@@ -61,37 +61,101 @@ fi
 PR_NUMBERS="$(echo "$PRS_JSON" | jq -r '.[].number')"
 FIRST_PR_NUMBER="$(echo "$PR_NUMBERS" | head -n1)"
 
-GRAPHQL_QUERY='query($owner:String!, $repo:String!, $number:Int!) {
+# GraphQL variables must remain literal for the API.
+# shellcheck disable=SC2016
+GRAPHQL_QUERY='query($owner:String!, $repo:String!, $number:Int!, $endCursor:String) {
   repository(owner:$owner, name:$repo) {
     pullRequest(number:$number) {
       number
       title
       url
       headRefName
-      reviewThreads(first: 100) {
+      reviewThreads(first: 100, after: $endCursor) {
+        pageInfo { hasNextPage endCursor }
         nodes {
+          id
           isResolved
           isOutdated
           path
           line
           startLine
-          comments(first: 100) {
-            nodes {
-              author { login }
-              body
-              url
-              createdAt
-            }
-          }
         }
       }
     }
   }
 }'
 
-PR_JSON="$(gh api graphql -f query="$GRAPHQL_QUERY" -F owner="$OWNER" -F repo="$REPO" -F number="$FIRST_PR_NUMBER")"
+# shellcheck disable=SC2016
+COMMENTS_QUERY='query($id:ID!, $endCursor:String) {
+  node(id:$id) {
+    ... on PullRequestReviewThread {
+      comments(first: 100, after: $endCursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes { author { login } body url createdAt }
+      }
+    }
+  }
+}'
 
-UNRESOLVED_COUNT="$(echo "$PR_JSON" | jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false)] | length')"
+fetch_page() {
+  local query="$1" cursor="$2"
+  shift 2
+  local args=(-f query="$query" "$@")
+  if [[ -n "$cursor" ]]; then
+    args+=(-f endCursor="$cursor")
+  fi
+  gh api graphql "${args[@]}"
+}
+
+next_cursor() {
+  local page_info="$1"
+  jq -er '
+    if (.hasNextPage | type) != "boolean" then error("missing pagination status")
+    elif .hasNextPage and ((.endCursor | type) != "string" or .endCursor == "")
+      then error("missing pagination cursor")
+    elif .hasNextPage then .endCursor
+    else "" end
+  ' <<<"$page_info"
+}
+
+THREADS='[]'
+CURSOR=""
+while :; do
+  PR_JSON="$(fetch_page "$GRAPHQL_QUERY" "$CURSOR" \
+    -F owner="$OWNER" -F repo="$REPO" -F number="$FIRST_PR_NUMBER")"
+  PAGE="$(jq -ce '.data.repository.pullRequest.reviewThreads |
+    if (.nodes | type) == "array" and (.pageInfo | type) == "object" and
+       all(.nodes[]; (.isResolved | type) == "boolean")
+    then . else error("invalid review threads response") end' <<<"$PR_JSON")"
+  THREADS="$(jq -cn --argjson all "$THREADS" --argjson page "$PAGE" \
+    '$all + [$page.nodes[] | select(.isResolved == false)]')"
+  NEXT="$(next_cursor "$(jq -c '.pageInfo' <<<"$PAGE")")"
+  [[ -n "$NEXT" ]] || break
+  [[ "$NEXT" != "$CURSOR" ]] || { echo "Error: repeated thread pagination cursor." >&2; exit 1; }
+  CURSOR="$NEXT"
+done
+
+COMPLETE_THREADS='[]'
+while IFS= read -r THREAD; do
+  THREAD_ID="$(jq -er '.id | select(type == "string" and length > 0)' <<<"$THREAD")"
+  COMMENTS='[]'
+  CURSOR=""
+  while :; do
+    RESPONSE="$(fetch_page "$COMMENTS_QUERY" "$CURSOR" -f id="$THREAD_ID")"
+    PAGE="$(jq -ce '.data.node.comments |
+      if (.nodes | type) == "array" and (.pageInfo | type) == "object"
+      then . else error("invalid review comments response") end' <<<"$RESPONSE")"
+    COMMENTS="$(jq -cn --argjson all "$COMMENTS" --argjson page "$PAGE" '$all + $page.nodes')"
+    NEXT="$(next_cursor "$(jq -c '.pageInfo' <<<"$PAGE")")"
+    [[ -n "$NEXT" ]] || break
+    [[ "$NEXT" != "$CURSOR" ]] || { echo "Error: repeated comment pagination cursor." >&2; exit 1; }
+    CURSOR="$NEXT"
+  done
+  COMPLETE_THREADS="$(jq -cn --argjson all "$COMPLETE_THREADS" --argjson thread "$THREAD" \
+    --argjson comments "$COMMENTS" '$all + [$thread + {comments: $comments}]')"
+done < <(jq -c '.[]' <<<"$THREADS")
+
+UNRESOLVED_COUNT="$(jq 'length' <<<"$COMPLETE_THREADS")"
 
 {
   echo "# Review tasks"
@@ -106,19 +170,18 @@ UNRESOLVED_COUNT="$(echo "$PR_JSON" | jq '[.data.repository.pullRequest.reviewTh
   if [[ "$UNRESOLVED_COUNT" -eq 0 ]]; then
     echo "No unresolved threads ✅"
   else
-    echo "$PR_JSON" | jq -r '
-      .data.repository.pullRequest.reviewThreads.nodes
-      | map(select(.isResolved == false))
-      | to_entries[]
+    echo "$COMPLETE_THREADS" | jq -r '
+      to_entries[]
       | .value as $t
-      | $t.comments.nodes[0] as $c
       | "- [ ] "
-        + "[" + ($t.path // "(brak pliku)")
+        + "[" + ($t.path // "(no file)")
         + (if ($t.line // $t.startLine) then ":L" + (($t.line // $t.startLine)|tostring) else "" end)
-        + "](" + ($c.url // "") + ")"
-        + " — @" + ($c.author.login // "unknown")
+        + "](" + ($t.comments[0].url // "") + ")"
         + (if $t.isOutdated then " *(outdated)*" else "" end)
-        + "\n  > " + (($c.body // "") | gsub("\n"; " ") | gsub("\r"; " ") | .[0:50000])
+        + ([$t.comments[] |
+            "\n  - @" + (.author.login // "unknown") + " [" + (.createdAt // "") + "](" +
+            (.url // "") + "):\n    > " + ((.body // "") | gsub("\r"; "") | gsub("\n"; "\n    > "))
+          ] | join(""))
     '
   fi
 } >"$OUTPUT_FILE"
