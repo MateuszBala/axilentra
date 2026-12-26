@@ -4,6 +4,25 @@ Follow the shared, model-independent repository instructions in `AGENTS.md`.
 Load and follow the applicable project skill from `.agents/skills/` for
 specialized workflows.
 
+## Pull requests after pushing
+
+After successfully pushing a working branch, open a pull request for that
+branch unless the user explicitly directs otherwise. Do not push merely to
+trigger this rule; follow applicable authorization requirements, including the
+release restrictions in `AGENTS.md`.
+
+1. Check for an existing open pull request for the branch. Reuse it instead
+   of creating a duplicate, and report its URL.
+2. If there is no open pull request, use the requested base branch or the
+   repository's configured default base. Verify the base exists; do not assume
+   that `develop` exists. If the correct base is unclear, ask the user.
+3. Follow the [code review conventions](docs/CODE_REVIEW_CONVENTIONS.md) and
+   the pull request template. Write the title, description, and validation
+   results in Polish. Include actual checks, skipped checks, and known risks.
+4. Report the resulting URL. If the pull request cannot be created or checked,
+   report the failure and reason; do not claim that it was opened. Do not merge
+   the pull request without separate authorization.
+
 ## Delegation to subagents
 
 For substantial work with separable parts, actively consider delegating
