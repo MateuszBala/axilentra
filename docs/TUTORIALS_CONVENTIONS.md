@@ -1,6 +1,6 @@
 # Tutorial Conventions
 
-Tutorials are  are written for people to read,
+Tutorials are written for people to read,
 and they are the last check that a feature works — a tutorial that stops
 running is a bug report about the package, the data, or itself.
 
@@ -20,15 +20,16 @@ Everything is under `tutorials/` in the repository:
 ```text
 tutorials/
 ├── notebooks/
-├── sripts/
+├── scripts/
 ├── .gitignore
 └── README.md
 ```
 
 What each part is for:
 
-- **`notebooks/`** ... 
-- **`scripts/`** ... 
+- **`notebooks/`** contains the notebook template, shared tools, and the index
+  for Jupyter tutorials; its README explains how to run and write them.
+- **`scripts/`** contains standalone Python tutorials and their index.
 
 ## What A Notebook Contains
 
@@ -126,9 +127,15 @@ pushed:
     committing.
 
 Step 11 is where `make verify` earns its place. Run it from `tutorials/notebooks/`
-before every push. It never runs in continuous integration: executing a notebook needs
-data that CI does not have, and a green build that skipped the notebooks would
-claim more than it knows.
+before every push when worked notebooks exist. It never runs in continuous
+integration: executing a notebook needs data that CI does not have, and a green
+build that skipped the notebooks would claim more than it knows.
+
+When there are no `notebooks/tutorial-*.ipynb` files, no worked notebooks can be
+verified. Record the check as not run rather than passed. The current target
+does not handle an empty match: after checking for its environment, it passes
+the unmatched pattern to `nbconvert`. Once a worked notebook exists, run the
+check as described in the notebook guide.
 
 ## Rules Of Thumb
 

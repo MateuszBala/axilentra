@@ -23,7 +23,7 @@ notebooks/
 ├── notebooks/
 │   ├── .tmp/              # what a notebook writes; not carried in the repository
 │   ├── tools/             # helpers the notebooks import instead of repeating
-│   ├── <section>/         # notebooks with examples from specific package section
+│   ├── tutorial-*.ipynb   # worked notebooks, when available
 │   ├── template.ipynb     # starting point for new tutorials
 │   └── README.md          # the index of tutorials
 ├── .gitignore
@@ -71,6 +71,13 @@ Run `make verify` before pushing a worked notebook and after applying review
 changes. It uses the notebook environment and does not require `make kernel`.
 The template is not a worked notebook and is not run by this command.
 Verification does not run in CI.
+
+When no files match `notebooks/tutorial-*.ipynb`, there are no worked notebooks
+to verify. Record the check as not run, not as passed. The current target does
+not special-case an empty match: if the environment exists, it passes the
+literal pattern to `nbconvert`, which cannot execute a notebook from it.
+The target also removes existing `notebooks/.tmp/tutorial-*` output directories
+before execution.
 
 ## The Tutorials
 
