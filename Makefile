@@ -68,9 +68,11 @@ worktree:
 		echo "Error: set BRANCH_NAME, e.g. make worktree BRANCH_NAME=worktree/branch/name." >&2; \
 		exit 1; \
 	fi
-	@WORKTREE_DIR="$(WORKTREE_ROOT)/$$(echo "$(BRANCH_NAME)" | tr '/' '-')"; \
+	@set -e; \
+	WORKTREE_DIR="$(WORKTREE_ROOT)/$$(echo "$(BRANCH_NAME)" | tr '/' '-')"; \
 	mkdir -p "$(WORKTREE_ROOT)"; \
-	if git worktree list --porcelain | grep -Fxq "branch refs/heads/$(BRANCH_NAME)"; then \
+	WORKTREES="$$(git worktree list --porcelain)"; \
+	if grep -Fxq "branch refs/heads/$(BRANCH_NAME)" <<< "$$WORKTREES"; then \
 		echo "Worktree for branch $(BRANCH_NAME) already exists."; \
 		exit 0; \
 	fi; \
