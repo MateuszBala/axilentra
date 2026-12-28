@@ -97,6 +97,8 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
       identifiers and separate catalog ID associations. Track planned,
       excluded and unresolved entries in the backlog, not the registry.
 - [ ] Define stability and change rules for canonical method identifiers.
+- [ ] Document the separate public API, registry and backend contract test
+      scopes and the approach to shared backend test cases.
 - [x] Audit the 1,124 source IDs and record preliminary dispositions,
       relationships, rationale, and follow-up in the local 0.1.0 audit.
       Method-level verification remains due before each method release.
@@ -105,9 +107,10 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 
 - [ ] Clean install and import in supported CI environments.
 - [ ] Registry model and validation tests pass, including duplicate
-      identifiers and catalog ID associations; test fixtures are not
-      exposed as product methods.
-- [ ] API contract tests pass.
+      identifiers, catalog ID associations and an empty registry; test
+      fixtures are not exposed as product methods.
+- [ ] Contract tests pass for public APIs actually delivered in 0.1.0,
+      including documented behavior of any public errors and result types.
 - [x] All source IDs are present in the backlog, with the eight original
       fragments and the additional unresolved entry tracked for catalog closure.
 - [ ] Define how the future registry records and validates accepted alias and
@@ -131,7 +134,12 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 ### DoD
 
 - [ ] Missing extras produce actionable errors without breaking base import.
-- [ ] Adapter and native reference implementation pass identical contract tests.
+- [ ] A real native reference implementation and adapter pass shared
+      contract cases for their declared capabilities, with independent
+      numerical reference tests and justified tolerances where applicable.
+- [ ] Unknown backends, unsupported capabilities and missing dependencies
+      produce documented errors without silent fallback; default and explicit
+      backend selection behave as specified.
 - [ ] Public registry discovery and lookup tests pass, including empty
       registries, unknown methods and access without optional dependencies.
 - [ ] CI verifies clean installation, no eager optional imports and reproducible fixtures.

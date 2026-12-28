@@ -9,6 +9,7 @@ This document defines the testing standard for Python code.
 - [Test organization](#test-organization)
 - [Test style](#test-style)
 - [Coverage scope](#coverage-scope)
+- [Contract test scopes](#contract-test-scopes)
 - [Running and validation](#running-and-validation)
 
 ## Language
@@ -40,6 +41,29 @@ This document defines the testing standard for Python code.
 - For fixed bugs, add a regression test.
 - For new or changed numerical methods, follow the
   [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md).
+
+## Contract test scopes
+
+Contract tests check documented observable behavior, not internal
+implementation details. They do not by themselves establish numerical
+correctness.
+
+- **Public API:** Test the contract of each API actually delivered, including
+  documented inputs, outputs and errors as applicable.
+- **Registry:** Test registry rules separately, including identity validation,
+  catalog associations and empty state. Test public discovery and lookup once
+  those interfaces are delivered.
+- **Backends:** Apply shared contract cases to each implementation for the
+  capabilities it declares. Test documented differences and rejection of
+  unsupported capabilities explicitly; do not silently skip a required case.
+
+Use small controlled fixtures to exercise shared test mechanics when useful.
+Fixtures and test doubles are not product methods and do not establish that
+real native implementations and adapters satisfy their contracts. For each
+released numerical method, test every supported backend against the shared
+contract and independent numerical references, with justified tolerances and
+documented edge cases. See the [backend contract](architecture/backend_contract.md)
+and [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md).
 
 ## Running and validation
 

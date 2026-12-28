@@ -67,6 +67,25 @@ than assuming bit-for-bit equivalence. If an upstream implementation cannot
 provide the specified behavior for an option, declare it unsupported rather
 than approximating it silently.
 
+## Contract test delivery
+
+For 0.1.0, test the contracts of public APIs actually delivered and the
+internal registry's identity, catalog association and empty-state rules.
+Document the separate public API, registry and backend test scopes and the
+approach to shared backend cases. Controlled test doubles may exercise test
+mechanics, but must not be exposed as product methods or presented as evidence
+that real backends satisfy the contract.
+
+Before releasing 0.2.0, exercise the same applicable contract cases against a
+real native reference implementation and an adapter of the same method. Test
+each declared capability and documented difference, unsupported requests,
+dependency failures and the absence of silent fallback. Check numerical
+correctness against an independent reference for each backend, with justified
+tolerances; agreement between backends alone is insufficient. Also test the
+public read-only registry API.
+Later methods must meet the same relevant contract and numerical validation
+requirements for every supported backend.
+
 ## Acceptance evidence
 
 - A clean installation can import the base package and inspect available
