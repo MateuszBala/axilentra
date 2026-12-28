@@ -15,6 +15,12 @@
 | Numerical dependencies | The base package has no runtime dependencies. NumPy 2.1 or newer is used for development tests; there is no minimum supported SciPy version yet. |
 | Releases | The project is pre-alpha and has no supported release series. |
 
+CI is configured to build the wheel and source distribution and install each
+in a fresh environment for every Python version in the matrix. It checks
+imports and version metadata outside the checkout without NumPy installed.
+Successful runs for the relevant commit still need to be verified; they do
+not replace the [release audit](RELEASE_AUDIT_STANDARD.md).
+
 See [Installation](guide/installation.md) for source installation and
 environments on computing clusters.
 
