@@ -281,6 +281,7 @@ Project conventions and contribution standards:
 - [Benchmarking conventions](docs/BENCHMARKING_CONVENTIONS.md)
 - [Code review conventions](docs/CODE_REVIEW_CONVENTIONS.md)
 - [Commit conventions](docs/COMMIT_CONVENTIONS.md)
+- [Release audit standard](docs/RELEASE_AUDIT_STANDARD.md)
 - [Version upgrade conventions](docs/VERSION_UPGRADE_CONVENTIONS.md)
 - [Contribution guide](CONTRIBUTING.md)
 - [Project governance](GOVERNANCE.md)

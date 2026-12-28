@@ -75,8 +75,9 @@ the linked project documents remain the source of truth.
   `Co-authored-by` identity or `Assisted-by` when no official identity exists.
   Never invent an email address.
 - For releases, follow
-  [version upgrade conventions](docs/VERSION_UPGRADE_CONVENTIONS.md). Do not
-  tag, push, or publish unless explicitly asked and authorized.
+  [version upgrade conventions](docs/VERSION_UPGRADE_CONVENTIONS.md) and the
+  [release audit standard](docs/RELEASE_AUDIT_STANDARD.md). Do not tag, push,
+  or publish unless explicitly asked and authorized.
 
 ## Project skills
 

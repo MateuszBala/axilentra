@@ -12,10 +12,11 @@ This document defines the mandatory procedure for publishing a new package versi
   - [2. Update the package version and README badge](#2-update-the-package-version-and-readme-badge)
   - [3. Run validation (mandatory)](#3-run-validation-mandatory)
   - [4. Commit release metadata](#4-commit-release-metadata)
-  - [5. Create release tag](#5-create-release-tag)
-  - [6. Push `main` and tag](#6-push-main-and-tag)
-  - [7. Publish GitHub Release via `gh`](#7-publish-github-release-via-gh)
-  - [8. Synchronize `develop` with `main`](#8-synchronize-develop-with-main)
+  - [5. Audit the release candidate (mandatory)](#5-audit-the-release-candidate-mandatory)
+  - [6. Create release tag](#6-create-release-tag)
+  - [7. Push `main` and tag](#7-push-main-and-tag)
+  - [8. Publish GitHub Release via `gh`](#8-publish-github-release-via-gh)
+  - [9. Synchronize `develop` with `main`](#9-synchronize-develop-with-main)
 - [Post-Release Verification](#post-release-verification)
 - [Recovery Notes](#recovery-notes)
 
@@ -127,20 +128,28 @@ Example:
 
 - `chore: v1.4.0`
 
-### 5. Create release tag
+### 5. Audit the release candidate (mandatory)
+
+Complete the [release audit](RELEASE_AUDIT_STANDARD.md) for the exact release
+commit, including its required checks and the administrator's recorded
+decision. A catalog audit or an earlier CI run alone is insufficient. Resolve
+blockers before proceeding; if the candidate changes, reassess it under the
+audit standard. Do not tag or publish without an accepted audit.
+
+### 6. Create release tag
 
 ```bash
 git tag -a "$TAG" -m "Release ${TAG}"
 ```
 
-### 6. Push `main` and tag
+### 7. Push `main` and tag
 
 ```bash
 git push origin main
 git push origin "$TAG"
 ```
 
-### 7. Publish GitHub Release via `gh`
+### 8. Publish GitHub Release via `gh`
 
 ```bash
 gh release create "$TAG" \
@@ -150,7 +159,7 @@ gh release create "$TAG" \
   --generate-notes
 ```
 
-### 8. Synchronize `develop` with `main`
+### 9. Synchronize `develop` with `main`
 
 ```bash
 git checkout develop

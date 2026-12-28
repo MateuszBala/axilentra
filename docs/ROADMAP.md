@@ -82,7 +82,13 @@ See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A dispo
 
 ## Common Definition of Done
 
-For every release: scoped tests and CI pass, changelog and docs updated, versioned artifacts build and install, known limitations documented. For algorithm releases: verify numerical correctness against independent references, handle invalid inputs, audit licenses and optional dependencies, record supported backends and complexity assumptions. Benchmark claims require actual measurements.
+For every release: scoped tests and CI pass, changelog and docs updated,
+versioned artifacts build and install, known limitations documented, and the
+[release audit](RELEASE_AUDIT_STANDARD.md) is completed and accepted before
+tagging. For algorithm releases: verify numerical correctness against
+independent references, handle invalid inputs, audit licenses and optional
+dependencies, and record supported backends and complexity assumptions.
+Benchmark claims require actual measurements.
 
 ## 0.1.0 (planned, —)
 
