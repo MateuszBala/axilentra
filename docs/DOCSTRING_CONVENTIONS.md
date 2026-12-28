@@ -1,6 +1,6 @@
 # Docstring Conventions
 
-Write public Python docstrings in English using
+Write Python docstrings in English using
 [NumPy style](https://numpydoc.readthedocs.io/en/latest/format.html). Sphinx
 uses Napoleon and autodoc to build the [API reference](api/api.md); keep
 behavioral documentation with the code so it stays synchronized with the
@@ -9,27 +9,31 @@ published reference.
 ## Table Of Contents
 
 - [What to document](#what-to-document)
-- [Sections for public callables](#sections-for-public-callables)
+- [Sections for callables](#sections-for-callables)
 - [Math, complexity, and executable examples](#math-complexity-and-executable-examples)
 
 ## What to document
 
-Start with a one-line summary of what the object does. Add an extended
-summary if it helps users choose the right interface. Document the public
-contract, not a line-by-line description of the implementation. Use normal
-type annotations in the Python signature and keep the types in the
-docstring consistent with them. Document simple public module constants
-with `#:` attribute comments for autodoc.
+Every function and method defined in `src/axilentra/` must have a docstring,
+including private helpers, nested functions and special methods. Start each
+docstring with a one-line summary of what the object does. Add an extended
+summary when needed to explain its contract or purpose, rather than describing
+the implementation line by line. Use normal type annotations in the Python
+signature and keep the types in the docstring consistent with them. Document
+simple public module constants with `#:` attribute comments for autodoc.
 
-## Sections for public callables
+## Sections for callables
 
-Use standard section names, omitting sections that do not apply.
+Use standard section names, omitting sections that do not apply. Include a
+`Parameters` section whenever a callable declares parameters; describe every
+declared parameter, including `self`, `cls`, `*args` and `**kwargs` when
+present. Omit the section only when the callable has no parameters.
 
 | Section | Content |
 | --- | --- |
-| `Parameters` | Describe each public argument by name, including defaults, units, shapes, dtypes, axis semantics, and required preconditions where relevant. |
+| `Parameters` | Describe each parameter by name, including defaults, units, shapes, dtypes, axis semantics, and required preconditions where relevant. |
 | `Returns` or `Yields` | Describe the value, tuple elements, or yielded items in order, including shape, dtype, and meaning. |
-| `Raises` | Name the relevant exceptions and the caller-visible conditions that trigger them. |
+| `Raises` | Name the relevant exceptions and the conditions that trigger them. |
 | `Notes` | State mathematical conventions and important limitations. Include meaningful formulas, precision assumptions, and time and auxiliary-space complexity when known. |
 | `References` | Cite verifiable definitions, publications, or reference implementations that the method relies on. |
 | `Examples` | Show a small, executable example of how to call a public numerical method. |

@@ -51,7 +51,8 @@ Import order:
 
 ## Docstrings and comments
 
-- Follow the [docstring conventions](DOCSTRING_CONVENTIONS.md) for public interfaces.
+- Follow the [docstring conventions](DOCSTRING_CONVENTIONS.md) for public and
+  private functions and methods, including their parameters.
 - Comments should explain intent, not repeat the code.
 - Update comments together with changes in logic.
 
