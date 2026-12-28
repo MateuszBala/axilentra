@@ -20,7 +20,10 @@ numerical methods.
 
 An interface explicitly marked **experimental** is exempt from the normal
 compatibility and deprecation guarantees. Mark it in its reference page and
-note changes to it in the changelog.
+note changes to it in the changelog. Published canonical method identifiers
+follow the separate [method identifier policy](METHOD_IDENTIFIER_POLICY.md),
+including when exposed through an experimental interface; this does not make
+the interface itself stable.
 
 ## API design principles
 

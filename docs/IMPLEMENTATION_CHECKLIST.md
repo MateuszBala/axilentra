@@ -16,7 +16,8 @@ standards give the details. In the PR, explain why any item does not apply.
 
 - [ ] Identify the [catalog entry](IMPLEMENTATION_PROGRESS.md), canonical
   method, and mathematical variant. Explain why a native implementation or
-  adapter fits the method and cite the definition it implements.
+  adapter fits the method and cite the definition it implements. Follow the
+  [method identifier policy](METHOD_IDENTIFIER_POLICY.md).
 - [ ] Define the public import path and typed signature. Specify defaults,
   accepted inputs, shapes, dtypes, axes, missing values, output, exceptions,
   and limitations where relevant. Flag compatibility changes under the

@@ -13,6 +13,9 @@ A method is a public mathematical operation. A backend is one implementation
 of that operation. A single canonical method identifier may have multiple
 backends; distinct labels within that method identify them. Catalog IDs
 track work and do not, on their own, make an entry callable.
+Published canonical identifiers follow the
+[method identifier policy](../METHOD_IDENTIFIER_POLICY.md), separately from
+catalog IDs and backend labels.
 
 The [registry delivery plan](overview.md#registry-delivery) starts with
 internal metadata and validation in 0.1.0. Public read-only discovery and

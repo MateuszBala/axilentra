@@ -107,13 +107,19 @@ Benchmark claims require actual measurements.
         [API stability policy](API_STABILITY_POLICY.md#api-design-principles).
   - [x] Add and test experimental examples of public backend errors and an
         optimization result; these do not implement a backend or optimizer.
-  - [ ] Determine any additional public error or result types needed by
-        0.1.0 features and implement and test them where required.
+  - [x] Assess exception types for the currently delivered public API; no
+        additional exception types are needed for its present behavior.
+  - [ ] Document missing exception contracts in the vectorization
+        diagnostics, including invalid source markers, syntax and object arrays.
+  - [ ] Determine any additional public result types needed by 0.1.0
+        features and implement and test them where required. Reassess
+        exception needs if the release scope changes.
 - [x] Implement a minimal explicit internal method registry with readable
       canonical identifiers, separate catalog ID associations and a short
       English `summary` for each method. Track planned, excluded and unresolved
       entries in the backlog, not the registry.
-- [ ] Define stability and change rules for canonical method identifiers.
+- [x] Define stability and change rules for canonical method identifiers in
+      the [method identifier policy](METHOD_IDENTIFIER_POLICY.md).
 - [x] Document the separate public API, registry and backend contract test
       scopes and the approach to shared backend test cases in the
       [testing conventions](TESTING_PYTHON_CONVENTIONS.md#contract-test-scopes).
@@ -148,6 +154,9 @@ Benchmark claims require actual measurements.
 - [ ] Add a documented public read-only interface for listing and looking up
       registered methods, with defined unknown-method behavior and stability
       guarantees; expose verified backend and dependency metadata.
+- [ ] Implement and test required canonical-name compatibility aliases in
+      the public lookup interface, following the
+      [method identifier policy](METHOD_IDENTIFIER_POLICY.md).
 - [ ] Add reference fixtures, deterministic seeds, numerical tolerances and benchmark harness.
 - [ ] Define capability metadata for time/memory complexity, streaming, devices and domains.
 

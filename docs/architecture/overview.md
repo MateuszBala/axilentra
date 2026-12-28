@@ -69,7 +69,9 @@ without exposing a fictitious method as product functionality. Its internal
 representation is not a public stability promise. Before the 0.2.0 release,
 the roadmap adds a documented, read-only public interface to list and inspect
 registered methods. Its exact signatures and stability guarantees remain to
-be defined.
+be defined. Published canonical identifiers follow the
+[method identifier policy](../METHOD_IDENTIFIER_POLICY.md); compatibility
+aliases are planned, not implemented.
 
 ## How a planned call would flow
 
