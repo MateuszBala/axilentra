@@ -21,8 +21,9 @@ version string.
 
 ## What you can do now
 
-The public API currently exposes only {py:data}`axilentra.__version__`.
-There is no numerical method to call or backend to select yet. Use the
+The top-level package exposes {py:data}`axilentra.__version__`; experimental
+error and result types are available in submodules. There is no numerical
+method to call or backend to select yet. Use the
 [API reference](../api/api.md) to check what the package actually exposes,
 the [implementation checklist](../IMPLEMENTATION_PROGRESS.md) to track
 individual methods, and the [roadmap](../ROADMAP.md) to see which releases

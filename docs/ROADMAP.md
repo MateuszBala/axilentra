@@ -99,8 +99,10 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
   - [x] Record principles for function and class interfaces, errors, results
         and array contracts in the
         [API stability policy](API_STABILITY_POLICY.md#api-design-principles).
-  - [ ] Determine whether 0.1.0 needs public error or result types and
-        implement and test any required types; do not publish speculative ones.
+  - [x] Add and test experimental examples of public backend errors and an
+        optimization result; these do not implement a backend or optimizer.
+  - [ ] Determine any additional public error or result types needed by
+        0.1.0 features and implement and test them where required.
 - [x] Implement a minimal explicit internal method registry with readable
       canonical identifiers, separate catalog ID associations and a short
       English `summary` for each method. Track planned, excluded and unresolved

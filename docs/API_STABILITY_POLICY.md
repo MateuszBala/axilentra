@@ -14,7 +14,8 @@ documented method, the contract includes its import path, accepted arguments
 and defaults, return structure, and any documented guarantees about shape,
 dtype, exceptions, or numerical behavior. Private implementation details,
 undocumented names, and catalog entries are not public interfaces. The
-pre-alpha package currently exposes only version information.
+pre-alpha package exposes version information and experimental error and
+result types; it does not yet expose numerical methods.
 
 An interface explicitly marked **experimental** is exempt from the normal
 compatibility and deprecation guarantees. Mark it in its reference page and
@@ -22,8 +23,8 @@ note changes to it in the changelog.
 
 ## API design principles
 
-These principles guide future APIs; they do not imply that numerical methods,
-custom exceptions, or result types are currently implemented.
+These principles guide future APIs; they do not imply that numerical methods
+or backends are currently implemented.
 
 - **Interface:** Prefer functions in domain modules for stateless operations.
   Use classes where persistent state is part of the method's contract. The
@@ -44,10 +45,12 @@ custom exceptions, or result types are currently implemented.
   whether to support the Python Array API standard with the first real method;
   no Array API conformance is currently claimed.
 
-Select and implement concrete public error and result types when needed by a
-delivered feature, rather than publishing speculative classes. Define and test
-their public contracts before release. Backend-specific error behavior and
-shared backend tests remain part of the
+The [experimental error and result types](api/axilentra.md) are provisional
+examples, not evidence that backends or optimization methods exist. Apart from
+these explicit prototypes, select and implement public error and result types
+when needed by a delivered feature rather than publishing speculative classes.
+Define and test their public contracts before release. Backend-specific error
+behavior and shared backend tests remain part of the
 [0.2.0 foundation work](ROADMAP.md#020-planned-).
 
 ## Compatibility before and after 1.0

@@ -6,3 +6,8 @@ This file records user-facing changes to Axilentra. The format follows
 series, the public API may change between releases.
 
 ## [Unreleased]
+
+### Added
+
+- Experimental public backend error types and a successful optimization
+  result type. No backend or optimization method is provided yet.
