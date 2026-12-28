@@ -67,10 +67,10 @@ candidate; explain what each result actually covers.
   public APIs, errors, compatibility, registry and backend behavior as
   applicable. Check numerical methods and vectorization against their
   standards, independent references and declared contracts where relevant.
-- **Tests and CI:** Run `make check` on the candidate and examine relevant CI
-  results. Verify that contract, regression and supported-environment tests
-  cover the release scope. A CI run for an earlier commit is not a CI run for
-  the candidate; record coverage and gaps accurately.
+- **Tests and CI:** Run `make check` and `make test-release` on the candidate
+  and examine relevant CI results. Verify that contract, regression and
+  supported-environment tests cover the release scope. A CI run for an earlier
+  commit is not a CI run for the candidate; record coverage and gaps accurately.
 - **Documentation and examples:** Run `make docs-check`. Check API reference,
   changelog, support policy, installation guidance and limitations against
   the candidate. Verify changed or affected tutorials as required by project

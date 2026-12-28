@@ -87,11 +87,12 @@ targets use `uv` to run tools in the project's local environment.
 
 | Command | What it does |
 | --- | --- |
-| `make test` | Runs the project test suite with pytest. |
+| `make test` | Runs the standard test suite with pytest, excluding release-procedure tests. |
+| `make test-release` | Runs release-procedure tests explicitly when preparing a release. |
 | `make lint` | Runs Ruff's lint checks without changing files. |
 | `make format` | Reformats files in place with Ruff. |
 | `make typecheck` | Runs mypy on `src/`. |
-| `make check` | Runs lint, checks formatting without rewriting files, runs mypy, and runs the tests. Use this before submitting a pull request. |
+| `make check` | Runs lint, checks formatting without rewriting files, runs mypy, and runs standard tests. Use this before submitting a pull request. |
 | `make docs` | Builds the Sphinx HTML documentation. Open `docs/_build/html/index.html` to preview it. |
 | `make docs-check` | Builds the same HTML but treats Sphinx warnings as errors. Use this to validate documentation changes. |
 

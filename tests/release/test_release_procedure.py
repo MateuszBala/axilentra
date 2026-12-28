@@ -22,14 +22,19 @@ def _run(command: tuple[str, ...], repository: Path, env: dict[str, str]) -> str
 
 
 def _release_commands(document: str, heading: str) -> str:
-    section = document.split(f"### {heading}\n", maxsplit=1)[1]
+    matches = list(re.finditer(rf"(?m)^### [0-9]+\. {re.escape(heading)}[ \t]*$", document))
+    assert len(matches) == 1, f"Expected exactly one release section: {heading}"
+    section = document[matches[0].end() :]
     section = section.split("\n### ", maxsplit=1)[0]
     commands = re.findall(r"```bash\n(.*?)\n```", section, re.DOTALL)
     assert commands, f"No Bash commands found in {heading}"
     return "\n".join(commands)
 
 
-def test_release_commit_and_tag_include_all_version_updates(tmp_path: Path) -> None:
+@pytest.mark.parametrize("has_previous_release", [False, True], ids=["first", "subsequent"])
+def test_release_commit_and_tag_include_all_version_updates(
+    tmp_path: Path, has_previous_release: bool
+) -> None:
     """The documented release steps commit all version updates before tagging."""
     root = Path(__file__).resolve().parents[2]
     repository = tmp_path / "repository"
@@ -80,14 +85,18 @@ def test_release_commit_and_tag_include_all_version_updates(tmp_path: Path) -> N
     run("git", "-c", f"init.templateDir={template}", "init", "-q")
     run("git", "add", *files)
     run("git", "commit", "-qm", "Initial state")
+    if has_previous_release:
+        run("git", "tag", "-a", f"v{original_version}", "-m", "Previous release")
+    previous_tags = run("git", "tag", "--list").splitlines()
+    assert previous_tags == ([f"v{original_version}"] if has_previous_release else [])
     with (repository / "CHANGELOG.md").open("a") as changelog:
         changelog.write(f"\nRelease {version}\n")
 
     document = (root / "docs/VERSION_UPGRADE_CONVENTIONS.md").read_text()
     for heading in (
-        "2. Update the package version and README badge",
-        "4. Commit release metadata",
-        "5. Create release tag",
+        "Update the package version and README badge",
+        "Commit release metadata",
+        "Create release tag",
     ):
         run("bash", "-e", "-c", _release_commands(document, heading))
 
@@ -102,7 +111,22 @@ def test_release_commit_and_tag_include_all_version_updates(tmp_path: Path) -> N
             contents = run("git", "show", f"{ref}:{name}")
             assert re.search(pattern, contents, re.MULTILINE), f"{ref}:{name} has no release update"
 
+    assert run("git", "cat-file", "-t", tag).strip() == "tag"
+    assert run("git", "rev-parse", f"{tag}^{{}}") == run("git", "rev-parse", "HEAD")
     assert run("git", "status", "--porcelain") == ""
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        "### 1. Another section\n",
+        "### 1. Create release tag\n### 2. Create release tag\n",
+    ],
+)
+def test_release_commands_reject_missing_or_ambiguous_sections(document: str) -> None:
+    # Act & Assert
+    with pytest.raises(AssertionError, match="Expected exactly one release section"):
+        _release_commands(document, "Create release tag")
 
 
 def test_failed_release_command_reports_stderr(tmp_path: Path) -> None:

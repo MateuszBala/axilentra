@@ -147,5 +147,8 @@ and [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md).
 ## Running and validation
 
 - After changes, run the narrowest reasonable set of tests.
-- Before finishing a larger change, run the full Python test suite.
+- Before finishing a larger change, run `make check` for the standard Python
+  tests and static checks. Tests in `tests/release/` are excluded from normal
+  pytest collection and run explicitly with `make test-release` when preparing
+  a release or validating changes to those tests.
 - If the tests cannot be run, report this together with a justification.

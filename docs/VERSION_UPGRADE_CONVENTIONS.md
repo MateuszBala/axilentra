@@ -54,6 +54,10 @@ Expected conditions before release:
 Run this check before changing release files; it requires a clean working
 tree and does not modify files, create tags, or publish a release.
 
+For the first release, there may be no previous release tag. Use an explicit
+initial baseline in the release audit rather than requiring or creating a
+previous release tag.
+
 ## Release Variables
 
 Set release variables once at the beginning:
@@ -106,7 +110,12 @@ fresh `[Unreleased]` section. Follow the [release notes guide](RELEASE_NOTES.md)
 
 ```bash
 make check
+make test-release
 ```
+
+The release-procedure tests run only when explicitly selected. They simulate
+first and subsequent releases in temporary repositories; they do not tag or
+publish the actual repository and do not replace the required release audit.
 
 ### 4. Commit release metadata
 
