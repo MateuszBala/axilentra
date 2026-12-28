@@ -2,6 +2,8 @@
 
 These checks are heuristics, not proof of vectorization or numerical
 correctness. They execute the supplied callable, which may have side effects.
+Exceptions raised by supplied callables and argument factories propagate;
+they are not converted into diagnostic results or ``VectorizationError``.
 """
 
 from __future__ import annotations
@@ -221,6 +223,13 @@ def check_source_text(source: str, *, allow_marker: str = ALLOW_MARKER) -> Check
     -------
     CheckResult
         Findings requiring review.
+
+    Raises
+    ------
+    ValueError
+        If the suppression marker is not a non-empty comment.
+    SyntaxError
+        If the source text is not valid Python syntax.
     """
     return _scan_source(textwrap.dedent(source), allow_marker=allow_marker)
 
@@ -238,7 +247,18 @@ def check_source_file(path: str | Path, *, allow_marker: str = ALLOW_MARKER) -> 
     Returns
     -------
     CheckResult
-        Findings requiring review. File and syntax errors propagate.
+        Findings requiring review.
+
+    Raises
+    ------
+    ValueError
+        If the suppression marker is not a non-empty comment.
+    SyntaxError
+        If the file does not contain valid Python syntax.
+    OSError
+        If the file cannot be read.
+    UnicodeDecodeError
+        If the file cannot be decoded as UTF-8.
     """
     return _scan_source(Path(path).read_text(encoding="utf-8"), allow_marker=allow_marker)
 
@@ -262,7 +282,8 @@ def check_source(func: ArrayFunction, *, allow_marker: str = ALLOW_MARKER) -> Ch
     Raises
     ------
     ValueError
-        If the suppression marker is not a non-empty comment.
+        If the suppression marker is not a non-empty comment or wrapped
+        callables contain a cycle.
     """
     if not allow_marker.startswith("#") or not allow_marker.strip("# "):
         raise ValueError("allow_marker must be a non-empty comment")
@@ -405,7 +426,11 @@ def check_dimension_scaling(
     Raises
     ------
     ValueError
-        If dimensions, sizes, or the threshold are invalid.
+        If dimensions, sizes, or the threshold are invalid, or the factory
+        signature cannot be determined when both bounds are omitted.
+    TypeError
+        If the factory signature cannot be inspected when both bounds are
+        omitted.
     """
     if small is None and large is None:
         parameters = inspect.signature(make_args).parameters.values()
@@ -617,6 +642,11 @@ def check_no_input_mutation(
         Modified argument indices, if any. Uncheckable mutable arguments or
         no checkable arguments produce a skipped result. Snapshots can invoke
         ``tobytes`` or pickling; nested array semantics are backend-dependent.
+
+    Raises
+    ------
+    ValueError
+        If a top-level input is an array with object dtype.
     """
     args = _args(make_args, n)
     if any(
@@ -946,7 +976,10 @@ def run_all(
     ------
     ValueError
         If a reference is provided without comparison sizes, or a selected
-        check receives invalid configuration.
+        check receives invalid configuration or an unsupported object array.
+    TypeError
+        If the dimension factory signature cannot be inspected when its
+        bounds are inferred.
     """
     if reference is not None and not reference_sizes:
         raise ValueError("reference_sizes must not be empty when a reference is provided")
@@ -1038,9 +1071,14 @@ def assert_vectorized(
     Raises
     ------
     VectorizationError
-        If a diagnostic fails or is skipped.
+        If a diagnostic returns a failed or skipped result. Exceptions raised
+        by a check or supplied callable propagate instead.
     ValueError
-        If the diagnostic configuration is invalid.
+        If the diagnostic configuration is invalid or the mutation check
+        receives an unsupported object array.
+    TypeError
+        If the dimension factory signature cannot be inspected when its
+        bounds are inferred.
     """
     results = run_all(
         func,

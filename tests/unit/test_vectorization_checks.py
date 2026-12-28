@@ -156,6 +156,45 @@ def test_source_text_rejects_empty_suppression_marker() -> None:
         check_source_text("x = 1", allow_marker="")
 
 
+def test_source_text_propagates_syntax_error() -> None:
+    # Act & Assert
+    with pytest.raises(SyntaxError):
+        check_source_text("def invalid(:\n    pass\n")
+
+
+def test_source_file_rejects_empty_suppression_marker(tmp_path) -> None:
+    # Arrange
+    path = tmp_path / "example.py"
+    path.write_text("x = 1\n", encoding="utf-8")
+
+    # Act & Assert
+    with pytest.raises(ValueError, match="comment"):
+        check_source_file(path, allow_marker="")
+
+
+def test_source_file_propagates_syntax_error(tmp_path) -> None:
+    # Arrange
+    path = tmp_path / "invalid.py"
+    path.write_text("def invalid(:\n    pass\n", encoding="utf-8")
+
+    # Act & Assert
+    with pytest.raises(SyntaxError):
+        check_source_file(path)
+
+
+def test_source_file_propagates_read_and_decode_errors(tmp_path) -> None:
+    # Arrange
+    missing = tmp_path / "missing.py"
+    invalid_utf8 = tmp_path / "invalid_utf8.py"
+    invalid_utf8.write_bytes(b"\xff")
+
+    # Act & Assert
+    with pytest.raises(FileNotFoundError):
+        check_source_file(missing)
+    with pytest.raises(UnicodeDecodeError):
+        check_source_file(invalid_utf8)
+
+
 def test_source_identifies_object_dtype_and_python_array_operations() -> None:
     # Act
     object_dtype = check_source(_object_output)
@@ -182,6 +221,18 @@ def test_invalid_source_marker_is_rejected() -> None:
     # Act & Assert
     with pytest.raises(ValueError, match="comment"):
         check_source(_bulk, allow_marker="")
+
+
+def test_source_rejects_wrapper_cycle() -> None:
+    # Arrange
+    def wrapped(a):
+        return a
+
+    wrapped.__wrapped__ = wrapped
+
+    # Act & Assert
+    with pytest.raises(ValueError, match="wrapper loop"):
+        check_source(wrapped)
 
 
 def test_interpreter_scaling_distinguishes_python_loop() -> None:
@@ -453,6 +504,38 @@ def test_assert_vectorized_rejects_unavailable_source() -> None:
     # Act & Assert
     with pytest.raises(VectorizationError, match=r"\[SKIP\] source"):
         assert_vectorized(abs, _factory)
+
+
+@pytest.mark.parametrize("check", [run_all, assert_vectorized])
+def test_aggregate_checks_propagate_object_array_error(check) -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match="object arrays"):
+        check(_bulk, lambda n: np.arange(n, dtype=object))
+
+
+@pytest.mark.parametrize("check", [run_all, assert_vectorized])
+def test_aggregate_checks_propagate_callable_error(check) -> None:
+    # Arrange
+    def fails(a):
+        raise RuntimeError("callable failure")
+
+    # Act & Assert
+    with pytest.raises(RuntimeError, match="callable failure"):
+        check(fails, _factory)
+
+
+@pytest.mark.parametrize("check", [run_all, assert_vectorized])
+def test_aggregate_checks_propagate_dimension_signature_error(check) -> None:
+    # Arrange
+    class InvalidSignatureFactory:
+        __signature__ = "invalid"
+
+        def __call__(self, n):
+            return np.arange(n)
+
+    # Act & Assert
+    with pytest.raises(TypeError, match="signature"):
+        check(_bulk, _factory, dimension_args=InvalidSignatureFactory())
 
 
 def test_run_all_can_adapt_to_method_contract() -> None:

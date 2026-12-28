@@ -109,7 +109,7 @@ Benchmark claims require actual measurements.
         optimization result; these do not implement a backend or optimizer.
   - [x] Assess exception types for the currently delivered public API; no
         additional exception types are needed for its present behavior.
-  - [ ] Document missing exception contracts in the vectorization
+  - [x] Document missing exception contracts in the vectorization
         diagnostics, including invalid source markers, syntax and object arrays.
   - [ ] Determine any additional public result types needed by 0.1.0
         features and implement and test them where required. Reassess

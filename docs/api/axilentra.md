@@ -77,6 +77,12 @@ for the requested size. Backend support depends on its array's `shape`,
 can execute backend code or copy data. Use independent numerical references
 and backend contract tests as well.
 
+Individual diagnostics report findings and skipped checks as `CheckResult`
+values. `assert_vectorized` raises `VectorizationError` if any result fails or
+is skipped. Invalid inputs and exceptions from supplied callables or argument
+factories propagate instead; they are not converted to `VectorizationError`.
+See each function's exception contract below.
+
 For a complete verification workflow, including manual review and reporting,
 see the [vectorization verification guide](../VECTORIZATION_TESTING.md).
 
