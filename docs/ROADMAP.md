@@ -98,8 +98,8 @@ Benchmark claims require actual measurements.
 
 - [x] Create src-layout package, pyproject.toml, license and contribution policy.
 - [x] Set supported Python/platform matrix and CI; configure formatting, linting, typing and tests.
-- [ ] Complete public API conventions and any error or result types needed
-      by features delivered in 0.1.0.
+- [x] Complete public API conventions and assess error and result types for
+      the currently delivered public API.
   - [x] Document the current public API and compatibility policy in the
         [API stability policy](API_STABILITY_POLICY.md).
   - [x] Record principles for function and class interfaces, errors, results
@@ -111,9 +111,9 @@ Benchmark claims require actual measurements.
         additional exception types are needed for its present behavior.
   - [x] Document missing exception contracts in the vectorization
         diagnostics, including invalid source markers, syntax and object arrays.
-  - [ ] Determine any additional public result types needed by 0.1.0
-        features and implement and test them where required. Reassess
-        exception needs if the release scope changes.
+  - [x] Assess result types for the currently delivered public API; no
+        additional result types are needed for its present behavior. Reassess
+        exception and result needs if the release scope changes.
 - [x] Implement a minimal explicit internal method registry with readable
       canonical identifiers, separate catalog ID associations and a short
       English `summary` for each method. Track planned, excluded and unresolved
