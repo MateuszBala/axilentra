@@ -92,11 +92,15 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 
 - [x] Create src-layout package, pyproject.toml, license and contribution policy.
 - [x] Set supported Python/platform matrix and CI; configure formatting, linting, typing and tests.
-- [ ] Create public API conventions, errors and result types.
+- [ ] Complete public API conventions and any error or result types needed
+      by features delivered in 0.1.0.
   - [x] Document the current public API and compatibility policy in the
         [API stability policy](API_STABILITY_POLICY.md).
-  - [ ] Define remaining API conventions and implement public errors and
-        result types.
+  - [x] Record principles for function and class interfaces, errors, results
+        and array contracts in the
+        [API stability policy](API_STABILITY_POLICY.md#api-design-principles).
+  - [ ] Determine whether 0.1.0 needs public error or result types and
+        implement and test any required types; do not publish speculative ones.
 - [x] Implement a minimal explicit internal method registry with readable
       canonical identifiers, separate catalog ID associations and a short
       English `summary` for each method. Track planned, excluded and unresolved
@@ -131,6 +135,8 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 ### TODO
 
 - [ ] Implement lazy optional dependencies, adapters, native backend protocol, explicit backend override.
+- [ ] Define and test concrete backend error behavior and any necessary public
+      exception types, preserving recognized upstream error causes.
 - [ ] Add a documented public read-only interface for listing and looking up
       registered methods, with defined unknown-method behavior and stability
       guarantees; expose verified backend and dependency metadata.
