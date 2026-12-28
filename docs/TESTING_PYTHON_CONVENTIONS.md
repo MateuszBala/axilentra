@@ -8,6 +8,7 @@ This document defines the testing standard for Python code.
 - [General rules](#general-rules)
 - [Test organization](#test-organization)
 - [Test style](#test-style)
+- [Arrange-Act-Assert markers](#arrange-act-assert-markers)
 - [Coverage scope](#coverage-scope)
 - [Contract test scopes](#contract-test-scopes)
 - [Running and validation](#running-and-validation)
@@ -34,6 +35,79 @@ This document defines the testing standard for Python code.
 - Use the Arrange-Act-Assert layout.
 - Use parametrization for multiple similar inputs.
 - Implement shared data setup through fixtures.
+
+## Arrange-Act-Assert markers
+
+Mark each phase immediately before its code using `# Arrange`, `# Act`,
+`# Assert`, or the combined `# Act & Assert` marker described below.
+Separate the phases with blank lines. These rules apply to tests with or
+without parameters, including parametrized tests and tests using fixtures.
+
+- **Arrange:** Prepare the data or objects needed by the test.
+- **Act:** Perform the operation being tested.
+- **Assert:** Check the expected result or behavior.
+
+Use only phases that contain code. Omit `# Arrange` when the test does not
+need local setup; receiving a parameter or fixture alone does not require an
+empty Arrange block. Use `# Act & Assert` when the operation and its
+verification occur together, such as within a `pytest.raises` context. Add a
+separate `# Assert` only when there are further checks to perform. Do not
+combine phases merely because they are short.
+
+### With local setup
+
+```python
+def test_strips_surrounding_whitespace():
+    # Arrange
+    text = "  hello  "
+
+    # Act
+    result = text.strip()
+
+    # Assert
+    assert result == "hello"
+```
+
+### Without local setup
+
+```python
+def test_strips_whitespace_from_literal():
+    # Act
+    result = "  hello  ".strip()
+
+    # Assert
+    assert result == "hello"
+```
+
+### With local setup and combined Act and Assert
+
+```python
+import pytest
+
+
+def test_missing_value_raises():
+    # Arrange
+    values = [1, 2]
+
+    # Act & Assert
+    with pytest.raises(ValueError) as error:
+        values.index(3)
+
+    # Assert
+    assert str(error.value) == "3 is not in list"
+```
+
+### Without local setup and with combined Act and Assert
+
+```python
+import pytest
+
+
+def test_invalid_integer_raises():
+    # Act & Assert
+    with pytest.raises(ValueError, match="invalid literal"):
+        int("not a number")
+```
 
 ## Coverage scope
 
