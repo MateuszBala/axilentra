@@ -15,8 +15,9 @@ to be delivered.
 | Documentation | Sphinx builds the MyST pages and generates the available API reference. |
 | Planning | The [implementation checklist](../IMPLEMENTATION_PROGRESS.md) tracks catalog entries, not importable methods. |
 
-There is no implemented numerical method registry, dispatcher, or backend
-at this stage.
+A minimal internal metadata registry is implemented, but it currently contains
+no product methods. The dispatcher and computational backends are not yet
+implemented.
 
 ## Planned layers
 
@@ -44,18 +45,23 @@ Dispatcher (backend selection)
 
 ## Registry delivery
 
-The [0.1.0 roadmap](../ROADMAP.md#010-planned-) targets a minimal explicit
-internal registry: Axilentra registers its provided methods rather than
-discovering plugins automatically. Each method has a readable canonical
-identifier, separate associations with catalog IDs and a short English
-`summary`. The summary helps readers identify the method; it does not replace
-its full contract or documentation. Planned, excluded and unresolved catalog
-entries remain in the backlog; the registry is not an inventory of all 1,124
-source entries. A registered implementation may still require an optional
-dependency.
+The [0.1.0 roadmap](../ROADMAP.md#010-planned-) calls for a minimal explicit
+internal registry, implemented in `axilentra._registry`. Axilentra lists
+provided methods directly rather than discovering plugins automatically.
+Each `MethodInfo` contains a readable canonical identifier, separate catalog
+ID associations, a short English `summary`, and an implementation locator
+stored as `module.path:callable`. The locator is metadata; constructing or
+inspecting a registry entry does not import the implementation. The summary
+helps readers identify the method; it does not replace its full contract or
+documentation. Planned, excluded and unresolved catalog entries remain in the
+backlog; the registry is not an inventory of all 1,124 source entries.
+Canonical identifiers use lowercase dot-separated components, such as
+`statistics.mean`; catalog IDs use the source forms `C0001` and `E0001`.
+Each catalog ID can be associated with at most one method, while a method may
+have multiple catalog IDs or none.
 
-The registry may initially be empty. Tests can use controlled fixtures without
-exposing a fictitious method as product functionality. Its internal
+The product registry is currently empty. Tests use controlled fixtures
+without exposing a fictitious method as product functionality. Its internal
 representation is not a public stability promise. Before the 0.2.0 release,
 the roadmap adds a documented, read-only public interface to list and inspect
 registered methods. Its exact signatures and stability guarantees remain to

@@ -97,7 +97,7 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
         [API stability policy](API_STABILITY_POLICY.md).
   - [ ] Define remaining API conventions and implement public errors and
         result types.
-- [ ] Implement a minimal explicit internal method registry with readable
+- [x] Implement a minimal explicit internal method registry with readable
       canonical identifiers, separate catalog ID associations and a short
       English `summary` for each method. Track planned, excluded and unresolved
       entries in the backlog, not the registry.
@@ -112,7 +112,7 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 ### DoD
 
 - [ ] Clean install and import in supported CI environments.
-- [ ] Registry model and validation tests pass, including duplicate
+- [x] Registry model and validation tests pass, including duplicate
       identifiers, catalog ID associations and an empty registry; test
       fixtures are not exposed as product methods.
 - [ ] Contract tests pass for public APIs actually delivered in 0.1.0,
