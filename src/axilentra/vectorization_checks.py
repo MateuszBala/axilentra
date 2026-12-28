@@ -84,6 +84,13 @@ class CheckResult:
     skipped: bool = False
 
     def __bool__(self) -> bool:
+        """Treat a result as true only when it passed and was not skipped.
+
+        Parameters
+        ----------
+        self : CheckResult
+            Diagnostic result to evaluate.
+        """
         return self.passed and not self.skipped
 
 
@@ -102,22 +109,64 @@ _LOOPS = (
 
 
 class _SourceVisitor(ast.NodeVisitor):
+    """Collect potentially non-vectorized constructs in a Python syntax tree."""
+
     def __init__(self, aliases: dict[str, str], shadowed: set[str]) -> None:
+        """Initialize the source scanner's names and findings.
+
+        Parameters
+        ----------
+        self : _SourceVisitor
+            Visitor being initialized.
+        aliases : dict of str to str
+            Local names mapped to their qualified imported names.
+        shadowed : set of str
+            Names that should not be interpreted as built-ins.
+        """
         self.aliases = dict(aliases)
         self.shadowed = set(shadowed)
         self.findings: list[tuple[int, str]] = []
         self.loop_depth = 0
 
     def visit_Import(self, node: ast.Import) -> None:
+        """Record local names introduced by an import statement.
+
+        Parameters
+        ----------
+        self : _SourceVisitor
+            Visitor collecting import aliases.
+        node : ast.Import
+            Import statement to inspect.
+        """
         for alias in node.names:
             local = alias.asname or alias.name.split(".")[0]
             self.aliases[local] = alias.name if alias.asname else local
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+        """Record local names introduced by a from-import statement.
+
+        Parameters
+        ----------
+        self : _SourceVisitor
+            Visitor collecting import aliases.
+        node : ast.ImportFrom
+            From-import statement to inspect.
+        """
         for alias in node.names:
             self.aliases[alias.asname or alias.name] = f"{node.module}.{alias.name}"
 
     def _visit_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+        """Record a function and its positional and keyword-only parameter names.
+
+        The visitor marks these names as shadowed and inspects child nodes.
+
+        Parameters
+        ----------
+        self : _SourceVisitor
+            Visitor tracking names and findings.
+        node : ast.FunctionDef or ast.AsyncFunctionDef
+            Function definition to inspect.
+        """
         self.shadowed.add(node.name)
         self.shadowed.update(
             arg.arg for arg in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs)
@@ -125,12 +174,44 @@ class _SourceVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        """Inspect a synchronous function definition.
+
+        Parameters
+        ----------
+        self : _SourceVisitor
+            Visitor tracking names and findings.
+        node : ast.FunctionDef
+            Function definition to inspect.
+        """
         self._visit_function(node)
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+        """Inspect an asynchronous function definition.
+
+        Parameters
+        ----------
+        self : _SourceVisitor
+            Visitor tracking names and findings.
+        node : ast.AsyncFunctionDef
+            Function definition to inspect.
+        """
         self._visit_function(node)
 
     def visit(self, node: ast.AST) -> Any:
+        """Visit a syntax node, recording and tracking loops and comprehensions.
+
+        Parameters
+        ----------
+        self : _SourceVisitor
+            Visitor tracking loop depth and findings.
+        node : ast.AST
+            Syntax node to inspect.
+
+        Returns
+        -------
+        Any
+            Result returned by the dispatched node visitor.
+        """
         if isinstance(node, _LOOPS):
             self.findings.append((node.lineno, "Python loop or comprehension; review its scope"))
             self.loop_depth += 1
@@ -140,6 +221,15 @@ class _SourceVisitor(ast.NodeVisitor):
         return super().visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:
+        """Flag calls and dtype arguments that may warrant vectorization review.
+
+        Parameters
+        ----------
+        self : _SourceVisitor
+            Visitor collecting findings and tracking names.
+        node : ast.Call
+            Call expression to inspect, including its child nodes.
+        """
         parts: list[str] = []
         func = node.func
         while isinstance(func, ast.Attribute):
@@ -190,6 +280,33 @@ def _scan_source(
     shadowed: set[str] | None = None,
     allow_marker: str = ALLOW_MARKER,
 ) -> CheckResult:
+    """Inspect source text and report unsuppressed vectorization findings.
+
+    Parameters
+    ----------
+    source : str
+        Python source text to parse.
+    first_line : int, optional
+        Line number corresponding to the first line of the source.
+    aliases : dict of str to str or None, optional
+        Additional local names mapped to qualified imported names.
+    shadowed : set of str or None, optional
+        Names that should not be interpreted as built-ins.
+    allow_marker : str, optional
+        Comment suppressing a finding on the same or following line.
+
+    Returns
+    -------
+    CheckResult
+        Source findings with adjusted line numbers, or a passing result.
+
+    Raises
+    ------
+    ValueError
+        If the suppression marker is not a non-empty comment.
+    SyntaxError
+        If the source text is not valid Python syntax.
+    """
     if not allow_marker.startswith("#") or not allow_marker.strip("# "):
         raise ValueError("allow_marker must be a non-empty comment")
     visitor = _SourceVisitor(
@@ -316,14 +433,58 @@ def check_source(func: ArrayFunction, *, allow_marker: str = ALLOW_MARKER) -> Ch
 
 
 def _args(make_args: ArgsFactory, n: int) -> tuple[Any, ...]:
+    """Normalize factory output to a tuple of positional arguments.
+
+    Parameters
+    ----------
+    make_args : callable
+        Factory returning one argument or a tuple of arguments.
+    n : int
+        Size passed to the factory.
+
+    Returns
+    -------
+    tuple
+        Positional arguments to pass to the inspected callable.
+    """
     args = make_args(n)
     return args if isinstance(args, tuple) else (args,)
 
 
 def _count_bytecode(func: ArrayFunction, args: tuple[Any, ...]) -> int:
+    """Count traced Python opcodes for a call, restoring the previous trace.
+
+    Parameters
+    ----------
+    func : callable
+        Function to warm up on copied arguments and then trace.
+    args : tuple
+        Positional arguments for the function; must support deep copying.
+
+    Returns
+    -------
+    int
+        Number of traced opcodes during the measured call.
+    """
     count = 0
 
     def trace(frame: FrameType, event: str, arg: Any) -> Any:
+        """Enable opcode events on calls and count subsequent opcode events.
+
+        Parameters
+        ----------
+        frame : FrameType
+            Frame associated with the trace event.
+        event : str
+            Event name reported by the Python tracing machinery.
+        arg : Any
+            Event-specific argument; not used by this tracer.
+
+        Returns
+        -------
+        callable
+            This trace function, for continued tracing.
+        """
         nonlocal count
         if event == "call":
             frame.f_trace_opcodes = True
@@ -411,9 +572,13 @@ def check_dimension_scaling(
     make_args : callable
         Factory taking one positional size per dimension and returning one
         argument or a tuple of arguments.
-    small, large : sequence of int or None, optional
-        Non-empty bounds for each dimension. If both are omitted, positional
-        factory parameters determine the number of dimensions.
+    small : sequence of int or None, optional
+        Non-empty lower bounds for each dimension. When omitted, each lower
+        bound defaults to 32.
+    large : sequence of int or None, optional
+        Non-empty upper bounds for each dimension. When omitted, each upper
+        bound defaults to 2048. If both bounds are omitted, positional factory
+        parameters determine the number of dimensions.
     max_ops_per_step : float, optional
         Maximum opcode increase per additional unit of a dimension.
 
@@ -453,6 +618,20 @@ def check_dimension_scaling(
     for axis, (lower, upper) in enumerate(zip(small, large, strict=True)):
 
         def make_dimension(n: int, axis: int = axis) -> Any:
+            """Build arguments with one dimension varied from the lower bounds.
+
+            Parameters
+            ----------
+            n : int
+                Size to use for the selected dimension.
+            axis : int, optional
+                Dimension to vary; defaults to the current loop dimension.
+
+            Returns
+            -------
+            Any
+                Argument or tuple of arguments returned by the dimension factory.
+            """
             sizes = list(small)
             sizes[axis] = n
             return make_args(*sizes)
@@ -469,10 +648,39 @@ def check_dimension_scaling(
 
 
 def _input_bytes(args: tuple[Any, ...]) -> int:
+    """Estimate the combined size of top-level input arguments in bytes.
+
+    Parameters
+    ----------
+    args : tuple
+        Positional inputs, using each object's ``nbytes`` or its Python size.
+
+    Returns
+    -------
+    int
+        Estimated total input size in bytes.
+    """
     return sum(int(getattr(arg, "nbytes", 0)) or sys.getsizeof(arg) for arg in args)
 
 
 def _peak_bytes(func: ArrayFunction, args: tuple[Any, ...]) -> int:
+    """Measure peak traced allocations above the baseline during one call.
+
+    Start and stop ``tracemalloc`` for this measurement; callers must ensure
+    that tracing is not already active.
+
+    Parameters
+    ----------
+    func : callable
+        Function to measure.
+    args : tuple
+        Positional arguments passed to the function.
+
+    Returns
+    -------
+    int
+        Non-negative increase in traced peak bytes.
+    """
     tracemalloc.start()
     try:
         before = tracemalloc.get_traced_memory()[0]
@@ -504,9 +712,10 @@ def check_peak_memory(
         Argument factory for each input size.
     sizes : tuple of int, optional
         Positive, increasing input sizes.
-    max_ratio, max_exponent : float, optional
-        Caller-adjustable thresholds for traced bytes relative to the input
-        and their observed growth exponent.
+    max_ratio : float, optional
+        Maximum ratio of traced peak bytes to input bytes at the larger size.
+    max_exponent : float, optional
+        Maximum observed growth exponent of traced peak bytes across the sizes.
 
     Returns
     -------
@@ -541,10 +750,34 @@ def check_peak_memory(
 
 
 def _is_array(value: Any) -> bool:
+    """Recognize array-like values by their shape and dtype attributes.
+
+    Parameters
+    ----------
+    value : Any
+        Object to inspect.
+
+    Returns
+    -------
+    bool
+        Whether both attributes are present.
+    """
     return hasattr(value, "shape") and hasattr(value, "dtype")
 
 
 def _numeric_dtype(dtype: Any) -> bool:
+    """Recognize supported numeric dtype kinds and names.
+
+    Parameters
+    ----------
+    dtype : Any
+        Dtype object or name to inspect.
+
+    Returns
+    -------
+    bool
+        Whether the dtype is recognized as numeric or boolean.
+    """
     kind = getattr(dtype, "kind", None)
     if isinstance(kind, str):
         return kind in "biufc" and len(kind) == 1
@@ -555,6 +788,22 @@ def _numeric_dtype(dtype: Any) -> bool:
 
 
 def _dtype_problems(value: Any, n: int, path: str = "result") -> list[str]:
+    """Find unsupported output types and potentially element-wise sequences.
+
+    Parameters
+    ----------
+    value : Any
+        Output or nested output component to inspect.
+    n : int
+        Input size used to flag sequences of that many numeric scalars.
+    path : str, optional
+        Location label for messages about the current component.
+
+    Returns
+    -------
+    list of str
+        Problems found recursively in the output.
+    """
     if _is_array(value):
         return (
             [] if _numeric_dtype(value.dtype) else [f"{path} has unsupported dtype {value.dtype}"]
@@ -602,6 +851,19 @@ def check_output_type(func: ArrayFunction, make_args: ArgsFactory, *, n: int = 2
 
 
 def _snapshot(value: Any) -> tuple[Any, Any, bytes] | None:
+    """Capture a top-level value's shape, dtype and serialized contents.
+
+    Parameters
+    ----------
+    value : Any
+        Value to snapshot using its byte representation, buffer or pickle.
+
+    Returns
+    -------
+    tuple or None
+        Shape, dtype and bytes, or None for selected immutable scalars or
+        uncheckable values.
+    """
     if isinstance(value, (str, bytes, int, float, complex, bool, type(None))):
         return None
     shape = getattr(value, "shape", None)
@@ -711,6 +973,26 @@ def check_edge_sizes(
 def _compare(
     actual: Any, expected: Any, rtol: float, atol: float, path: str = "result"
 ) -> str | None:
+    """Compare nested outputs and return the first mismatch.
+
+    Parameters
+    ----------
+    actual : Any
+        Output produced by the function under test.
+    expected : Any
+        Reference output used for comparison.
+    rtol : float
+        Relative tolerance applied to finite numeric values.
+    atol : float
+        Absolute tolerance applied to finite numeric values.
+    path : str, optional
+        Location label for a mismatch in the current component.
+
+    Returns
+    -------
+    str or None
+        Description of the first mismatch, or None if outputs match.
+    """
     if _is_array(actual) and _is_array(expected) and tuple(actual.shape) != tuple(expected.shape):
         return f"{path}: shape {tuple(actual.shape)} differs from {tuple(expected.shape)}"
     if _is_array(actual):
@@ -760,14 +1042,18 @@ def check_matches_reference(
 
     Parameters
     ----------
-    func, reference : callable
-        Function under test and independent reference.
+    func : callable
+        Function under test.
+    reference : callable
+        Independent reference function.
     make_args : callable
         Factory returning positional arguments.
     sizes : sequence of int, optional
         Input sizes accepted by both callables.
-    rtol, atol : float, optional
-        Finite non-negative relative and absolute comparison tolerances.
+    rtol : float, optional
+        Finite non-negative tolerance relative to the reference magnitude.
+    atol : float, optional
+        Finite non-negative absolute comparison tolerance.
 
     Returns
     -------
@@ -844,6 +1130,23 @@ def check_time_per_element(
 
 
 def _seconds_per_call(func: ArrayFunction, args: tuple[Any, ...], repeats: int) -> float:
+    """Estimate the best wall time per call using adaptive batch sizes.
+
+    Parameters
+    ----------
+    func : callable
+        Function to execute repeatedly.
+    args : tuple
+        Positional arguments reused for each call.
+    repeats : int
+        Number of measured batches at the chosen batch size, including the
+        final calibration batch.
+
+    Returns
+    -------
+    float
+        Best elapsed time per call in seconds.
+    """
     calls = 1
     while True:
         start = time.perf_counter()
@@ -863,6 +1166,13 @@ def _seconds_per_call(func: ArrayFunction, args: tuple[Any, ...], repeats: int) 
 
 
 def _loop_iteration_seconds() -> float:
+    """Estimate the wall time of one iteration of an empty Python loop.
+
+    Returns
+    -------
+    float
+        Elapsed seconds divided by the number of loop iterations.
+    """
     iterations = 100_000
     start = time.perf_counter()
     for _ in range(iterations):
@@ -893,8 +1203,11 @@ def check_time_scaling(
         Argument factory for each input size.
     sizes : tuple of int, optional
         Positive, increasing input sizes.
-    max_exponent, max_loop_ratio : float
-        Finite positive limits chosen for the workload.
+    max_exponent : float
+        Finite positive limit on the observed time-growth exponent.
+    max_loop_ratio : float
+        Finite positive limit on the larger input's time per element relative
+        to the calibrated time for an empty Python loop iteration.
     repeats : int, optional
         Positive number of timing samples.
 

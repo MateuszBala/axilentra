@@ -43,6 +43,13 @@ class OptimizationResult[T]:
     success: Literal[True] = field(default=True, init=False)
 
     def __post_init__(self) -> None:
+        """Validate the result's iteration count and message.
+
+        Parameters
+        ----------
+        self : OptimizationResult
+            Result instance to validate.
+        """
         if not isinstance(self.iterations, int) or isinstance(self.iterations, bool):
             raise TypeError("iterations must be an integer")
         if self.iterations < 0:

@@ -29,6 +29,13 @@ class MethodInfo:
     supports_vectorization: bool
 
     def __post_init__(self) -> None:
+        """Validate the metadata of a registered method.
+
+        Parameters
+        ----------
+        self : MethodInfo
+            Metadata instance to validate.
+        """
         if not isinstance(self.id, str) or not _METHOD_ID_PATTERN.fullmatch(self.id):
             raise ValueError(f"Invalid canonical method identifier: {self.id!r}")
 
@@ -60,6 +67,15 @@ class MethodRegistry:
     """Hold method metadata indexed by canonical and catalog IDs."""
 
     def __init__(self, methods: Iterable[MethodInfo] = ()) -> None:
+        """Create read-only indexes for the supplied method metadata.
+
+        Parameters
+        ----------
+        self : MethodRegistry
+            Registry being initialized.
+        methods : iterable of MethodInfo, optional
+            Methods to register; their canonical and catalog IDs must be unique.
+        """
         by_id: dict[str, MethodInfo] = {}
         by_catalog_id: dict[str, MethodInfo] = {}
 
@@ -79,15 +95,34 @@ class MethodRegistry:
         self._by_catalog_id: Mapping[str, MethodInfo] = MappingProxyType(by_catalog_id)
 
     def __iter__(self) -> Iterator[MethodInfo]:
-        """Iterate over registered methods in declaration order."""
+        """Iterate over registered methods in declaration order.
+
+        Parameters
+        ----------
+        self : MethodRegistry
+            Registry to iterate over.
+        """
         return iter(self._by_id.values())
 
     def __len__(self) -> int:
-        """Return the number of registered methods."""
+        """Return the number of registered methods.
+
+        Parameters
+        ----------
+        self : MethodRegistry
+            Registry whose methods are counted.
+        """
         return len(self._by_id)
 
     def get(self, method_id: str) -> MethodInfo:
         """Return a method by canonical identifier.
+
+        Parameters
+        ----------
+        self : MethodRegistry
+            Registry to search.
+        method_id : str
+            Canonical identifier of the method.
 
         Raises
         ------
@@ -98,6 +133,13 @@ class MethodRegistry:
 
     def get_by_catalog_id(self, catalog_id: str) -> MethodInfo:
         """Return the associated method for a catalog identifier.
+
+        Parameters
+        ----------
+        self : MethodRegistry
+            Registry to search.
+        catalog_id : str
+            Catalog identifier associated with the method.
 
         Raises
         ------
