@@ -276,6 +276,7 @@ Project conventions and contribution standards:
 - [Python testing conventions](docs/TESTING_PYTHON_CONVENTIONS.md)
 - [Theory documentation standard](docs/AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md)
 - [Numerical validation standard](docs/NUMERICAL_VALIDATION_STANDARD.md)
+- [Vectorization policy](docs/VECTORIZATION_POLICY.md)
 - [Tutorial conventions](docs/TUTORIALS_CONVENTIONS.md)
 - [Benchmarking conventions](docs/BENCHMARKING_CONVENTIONS.md)
 - [Code review conventions](docs/CODE_REVIEW_CONVENTIONS.md)

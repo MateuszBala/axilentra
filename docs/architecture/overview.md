@@ -49,9 +49,13 @@ The [0.1.0 roadmap](../ROADMAP.md#010-planned-) calls for a minimal explicit
 internal registry, implemented in `axilentra._registry`. Axilentra lists
 provided methods directly rather than discovering plugins automatically.
 Each `MethodInfo` contains a readable canonical identifier, separate catalog
-ID associations, a short English `summary`, and an implementation locator
-stored as `module.path:callable`. The locator is metadata; constructing or
-inspecting a registry entry does not import the implementation. The summary
+ID associations, a short English `summary`, an implementation locator stored
+as `module.path:callable`, and a required boolean `supports_vectorization`.
+The flag describes bulk array support without per-element Python calls for
+that referenced implementation, not all potential backends. It does not
+specify supported shapes or guarantee batch processing or performance. The
+locator is metadata; constructing or inspecting a registry entry does not
+import the implementation. The summary
 helps readers identify the method; it does not replace its full contract or
 documentation. Planned, excluded and unresolved catalog entries remain in the
 backlog; the registry is not an inventory of all 1,124 source entries.

@@ -115,6 +115,11 @@ def test_invalid_integer_raises():
 - For fixed bugs, add a regression test.
 - For new or changed numerical methods, follow the
   [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md).
+- Test the vectorization status of every numerical implementation as required
+  by the [vectorization policy](VECTORIZATION_POLICY.md#verification-and-review),
+  adapting diagnostics to its supported behavior. Follow the
+  [verification guide](VECTORIZATION_TESTING.md) for additional review and
+  evidence.
 
 ## Contract test scopes
 

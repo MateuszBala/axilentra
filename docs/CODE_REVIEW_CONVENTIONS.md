@@ -66,7 +66,9 @@ The reviewer checks the matters relevant to the change:
 - **Numerical methods:** the method's definition and variant, an expected
   result source independent of the code under test, justified tolerances,
   behavior for `NaN` and infinities, and boundary cases. Follow the
-  [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md).
+  [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md) and review
+  the evidence and exceptions in the
+  [vectorization verification guide](VECTORIZATION_TESTING.md).
 - **Backends and dependencies:** contract compliance across supported
   backends, adapter argument and result mapping, and behavior when optional
   dependencies are absent. Consult the [dependency policy](DEPENDENCY_POLICY.md).

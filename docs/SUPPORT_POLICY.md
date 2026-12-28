@@ -12,7 +12,7 @@
 | --- | --- |
 | Python | The package requires Python 3.12 or newer. CI tests CPython 3.12, 3.13, and 3.14. Being accepted by the installer does not mean a newer runtime has been tested. |
 | Operating systems | CI tests on Ubuntu. Other platforms are not currently covered by the CI matrix. |
-| Numerical dependencies | The base package has no runtime dependencies, so there is no minimum supported NumPy or SciPy version yet. |
+| Numerical dependencies | The base package has no runtime dependencies. NumPy 2.1 or newer is used for development tests; there is no minimum supported SciPy version yet. |
 | Releases | The project is pre-alpha and has no supported release series. |
 
 See [Installation](guide/installation.md) for source installation and

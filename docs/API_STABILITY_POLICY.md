@@ -14,8 +14,9 @@ documented method, the contract includes its import path, accepted arguments
 and defaults, return structure, and any documented guarantees about shape,
 dtype, exceptions, or numerical behavior. Private implementation details,
 undocumented names, and catalog entries are not public interfaces. The
-pre-alpha package exposes version information and experimental error and
-result types; it does not yet expose numerical methods.
+pre-alpha package exposes version information, experimental error and result
+types, and experimental vectorization diagnostics; it does not yet expose
+numerical methods.
 
 An interface explicitly marked **experimental** is exempt from the normal
 compatibility and deprecation guarantees. Mark it in its reference page and
@@ -43,7 +44,8 @@ or backends are currently implemented.
 - **Arrays:** Document accepted inputs, output types, shapes, dtypes,
   mutation, and missing-value behavior for each method as applicable. Decide
   whether to support the Python Array API standard with the first real method;
-  no Array API conformance is currently claimed.
+  no Array API conformance is currently claimed. Implement numerical array
+  work according to the [vectorization policy](VECTORIZATION_POLICY.md).
 
 The [experimental error and result types](api/axilentra.md) are provisional
 examples, not evidence that backends or optimization methods exist. Apart from

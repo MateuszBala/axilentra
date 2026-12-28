@@ -27,7 +27,7 @@ For each implementation, record:
 | --- | --- |
 | Method and backend identifiers | Identify the implementation unambiguously. Reject duplicate registrations instead of silently replacing one. |
 | Execution entry point | Identifies the native implementation or adapter used after selection. |
-| Supported capabilities | Describe relevant input shapes or dtypes, supported parameters, execution mode, and devices. Declare only verified capabilities. |
+| Supported capabilities | Describe relevant input shapes or dtypes, vectorization support, supported parameters, execution mode, and devices. Declare only verified capabilities for each backend. |
 | Optional dependencies | Identify any required external package and the extra or other supported way to install it. |
 | Complexity and assumptions | Describe time and auxiliary-space bounds by phase and algorithm variant when known. Define the size variables and state the assumptions. Use *unknown* when a bound cannot be established. |
 

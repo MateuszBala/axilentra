@@ -9,5 +9,7 @@ series, the public API may change between releases.
 
 ### Added
 
+- Experimental standard-library vectorization diagnostics; these are
+  heuristics, not proofs of vectorization.
 - Experimental public backend error types and a successful optimization
   result type. No backend or optimization method is provided yet.

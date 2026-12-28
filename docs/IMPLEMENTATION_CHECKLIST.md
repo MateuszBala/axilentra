@@ -26,6 +26,9 @@ standards give the details. In the PR, explain why any item does not apply.
   imports out of the base import path, and follow the
   [dependency policy](DEPENDENCY_POLICY.md). Record cross-cutting design
   choices in an [ADR](adr/README.md) when appropriate.
+- [ ] Follow the [vectorization policy](VECTORIZATION_POLICY.md): use
+  backend-appropriate bulk operations where feasible, declare vectorization
+  support in the registry, and document exceptions and their rationale.
 
 ## Tests and numerical validation
 
@@ -39,6 +42,12 @@ standards give the details. In the PR, explain why any item does not apply.
   possible. For an adapter, also check argument and result translation and
   behavior when its optional dependency is absent. Follow the
   [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md).
+- [ ] When changing array computations, cover relevant shape, dtype, mutation,
+  masking, and boundary behavior; compare vectorized replacements against a
+  small loop reference where applicable, in addition to independent validation.
+- [ ] Complete the [vectorization verification guide](VECTORIZATION_TESTING.md)
+  for each implementation, recording applicable diagnostic results, manual
+  review, exceptions, and unverified items.
 
 ## Documentation and tutorial
 

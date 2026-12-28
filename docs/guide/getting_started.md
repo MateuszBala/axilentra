@@ -22,8 +22,9 @@ version string.
 ## What you can do now
 
 The top-level package exposes {py:data}`axilentra.__version__`; experimental
-error and result types are available in submodules. There is no numerical
-method to call or backend to select yet. Use the
+error and result types and vectorization diagnostics are available in
+submodules. There is no numerical method to call or backend to
+select yet. Use the
 [API reference](../api/api.md) to check what the package actually exposes,
 the [implementation checklist](../IMPLEMENTATION_PROGRESS.md) to track
 individual methods, and the [roadmap](../ROADMAP.md) to see which releases

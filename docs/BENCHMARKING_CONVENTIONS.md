@@ -14,6 +14,9 @@ pattern. Measure the relevant quantities: a speed claim needs runtime
 measurements, and a memory claim needs memory measurements. The
 [benchmark directory](https://github.com/MateuszBala/axilentra/tree/main/benchmarks)
 contains pre-alpha scaffolding, not an established numerical baseline.
+For vectorized numerical work, also follow the
+[vectorization policy](VECTORIZATION_POLICY.md), including its scaling and
+memory review.
 
 ## Design a benchmark
 

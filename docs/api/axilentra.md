@@ -1,8 +1,8 @@
 # axilentra
 
-The top-level package exposes version information. Experimental error and
-result types are available from the submodules below; no numerical methods or
-backends are provided yet.
+The top-level package exposes version information. Experimental error,
+result, and vectorization diagnostic APIs are available from the submodules
+below; no numerical methods or backends are provided yet.
 
 ## Package version
 
@@ -33,4 +33,95 @@ exception remains to be defined.
 ```{eval-rst}
 .. autoclass:: axilentra.results.OptimizationResult
    :members:
+```
+
+## Experimental vectorization diagnostics
+
+These standard-library diagnostics use array-like objects supplied by the
+caller. They execute the supplied callable repeatedly and are heuristics, not proof
+of vectorization or numerical correctness. They can report false positives
+and miss loops in native code. Source inspection needs accessible Python
+source; the aggregate assertion reports unavailable source as skipped and
+raises rather than claiming success. Opcode tracing temporarily replaces the
+current thread's trace function, so coverage tools and debuggers do not
+observe the traced calls. Timing and traced-memory checks are optional;
+they do not establish performance or account for all native or device memory.
+
+For example, in a Python source file with NumPy installed:
+
+```python
+import numpy as np
+
+from axilentra.vectorization_checks import assert_vectorized
+
+
+def relu(values):
+    return np.maximum(values, 0)
+
+
+def make_args(n):
+    return (np.arange(n, dtype=float),)
+
+
+def test_relu_vectorization():
+    assert_vectorized(relu, make_args)
+```
+
+This example requires NumPy, but the diagnostic module does not. By default
+the aggregate checks expect supported numeric array output, unchanged
+top-level mutable arguments and support for empty and single-element inputs.
+Select suitable sizes or individual checks for a different contract. The
+argument factory returns a single argument or a tuple of positional arguments
+for the requested size. Backend support depends on its array's `shape`,
+`dtype`, `tolist`, deep-copy, and snapshot behavior; copying or serialization
+can execute backend code or copy data. Use independent numerical references
+and backend contract tests as well.
+
+For a complete verification workflow, including manual review and reporting,
+see the [vectorization verification guide](../VECTORIZATION_TESTING.md).
+
+Static inspection is also available without executing the inspected files:
+
+```bash
+python -m axilentra.vectorization_checks path/to/module.py
+```
+
+```{eval-rst}
+.. autodata:: axilentra.vectorization_checks.ALLOW_MARKER
+
+.. autoclass:: axilentra.vectorization_checks.CheckResult
+
+.. autoexception:: axilentra.vectorization_checks.VectorizationError
+
+.. autofunction:: axilentra.vectorization_checks.check_source
+
+.. autofunction:: axilentra.vectorization_checks.check_source_text
+
+.. autofunction:: axilentra.vectorization_checks.check_source_file
+
+.. autofunction:: axilentra.vectorization_checks.check_interpreter_scaling
+
+.. autofunction:: axilentra.vectorization_checks.check_dimension_scaling
+
+.. autofunction:: axilentra.vectorization_checks.check_output_type
+
+.. autofunction:: axilentra.vectorization_checks.check_no_input_mutation
+
+.. autofunction:: axilentra.vectorization_checks.check_edge_sizes
+
+.. autofunction:: axilentra.vectorization_checks.check_matches_reference
+
+.. autofunction:: axilentra.vectorization_checks.check_time_per_element
+
+.. autofunction:: axilentra.vectorization_checks.check_time_scaling
+
+.. autofunction:: axilentra.vectorization_checks.check_peak_memory
+
+.. autofunction:: axilentra.vectorization_checks.run_all
+
+.. autofunction:: axilentra.vectorization_checks.format_report
+
+.. autofunction:: axilentra.vectorization_checks.assert_vectorized
+
+.. autofunction:: axilentra.vectorization_checks.main
 ```

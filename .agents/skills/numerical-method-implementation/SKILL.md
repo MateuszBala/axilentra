@@ -20,6 +20,8 @@ or catalog entries as implemented behavior.
 4. Validate against an independent analytical, published, or independently
    validated reference. Justify tolerances and follow the
    [numerical validation standard](../../../docs/NUMERICAL_VALIDATION_STANDARD.md).
+   Follow the [vectorization verification guide](../../../docs/VECTORIZATION_TESTING.md),
+   including its checklist and reporting requirements for coding assistants.
 5. Update public docstrings and theory documentation. Reuse or add verified
    sources in `docs/theory/theory.bib` for theory citations. Add a user
    tutorial and benchmark when required by the checklist.

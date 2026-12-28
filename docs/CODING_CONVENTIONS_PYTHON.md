@@ -60,3 +60,4 @@ Import order:
 - Avoid global state unless it is necessary.
 - Validate input data and handle errors predictably.
 - For behavioral changes, add or update tests.
+- For numerical array code, follow the [vectorization policy](VECTORIZATION_POLICY.md).

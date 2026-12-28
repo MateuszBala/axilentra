@@ -38,6 +38,9 @@ the linked project documents remain the source of truth.
   [benchmarking conventions](docs/BENCHMARKING_CONVENTIONS.md) when those
   deliverables apply. Consult the [dependency policy](docs/DEPENDENCY_POLICY.md)
   before adding dependencies.
+- Follow the [vectorization policy](docs/VECTORIZATION_POLICY.md) and
+  [verification guide](docs/VECTORIZATION_TESTING.md), including its
+  reporting requirements, when implementing or changing numerical array code.
 - For theory citations, reuse or add verified entries in
   `docs/theory/theory.bib` in the same change; follow the
   [theory documentation standard](docs/AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md)
