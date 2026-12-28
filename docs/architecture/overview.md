@@ -71,7 +71,9 @@ the roadmap adds a documented, read-only public interface to list and inspect
 registered methods. Its exact signatures and stability guarantees remain to
 be defined. Published canonical identifiers follow the
 [method identifier policy](../METHOD_IDENTIFIER_POLICY.md); compatibility
-aliases are planned, not implemented.
+aliases are planned, not implemented. The
+[registry relationship design](registry_relationships.md) defines the
+future representation and validation of aliases and variants.
 
 ## How a planned call would flow
 

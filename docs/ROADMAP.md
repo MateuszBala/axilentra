@@ -137,8 +137,9 @@ Benchmark claims require actual measurements.
       including documented behavior of any public errors and result types.
 - [x] All source IDs are present in the backlog, with the eight original
       fragments and the additional unresolved entry tracked for catalog closure.
-- [ ] Define how the future registry records and validates accepted alias and
-      variant relationships without treating audit dispositions as implementations.
+- [x] Define how the future registry records and validates accepted alias and
+      variant relationships without treating audit dispositions as implementations,
+      in the [registry relationship design](architecture/registry_relationships.md).
 - [ ] Publish a minimal release with changelog and reproducible build.
 - [ ] Common Definition of Done satisfied.
 

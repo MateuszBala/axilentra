@@ -91,13 +91,14 @@ is not an implementation of this requirement.
 
 ## Delivery and verification
 
-Before exposing method discovery, define how accepted aliases and variant
-relationships are represented and validated, including collisions, reserved
-historical identifiers and unknown identifiers. Add contract and regression
-tests for lookup, deprecation and removal behavior as the interface is
-implemented. Record the canonical ID, verified catalog relationships and
-their rationale in tracked project documentation; unresolved audit entries
-remain in the backlog, not the registry as implemented methods.
+Before exposing method discovery, implement the applicable parts of the
+[registry relationship design](architecture/registry_relationships.md),
+including validation of collisions and reserved historical identifiers.
+Add contract and regression tests for lookup, deprecation and removal
+behavior as the interface is implemented. Record the canonical ID, verified
+catalog relationships and their rationale in tracked project documentation;
+unresolved audit entries remain in the backlog, not the registry as
+implemented methods.
 
 Follow the [implementation checklist](IMPLEMENTATION_CHECKLIST.md) when
 introducing a method, and review identifier changes in the corresponding PR.
