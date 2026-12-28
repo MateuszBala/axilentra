@@ -16,21 +16,36 @@ def method_info() -> MethodInfo:
 
 
 def test_product_registry_starts_empty() -> None:
-    assert len(METHOD_REGISTRY) == 0
-    assert list(METHOD_REGISTRY) == []
+    # Act
+    count = len(METHOD_REGISTRY)
+    methods = list(METHOD_REGISTRY)
+
+    # Assert
+    assert count == 0
+    assert methods == []
 
 
 def test_registry_looks_up_method_and_catalog_ids(method_info: MethodInfo) -> None:
+    # Arrange
     registry = MethodRegistry((method_info,))
 
-    assert len(registry) == 1
-    assert list(registry) == [method_info]
-    assert registry.get("statistics.mean") is method_info
-    assert registry.get_by_catalog_id("C0001") is method_info
-    assert registry.get_by_catalog_id("E0001") is method_info
+    # Act
+    count = len(registry)
+    methods = list(registry)
+    method = registry.get("statistics.mean")
+    catalog_method = registry.get_by_catalog_id("C0001")
+    extension_method = registry.get_by_catalog_id("E0001")
+
+    # Assert
+    assert count == 1
+    assert methods == [method_info]
+    assert method is method_info
+    assert catalog_method is method_info
+    assert extension_method is method_info
 
 
 def test_registry_rejects_duplicate_method_ids(method_info: MethodInfo) -> None:
+    # Act & Assert
     with pytest.raises(ValueError, match="Duplicate canonical method identifier"):
         MethodRegistry((method_info, method_info))
 
@@ -38,6 +53,7 @@ def test_registry_rejects_duplicate_method_ids(method_info: MethodInfo) -> None:
 def test_registry_rejects_catalog_id_associated_with_multiple_methods(
     method_info: MethodInfo,
 ) -> None:
+    # Arrange
     other_method = MethodInfo(
         id="statistics.median",
         catalog_ids=("C0001",),
@@ -45,11 +61,13 @@ def test_registry_rejects_catalog_id_associated_with_multiple_methods(
         implementation="axilentra.statistics.median:median",
     )
 
+    # Act & Assert
     with pytest.raises(ValueError, match="Catalog identifier is already associated"):
         MethodRegistry((method_info, other_method))
 
 
 def test_registry_rejects_non_method_entries() -> None:
+    # Act & Assert
     with pytest.raises(TypeError, match="only MethodInfo"):
         MethodRegistry((object(),))  # type: ignore[arg-type]
 
@@ -72,6 +90,7 @@ def test_method_info_rejects_invalid_fields(
     error: type[Exception],
     message: str,
 ) -> None:
+    # Arrange
     fields: dict[str, object] = {
         "id": "statistics.mean",
         "catalog_ids": ("C0001",),
@@ -80,6 +99,7 @@ def test_method_info_rejects_invalid_fields(
     }
     fields[field] = value
 
+    # Act & Assert
     with pytest.raises(error, match=message):
         MethodInfo(**fields)  # type: ignore[arg-type]
 
@@ -96,8 +116,10 @@ def test_registry_raises_key_error_for_unknown_identifiers(
     lookup: str,
     identifier: str,
 ) -> None:
+    # Arrange
     registry = MethodRegistry((method_info,))
 
+    # Act & Assert
     with pytest.raises(KeyError):
         if lookup == "method":
             registry.get(identifier)
