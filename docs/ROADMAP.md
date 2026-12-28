@@ -90,15 +90,21 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 
 ### TODO
 
-- [ ] Create src-layout package, pyproject.toml, license and contribution policy.
-- [ ] Set supported Python/platform matrix and CI; configure formatting, linting, typing and tests.
+- [x] Create src-layout package, pyproject.toml, license and contribution policy.
+- [x] Set supported Python/platform matrix and CI; configure formatting, linting, typing and tests.
 - [ ] Create public API conventions, errors and result types.
-- [ ] Implement a minimal internal method registry with readable canonical
-      identifiers and separate catalog ID associations. Track planned,
-      excluded and unresolved entries in the backlog, not the registry.
+  - [x] Document the current public API and compatibility policy in the
+        [API stability policy](API_STABILITY_POLICY.md).
+  - [ ] Define remaining API conventions and implement public errors and
+        result types.
+- [ ] Implement a minimal explicit internal method registry with readable
+      canonical identifiers, separate catalog ID associations and a short
+      English `summary` for each method. Track planned, excluded and unresolved
+      entries in the backlog, not the registry.
 - [ ] Define stability and change rules for canonical method identifiers.
-- [ ] Document the separate public API, registry and backend contract test
-      scopes and the approach to shared backend test cases.
+- [x] Document the separate public API, registry and backend contract test
+      scopes and the approach to shared backend test cases in the
+      [testing conventions](TESTING_PYTHON_CONVENTIONS.md#contract-test-scopes).
 - [x] Audit the 1,124 source IDs and record preliminary dispositions,
       relationships, rationale, and follow-up in the local 0.1.0 audit.
       Method-level verification remains due before each method release.

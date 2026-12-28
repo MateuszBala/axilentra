@@ -44,12 +44,15 @@ Dispatcher (backend selection)
 
 ## Registry delivery
 
-The [0.1.0 roadmap](../ROADMAP.md#010-planned-) targets a minimal internal
-registry. It records methods actually provided by the package, using readable
-canonical identifiers and separate associations with catalog IDs. Planned,
-excluded and unresolved catalog entries remain in the backlog; the registry
-is not an inventory of all 1,124 source entries. A registered implementation
-may still require an optional dependency.
+The [0.1.0 roadmap](../ROADMAP.md#010-planned-) targets a minimal explicit
+internal registry: Axilentra registers its provided methods rather than
+discovering plugins automatically. Each method has a readable canonical
+identifier, separate associations with catalog IDs and a short English
+`summary`. The summary helps readers identify the method; it does not replace
+its full contract or documentation. Planned, excluded and unresolved catalog
+entries remain in the backlog; the registry is not an inventory of all 1,124
+source entries. A registered implementation may still require an optional
+dependency.
 
 The registry may initially be empty. Tests can use controlled fixtures without
 exposing a fictitious method as product functionality. Its internal
