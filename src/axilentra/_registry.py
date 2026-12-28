@@ -14,12 +14,19 @@ _IMPLEMENTATION_PATTERN = re.compile(r"[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)*:[
 
 @dataclass(frozen=True, slots=True)
 class MethodInfo:
-    """Describe one method registered by Axilentra."""
+    """Describe one method registered by Axilentra.
+
+    ``supports_vectorization`` describes the referenced implementation, not
+    every possible backend of the method. It indicates support for bulk array
+    processing without per-element Python calls; accepting arrays alone is not
+    sufficient.
+    """
 
     id: str
     catalog_ids: tuple[str, ...]
     summary: str
     implementation: str
+    supports_vectorization: bool
 
     def __post_init__(self) -> None:
         if not isinstance(self.id, str) or not _METHOD_ID_PATTERN.fullmatch(self.id):
@@ -44,6 +51,9 @@ class MethodInfo:
             self.implementation
         ):
             raise ValueError("implementation must use the 'module.path:callable' format")
+
+        if not isinstance(self.supports_vectorization, bool):
+            raise TypeError("supports_vectorization must be a bool")
 
 
 class MethodRegistry:
