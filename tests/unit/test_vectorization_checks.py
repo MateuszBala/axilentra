@@ -156,6 +156,22 @@ def test_source_text_rejects_empty_suppression_marker() -> None:
         check_source_text("x = 1", allow_marker="")
 
 
+@pytest.mark.parametrize(
+    "source",
+    [
+        "for value in range(2):  # approved\n    pass\n",
+        "# approved\nfor value in range(2):\n    pass\n",
+    ],
+)
+def test_source_text_honors_custom_marker_on_same_or_previous_line(source) -> None:
+    # Act
+    result = check_source_text(source, allow_marker="# approved")
+
+    # Assert
+    assert result
+    assert not result.skipped
+
+
 def test_source_text_propagates_syntax_error() -> None:
     # Act & Assert
     with pytest.raises(SyntaxError):
@@ -473,11 +489,24 @@ def test_timing_uses_explicit_threshold_and_reports_outcome(monkeypatch) -> None
     monkeypatch.setattr("axilentra.vectorization_checks.time.perf_counter", lambda: next(times))
 
     # Act
-    result = check_time_per_element(_bulk, _factory, n=10, repeats=2, max_ns=200)
+    result = check_time_per_element(_bulk, _factory, n=10, repeats=2, max_ns=150)
 
     # Assert
     assert result
     assert "ns" in result.details
+
+
+def test_timing_fails_when_best_time_exceeds_threshold(monkeypatch) -> None:
+    # Arrange
+    times = iter((0.0, 0.000002))
+    monkeypatch.setattr("axilentra.vectorization_checks.time.perf_counter", lambda: next(times))
+
+    # Act
+    result = check_time_per_element(_bulk, _factory, n=10, repeats=1, max_ns=100)
+
+    # Assert
+    assert not result
+    assert not result.skipped
 
 
 @pytest.mark.parametrize(
@@ -522,6 +551,22 @@ def test_aggregate_checks_propagate_callable_error(check) -> None:
     # Act & Assert
     with pytest.raises(RuntimeError, match="callable failure"):
         check(fails, _factory)
+
+
+@pytest.mark.parametrize("check", [check_output_type, run_all, assert_vectorized])
+def test_checks_propagate_argument_factory_errors(check) -> None:
+    # Arrange
+    error = RuntimeError("factory failure")
+
+    def fails(n):
+        raise error
+
+    # Act & Assert
+    with pytest.raises(RuntimeError, match="factory failure") as captured:
+        check(_bulk, fails)
+
+    # Assert
+    assert captured.value is error
 
 
 @pytest.mark.parametrize("check", [run_all, assert_vectorized])
@@ -582,6 +627,18 @@ def test_report_distinguishes_failed_and_skipped_results() -> None:
     # Assert
     assert "[PASS] ok" in report
     assert "[FAIL] bad\n    reason" in report
+    assert "[SKIP] missing" in report
+
+
+def test_skipped_result_is_not_a_pass_even_if_passed_flag_is_true() -> None:
+    # Arrange
+    result = CheckResult("missing", True, skipped=True)
+
+    # Act
+    report = format_report([result])
+
+    # Assert
+    assert not result
     assert "[SKIP] missing" in report
 
 
@@ -821,6 +878,19 @@ def test_cli_scans_without_importing_target(tmp_path, capsys) -> None:
     # Assert
     assert status == 1
     assert "loop" in capsys.readouterr().out
+
+
+def test_cli_accepts_clean_directory_without_executing_files(tmp_path, capsys) -> None:
+    # Arrange
+    path = tmp_path / "example.py"
+    path.write_text("raise RuntimeError('not executed')\n", encoding="utf-8")
+
+    # Act
+    status = main([str(tmp_path)])
+
+    # Assert
+    assert status == 0
+    assert capsys.readouterr() == ("", "")
 
 
 def test_cli_reports_missing_inputs_and_invalid_files(tmp_path, capsys) -> None:

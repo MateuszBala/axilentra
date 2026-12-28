@@ -44,6 +44,19 @@ def test_optimization_result_cannot_be_changed_after_creation() -> None:
         result.iterations = 3  # type: ignore[misc]
 
 
+def test_optimization_result_preserves_mutable_solution() -> None:
+    # Arrange
+    solution = [1.0]
+    result = OptimizationResult(value=solution, iterations=1, message="Converged")
+
+    # Act
+    solution.append(2.0)
+
+    # Assert
+    assert result.value is solution
+    assert result.value == [1.0, 2.0]
+
+
 def test_optimization_result_cannot_represent_non_convergence() -> None:
     # Act & Assert
     with pytest.raises(TypeError, match="success"):

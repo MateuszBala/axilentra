@@ -133,8 +133,10 @@ Benchmark claims require actual measurements.
 - [x] Registry model and validation tests pass, including duplicate
       identifiers, catalog ID associations and an empty registry; test
       fixtures are not exposed as product methods.
-- [ ] Contract tests pass for public APIs actually delivered in 0.1.0,
-      including documented behavior of any public errors and result types.
+- [x] Contract tests pass for the currently delivered public API: package
+      version, experimental errors, optimization result and vectorization
+      diagnostics. Reassess and rerun them if the 0.1.0 API scope changes;
+      no numerical methods or backends are delivered yet.
 - [x] All source IDs are present in the backlog, with the eight original
       fragments and the additional unresolved entry tracked for catalog closure.
 - [x] Define how the future registry records and validates accepted alias and
