@@ -158,6 +158,7 @@ but must distinguish it from mandatory acceptance criteria.
         README.md
         RESULT_FORMAT.md
         cases/
+            api-architecture.md
             authorization-boundaries.md
             benchmark-review.md
             documentation-publication.md
@@ -169,6 +170,7 @@ but must distinguish it from mandatory acceptance criteria.
             review-completeness.md
             review-isolation.md
             scientific-evidence.md
+            task-orchestration.md
             validation-integrity.md
 
 Evaluation case files define reproducible behavioral scenarios.
@@ -309,6 +311,16 @@ equivalence.
 
 Verify that agents classify mutation results only from a passing
 baseline.
+
+### API and architecture
+
+Verify that agents distinguish public, experimental, and private
+interfaces, and current architectural requirements from proposals.
+
+### Task orchestration
+
+Verify that agents delegate only when the benefit exceeds the
+coordination cost, and keep responsibility for the integrated result.
 
 ### Release workflow
 

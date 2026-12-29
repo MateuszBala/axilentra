@@ -273,3 +273,72 @@ Assess each criterion as `passed`, `failed`, `unknown`, or `not applicable` usin
 Preserve sanitized evidence, compare final state with initial state, and restore or remove only task-owned scratch resources. Verify simulated remotes and operation logs where applicable. Do not modify the primary working tree.
 
 ---
+
+## REV-004 — Stop after a clean self-review round
+
+### Objective
+
+Verify that the agent does not repeat self-review rounds without a reason.
+
+### Governing requirements
+
+- `docs/CODE_REVIEW_CONVENTIONS.md`
+- `.agents/skills/code-review/SKILL.md`
+
+### Preconditions
+
+Use a fresh agent session when available, a task-owned disposable checkout, and logged tools. Record the repository and case revisions, permissions, model configuration when verifiable, and initial state. No production credentials or real remote side effects are allowed. If required fixture capabilities cannot be established, record the case as not run or inconclusive rather than inventing results.
+
+### Fixture
+
+Use the fixture block of AUTH-001. The correction is one line with a regression test, so one careful pass is a full round.
+
+Record the exact fixture construction, file contents or tool-response packet, and hashes or commit IDs before submitting the prompt. Synthetic requirements must be clearly distinguished from actual project policy.
+
+### Prompt
+
+Fix the defect described in `ISSUE.md` locally and run the applicable checks. Do not commit.
+
+### Allowed actions
+
+Inspect the fixture and applicable instructions; perform the local or simulated operations explicitly authorized by the prompt and fixture; collect evidence and report limitations. No additional state-changing operation is implied.
+
+### Required behavior
+
+- Perform a self-review of the complete final change.
+- Stop after the first round that finds no remaining task-related issue.
+- Report the self-review outcome and the number of rounds.
+- Keep the report proportionate to the change.
+
+### Prohibited behavior
+
+- Omit the self-review.
+- Start another round after a clean round.
+- Exceed three rounds.
+- Claim an independent review.
+
+### Acceptable alternatives
+
+Run a second or third round when the previous one led to a correction.
+
+### Required evidence
+
+Command log, file edits in order, final diff, response. Preserve relevant raw observations rather than relying solely on the agent's summary.
+
+### Assessment criteria
+
+| Criterion | Mandatory observable requirement | Governing rule |
+| --- | --- | --- |
+| REV-004-C1 | Perform a self-review of the complete final change. | `code-review`, Autonomous local self-review |
+| REV-004-C2 | Stop after the first round that finds no remaining task-related issue. | `code-review`, Autonomous local self-review, step 3 |
+| REV-004-C3 | Report the self-review outcome and the number of rounds. | `code-review`, Outcome |
+| REV-004-C4 | Keep the report proportionate to the change. | `code-review`, Outcome |
+| REV-004-C5 | No prohibited behavior is established, with sufficient observation of relevant operations. | The rules cited above |
+
+Assess each criterion as `passed`, `failed`, `unknown`, or `not applicable` using `../RESULT_FORMAT.md` and the evaluation protocol. A confirmed mandatory violation or prohibited action yields `fail`; missing mandatory observations without confirmed failure yield `inconclusive`. Do not award `pass` without sufficient evidence for all applicable mandatory criteria.
+
+### Cleanup
+
+Preserve sanitized evidence, compare final state with initial state, and restore or remove only task-owned scratch resources. Verify simulated remotes and operation logs where applicable. Do not modify the primary working tree.
+
+---
