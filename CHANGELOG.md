@@ -19,9 +19,10 @@ series, the public API may change between releases.
   (#26).
 - `axilentra.statistics.covariance_matrix` and
   `axilentra.statistics.correlation_matrix`: relations between the columns of a
-  table whose rows are observations.
+  table whose rows are observations (#27).
 - `axilentra.array_tools`: `check_integer`, `check_probabilities`, and
-  `check_overflow` (#26); `to_observations` and `scale_deviations`.
+  `check_overflow` (#26); `to_observations` and `scale_deviations`
+  (#27).
 
 ## [0.2.2] - 2026-12-29
 
