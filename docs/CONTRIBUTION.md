@@ -50,6 +50,7 @@ These exceptions do not authorize ordinary implementation changes directly on in
 
 - Target `develop` for ordinary feature, bug-fix, documentation, testing, and maintenance changes.
 - Target `main` for release integration and explicitly authorized hotfixes.
+- After a hotfix is merged into `main`, merge `main` back into `develop` through a pull request. When the hotfix is published as a release, the [post-release synchronization](VERSION_UPGRADE_CONVENTIONS.md#9-synchronize-develop-with-main) covers this step.
 - Use another target branch only when explicitly requested or required by the applicable project workflow.
 - Verify that the target branch exists before opening a pull request.
 - Do not silently substitute another target branch when the intended branch is unavailable.
