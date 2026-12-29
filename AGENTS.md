@@ -99,6 +99,20 @@ the linked project documents remain the source of truth.
   [release audit standard](docs/RELEASE_AUDIT_STANDARD.md). Do not tag, push,
   or publish unless explicitly asked and authorized.
 
+### Push and pull request workflow
+
+- Push working branches only when authorized by the user. Do not push merely to trigger pull request creation.
+- Authorization to push a working branch includes opening a pull request unless the user explicitly directs otherwise. Release-specific authorization requirements remain applicable.
+- After a successful push:
+  1. Check for an existing open pull request for the working branch. Reuse it instead of creating a duplicate and report its URL.
+  2. If no open pull request exists, use the explicitly requested target branch or the target defined by the project branching strategy. Verify that the target branch exists. If the correct target cannot be determined, ask the user.
+  3. Follow the [code review conventions](docs/CODE_REVIEW_CONVENTIONS.md) and the repository's pull request template.
+  4. Follow the [project language rule](docs/CONTRIBUTION.md#language-rule).
+  5. Include actual changes, executed validation checks and their results, skipped checks, known risks, and unresolved limitations.
+  6. Verify that the pull request was successfully created and report its URL.
+- If pull request creation or verification fails, report the actual failure and its reason. Do not claim successful creation without confirmation.
+- Never merge a pull request without separate explicit authorization.
+
 ## Project skills
 
 Load and follow the applicable skill for:

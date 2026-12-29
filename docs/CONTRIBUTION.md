@@ -38,6 +38,14 @@ in English.
 2. Create a separate working branch for each change.
 3. Keep pull requests small and readable.
 
+### Pull request targets
+
+- Target `develop` for ordinary feature, bug-fix, documentation, testing, and maintenance changes.
+- Target `main` for release integration and explicitly authorized hotfixes.
+- Use another target branch only when explicitly requested or required by the applicable project workflow.
+- Verify that the target branch exists before opening a pull request.
+- Do not silently substitute another target branch when the intended branch is unavailable.
+
 ## Rules for working on a change
 
 1. Make minimal, targeted modifications.
