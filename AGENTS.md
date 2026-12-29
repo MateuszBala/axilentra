@@ -117,6 +117,7 @@ the linked project documents remain the source of truth.
 
 Load and follow the applicable skill for:
 
+- complex tasks and coordinated workstreams: [task-orchestration](.agents/skills/task-orchestration/SKILL.md)
 - code review and autonomous local self-review: [code-review](.agents/skills/code-review/SKILL.md)
 - numerical methods: [numerical-method-implementation](.agents/skills/numerical-method-implementation/SKILL.md)
 - Python tests: [python-testing](.agents/skills/python-testing/SKILL.md)

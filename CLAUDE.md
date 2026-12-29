@@ -6,38 +6,12 @@ specialized workflows.
 
 ## Delegation to subagents
 
-For substantial work with separable parts, actively consider delegating
-independent tasks in parallel. Keep small or tightly coupled tasks in the main
-thread when delegation would add more coordination than value.
+For substantial tasks involving multiple workstreams, follow the shared
+[task-orchestration skill](.agents/skills/task-orchestration/SKILL.md).
 
-1. Before delegating implementation work that introduces or changes an API,
-   the lead establishes and communicates its contract: module and public
-   name, function signature and argument meanings, return values, expected
-   behavior, errors, and relevant shapes, dtypes, and assumptions. Follow the
-   [implementation checklist](docs/IMPLEMENTATION_CHECKLIST.md) for numerical
-   methods. A written contract is sufficient; do not add a nonfunctional
-   public stub solely to enable parallel work.
-2. Delegate tasks that can proceed independently, for example implementation,
-   tests, literature research, theory documentation, tutorials, and other
-   documentation. Research may start before the interface is final; writing
-   examples and tests against an API requires an agreed contract. Research
-   sources must be verified and cited, and expected numerical results must be
-   independent of the implementation under test.
-3. Give each subagent a bounded objective, the contract and relevant project
-   conventions, its owned files, dependencies on other work, and expected
-   output and validation. Assign non-overlapping write ownership; coordinate
-   shared files through the lead. Do not have two agents edit the same file
-   concurrently. Preserve existing user changes.
-4. A draft can proceed against the agreed contract, but execution and final
-   integration depend on the actual implementation and required data or
-   sources. Notify affected agents if the contract changes, and reconcile
-   their work before declaring completion.
-5. The lead collects and reviews every result, verifies that the combined
-   implementation, tests, documentation, and examples agree, and runs the
-   applicable integrated checks. Perform the local self-review in the
-   [code-review skill](.agents/skills/code-review/SKILL.md). Report unfinished
-   work, failures, and skipped checks; delegation does not transfer final
-   responsibility.
+Use Claude Code's subagent and parallel execution capabilities when appropriate
+and available. Apply the shared orchestration procedure regardless of whether
+work is executed by subagents or sequentially by the lead agent.
 
 ### Model and effort selection
 
