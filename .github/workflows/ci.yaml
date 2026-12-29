@@ -120,7 +120,7 @@ jobs:
               f"Package imported outside the environment: {package_path}"
           )
           assert importlib.util.find_spec("numpy") is None, "NumPy is installed"
-          for name in ("errors", "results", "vectorization_checks"):
+          for name in ("errors", "registry", "results", "vectorization_checks"):
               importlib.import_module(f"axilentra.{name}")
           print(f"Verified {axilentra.__version__} from {axilentra.__file__}")
           PY
