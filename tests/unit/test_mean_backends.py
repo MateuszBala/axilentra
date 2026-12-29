@@ -285,6 +285,17 @@ def test_masked_elements_are_rejected(masked: Any) -> None:
             mean([1.0, masked], backend="native")
 
 
+@pytest.mark.parametrize("dtype", ["m8[ns]", "M8[ns]"])
+def test_numpy_rejects_times_next_to_big_integers(dtype: str) -> None:
+    # Arrange
+    times = np.array([10, 20], dtype=dtype)
+
+    # Act & Assert
+    for values in ([[2**64, 1], times], [2**64, times[0]], [2**64, np.array(10, dtype=dtype)]):
+        with pytest.raises(TypeError, match="real numbers"):
+            mean(values, backend="numpy")
+
+
 def test_numpy_rejects_nested_object_arrays() -> None:
     # Act & Assert
     with pytest.raises(TypeError, match="object"):

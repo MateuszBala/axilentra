@@ -79,21 +79,21 @@ def _to_real_array(values: ArrayLike) -> NDArray[Any]:
     array = np.asanyarray(values)
     # Masked arrays exist only if this module has been imported.
     masked_array = getattr(sys.modules.get("numpy.ma"), "MaskedArray", None)
-    if masked_array is not None and (
-        isinstance(array, masked_array)
-        or any(
-            isinstance(np.asanyarray(nested), masked_array)
-            for nested in _nested_arrays(values, array.ndim)
-        )
-    ):
+    items: list[Any] = []
+    if masked_array is not None or array.dtype == object:
+        items = [values, *_nested_arrays(values, array.ndim)]
+    parts = [array, *map(np.asanyarray, items[1:])]
+    if masked_array is not None and any(isinstance(part, masked_array) for part in parts):
         raise TypeError("masked arrays are not supported")
     array = np.asarray(array)
-    if array.dtype == object and not any(
-        getattr(getattr(item, "dtype", None), "kind", None) == "O"
-        for item in (values, *_nested_arrays(values, array.ndim))
-    ):
+    if array.dtype == object and not any(map(_declares_objects, items)):
         # The input does not declare object data. NumPy also uses objects for
         # Python integers beyond 64 bits, and pandas for some tables of numbers.
+        for part in parts:
+            # NumPy turns times in nanoseconds into integers without a unit
+            # when it combines them with objects, so check them before that.
+            if part.dtype.kind not in "biufO":
+                raise TypeError(f"values must be real numbers, not {part.dtype}")
         unsupported = find_unsupported_type(array.ravel())
         if unsupported is not None:
             raise TypeError(f"values must be real numbers, not {unsupported.__name__}")
@@ -101,6 +101,25 @@ def _to_real_array(values: ArrayLike) -> NDArray[Any]:
     if array.dtype.kind not in "biuf" or array.dtype.itemsize > 8:
         raise TypeError(f"values must be real numbers of at most 64 bits, not {array.dtype}")
     return array
+
+
+def _declares_objects(item: object) -> bool:
+    """Check whether an input declares that it holds arbitrary objects.
+
+    Parameters
+    ----------
+    item : object
+        Input or a part of it.
+
+    Returns
+    -------
+    bool
+        True for an array or a column with an object dtype. A table that only
+        converts to such an array gives False.
+    """
+    # The labels of a pandas table can look like these attributes.
+    kind = getattr(getattr(item, "dtype", None), "kind", None)
+    return isinstance(kind, str) and kind == "O"
 
 
 def _nested_arrays(values: object, depth: int) -> list[Any]:
