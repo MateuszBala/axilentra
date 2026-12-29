@@ -3,7 +3,7 @@
 #       verify it without and with the extras of its backends.
 # Arguments: <wheel|sdist>
 # Last edited: 2026-12-29
-# Script version: 1.0.0
+# Script version: 1.0.1
 
 set -euo pipefail
 
@@ -27,8 +27,8 @@ if [[ -z "$VERSION" ]]; then
   exit 1
 fi
 
-# Build both, so that the wheel is built from the sdist, as for a release.
-uv build --quiet --sdist --wheel --out-dir "$WORK_DIR/dist" "$ROOT_DIR"
+# Without --sdist or --wheel, uv builds the wheel from the sdist, as for a release.
+uv build --quiet --out-dir "$WORK_DIR/dist" "$ROOT_DIR"
 if [[ "$1" == "wheel" ]]; then
   ARTIFACT="$WORK_DIR/dist/axilentra-$VERSION-py3-none-any.whl"
 else
