@@ -249,10 +249,12 @@ Before merging, verify that:
 
 - All blocking findings have been resolved.
 - Required checks have been executed and their applicable acceptance
-  criteria have been satisfied.
+  criteria have been satisfied, except for a check covered by the
+  recorded maintainer exception described below.
 - Validation evidence remains applicable to the final changes.
 - Tests and documentation reflect the final implementation.
-- Required review and validation evidence is complete.
+- Required review and validation evidence is complete, apart from any
+  check covered by that exception.
 - Applicable repository approval and branch protection requirements
   have been satisfied.
 
@@ -260,13 +262,19 @@ Record skipped checks, unavailable verification, unresolved questions,
 and remaining risks explicitly.
 
 Disclosure of a limitation does not waive a mandatory project
-requirement.
+requirement. A required check that ran and failed blocks merging.
 
-When a governing standard permits an exception, record the applicable
-exception, supporting justification, and required authorization.
+When a required check cannot be run in any environment available to the
+project, an authorized maintainer may accept merging into `develop`
+without it. Record in the pull request the check, the reason, the
+affected behavior, the risk, and a follow-up issue. Do not describe that
+behavior as verified or supported until the check passes. An LLM must
+not grant this exception.
 
-Do not introduce exceptions that are not permitted by the governing
-requirements.
+This exception does not apply to releases, which follow the
+[release audit standard](RELEASE_AUDIT_STANDARD.md). Other exceptions
+are valid only when a governing standard permits them. Record their
+justification and required authorization.
 
 Non-blocking findings may remain after the corresponding decision
 and rationale have been recorded.
