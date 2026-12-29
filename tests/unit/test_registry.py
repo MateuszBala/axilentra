@@ -282,6 +282,7 @@ def test_registry_rejects_alias_to_unknown_method_or_other_alias(
         ({"earliest_removal": "0.04.0"}, "earliest_removal must use"),
         ({"earliest_removal": None}, "earliest_removal must use"),
         ({"earliest_removal": "0.2.0"}, "must be later than deprecated_in"),
+        ({"earliest_removal": "0.2.1"}, "release between"),
         ({"deprecated_in": "1.2.0", "earliest_removal": "1.9.0"}, "later major version"),
     ],
 )
