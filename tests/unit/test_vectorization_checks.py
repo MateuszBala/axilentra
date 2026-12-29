@@ -570,17 +570,25 @@ def test_checks_propagate_argument_factory_errors(check) -> None:
 
 
 @pytest.mark.parametrize("check", [run_all, assert_vectorized])
-def test_aggregate_checks_propagate_dimension_signature_error(check) -> None:
+@pytest.mark.parametrize("error_type", [TypeError, ValueError])
+def test_aggregate_checks_propagate_dimension_signature_error(check, error_type) -> None:
     # Arrange
+    error = error_type("signature unavailable")
+
     class InvalidSignatureFactory:
-        __signature__ = "invalid"
+        @property
+        def __signature__(self):
+            raise error
 
         def __call__(self, n):
             return np.arange(n)
 
     # Act & Assert
-    with pytest.raises(TypeError, match="signature"):
+    with pytest.raises(error_type, match="signature unavailable") as captured:
         check(_bulk, _factory, dimension_args=InvalidSignatureFactory())
+
+    # Assert
+    assert captured.value is error
 
 
 def test_run_all_can_adapt_to_method_contract() -> None:
