@@ -14,9 +14,9 @@ documented method, the contract includes its import path, accepted arguments
 and defaults, return structure, and any documented guarantees about shape,
 dtype, exceptions, or numerical behavior. Private implementation details,
 undocumented names, and catalog entries are not public interfaces. The
-pre-alpha package exposes version information, experimental error and result
-types, and experimental vectorization diagnostics; it does not yet expose
-numerical methods.
+pre-alpha package exposes version information, experimental method discovery,
+experimental error and result types, and experimental vectorization
+diagnostics; it does not yet expose numerical methods.
 
 An interface explicitly marked **experimental** is exempt from the normal
 compatibility and deprecation guarantees. Mark it in its reference page and
@@ -32,7 +32,8 @@ or backends are currently implemented.
 
 - **Interface:** Prefer functions in domain modules for stateless operations.
   Use classes where persistent state is part of the method's contract. The
-  internal registry does not require users to call methods through it.
+  registry describes methods; it does not require users to call methods
+  through it.
 - **Errors:** Use standard Python exceptions such as `TypeError` and
   `ValueError` where appropriate. Introduce a small set of Axilentra-specific
   exceptions only for distinct cases users need to handle. Document when each

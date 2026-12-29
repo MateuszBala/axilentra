@@ -4,8 +4,8 @@
 
 Proposed.
 
-The minimal internal method registry has been implemented as part of
-the staged foundation work. The dispatcher and computational backend
+The method registry and its public read-only interface have been implemented
+as part of the staged foundation work. The dispatcher and computational backend
 protocol have not yet been implemented.
 
 Implementation of the registry alone does not establish acceptance of

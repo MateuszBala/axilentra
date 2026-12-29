@@ -1,8 +1,8 @@
 # axilentra
 
-The top-level package exposes version information. Experimental error,
-result, and vectorization diagnostic APIs are available from the submodules
-below; no numerical methods or backends are provided yet.
+The top-level package exposes version information. Experimental method
+discovery, error, result, and vectorization diagnostic APIs are available from
+the submodules below; no numerical methods or backends are provided yet.
 
 ## Package version
 
@@ -12,13 +12,57 @@ below; no numerical methods or backends are provided yet.
 
 For unreleased code, record the commit as well to identify the exact revision.
 
+(experimental-method-discovery)=
+## Experimental method discovery
+
+`axilentra.registry` lists the methods provided by the installed version and
+describes their backends. It is read-only: it does not register, import, or run
+methods. The list is currently empty because no methods are provided yet.
+
+```python
+from axilentra.registry import list_methods
+
+for method in list_methods():
+    print(method.id, "-", method.summary)
+    for backend in method.backends:
+        extra = backend.dependency.extra if backend.dependency else None
+        print("  backend:", backend.name, "extra:", extra)
+```
+
+Lookup works without optional dependencies. The metadata names the extra that
+a backend needs, but does not say whether it is installed.
+
+The functions, record fields, and error type are experimental and may change
+between releases. Published method identifiers are more stable: they follow the
+[method identifier policy](../METHOD_IDENTIFIER_POLICY.md). Do not import the
+location given in `BackendInfo.implementation`; it can change in any release.
+
+```{eval-rst}
+.. autofunction:: axilentra.registry.list_methods
+
+.. autofunction:: axilentra.registry.get_method
+
+.. autoclass:: axilentra.registry.MethodInfo
+
+.. autoclass:: axilentra.registry.BackendInfo
+
+.. autoclass:: axilentra.registry.Capabilities
+
+.. autoclass:: axilentra.registry.Complexity
+
+.. autoclass:: axilentra.registry.OptionalDependency
+```
+
 ## Experimental exceptions
 
-These public types are experimental and may change between releases. No
-backend currently raises them.
+These public types are experimental and may change between releases. Method
+lookup raises `UnknownMethodError`. No backend raises
+`BackendUnavailableError` yet.
 
 ```{eval-rst}
 .. autoclass:: axilentra.errors.AxilentraError
+
+.. autoclass:: axilentra.errors.UnknownMethodError
 
 .. autoclass:: axilentra.errors.BackendUnavailableError
 ```

@@ -15,7 +15,8 @@ The goal is to let a caller express the same operation without needing to
 know the details of the underlying library. That is not a promise that every
 planned method will have multiple backends, that they will all accept the
 same input types, or that their results will be bit-for-bit identical.
-Backend discovery, selection, and fallback are not available yet.
+The [registry interface](../api/axilentra.md#experimental-method-discovery) describes
+methods and backends, but selecting a backend is not available yet.
 See the [architecture overview](../architecture/overview.md) for the planned
 call flow and responsibilities of each layer.
 

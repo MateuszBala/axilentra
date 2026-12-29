@@ -5,7 +5,7 @@ the pre-alpha package and how the numerical layers are intended to fit
 together. The [backend contract](backend_contract.md) is a proposal for the
 first backend milestone, not a public extension API.
 The [registry relationship design](registry_relationships.md) specifies how
-future alias, variant and retired-ID records should be validated.
+alias, variant and retired-ID records are validated.
 
 The [architecture decision records](../adr/README.md) explain the reasons
 for individual choices and distinguish accepted decisions from proposals.

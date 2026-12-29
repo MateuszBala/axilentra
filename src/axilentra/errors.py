@@ -14,3 +14,11 @@ class BackendUnavailableError(AxilentraError):
     This exception is experimental and may change between releases. No backend
     selection or automatic exception translation is implemented yet.
     """
+
+
+class UnknownMethodError(AxilentraError, LookupError):
+    """Indicate that no available method has the requested identifier.
+
+    It is also raised for identifiers that were removed after deprecation.
+    This exception is experimental and may change between releases.
+    """

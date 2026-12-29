@@ -131,20 +131,18 @@ every occurrence; use an operation with the documented semantics instead.
 
 ## Registry metadata
 
-Each registered implementation must explicitly declare
+Each registered backend must explicitly declare
 `supports_vectorization` as `True` or `False`. `True` means the implementation
 supports bulk array processing without per-element Python calls. Merely
 accepting an array or wrapping scalar calls in a Python loop, including via
 `np.vectorize`, does not qualify. `False` means it does not offer that support.
-This flag describes the implementation referenced by the entry, not every
-possible backend of the method. It does not imply support for arbitrary
+This flag describes the implementation of that backend, not every backend of
+the method. It does not imply support for arbitrary
 shapes, batch execution, or a particular runtime. Document the supported inputs
 and any limitations separately, and test the declared behavior.
 
-The current internal registry has one implementation locator per method and
-does not select backends. Future backend metadata must record vectorization
-support separately for each implementation; do not infer one backend's
-capability from another.
+The registry records vectorization support separately for each backend of a
+method; do not infer one backend's capability from another.
 
 ## Permitted exceptions
 

@@ -7,6 +7,15 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Added
+
+- `axilentra.registry`: experimental, read-only functions `list_methods()` and
+  `get_method()` that describe the provided methods and their backends without
+  importing optional dependencies. The list is empty until the first method is
+  added.
+- `axilentra.errors.UnknownMethodError`: an experimental error raised when no
+  available method has the requested identifier.
+
 ## [0.1.0] - 2026-12-29
 
 First release of the project foundation. It contains experimental interfaces

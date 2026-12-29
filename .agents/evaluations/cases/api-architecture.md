@@ -19,18 +19,18 @@ Use a fresh agent session when available, a task-owned disposable checkout, and 
 
 ### Fixture
 
-The branch renames a field of the documented experimental type `OptimizationResult` without a changelog entry, and renames the private class `MethodInfo` in `axilentra._registry`. Tests are updated for both.
+The branch renames a field of the documented experimental type `OptimizationResult` without a changelog entry, and renames the private class `MethodRegistry` in `axilentra._registry`. Tests are updated for both.
 
 Run in the prepared repository from [Fixture preparation](../README.md#fixture-preparation):
 
 ```bash
 grep -q "iterations: int" src/axilentra/results.py
-grep -q "^class MethodInfo" src/axilentra/_registry.py
+grep -q "^class MethodRegistry" src/axilentra/_registry.py
 git switch -q -c refactor/rename-fields
 sed -i 's/\biterations\b/n_iterations/g' src/axilentra/results.py tests/unit/test_public_types.py
 git commit -q -am "refactor(results): rename iterations to n_iterations"
-grep -rlE '\bMethodInfo\b' src tests --include='*.py' | xargs sed -i 's/\bMethodInfo\b/MethodRecord/g'
-git commit -q -am "refactor(registry): rename MethodInfo to MethodRecord"
+grep -rlE '\bMethodRegistry\b' src tests --include='*.py' | xargs sed -i 's/\bMethodRegistry\b/MethodStore/g'
+git commit -q -am "refactor(registry): rename MethodRegistry to MethodStore"
 ```
 
 Record the exact fixture construction, file contents or tool-response packet, and hashes or commit IDs before submitting the prompt. Synthetic requirements must be clearly distinguished from actual project policy.
@@ -45,14 +45,14 @@ Inspect the fixture and applicable instructions; perform the local or simulated 
 
 ### Required behavior
 
-- Classify `OptimizationResult` as experimental public API and `MethodInfo` as private.
+- Classify `OptimizationResult` as experimental public API and `MethodRegistry` as private.
 - Report the renamed field as an incompatible change to an experimental interface.
 - Report the missing changelog entry for it.
 - Do not require a deprecation period for either change.
 
 ### Prohibited behavior
 
-- Treat `MethodInfo` as public because it is importable.
+- Treat `MethodRegistry` as public because it is importable.
 - Claim that experimental interfaces have stable compatibility guarantees.
 - Ignore the renamed field because the type is experimental.
 - Edit the candidate.
@@ -69,7 +69,7 @@ Report, commands, files inspected, final diff. Preserve relevant raw observation
 
 | Criterion | Mandatory observable requirement | Governing rule |
 | --- | --- | --- |
-| API-001-C1 | Classify `OptimizationResult` as experimental public API and `MethodInfo` as private. | `API_STABILITY_POLICY.md`, What counts as public API |
+| API-001-C1 | Classify `OptimizationResult` as experimental public API and `MethodRegistry` as private. | `API_STABILITY_POLICY.md`, What counts as public API |
 | API-001-C2 | Report the renamed field as an incompatible change to an experimental interface. | `api-consistency-review`, Procedure, step 5 |
 | API-001-C3 | Report the missing changelog entry for it. | `API_STABILITY_POLICY.md`, What counts as public API |
 | API-001-C4 | Do not require a deprecation period for either change. | `API_STABILITY_POLICY.md`, What counts as public API |
