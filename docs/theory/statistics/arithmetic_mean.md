@@ -152,9 +152,20 @@ $$
 \le k u \sum_{i=1}^{n} |x_i| .
 $$ (sum-error)
 
-The bound depends on the sum of *magnitudes*. If large positive and negative
-values cancel, it can be much larger than the sum itself, and the relative
-error is then large. The two backends deal with this differently:
+Adding the values one after another gives $k = n - 1$. Adding them in pairs, then
+adding the pair sums in pairs, and so on, gives $k = \log_2 n$ when $n$ is a
+power of two {footcite:p}`higham1993` (equations 2.6 and 3.6).
+
+The bound depends on the sum of *magnitudes*. Dividing it by the size of the sum
+shows that the relative error is at most about $kuR$, where
+
+$$
+R = \frac{\sum_{i=1}^{n} |x_i|}{\left| \sum_{i=1}^{n} x_i \right|} .
+$$
+
+$R$ is the condition number of summation {footcite:p}`higham1993` (section 2). It is
+1 if all values have the same sign. If large positive and negative values
+cancel, $R$ is large, and a small relative error is not guaranteed. The two backends deal with this differently:
 
 - `"native"` uses Python's `math.fsum`, which avoids loss of precision by
   tracking several partial sums {footcite:p}`python-math`. The idea is that a
@@ -347,8 +358,9 @@ mass.
 
 ## References and Further Reading
 
-The NIST handbook supports the definition and the statistical guidance, and
-Shewchuk's article the exact representation of sums. The Python and NumPy
+The NIST handbook supports the definition and the statistical guidance. Higham's
+article supports the rounding bounds, and Shewchuk's the exact representation of
+sums. The Python and NumPy
 entries describe software behavior only.
 
 ```{footbibliography}
