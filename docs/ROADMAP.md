@@ -12,6 +12,7 @@ See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A dispo
 - [0.1.0 (released, 2026-12-29)](#010-released-2026-12-29)
 - [0.2.0 (released, 2026-12-29)](#020-released-2026-12-29)
 - [0.2.1 (released, 2026-12-29)](#021-released-2026-12-29)
+- [0.2.2 (released, 2026-12-29)](#022-released-2026-12-29)
 - [0.3.0 (planned, —)](#030-planned-)
 - [0.4.0 (planned, —)](#040-planned-)
 - [0.5.0 (planned, —)](#050-planned-)
@@ -217,6 +218,34 @@ The release is published as
 ### DoD
 
 - [x] Regression tests cover each corrected behavior of the arithmetic mean.
+- [x] Common Definition of Done satisfied.
+
+## 0.2.2 (released, 2026-12-29)
+
+**Scope:** Corrections of the arithmetic mean, shared input tools, and NumPy as a
+required dependency.
+
+### TODO
+
+- [x] Accept tables of numbers that pandas converts to object arrays, and test with real
+      pandas objects: [#19](https://github.com/MateuszBala/axilentra/pull/19).
+- [x] Build the documentation with a docutils version without known advisories:
+      [#20](https://github.com/MateuszBala/axilentra/pull/20).
+- [x] Reject times in lists with numbers:
+      [#22](https://github.com/MateuszBala/axilentra/pull/22).
+- [x] Share the input checks in `axilentra.array_tools`:
+      [#23](https://github.com/MateuszBala/axilentra/pull/23).
+- [x] Require NumPy, as [ADR-0004](adr/0004-require-numpy.md) records:
+      [#24](https://github.com/MateuszBala/axilentra/pull/24).
+
+The release is published as
+[v0.2.2](https://github.com/MateuszBala/axilentra/releases/tag/v0.2.2) and on
+[PyPI](https://pypi.org/project/axilentra/0.2.2/).
+
+### DoD
+
+- [x] Regression tests cover each corrected behavior of the arithmetic mean.
+- [x] Every function of `axilentra.array_tools` is documented and tested.
 - [x] Common Definition of Done satisfied.
 
 ## 0.3.0 (planned, —)

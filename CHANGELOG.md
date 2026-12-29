@@ -7,6 +7,11 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-29
+
+This release corrects wrong means of numbers mixed with times, restores support
+for pandas tables with nullable columns, and makes NumPy a required dependency.
+
 ### Added
 
 - `axilentra.array_tools`: experimental functions that check and convert numerical
