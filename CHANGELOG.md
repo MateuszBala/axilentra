@@ -10,13 +10,15 @@ series, the public API may change between releases.
 ### Added
 
 - `axilentra.statistics.quantile`: quantiles with linear interpolation, for one or
-  several probabilities.
+  several probabilities (#26).
 - `axilentra.statistics.interquartile_range` and
   `axilentra.statistics.median_absolute_deviation`: measures of spread that resist
-  extreme values. They are not scaled to estimate a standard deviation.
-- `axilentra.statistics.zscore`: deviations from the mean in standard deviations.
+  extreme values. They are not scaled to estimate a standard deviation
+  (#26).
+- `axilentra.statistics.zscore`: deviations from the mean in standard deviations
+  (#26).
 - `axilentra.array_tools`: `check_integer`, `check_probabilities`, and
-  `check_overflow`.
+  `check_overflow` (#26).
 
 ## [0.2.2] - 2026-12-29
 
