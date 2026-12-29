@@ -1,6 +1,6 @@
 [project]
 name = "axilentra"
-version = "0.0.0"
+version = "0.1.0"
 description = "Pre-alpha foundation of a unified Python API for mathematical, scientific, and numerical computing"
 readme = "README.md"
 requires-python = ">=3.12"
