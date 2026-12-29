@@ -10,7 +10,7 @@ to be delivered.
 | Area | Implementation |
 | --- | --- |
 | Package | `src/axilentra/` exposes version information and experimental interfaces, including method discovery; see the [API reference](../api/api.md). |
-| Methods | `axilentra.statistics` provides the [arithmetic mean](../theory/statistics/arithmetic_mean.md). |
+| Methods | `axilentra.statistics` provides the methods listed in its [API reference](../api/statistics.md). |
 | Input tools | `axilentra.array_tools` checks and converts numerical input for all methods; see the [API reference](../api/array_tools.md). |
 | Build | Hatchling builds the package from `src/`. NumPy is the only required runtime dependency; see [ADR-0004](../adr/0004-require-numpy.md). |
 | Validation | `tests/` contains unit, integration, documentation, and smoke tests, and independent consistency tests of numerical methods. |
@@ -19,7 +19,7 @@ to be delivered.
 
 The method registry, its public read-only interface, and the internal
 dispatcher are implemented. The first method, `statistics.mean`, has a native
-backend and a NumPy adapter.
+backend and a NumPy adapter; the later ones have one backend each.
 
 ## Layers
 
@@ -69,7 +69,8 @@ Canonical identifiers use lowercase dot-separated components, such as
 Each catalog ID can be associated with at most one method, while a method may
 have multiple catalog IDs or none.
 
-The registry contains `statistics.mean`. Tests of registry rules use controlled
+The registry contains the methods of the
+[statistics module](../api/statistics.md). Tests of registry rules use controlled
 fixtures without exposing a fictitious method as product functionality.
 `axilentra.registry` provides experimental, read-only functions to list and
 look up methods; see the

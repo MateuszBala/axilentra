@@ -238,8 +238,9 @@ Avoid it, or report another measure as well, when:
   180° by this formula, although both point almost to 0°;
 - the data have several separate groups. One center can fall where no data are.
 
-Axilentra does not provide these alternatives yet. Before you use the mean,
-plot the data or compare the mean with the median. A large difference is a
+Of these alternatives, Axilentra provides the median, as the
+[quantile](quantile.md) at 0.5. Before you use the mean, plot the data or compare
+the mean with the median. A large difference is a
 sign of asymmetry or extreme values.
 
 To choose a backend, start with the default. Select `"numpy"` for large NumPy

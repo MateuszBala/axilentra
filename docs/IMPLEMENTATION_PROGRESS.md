@@ -92,7 +92,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0169)=
   <a name="c0169"></a>
-- [ ] **C0172** — Empirical Quantiles — ADAPTER? `scipy` — `0.3.0`
+- [x] **C0172** — Empirical Quantiles — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.quantile`; callable [`axilentra.statistics.quantile`](api/statistics.md); [theory](theory/statistics/quantile.md).
 
   (c0172)=
   <a name="c0172"></a>
@@ -128,7 +130,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0279)=
   <a name="c0279"></a>
-- [ ] **C0292** — IQR — ADAPTER? `scipy` — `0.3.0`
+- [x] **C0292** — IQR — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.interquartile_range`; callable [`axilentra.statistics.interquartile_range`](api/statistics.md); [theory](theory/statistics/interquartile_range.md).
 
   (c0292)=
   <a name="c0292"></a>
@@ -172,7 +176,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0349)=
   <a name="c0349"></a>
-- [ ] **C0351** — MAD — ADAPTER? `scipy` — `0.3.0`
+- [x] **C0351** — MAD — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.median_absolute_deviation`; callable [`axilentra.statistics.median_absolute_deviation`](api/statistics.md); [theory](theory/statistics/median_absolute_deviation.md). The abbreviation means the median absolute deviation from the median, as the candidate `scipy` defines it.
 
   (c0351)=
   <a name="c0351"></a>
@@ -212,7 +218,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0659)=
   <a name="c0659"></a>
-- [ ] **C0763** — Z-score (O(n), no sorting) — ADAPTER? `scipy` — `0.3.0`
+- [x] **C0763** — Z-score (O(n), no sorting) — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.zscore`; callable [`axilentra.statistics.zscore`](api/statistics.md); [theory](theory/statistics/zscore.md).
 
   (c0763)=
   <a name="c0763"></a>

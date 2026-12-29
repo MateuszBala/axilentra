@@ -42,6 +42,7 @@ print(mean([[1, 2], [3, 6]], axis=1, backend="numpy"))
 
 This prints `[1.5 4.5]`. The [theory page](../theory/statistics/arithmetic_mean.md)
 explains the method and helps you choose a backend. The
+[API reference](../api/statistics.md) lists the other statistical methods. The
 [notebook tutorials](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/README.md)
 show a longer example.
 

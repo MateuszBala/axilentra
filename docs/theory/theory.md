@@ -8,6 +8,10 @@ to solve a problem with it.
 :caption: Statistics
 
 statistics/arithmetic_mean.md
+statistics/quantile.md
+statistics/interquartile_range.md
+statistics/median_absolute_deviation.md
+statistics/zscore.md
 ```
 
 Theory pages cite verified sources from the shared BibTeX database at
