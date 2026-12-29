@@ -7,6 +7,8 @@ This document describes how to introduce changes to the project.
 - [Language rule](#language-rule)
 - [Environment setup](#environment-setup)
 - [Branching strategy](#branching-strategy)
+  - [Pull request targets](#pull-request-targets)
+  - [Branch protection](#branch-protection)
 - [Rules for working on a change](#rules-for-working-on-a-change)
 - [Using LLMs to implement code](#using-llms-to-implement-code)
 - [Reporting an issue](#reporting-an-issue)
@@ -54,6 +56,21 @@ These exceptions do not authorize ordinary implementation changes directly on in
 - Use another target branch only when explicitly requested or required by the applicable project workflow.
 - Verify that the target branch exists before opening a pull request.
 - Do not silently substitute another target branch when the intended branch is unavailable.
+
+### Branch protection
+
+External contributors propose changes from a fork through a pull request to `develop`. Pull requests to `main` are reserved for the maintainer.
+
+GitHub rules protect both integration branches:
+
+- Only repository administrators can update `main`, including by merging a pull request.
+- Changes to `develop` require a pull request, passing CI checks, and resolved review conversations.
+- Nobody can delete or force-push either branch.
+- CI for a pull request from an external contributor starts after the maintainer approves the run.
+
+Administrators can bypass the pull request and CI requirements. Use this only for the release procedures named above, or to merge into `main` after confirming that the required checks have passed. A bypass does not replace the [review requirements](CODE_REVIEW_CONVENTIONS.md#completing-the-review).
+
+When you rename, add, or remove a CI job, ask an administrator to update the required checks in the repository rules.
 
 ## Rules for working on a change
 

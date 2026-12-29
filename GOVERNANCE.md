@@ -8,6 +8,11 @@ and is responsible for merge and release decisions. Anyone may contribute
 proposals, code, tests, or documentation under the
 [contribution guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md).
 
+Only the maintainer, or a tool acting with the maintainer's authorization, merges
+into `main`. Other contributors propose changes through pull requests to
+`develop`. The [branch protection rules](docs/CONTRIBUTION.md#branch-protection)
+enforce the technical limits.
+
 The maintainer may invite additional maintainers based on sustained
 contributions, sound review judgment, and willingness to take responsibility
 for an area. Agree on and document the scope and expected responsibilities
