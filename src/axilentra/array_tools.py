@@ -431,7 +431,7 @@ def sum_real_numbers(values: Sequence[float] | NDArray[Any]) -> float:
         return sum(special)
 
 
-def sum_real_array(array: NDArray[Any], axis: int | None = None) -> Any:
+def sum_real_array(values: ArrayLike, axis: int | None = None) -> Any:
     """Add the values of an array with `numpy.sum` in double precision.
 
     Unlike `numpy.sum`, it adds every dtype in ``float64`` and reports overflow
@@ -439,8 +439,8 @@ def sum_real_array(array: NDArray[Any], axis: int | None = None) -> Any:
 
     Parameters
     ----------
-    array : numpy.ndarray
-        Real numbers, for example a result of `to_real_array`.
+    values : array-like
+        Real numbers. `to_real_array` converts and checks them.
     axis : int or None, default None
         Axis along which values are added; ``None`` adds all values.
 
@@ -454,13 +454,14 @@ def sum_real_array(array: NDArray[Any], axis: int | None = None) -> Any:
     Raises
     ------
     TypeError
-        If the dtype of the array is not supported.
+        If a value is not a supported real number.
+    ValueError
+        If nested sequences have unequal lengths.
     OverflowError
         If a finite value or an intermediate sum exceeds the range of double
         precision.
     """
-    check_declared_type(array)
-    array = np.asarray(array)
+    array = to_real_array(values)
     with np.errstate(all="ignore"):
         result = array.sum(axis=axis, dtype=np.float64)
         undefined = ~np.isfinite(result)

@@ -11,6 +11,7 @@ from typing import Any
 
 import numpy as np
 import numpy.ma
+import pandas as pd
 import pytest
 
 from axilentra import array_tools
@@ -398,7 +399,11 @@ def test_sum_real_array_separates_overflow_from_infinity() -> None:
         array_tools.sum_real_array(values, 1)
 
 
-@pytest.mark.parametrize("values", [TIMES, MASKED, np.array([1j])], ids=["times", "masked", "1j"])
+@pytest.mark.parametrize(
+    "values",
+    [TIMES, MASKED, np.array([1j]), [TIMES], [MASKED], [1j], ["1"], pd.DataFrame({"a": ["1"]})],
+    ids=["times", "masked", "1j", "[times]", "[masked]", "[1j]", "[text]", "table of text"],
+)
 def test_sum_real_array_rejects_other_data(values: Any) -> None:
     # Act & Assert
     with pytest.raises(TypeError):
