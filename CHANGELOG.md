@@ -17,10 +17,10 @@ series, the public API may change between releases.
 - **BREAKING:** NumPy 2.1 or newer is now a required dependency. The `numpy`
   extra is empty; `axilentra[numpy]` still works, but `axilentra` is enough.
   In `axilentra.registry`, the `"numpy"` backend of `statistics.mean` no longer
-  has a `dependency`.
+  has a `dependency` (#24).
 - `axilentra.statistics.mean`: the `"numpy"` backend always searches lists for
   masked arrays and times, not only when `numpy.ma` is loaded. This makes
-  lists slower; arrays are not affected.
+  lists slower; arrays are not affected (#24).
 
 ### Fixed
 
