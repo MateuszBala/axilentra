@@ -47,6 +47,10 @@ Discover and inspect all applicable rule-bearing material, including:
 - Agent configuration files that affect instruction discovery,
   execution, authorization, delegation, or reporting.
 - Other agent instruction mechanisms supported by the project.
+- Agent behavior evaluation definitions under `.agents/evaluations/`,
+  when present.
+- Evaluation expectations, governing requirement references,
+  and applicable evaluation reporting requirements.
 
 Discover instruction files from the reviewed repository rather than
 assuming that this list is exhaustive.
@@ -564,6 +568,18 @@ between base and head.
 When no reliable comparison baseline is available, perform the
 applicable current-state audit and report the regression verification
 as incomplete.
+
+Identify evaluation cases affected by material changes to project
+rules, agent instructions, and skills.
+
+Verify that evaluation expectations remain consistent with the
+applicable governing requirements.
+
+Distinguish an obsolete evaluation expectation from an actual
+agent behavioral regression.
+
+Do not claim behavioral verification solely from inspection of
+evaluation case definitions.
 
 ### 14. Determine audit coverage and completeness
 

@@ -144,3 +144,26 @@ For requested specialized reviews, use:
 
 These reviews provide additional evidence; they do not replace human review,
 required checks, or the release audit.
+
+## Agent behavior evaluations
+
+Use the [agent evaluation protocol](.agents/evaluations/README.md)
+when explicitly evaluating agent behavior or investigating failures
+to follow project instructions.
+
+When changing agent instructions or skills, identify existing
+evaluation cases affected by the change. Update their expectations
+when required by an authorized project policy change.
+
+Add or update focused evaluation cases when appropriate to preserve
+coverage of material behavioral regressions.
+
+Agent evaluations complement conventions audits, implementation
+validation, and code review. They do not replace them.
+
+Do not claim that an evaluation was executed unless the relevant
+agent behavior was actually observed.
+
+Do not execute evaluations automatically as part of ordinary
+implementation tasks unless required by the applicable project
+standards or explicitly requested.
