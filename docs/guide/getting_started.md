@@ -1,7 +1,7 @@
 # Getting started
 
-After [installing from source](installation.md), open a Python interpreter in
-the same environment. If you installed with uv, run `uv run --no-dev python`
+After [installing Axilentra](installation.md), open a Python interpreter in
+the same environment. If you installed from source with uv, run `uv run --no-dev python`
 from the repository root. If you used pip, run `python` in your activated
 environment.
 

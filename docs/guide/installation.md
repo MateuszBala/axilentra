@@ -1,14 +1,15 @@
 # Installation
 
-Axilentra is not currently published on PyPI. Install it from a source
-checkout to try the pre-alpha package.
+Axilentra is pre-alpha. Install a released version from PyPI, or use a source
+checkout before the first release or to try unreleased changes.
 
 ## Requirements
 
 - Python 3.12 or newer. Continuous integration tests Python 3.12, 3.13, and
   3.14 on Ubuntu; other platforms are not currently covered by that matrix.
-- Git to clone the source; [uv](https://docs.astral.sh/uv/) or pip to install
-  it into an isolated Python environment.
+- [uv](https://docs.astral.sh/uv/) or pip to install the package into an
+  isolated Python environment. Installing from source also needs Git to clone
+  the repository.
 
 The package has no runtime dependencies at this stage. The `docs` extra
 installs tools for building the documentation, not numerical backends.
@@ -71,6 +72,18 @@ In your job script, load the required runtime modules and call the
 environment's `.venv/bin/python` by absolute path. This avoids depending on
 interactive shell setup, downloads, or builds in the job.
 
+## Install from PyPI
+
+In an activated virtual environment with Python 3.12 or newer, install the
+latest release and verify it:
+
+```bash
+python -m pip install axilentra
+python -c "import axilentra; print(axilentra.__version__)"
+```
+
+See [With pip](#with-pip) for how to create and activate the environment.
+
 ## Install from source
 
 Clone the repository if you do not already have a checkout:
@@ -124,8 +137,10 @@ Axilentra with pip from the checkout, not from a Conda channel.
 
 ## Troubleshooting
 
-- **Package not found on PyPI:** install from the repository root using one of
-  the commands above rather than running `pip install axilentra`.
+- **Package not found on PyPI:** there may be no release yet, or your Python may
+  be older than 3.12. Check the
+  [released versions](https://pypi.org/project/axilentra/), or
+  [install from source](#install-from-source).
 - **Python version rejected:** check the version used to create the
   environment with `python --version` (or `python3 --version`). Recreate the
   environment with Python 3.12 or later. If the cluster's default Python is
