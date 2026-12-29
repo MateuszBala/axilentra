@@ -26,6 +26,11 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.12", "3.13", "3.14"]
+        include:
+          - minimum-numpy: "2.1.0"
+          # The first NumPy release with wheels for Python 3.14.
+          - python-version: "3.14"
+            minimum-numpy: "2.3.2"
 
     steps:
       - name: Checkout repository
@@ -46,6 +51,14 @@ jobs:
 
       - name: Run full validation
         run: make check
+
+      - name: Test with the minimum supported NumPy
+        env:
+          MINIMUM_NUMPY: ${{ matrix.minimum-numpy }}
+        run: |
+          uv pip install "numpy==$MINIMUM_NUMPY"
+          uv run --no-sync python -c "import numpy, os; assert numpy.__version__ == os.environ['MINIMUM_NUMPY']"
+          uv run --no-sync pytest -q -o addopts='' tests/consistency tests/unit
 
   package-install:
     name: install ${{ matrix.artifact }} (Python ${{ matrix.python-version }})
@@ -120,9 +133,30 @@ jobs:
               f"Package imported outside the environment: {package_path}"
           )
           assert importlib.util.find_spec("numpy") is None, "NumPy is installed"
-          for name in ("errors", "registry", "results", "vectorization_checks"):
+          for name in ("errors", "registry", "results", "statistics", "vectorization_checks"):
               importlib.import_module(f"axilentra.{name}")
+          assert axilentra.statistics.mean([1, 2, 6]) == 3.0
+          try:
+              axilentra.statistics.mean([1, 2, 6], backend="numpy")
+          except axilentra.errors.BackendUnavailableError as error:
+              assert "axilentra[numpy]" in str(error), error
+          else:
+              raise AssertionError("The NumPy backend ran without NumPy")
           print(f"Verified {axilentra.__version__} from {axilentra.__file__}")
+          PY
+
+          uv pip install --python "$environment/bin/python" "axilentra[numpy] @ file://${artifacts[0]}"
+          "$environment/bin/python" -I - <<'PY'
+          import sys
+
+          from axilentra.registry import list_methods
+          from axilentra.statistics import mean
+
+          assert [method.id for method in list_methods()] == ["statistics.mean"]
+          assert mean([1, 2, 6]) == 3.0
+          assert "numpy" not in sys.modules, "NumPy was imported before its backend ran"
+          assert mean([1, 2, 6], backend="numpy") == 3.0
+          print(f"Verified the numpy extra with NumPy {sys.modules['numpy'].__version__}")
           PY
 
   docs:
