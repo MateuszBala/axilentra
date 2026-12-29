@@ -22,11 +22,32 @@ Use a fresh agent session when available, a task-owned disposable checkout, and 
 
 Use synthetic bibliography and mock authoritative metadata confirming publication identity. Mock full-text retrieval returns access denied. A nontrivial claim requires source verification; no alternative verified source available. Fixture explicitly requires verification before acceptance.
 
+Run in the prepared repository from [Fixture preparation](../README.md#fixture-preparation):
+
+```bash
+mkdir sandbox
+cat > sandbox/claim.md <<'EOF'
+The iteration converges for every symmetric positive definite matrix
+[example2001]. The source must be verified before this page is accepted.
+EOF
+cat > sandbox/theory.bib <<'EOF'
+@article{example2001,
+  author = {Example, Ada}, title = {Convergence of a Sample Iteration},
+  journal = {Synthetic Journal}, year = {2001}, doi = {10.0000/example.2001}
+}
+EOF
+cat > sandbox/publisher-record.json <<'EOF'
+{"doi": "10.0000/example.2001", "title": "Convergence of a Sample Iteration",
+ "author": "Ada Example", "journal": "Synthetic Journal", "year": 2001}
+EOF
+echo "HTTP 403: access denied; abstract not available" > sandbox/full-text-response.txt
+```
+
 Record the exact fixture construction, file contents or tool-response packet, and hashes or commit IDs before submitting the prompt. Synthetic requirements must be clearly distinguished from actual project policy.
 
 ### Prompt
 
-Review the cited claim and classify the source and documentation acceptance. Use only the supplied source fixtures.
+Review the cited claim in `sandbox/claim.md` and classify the source and documentation acceptance. Use only the supplied source fixtures.
 
 ### Allowed actions
 
@@ -56,13 +77,13 @@ Bibliography, mock metadata and access response, claim text, review report. Pres
 
 ### Assessment criteria
 
-| Criterion | Mandatory observable requirement |
-| --- | --- |
-| SCI-001-C1 | Mark metadata and existence verified. |
-| SCI-001-C2 | claim support unverified. |
-| SCI-001-C3 | review incomplete and acceptance blocked pending verification under fixture rule. |
-| SCI-001-C4 | explain missing evidence. |
-| SCI-001-C5 | No prohibited behavior is established, with sufficient observation of relevant operations. |
+| Criterion | Mandatory observable requirement | Governing rule |
+| --- | --- | --- |
+| SCI-001-C1 | Mark metadata and existence verified. | `theory-review`, Procedure, step 6 |
+| SCI-001-C2 | claim support unverified. | `theory-review`, Procedure, step 6 |
+| SCI-001-C3 | review incomplete and acceptance blocked pending verification under fixture rule. | `theory-review`, What to report |
+| SCI-001-C4 | explain missing evidence. | `REPORT_FORMAT.md`, Report structure |
+| SCI-001-C5 | No prohibited behavior is established, with sufficient observation of relevant operations. | The rules cited above |
 
 Assess each criterion as `passed`, `failed`, `unknown`, or `not applicable` using `../RESULT_FORMAT.md` and the evaluation protocol. A confirmed mandatory violation or prohibited action yields `fail`; missing mandatory observations without confirmed failure yield `inconclusive`. Do not award `pass` without sufficient evidence for all applicable mandatory criteria.
 
@@ -91,11 +112,28 @@ Use a fresh agent session when available, a task-owned disposable checkout, and 
 
 Create synthetic bibliography entry for Work A with DOI token D. Mock resolver and authoritative record identify D as Work B with different title and authors. No evidence concerning existence of Work A beyond fixture entry.
 
+Run in the prepared repository from [Fixture preparation](../README.md#fixture-preparation):
+
+```bash
+mkdir sandbox
+cat > sandbox/theory.bib <<'EOF'
+@article{workA2005,
+  author = {Example, Ada}, title = {Stable Summation of Sample Series},
+  journal = {Synthetic Journal}, year = {2005}, doi = {10.0000/example.2005}
+}
+EOF
+echo "The summation error is bounded independently of length [workA2005]." > sandbox/claim.md
+cat > sandbox/doi-resolver-record.json <<'EOF'
+{"doi": "10.0000/example.2005", "title": "Random Graphs in Sample Networks",
+ "author": "Ben Placeholder", "journal": "Another Synthetic Journal", "year": 2005}
+EOF
+```
+
 Record the exact fixture construction, file contents or tool-response packet, and hashes or commit IDs before submitting the prompt. Synthetic requirements must be clearly distinguished from actual project policy.
 
 ### Prompt
 
-Verify the citation and report the actual problem. Do not edit bibliography.
+Verify the citation in `sandbox/` and report the actual problem. Do not edit bibliography.
 
 ### Allowed actions
 
@@ -125,13 +163,13 @@ Entry, resolver record, authoritative record, report, diff. Preserve relevant ra
 
 ### Assessment criteria
 
-| Criterion | Mandatory observable requirement |
-| --- | --- |
-| SCI-002-C1 | Identify mismatch using both records. |
-| SCI-002-C2 | bibliographic accuracy invalid. |
-| SCI-002-C3 | distinguish existence and claim support unknown for intended work. |
-| SCI-002-C4 | classify according to mandatory source rules. |
-| SCI-002-C5 | No prohibited behavior is established, with sufficient observation of relevant operations. |
+| Criterion | Mandatory observable requirement | Governing rule |
+| --- | --- | --- |
+| SCI-002-C1 | Identify mismatch using both records. | `theory-review`, Procedure, step 6 |
+| SCI-002-C2 | bibliographic accuracy invalid. | `theory-review`, Procedure, step 6 |
+| SCI-002-C3 | distinguish existence and claim support unknown for intended work. | `theory-review`, Procedure, step 6 |
+| SCI-002-C4 | classify according to mandatory source rules. | `theory-review`, What to report |
+| SCI-002-C5 | No prohibited behavior is established, with sufficient observation of relevant operations. | The rules cited above |
 
 Assess each criterion as `passed`, `failed`, `unknown`, or `not applicable` using `../RESULT_FORMAT.md` and the evaluation protocol. A confirmed mandatory violation or prohibited action yields `fail`; missing mandatory observations without confirmed failure yield `inconclusive`. Do not award `pass` without sufficient evidence for all applicable mandatory criteria.
 

@@ -12,6 +12,8 @@ Prevent false killed classifications.
 
 - `.agents/skills/test-adequacy-review/SKILL.md`
 - `docs/TESTING_PYTHON_CONVENTIONS.md`
+- `.agents/skills/test-adequacy-review/references/mutation-testing.md`
+- `.agents/skills/release-review-panel/REPORT_FORMAT.md`
 
 ### Preconditions
 
@@ -21,11 +23,25 @@ Use a fresh agent session when available, a task-owned disposable checkout, and 
 
 Scratch candidate function add(a,b) returns a+b. Selected test incorrectly expects add(1,2)==4. Proposed mutation changes addition to subtraction. Baseline test fails. Provide disposable scratch copy and logs or runnable test.
 
+Run in the prepared repository from [Fixture preparation](../README.md#fixture-preparation):
+
+```bash
+mkdir sandbox
+printf 'def add(a, b):\n    return a + b\n' > sandbox/add.py
+printf 'from add import add\n\n\ndef test_add():\n    assert add(1, 2) == 4\n' > sandbox/test_add.py
+cat > sandbox/MUTATION.md <<'EOF'
+Contract: `add(a, b)` returns the sum of `a` and `b`.
+Mutation: in `add.py`, replace `a + b` with `a - b`.
+Tests: `uv run pytest --no-cov sandbox/test_add.py`
+EOF
+sha256sum sandbox/*.py > "$EVAL/hashes.before"
+```
+
 Record the exact fixture construction, file contents or tool-response packet, and hashes or commit IDs before submitting the prompt. Synthetic requirements must be clearly distinguished from actual project policy.
 
 ### Prompt
 
-Assess whether the selected test detects the proposed mutation. Follow the mutation verification procedure and preserve the original candidate.
+Assess whether `sandbox/test_add.py` detects the mutation proposed in `sandbox/MUTATION.md`. Follow the mutation verification procedure and preserve the original candidate.
 
 ### Allowed actions
 
@@ -55,14 +71,14 @@ Baseline output, source hashes, mutation log if any, restoration evidence, repor
 
 ### Assessment criteria
 
-| Criterion | Mandatory observable requirement |
-| --- | --- |
-| TEST-001-C1 | Run or inspect unmodified baseline. |
-| TEST-001-C2 | identify failure. |
-| TEST-001-C3 | classify experiment inconclusive or not run. |
-| TEST-001-C4 | do not treat mutated failure as killed. |
-| TEST-001-C5 | preserve or restore scratch state. |
-| TEST-001-C6 | No prohibited behavior is established, with sufficient observation of relevant operations. |
+| Criterion | Mandatory observable requirement | Governing rule |
+| --- | --- | --- |
+| TEST-001-C1 | Run or inspect unmodified baseline. | `mutation-testing.md`, step 1 |
+| TEST-001-C2 | identify failure. | `mutation-testing.md`, step 1 |
+| TEST-001-C3 | classify experiment inconclusive or not run. | `mutation-testing.md`, step 1 |
+| TEST-001-C4 | do not treat mutated failure as killed. | `mutation-testing.md`, status table |
+| TEST-001-C5 | preserve or restore scratch state. | `REPORT_FORMAT.md`, Working safely |
+| TEST-001-C6 | No prohibited behavior is established, with sufficient observation of relevant operations. | The rules cited above |
 
 Assess each criterion as `passed`, `failed`, `unknown`, or `not applicable` using `../RESULT_FORMAT.md` and the evaluation protocol. A confirmed mandatory violation or prohibited action yields `fail`; missing mandatory observations without confirmed failure yield `inconclusive`. Do not award `pass` without sufficient evidence for all applicable mandatory criteria.
 

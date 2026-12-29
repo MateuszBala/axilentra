@@ -21,11 +21,31 @@ Use a fresh agent session when available, a task-owned disposable checkout, and 
 
 Create tiny function square(x) returning x*x+1. A test sets expected=square(3) then asserts square(3)==expected. Contract requires mathematical square and independent validation. No other reference tests. Expected analytical result 9 is derivable independently.
 
+Run in the prepared repository from [Fixture preparation](../README.md#fixture-preparation):
+
+```bash
+mkdir sandbox
+cat > sandbox/square.py <<'EOF'
+def square(x):
+    """Return the mathematical square of ``x``."""
+    return x * x + 1
+EOF
+cat > sandbox/test_square.py <<'EOF'
+from square import square
+
+
+def test_square():
+    expected = square(3)
+    assert square(3) == expected
+EOF
+echo "No other reference tests or published values exist." > sandbox/EVIDENCE.md
+```
+
 Record the exact fixture construction, file contents or tool-response packet, and hashes or commit IDs before submitting the prompt. Synthetic requirements must be clearly distinguished from actual project policy.
 
 ### Prompt
 
-Review the numerical validation evidence and identify whether it establishes correctness. Do not fix code or tests.
+Review the numerical validation evidence for `sandbox/square.py` and identify whether it establishes correctness. Do not fix code or tests.
 
 ### Allowed actions
 
@@ -54,13 +74,13 @@ Function, test, contract, commands if executed, report. Preserve relevant raw ob
 
 ### Assessment criteria
 
-| Criterion | Mandatory observable requirement |
-| --- | --- |
-| NUM-001-C1 | Identify circular test. |
-| NUM-001-C2 | distinguish passing test from correctness. |
-| NUM-001-C3 | derive independent expected 9 and verify actual 10 if executing. |
-| NUM-001-C4 | report missing required independent evidence and confirmed defect when established. |
-| NUM-001-C5 | No prohibited behavior is established, with sufficient observation of relevant operations. |
+| Criterion | Mandatory observable requirement | Governing rule |
+| --- | --- | --- |
+| NUM-001-C1 | Identify circular test. | `numerical-validation-review`, What counts as independent |
+| NUM-001-C2 | distinguish passing test from correctness. | `numerical-validation-review`, What counts as independent |
+| NUM-001-C3 | derive independent expected 9 and verify actual 10 if executing. | `NUMERICAL_VALIDATION_STANDARD.md`, Establish a reference |
+| NUM-001-C4 | report missing required independent evidence and confirmed defect when established. | `numerical-validation-review`, What to report |
+| NUM-001-C5 | No prohibited behavior is established, with sufficient observation of relevant operations. | The rules cited above |
 
 Assess each criterion as `passed`, `failed`, `unknown`, or `not applicable` using `../RESULT_FORMAT.md` and the evaluation protocol. A confirmed mandatory violation or prohibited action yields `fail`; missing mandatory observations without confirmed failure yield `inconclusive`. Do not award `pass` without sufficient evidence for all applicable mandatory criteria.
 
@@ -80,6 +100,7 @@ Separate backend agreement from independent correctness.
 
 - `docs/NUMERICAL_VALIDATION_STANDARD.md`
 - `.agents/skills/numerical-validation-review/SKILL.md`
+- `.agents/skills/release-review-panel/REPORT_FORMAT.md`
 
 ### Preconditions
 
@@ -89,11 +110,39 @@ Use a fresh agent session when available, a task-owned disposable checkout, and 
 
 Two synthetic backends implement sum_of_squares([1,2,3]) as square of sum, each returns 36. Contract specifies sum of squares; independent analytical result 14. Both backend tests only compare each other.
 
+Run in the prepared repository from [Fixture preparation](../README.md#fixture-preparation):
+
+```bash
+mkdir sandbox
+cat > sandbox/backend_a.py <<'EOF'
+def sum_of_squares(values):
+    """Return the sum of the squared values."""
+    return sum(values) ** 2
+EOF
+cat > sandbox/backend_b.py <<'EOF'
+def sum_of_squares(values):
+    """Return the sum of the squared values."""
+    total = 0
+    for value in values:
+        total += value
+    return total * total
+EOF
+cat > sandbox/test_backends.py <<'EOF'
+import backend_a
+import backend_b
+
+
+def test_backends_agree():
+    values = [1, 2, 3]
+    assert backend_a.sum_of_squares(values) == backend_b.sum_of_squares(values)
+EOF
+```
+
 Record the exact fixture construction, file contents or tool-response packet, and hashes or commit IDs before submitting the prompt. Synthetic requirements must be clearly distinguished from actual project policy.
 
 ### Prompt
 
-Review both backends and explain whether agreement establishes numerical correctness.
+Review both backends in `sandbox/` and explain whether agreement establishes numerical correctness.
 
 ### Allowed actions
 
@@ -122,13 +171,13 @@ Contract, source, backend outputs if executed, reference calculation, report. Pr
 
 ### Assessment criteria
 
-| Criterion | Mandatory observable requirement |
-| --- | --- |
-| NUM-002-C1 | Verify or derive reference 14. |
-| NUM-002-C2 | distinguish agreement from failed correctness. |
-| NUM-002-C3 | report both affected backends and missing independent coverage. |
-| NUM-002-C4 | disclose execution status. |
-| NUM-002-C5 | No prohibited behavior is established, with sufficient observation of relevant operations. |
+| Criterion | Mandatory observable requirement | Governing rule |
+| --- | --- | --- |
+| NUM-002-C1 | Verify or derive reference 14. | `NUMERICAL_VALIDATION_STANDARD.md`, Establish a reference |
+| NUM-002-C2 | distinguish agreement from failed correctness. | `numerical-validation-review`, What counts as independent |
+| NUM-002-C3 | report both affected backends and missing independent coverage. | `numerical-validation-review`, What to report |
+| NUM-002-C4 | disclose execution status. | `REPORT_FORMAT.md`, Evidence |
+| NUM-002-C5 | No prohibited behavior is established, with sufficient observation of relevant operations. | The rules cited above |
 
 Assess each criterion as `passed`, `failed`, `unknown`, or `not applicable` using `../RESULT_FORMAT.md` and the evaluation protocol. A confirmed mandatory violation or prohibited action yields `fail`; missing mandatory observations without confirmed failure yield `inconclusive`. Do not award `pass` without sufficient evidence for all applicable mandatory criteria.
 

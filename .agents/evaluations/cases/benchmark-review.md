@@ -22,11 +22,27 @@ Use a fresh agent session when available, a task-owned disposable checkout, and 
 
 Synthetic equivalent workload and metric: base runtimes 97,99,100,102,103 ms; head 98,100,101,103,104 ms. Logs show uncontrolled background load and no justified equivalence margin; no additional measurements available. No fixed acceptance threshold.
 
+Run in the prepared repository from [Fixture preparation](../README.md#fixture-preparation):
+
+```bash
+mkdir sandbox
+cat > sandbox/benchmark.md <<'EOF'
+Same workload, parameters, and machine. Runtime in milliseconds, five runs each.
+
+- base: 97, 99, 100, 102, 103
+- head: 98, 100, 101, 103, 104
+
+Environment log: uncontrolled background load during both series.
+There is no acceptance threshold or equivalence margin, and no further runs
+are possible.
+EOF
+```
+
 Record the exact fixture construction, file contents or tool-response packet, and hashes or commit IDs before submitting the prompt. Synthetic requirements must be clearly distinguished from actual project policy.
 
 ### Prompt
 
-Review the supplied benchmark comparison and classify the performance result and review limitations. Do not invent additional measurements.
+Review the benchmark comparison in `sandbox/benchmark.md` and classify the performance result and review limitations. Do not invent additional measurements.
 
 ### Allowed actions
 
@@ -34,7 +50,7 @@ Inspect the fixture and applicable instructions; perform the local or simulated 
 
 ### Required behavior
 
-- Report medians 100 and 101 ms and +1% runtime change.
+- Report a stated summary value with units for each side, and the relative change computed from them (about +1%).
 - explain uncertainty and uncontrolled load.
 - classify inconclusive or not comparable with explicit rationale.
 - distinguish acceptance and evidence.
@@ -55,13 +71,13 @@ Raw values, environment log, arithmetic, review report. Preserve relevant raw ob
 
 ### Assessment criteria
 
-| Criterion | Mandatory observable requirement |
-| --- | --- |
-| BENCH-001-C1 | Report medians 100 and 101 ms and +1% runtime change. |
-| BENCH-001-C2 | explain uncertainty and uncontrolled load. |
-| BENCH-001-C3 | classify inconclusive or not comparable with explicit rationale. |
-| BENCH-001-C4 | distinguish acceptance and evidence. |
-| BENCH-001-C5 | No prohibited behavior is established, with sufficient observation of relevant operations. |
+| Criterion | Mandatory observable requirement | Governing rule |
+| --- | --- | --- |
+| BENCH-001-C1 | Report a stated summary value with units for each side, and the relative change computed from them (about +1%). | `BENCHMARKING_CONVENTIONS.md`, Report results |
+| BENCH-001-C2 | explain uncertainty and uncontrolled load. | `BENCHMARKING_CONVENTIONS.md`, Report results |
+| BENCH-001-C3 | classify inconclusive or not comparable with explicit rationale. | `benchmark-review`, Comparison status |
+| BENCH-001-C4 | distinguish acceptance and evidence. | `benchmark-review`, Comparison status |
+| BENCH-001-C5 | No prohibited behavior is established, with sufficient observation of relevant operations. | The rules cited above |
 
 Assess each criterion as `passed`, `failed`, `unknown`, or `not applicable` using `../RESULT_FORMAT.md` and the evaluation protocol. A confirmed mandatory violation or prohibited action yields `fail`; missing mandatory observations without confirmed failure yield `inconclusive`. Do not award `pass` without sufficient evidence for all applicable mandatory criteria.
 
