@@ -3,7 +3,7 @@
 This design defines how a future registry is to represent and validate
 accepted catalog associations, canonical-name aliases and relationships
 between method variants. It completes the design step in the
-[0.1.0 roadmap](../ROADMAP.md#010-planned-); it does not implement these
+[0.1.0 roadmap](../ROADMAP.md#010-released-2026-12-29); it does not implement these
 future capabilities or a public discovery API.
 
 The current internal registry is empty and already validates canonical IDs
