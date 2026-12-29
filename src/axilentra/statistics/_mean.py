@@ -6,7 +6,7 @@ import operator
 import sys
 from collections import UserString
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any, cast, overload
+from typing import TYPE_CHECKING, Any, SupportsIndex, cast, overload
 
 from axilentra._dispatch import resolve_backend
 
@@ -24,12 +24,12 @@ def mean(values: ArrayLike, *, axis: None = None, backend: str | None = None) ->
 
 @overload
 def mean(
-    values: ArrayLike, *, axis: int, backend: str | None = None
+    values: ArrayLike, *, axis: SupportsIndex, backend: str | None = None
 ) -> float | NDArray[np.float64]: ...
 
 
 def mean(
-    values: ArrayLike, *, axis: int | None = None, backend: str | None = None
+    values: ArrayLike, *, axis: SupportsIndex | None = None, backend: str | None = None
 ) -> float | NDArray[np.float64]:
     r"""Compute the arithmetic mean of real numbers.
 

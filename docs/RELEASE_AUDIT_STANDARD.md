@@ -61,7 +61,10 @@ candidate; explain what each result actually covers.
 - **Release scope and readiness:** Compare the candidate with the roadmap,
   milestones, changelog and previous release. Verify the applicable Definition
   of Done, intended changes, known limitations, open issues and version
-  compatibility claims. Distinguish implemented features from plans and
+  compatibility claims. Verify that the roadmap and milestones in the candidate
+  record this release as the [version upgrade procedure](VERSION_UPGRADE_CONVENTIONS.md#3-run-validation-mandatory)
+  requires; missing or incorrect records are a blocker. Name every milestone
+  criterion that targets this version and is not met. Distinguish implemented features from plans and
   catalog dispositions.
 - **Code and contracts:** Review changed code and affected call paths,
   public APIs, errors, compatibility, registry and backend behavior as

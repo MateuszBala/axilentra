@@ -7,6 +7,26 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Added
+
+- The package includes the `py.typed` marker, so type checkers use its type
+  annotations. The `axis` parameter of `axilentra.statistics.mean` is annotated
+  to accept NumPy integers, which already worked.
+
+### Changed
+
+- `axilentra.statistics.mean`: the `"numpy"` backend is faster for lists with
+  many short rows when `numpy.ma` is loaded.
+
+### Fixed
+
+- `axilentra.statistics.mean`: the `"native"` backend no longer returns `NaN`
+  when an input element raises `ValueError`; the error is passed on. It also
+  accepts zero-dimensional arrays as elements, like the `"numpy"` backend.
+- `axilentra.statistics.mean`: the `"numpy"` backend rejects masked arrays
+  and object arrays that an `__array__` method returns, and object arrays inside
+  a sequence.
+
 ## [0.2.0] - 2026-12-29
 
 First release with a numerical method, the arithmetic mean, and with selectable

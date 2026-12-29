@@ -13,7 +13,7 @@ Read-only for the candidate and the remote repository. The rules in
 2. **Record the candidate:** version, ref, SHA, baseline, and applicable roadmap and
    milestone criteria. Check and build from a clean checkout of that SHA.
 3. **Inspect the metadata:** `pyproject.toml`, `src/axilentra/__init__.py`, the
-   README badge, and `CHANGELOG.md`. In a preliminary audit, a version that has not
+   README badge, `CHANGELOG.md`, `docs/ROADMAP.md`, and `docs/MILESTONES.md`. In a preliminary audit, a version that has not
    been updated yet is pending work, not a defect.
 4. **Assess operational readiness** from the requirements in
    `scripts/check_release_readiness.sh`. Run the script only where its prerequisites

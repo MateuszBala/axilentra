@@ -2,7 +2,7 @@
 
 Small, independently testable releases. Versions marked `planned` are proposals; their completion dates remain `—` until actual release. Dates should use YYYY-MM-DD. Versions are sequential delivery targets, not a calendar promise.
 
-Status vocabulary: `planned`, `in progress`, `blocked`, `released`. The version header records actual completion date only. Patch releases may be inserted for fixes; do not silently change catalog IDs.
+Status vocabulary: `planned`, `in progress`, `blocked`, `released`. The version header records actual completion date only. The release commit updates this file, as the [version upgrade procedure](VERSION_UPGRADE_CONVENTIONS.md#3-run-validation-mandatory) requires. Patch releases may be inserted for fixes; do not silently change catalog IDs.
 
 See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A disposition is not an implemented method; deferrals require a recorded reason and follow-up.
 
@@ -10,7 +10,7 @@ See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A dispo
 
 - [Common Definition of Done](#common-definition-of-done)
 - [0.1.0 (released, 2026-12-29)](#010-released-2026-12-29)
-- [0.2.0 (planned, —)](#020-planned-)
+- [0.2.0 (released, 2026-12-29)](#020-released-2026-12-29)
 - [0.3.0 (planned, —)](#030-planned-)
 - [0.4.0 (planned, —)](#040-planned-)
 - [0.5.0 (planned, —)](#050-planned-)
@@ -147,7 +147,7 @@ Benchmark claims require actual measurements.
       [PyPI](https://pypi.org/project/axilentra/0.1.0/).
 - [x] Common Definition of Done satisfied.
 
-## 0.2.0 (planned, —)
+## 0.2.0 (released, 2026-12-29)
 
 **Scope:** Backend and test infrastructure.
 
@@ -178,7 +178,9 @@ passed CI on Python 3.12, 3.13, and 3.14:
 - [#10](https://github.com/MateuszBala/axilentra/pull/10): arithmetic mean with its native and
   NumPy backends, reference tests, benchmarks, and installation checks.
 
-The release audit, versioned artifacts, and publication are still due.
+The release audit was accepted for commit `8966203`. The release is published as
+[v0.2.0](https://github.com/MateuszBala/axilentra/releases/tag/v0.2.0) and on
+[PyPI](https://pypi.org/project/axilentra/0.2.0/).
 
 ### DoD
 
@@ -192,7 +194,7 @@ The release audit, versioned artifacts, and publication are still due.
 - [x] Public registry discovery and lookup tests pass, including empty
       registries, unknown methods and access without optional dependencies.
 - [x] CI verifies clean installation, no eager optional imports and reproducible fixtures.
-- [ ] Common Definition of Done satisfied.
+- [x] Common Definition of Done satisfied.
 
 ## 0.3.0 (planned, —)
 

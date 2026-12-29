@@ -6,6 +6,7 @@ new backend must pass all of them.
 
 import math
 import random
+import re
 from array import array
 from collections import UserString, deque
 from decimal import Decimal
@@ -25,6 +26,11 @@ REFERENCES = load_references()
 
 # Largest relative error of one rounding in double precision.
 UNIT_ROUNDOFF = 2.0**-53
+
+# On some platforms longdouble is the same as float64, which is supported.
+EXTENDED_LONGDOUBLE = pytest.mark.skipif(
+    np.dtype(np.longdouble).itemsize <= 8, reason="longdouble has 64 bits on this platform"
+)
 
 
 def absolute_tolerance(backend: str, count: int, expected: float, magnitude: float) -> float:
@@ -228,17 +234,17 @@ def test_empty_input_raises(backend: str, values: object) -> None:
         [1j],
         [Fraction(1, 2)],
         [Decimal(1)],
-        [np.longdouble(1)],
+        pytest.param([np.longdouble(1)], marks=EXTENDED_LONGDOUBLE),
         np.array([1j]),
         np.array([1, 2], dtype=object),
-        np.array([1, 2], dtype=np.longdouble),
+        pytest.param(np.array([1, 2], dtype=np.longdouble), marks=EXTENDED_LONGDOUBLE),
         np.array(["2020-01-01"], dtype="datetime64[D]"),
         np.ma.array([1.0, 2.0], mask=[False, True]),
         list(np.array([1, 3], dtype="timedelta64[ns]")),
         UserString("12"),
         [UserString("12")],
     ],
-    ids=repr,
+    ids=lambda values: re.sub(r" at 0x[0-9a-fA-F]+", "", repr(values)),
 )
 def test_unsupported_values_raise_type_error(backend: str, values: object) -> None:
     # Act & Assert
@@ -264,11 +270,30 @@ def test_big_integers_can_be_mixed_with_numpy_scalars(backend: str) -> None:
     # Act
     results = [
         mean([2**64, scalar], backend=backend)
-        for scalar in (np.int64(0), np.float32(0), np.bool_(False))
+        for scalar in (np.int64(0), np.float32(0), np.bool_(False), np.array(0))
     ]
 
     # Assert
-    assert results == [2.0**63] * 3
+    assert results == [2.0**63] * 4
+
+
+def test_zero_dimensional_arrays_are_accepted_as_elements(backend: str) -> None:
+    # Act
+    result = mean([np.array(1.0), 2, np.array(6)], backend=backend)
+
+    # Assert
+    assert result == 3.0
+
+
+def test_input_errors_are_not_replaced(backend: str) -> None:
+    # Arrange
+    class Corrupt(int):
+        def __float__(self) -> float:
+            raise ValueError("corrupt value")
+
+    # Act & Assert
+    with pytest.raises(ValueError, match="corrupt value"):
+        mean([Corrupt(1), 2**64], backend=backend)
 
 
 def test_input_is_not_modified(backend: str) -> None:

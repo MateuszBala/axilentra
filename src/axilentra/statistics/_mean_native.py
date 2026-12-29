@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import math
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
+from typing import Any, cast
 
 
 def mean(values: Sequence[float]) -> float:
@@ -36,13 +37,16 @@ def mean(values: Sequence[float]) -> float:
     count = len(values)
     if count == 0:
         raise ValueError("mean requires at least one value")
-    for element_type in set(map(type, values)):
-        if not is_real_type(element_type):
-            raise TypeError(f"values must be real numbers, not {element_type.__name__}")
+    unsupported = find_unsupported_type(values)
+    if unsupported is not None:
+        raise TypeError(f"values must be real numbers, not {unsupported.__name__}")
     try:
         return math.fsum(values) / count
     except ValueError:
-        # The only domain error of fsum: both infinities occur.
+        # fsum raises this error if both infinities occur. Keep other errors,
+        # which come from the input itself.
+        if len({value for value in map(float, values) if math.isinf(value)}) < 2:
+            raise
         return math.nan
     except OverflowError:
         # Finite values overflowed, but an infinity or NaN decides the result.
@@ -52,7 +56,49 @@ def mean(values: Sequence[float]) -> float:
         return sum(special)
 
 
-def is_real_type(element_type: type) -> bool:
+def find_unsupported_type(values: Iterable[object]) -> type | None:
+    """Find a type of elements that are not supported real numbers.
+
+    Parameters
+    ----------
+    values : iterable of object
+        Values to check. It must support repeated iteration.
+
+    Returns
+    -------
+    type or None
+        An unsupported type, or ``None`` if all elements are supported.
+    """
+    for element_type in set(map(type, values)):
+        if not _is_real_type(element_type) and not _are_real_scalar_arrays(values, element_type):
+            return element_type
+    return None
+
+
+def _are_real_scalar_arrays(values: Iterable[object], element_type: type) -> bool:
+    """Check whether the elements of a type are zero-dimensional real arrays.
+
+    Parameters
+    ----------
+    values : iterable of object
+        Values to check.
+    element_type : type
+        Type of the elements to check.
+
+    Returns
+    -------
+    bool
+        True if the type is `numpy.ndarray` and each of its elements holds one
+        supported real number. Subclasses, such as masked arrays, give False.
+    """
+    numpy = sys.modules.get("numpy")
+    if element_type is not getattr(numpy, "ndarray", None):
+        return False
+    arrays = cast(Any, [value for value in values if type(value) is element_type])
+    return all(array.ndim == 0 and _is_real_type(array.dtype.type) for array in arrays)
+
+
+def _is_real_type(element_type: type) -> bool:
     """Check whether elements of a type are supported real numbers.
 
     Parameters

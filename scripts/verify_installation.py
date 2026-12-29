@@ -49,6 +49,7 @@ def check_package(version: str) -> None:
         location.is_relative_to(Path(sys.prefix).resolve()),
         f"package imported from outside the environment: {location}",
     )
+    require((location.parent / "py.typed").is_file(), "the type marker py.typed is missing")
     for module in pkgutil.walk_packages(axilentra.__path__, "axilentra."):
         if not any(part.startswith("_") for part in module.name.split(".")):
             importlib.import_module(module.name)

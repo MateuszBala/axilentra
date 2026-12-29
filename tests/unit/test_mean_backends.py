@@ -3,6 +3,7 @@
 import math
 import subprocess
 import sys
+import warnings
 from collections import UserList
 from typing import Any
 
@@ -245,6 +246,49 @@ def test_numpy_rejects_nested_masked_arrays(values: Any) -> None:
     # Act & Assert
     with pytest.raises(TypeError, match="masked arrays"):
         mean(values, backend="numpy")
+
+
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        (np.ma.array([1.0, 999.0], mask=[False, True]), "masked arrays"),
+        (np.array([1, 2], dtype=object), "object"),
+    ],
+    ids=["masked", "object"],
+)
+def test_numpy_checks_arrays_from_the_array_protocol(
+    content: Any, message: str, nested: bool
+) -> None:
+    # Arrange
+    class Wrapper:
+        ndim = 1
+
+        def __array__(self, dtype: Any = None, copy: Any = None) -> Any:
+            return content
+
+    values: Any = [Wrapper(), Wrapper()] if nested else Wrapper()
+
+    # Act & Assert
+    with pytest.raises(TypeError, match=message):
+        mean(values, backend="numpy")
+
+
+@pytest.mark.parametrize("masked", [np.ma.masked, np.ma.array(5.0, mask=True)])
+def test_masked_elements_are_rejected(masked: Any) -> None:
+    # Act & Assert
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        with pytest.raises(TypeError, match="masked arrays"):
+            mean([1.0, masked], backend="numpy")
+        with pytest.raises(TypeError, match="real numbers"):
+            mean([1.0, masked], backend="native")
+
+
+def test_numpy_rejects_nested_object_arrays() -> None:
+    # Act & Assert
+    with pytest.raises(TypeError, match="object"):
+        mean([np.array([1, 2], dtype=object)], backend="numpy")
 
 
 def test_native_ignores_partially_imported_numpy() -> None:
