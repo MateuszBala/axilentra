@@ -174,7 +174,8 @@ def _count_dimensions(values: object) -> int:
         raise TypeError("masked arrays are not supported")
     dtype = getattr(values, "dtype", None)
     kind = getattr(dtype, "kind", None)
-    if kind is not None and (kind not in "biuf" or getattr(dtype, "itemsize", 0) > 8):
+    # The labels of a pandas table can look like these attributes.
+    if isinstance(kind, str) and (kind not in "biuf" or getattr(dtype, "itemsize", 0) > 8):
         raise TypeError(f"values must be real numbers of at most 64 bits, not {dtype}")
 
     dimensions = 0
