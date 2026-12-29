@@ -408,3 +408,50 @@ def test_sum_real_array_rejects_other_data(values: Any) -> None:
     # Act & Assert
     with pytest.raises(TypeError):
         array_tools.sum_real_array(values)
+
+
+@pytest.mark.parametrize("value", [2, np.int64(2), np.array(2)])
+def test_check_integer_returns_a_python_integer(value: Any) -> None:
+    # Act
+    result = array_tools.check_integer(value, "size", minimum=2)
+
+    # Assert
+    assert type(result) is int
+    assert result == 2
+
+
+@pytest.mark.parametrize(
+    ("value", "error"), [(1.0, TypeError), ("1", TypeError), (True, TypeError), (1, ValueError)]
+)
+def test_check_integer_rejects_other_values(value: Any, error: type[Exception]) -> None:
+    # Act & Assert
+    with pytest.raises(error, match="size must be"):
+        array_tools.check_integer(value, "size", minimum=2)
+
+
+def test_check_probabilities_keeps_the_shape() -> None:
+    # Act
+    results = [array_tools.check_probabilities(value) for value in (1, [0, 0.5], [])]
+
+    # Assert
+    assert [result.shape for result in results] == [(), (2,), (0,)]
+    assert {result.dtype for result in results} == {np.dtype(np.float64)}
+
+
+@pytest.mark.parametrize("value", [-1e-9, 1.5, math.nan, [0.1, math.inf], [[0.5]]])
+def test_check_probabilities_rejects_other_numbers(value: Any) -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match="probabilities"):
+        array_tools.check_probabilities(value)
+
+
+def test_check_overflow_ignores_samples_with_special_values() -> None:
+    # Arrange
+    values = np.array([[1.0, 2.0], [1.0, math.inf], [math.nan, 1.0]])
+
+    # Act & Assert
+    array_tools.check_overflow(np.array([1.0, math.inf, math.nan]), values, 1)
+    array_tools.check_overflow(math.nan, values)
+    for result in (math.inf, -math.inf, math.nan):
+        with pytest.raises(OverflowError):
+            array_tools.check_overflow(np.array([result, 0.0, 0.0]), values, 1)
