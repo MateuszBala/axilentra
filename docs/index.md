@@ -10,8 +10,8 @@
 Axilentra is an open-source project building a unified Python API for
 mathematical, scientific, and numerical computing.
 
-**Project status: pre-alpha.** You can install the package from source and
-verify its version. Numerical methods and computational backends are planned
+**Project status: pre-alpha.** You can install the package and verify its
+version. Numerical methods and computational backends are planned
 but not yet implemented. Start with the [user guide](guide/guide.md), or see
 the [roadmap](ROADMAP.md) for planned work.
 
@@ -67,8 +67,10 @@ CODING_CONVENTIONS_SHELL_SCRIPT.md
 COMMIT_CONVENTIONS.md
 CONTRIBUTION.md
 IMPLEMENTATION_CHECKLIST.md
+RELEASE_AUDIT_STANDARD.md
 TESTING_PYTHON_CONVENTIONS.md
 TUTORIALS_CONVENTIONS.md
+VECTORIZATION_TESTING.md
 VERSION_UPGRADE_CONVENTIONS.md
 ```
 
@@ -79,8 +81,10 @@ VERSION_UPGRADE_CONVENTIONS.md
 API_STABILITY_POLICY.md
 SUPPORT_POLICY.md
 DEPENDENCY_POLICY.md
+METHOD_IDENTIFIER_POLICY.md
 NUMERICAL_VALIDATION_STANDARD.md
 BENCHMARKING_CONVENTIONS.md
+VECTORIZATION_POLICY.md
 DOCSTRING_CONVENTIONS.md
 Governance <https://github.com/MateuszBala/axilentra/blob/main/GOVERNANCE.md>
 ```
@@ -89,6 +93,7 @@ Governance <https://github.com/MateuszBala/axilentra/blob/main/GOVERNANCE.md>
 :caption: Project development
 :maxdepth: 1
 
+AGENT_SKILLS_GUIDE.md
 DEVELOPER_CHEAT_SHEET.md
 IMPLEMENTATION_PROGRESS.md
 MILESTONES.md

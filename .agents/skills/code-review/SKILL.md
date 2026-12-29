@@ -1,64 +1,87 @@
 ---
 name: code-review
-description: 'Use for an Axilentra code review of a PR, branch, commit, or local diff, and for the local self-review required before an LLM completes an autonomous implementation.'
+description: 'Use for reviewing Axilentra pull requests, branches, commits, and local changes, and for the mandatory autonomous self-review of implementation tasks, including final change reconciliation and validation evidence verification.'
 ---
 
 # Review changes
 
-Follow the [code review conventions](../../../docs/CODE_REVIEW_CONVENTIONS.md).
-Select the mode based on the request. Both modes require inspecting the
-relevant code and evidence; neither replaces human review or required checks.
+Follow the [code review conventions](../../../docs/CODE_REVIEW_CONVENTIONS.md)
+and the standards relevant to the change. Neither mode below replaces required
+checks, independent review, human approval, or repository authorization.
 
 ## Standard review
 
-Use this mode when asked to review a PR, branch, commit, or existing changes.
+Use this mode for an existing PR, branch, commit, or set of local changes.
 
-1. Establish the requested scope and comparison base. Inspect the diff and
-   enough surrounding code, tests, and documentation to understand the
-   affected behavior. If the base is unclear, obtain clarification rather
-   than assuming one.
-2. Check applicable items in the project conventions: correctness, public
-   contracts, numerical validation, backend behavior, tests, documentation,
-   security, and substantiated performance claims.
-3. Report actionable findings first, ordered by severity. Use the convention
-   prefixes, identify the file and relevant line, and describe conditions and
-   impact. Distinguish confirmed problems from questions or missing evidence.
-4. Report the scope, checks performed, and any limitations. Explicitly state
-   when no findings were identified; do not imply that unrun tests passed.
+1. Establish the scope and comparison base. Resolve commits to SHAs; for local
+   changes, record the base and the working tree state. If the base is unclear,
+   ask or report the review as incomplete rather than assuming one.
+2. Inspect the whole diff and enough surrounding code, tests, and documentation
+   to understand its effects, including callers and dependents.
+3. Apply the relevant criteria from the conventions. Use a specialized review
+   skill when the change needs one. Passing tests alone do not prove
+   correctness.
+4. Run applicable non-mutating checks. Confirm that existing results belong to
+   the reviewed revision.
+5. Report in English, most severe first, using the convention prefixes. Give
+   the location, conditions, evidence, expected behavior, and impact. Separate
+   confirmed defects from questions and missing evidence. Say explicitly when
+   there are no findings.
+6. State the scope, checks and results, checks not run, completeness, and
+   remaining risks. Within a release panel, use the
+   [shared report format](../release-review-panel/REPORT_FORMAT.md).
 
-A review is read-only unless the user also asks for fixes. Do not post
-comments, approve, merge, or modify the worktree without authorization.
+This mode is read-only. Do not edit, comment, approve, or merge without
+separate authorization.
 
 ## Autonomous local self-review
 
-Use this mode before completing an autonomous implementation or fix, even if
-no PR exists. This is the implementing agent's own local review, not an
-independent review, approval, or a substitute for human review.
+Use this mode before completing any autonomous implementation or fix, with or
+without a PR. It is the implementing agent's own check, not independent review.
 
-1. Identify the task's base and all task-owned changes, including staged,
-   unstaged, newly created, and already committed task changes. Do not treat
-   unrelated pre-existing changes as your own or modify them.
-2. Conduct a review round by inspecting all task-owned changes and relevant
-   surrounding code. Recheck requirements, correctness, callers, error paths,
-   regressions, unintended behavior changes, and missing tests or
-   documentation. Apply the relevant project review criteria.
-3. If a round finds no actionable task-related issues, stop reviewing. A clean
-   first round is sufficient.
-4. Otherwise, fix confirmed task-related issues where possible, add or update
-   regression tests as applicable, and rerun relevant checks. If a fix was
-   made and a round remains, conduct another full review of the task-owned
-   changes, including the fixes, to detect new or previously missed issues.
-   If an issue cannot be fixed, report it and the reason; do not repeat an
-   unchanged review merely to use the remaining rounds.
-5. Conduct at most **three review rounds total**, including the initial
-   round. If issues remain after the third round, stop reviewing and report
-   them. Any fixes made after that round must be validated with relevant
-   checks, but must be reported as not having received another review round.
-   Do not claim a clean review or completed verification in that case.
-6. Summarize the number of rounds, their outcome, checks run, unresolved
-   issues, unreviewed fixes, and skipped checks in the final report. Never
-   claim an independent review occurred unless it actually did.
+Match the depth to the size and risk of the change. For a simple change, one
+careful pass over the diff and its direct effects is a full round; skip criteria
+that cannot apply. Required checks still run.
 
-If self-review cannot be completed, report the limitation explicitly rather
-than treating it as passed. Do not introduce unrelated fixes or publish
-anything as part of this review.
+1. **Identify the task's changes** against the task baseline: staged, unstaged,
+   new, already committed, generated, and delegated. Leave unrelated changes
+   untouched. If ownership is unclear, say so and avoid destructive cleanup.
+2. **Review the complete change set** together with the surrounding code:
+   requirements, correctness, callers, contracts, error paths, boundaries,
+   regressions, unintended changes, tests, and documentation. For work
+   coordinated through [task-orchestration](../task-orchestration/SKILL.md),
+   the lead agent reviews the integrated result; delegated reviews are only
+   supporting evidence.
+3. **Stop if the round is clean.** One clean full round is enough.
+4. **Otherwise fix confirmed task-related issues,** add regression tests where
+   applicable, rerun the affected checks, and review the complete change set
+   again. Report issues that cannot be fixed, with the reason.
+5. **Perform at most three full rounds,** including the first. Fixes, delegated
+   work, or a changed approach do not reset the count. Changes made after the
+   third round must be validated and reported as unreviewed.
+6. **Reconcile before finishing.** Compare the final repository state with what
+   the last round covered. Review later changes in another round if one remains;
+   otherwise report them as unreviewed. Rerun checks whose code, inputs,
+   configuration, or dependencies changed since they ran. Do not rerun
+   unaffected checks.
+
+Never weaken tests, tolerances, or standards to get a clean result. Do not
+commit, push, or publish merely because the review finished.
+
+### Outcome
+
+Report these separately. Scale the detail to the change: a few sentences are
+enough for a small fix.
+
+- **Self-review:** `clear`, `findings remain`, or `incomplete`. It is
+  `incomplete` when any final change did not receive a full round. If findings
+  also remain, report both.
+- **Validation completeness:** `complete` when every mandatory check has a
+  current, conclusive result, otherwise `incomplete`. This says nothing about
+  whether the checks passed.
+- **Validation results:** each check as `passed`, `failed`, `inconclusive`,
+  `not run`, or `not applicable`. Mark results that later changes invalidated;
+  they do not satisfy a requirement.
+
+Include the number of rounds, what they found and fixed, unresolved or
+unreviewed items, skipped checks with reasons, and remaining risks.

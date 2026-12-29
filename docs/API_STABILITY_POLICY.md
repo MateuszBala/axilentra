@@ -3,6 +3,7 @@
 ## Table Of Contents
 
 - [What counts as public API](#what-counts-as-public-api)
+- [API design principles](#api-design-principles)
 - [Compatibility before and after 1.0](#compatibility-before-and-after-10)
 - [How deprecations work](#how-deprecations-work)
 
@@ -13,11 +14,49 @@ documented method, the contract includes its import path, accepted arguments
 and defaults, return structure, and any documented guarantees about shape,
 dtype, exceptions, or numerical behavior. Private implementation details,
 undocumented names, and catalog entries are not public interfaces. The
-pre-alpha package currently exposes only version information.
+pre-alpha package exposes version information, experimental error and result
+types, and experimental vectorization diagnostics; it does not yet expose
+numerical methods.
 
 An interface explicitly marked **experimental** is exempt from the normal
 compatibility and deprecation guarantees. Mark it in its reference page and
-note changes to it in the changelog.
+note changes to it in the changelog. Published canonical method identifiers
+follow the separate [method identifier policy](METHOD_IDENTIFIER_POLICY.md),
+including when exposed through an experimental interface; this does not make
+the interface itself stable.
+
+## API design principles
+
+These principles guide future APIs; they do not imply that numerical methods
+or backends are currently implemented.
+
+- **Interface:** Prefer functions in domain modules for stateless operations.
+  Use classes where persistent state is part of the method's contract. The
+  internal registry does not require users to call methods through it.
+- **Errors:** Use standard Python exceptions such as `TypeError` and
+  `ValueError` where appropriate. Introduce a small set of Axilentra-specific
+  exceptions only for distinct cases users need to handle. Document when each
+  exception is raised. When translating a recognized upstream error, preserve
+  its cause; do not misclassify unrelated failures as missing dependencies.
+- **Results:** Return a direct value or array for simple operations. Use a
+  named result object when an operation has meaningful additional results or
+  diagnostics; document which fields are available and what they mean. Do not
+  impose a universal result wrapper on all methods. Specify whether an
+  unsuccessful computation raises an error or returns a clearly indicated
+  failure, including whether any partial result is valid.
+- **Arrays:** Document accepted inputs, output types, shapes, dtypes,
+  mutation, and missing-value behavior for each method as applicable. Decide
+  whether to support the Python Array API standard with the first real method;
+  no Array API conformance is currently claimed. Implement numerical array
+  work according to the [vectorization policy](VECTORIZATION_POLICY.md).
+
+The [experimental error and result types](api/axilentra.md) are provisional
+examples, not evidence that backends or optimization methods exist. Apart from
+these explicit prototypes, select and implement public error and result types
+when needed by a delivered feature rather than publishing speculative classes.
+Define and test their public contracts before release. Backend-specific error
+behavior and shared backend tests remain part of the
+[0.2.0 foundation work](ROADMAP.md#020-planned-).
 
 ## Compatibility before and after 1.0
 

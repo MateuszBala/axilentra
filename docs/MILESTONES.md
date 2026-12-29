@@ -34,6 +34,7 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 ### Acceptance checklist
 
 - [ ] Package, CI, registry, reference tests and adapter protocol operational.
+- [ ] Public read-only registry discovery and lookup are documented and tested.
 - [ ] All roadmap versions through this gate satisfy their DoD.
 - [ ] Implemented, aliased, rejected and deferred entries are separately reported; no deferred item is counted as implemented.
 - [ ] Evidence links (release tags, CI runs, test reports and relevant decisions) recorded.

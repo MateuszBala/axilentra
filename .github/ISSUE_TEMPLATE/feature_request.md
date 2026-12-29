@@ -4,6 +4,8 @@ about: Propose a method, adapter, or other library improvement
 labels: enhancement
 ---
 
+<!-- Write the issue title and description in English. Keep code, command output, and quoted material as-is when needed. -->
+
 ## Use case
 
 <!-- What problem are you trying to solve? What is missing today? -->

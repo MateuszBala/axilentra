@@ -2,7 +2,7 @@
 # ABOUT: Project helper tasks: installation, validation, and worktree
 #        management for feature branches created from develop.
 # USAGE:
-#   make init | install | install-user | test | lint | format | typecheck | check
+#   make init | install | install-user | test | test-release | lint | format | typecheck | check
 #   make worktree BRANCH_NAME=feature/description
 #   make switch-to-worktree BRANCH_NAME=feature/description
 
@@ -12,7 +12,7 @@ SHELL := /bin/bash
 WORKTREE_ROOT ?= ./worktrees
 WORKTREE_LOCKS_DIR ?= .tmp/worktree-locks
 
-.PHONY: init install install-user test lint format typecheck check docs docs-check worktree switch-to-worktree
+.PHONY: init install install-user test test-release lint format typecheck check docs docs-check worktree switch-to-worktree
 
 # Install dependencies and create the virtual environment (uv).
 init:
@@ -30,9 +30,13 @@ install-user:
 	@echo "Installed in user site-packages (--user)."
 	@echo "If needed, add ~/.local/bin to PATH."
 
-# Run the full test suite.
+# Run the standard test suite.
 test:
 	uv run pytest
+
+# Run release-procedure tests explicitly.
+test-release:
+	uv run pytest -o addopts='' tests/release
 
 # Check code style (lint).
 lint:
@@ -46,7 +50,7 @@ format:
 typecheck:
 	uv run mypy src/
 
-# Full local validation: lint, formatting check, types, tests.
+# Standard local validation: lint, formatting check, types, and tests.
 check:
 	uv run ruff check
 	uv run ruff format --check

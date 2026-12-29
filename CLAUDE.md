@@ -4,59 +4,14 @@ Follow the shared, model-independent repository instructions in `AGENTS.md`.
 Load and follow the applicable project skill from `.agents/skills/` for
 specialized workflows.
 
-## Pull requests after pushing
-
-After successfully pushing a working branch, open a pull request for that
-branch unless the user explicitly directs otherwise. Do not push merely to
-trigger this rule; follow applicable authorization requirements, including the
-release restrictions in `AGENTS.md`.
-
-1. Check for an existing open pull request for the branch. Reuse it instead
-   of creating a duplicate, and report its URL.
-2. If there is no open pull request, use the requested base branch or the
-   repository's configured default base. Verify the base exists; do not assume
-   that `develop` exists. If the correct base is unclear, ask the user.
-3. Follow the [code review conventions](docs/CODE_REVIEW_CONVENTIONS.md) and
-   the pull request template. Write the title, description, and validation
-   results in Polish. Include actual checks, skipped checks, and known risks.
-4. Report the resulting URL. If the pull request cannot be created or checked,
-   report the failure and reason; do not claim that it was opened. Do not merge
-   the pull request without separate authorization.
-
 ## Delegation to subagents
 
-For substantial work with separable parts, actively consider delegating
-independent tasks in parallel. Keep small or tightly coupled tasks in the main
-thread when delegation would add more coordination than value.
+For substantial tasks involving multiple workstreams, follow the shared
+[task-orchestration skill](.agents/skills/task-orchestration/SKILL.md).
 
-1. Before delegating implementation work that introduces or changes an API,
-   the lead establishes and communicates its contract: module and public
-   name, function signature and argument meanings, return values, expected
-   behavior, errors, and relevant shapes, dtypes, and assumptions. Follow the
-   [implementation checklist](docs/IMPLEMENTATION_CHECKLIST.md) for numerical
-   methods. A written contract is sufficient; do not add a nonfunctional
-   public stub solely to enable parallel work.
-2. Delegate tasks that can proceed independently, for example implementation,
-   tests, literature research, theory documentation, tutorials, and other
-   documentation. Research may start before the interface is final; writing
-   examples and tests against an API requires an agreed contract. Research
-   sources must be verified and cited, and expected numerical results must be
-   independent of the implementation under test.
-3. Give each subagent a bounded objective, the contract and relevant project
-   conventions, its owned files, dependencies on other work, and expected
-   output and validation. Assign non-overlapping write ownership; coordinate
-   shared files through the lead. Do not have two agents edit the same file
-   concurrently. Preserve existing user changes.
-4. A draft can proceed against the agreed contract, but execution and final
-   integration depend on the actual implementation and required data or
-   sources. Notify affected agents if the contract changes, and reconcile
-   their work before declaring completion.
-5. The lead collects and reviews every result, verifies that the combined
-   implementation, tests, documentation, and examples agree, and runs the
-   applicable integrated checks. Perform the local self-review in the
-   [code-review skill](.agents/skills/code-review/SKILL.md). Report unfinished
-   work, failures, and skipped checks; delegation does not transfer final
-   responsibility.
+Use Claude Code's subagent and parallel execution capabilities when appropriate
+and available. Apply the shared orchestration procedure regardless of whether
+work is executed by subagents or sequentially by the lead agent.
 
 ### Model and effort selection
 

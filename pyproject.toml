@@ -1,7 +1,7 @@
 [project]
 name = "axilentra"
 version = "0.0.0"
-description = ""
+description = "Pre-alpha foundation of a unified Python API for mathematical, scientific, and numerical computing"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
@@ -49,6 +49,7 @@ dev = [
   "mypy>=1.11",
   "pre-commit>=4.6.1",
   "pandas-stubs>=2.2",
+  "numpy>=2.1",
 ]
 
 [tool.ruff]
@@ -76,7 +77,7 @@ strict_optional = true
 # The source is collected as well as the tests, for the examples in the
 # docstrings: they are published on the API pages, and nothing else runs them.
 testpaths = ["tests", "src"]
-addopts = "--cov=axilentra --cov-report=term-missing --doctest-modules"
+addopts = "--cov=axilentra --cov-report=term-missing --doctest-modules --ignore=tests/release"
 markers = [
   "consistency: an analysis written with the package against one made outside it",
 ]

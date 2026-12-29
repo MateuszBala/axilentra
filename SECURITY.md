@@ -2,8 +2,9 @@
 
 ## Supported versions
 
-No Axilentra releases are currently supported. Security fixes are applied to
-the `main` branch.
+Axilentra is pre-alpha. Security fixes are applied to the `main` branch and
+included in the next release. Earlier releases do not receive fixes, so use the
+latest release.
 
 ## Reporting a vulnerability
 

@@ -1,3 +1,5 @@
+<!-- Write the PR title, description, test reports, and validation notes in English. -->
+
 ## Purpose
 
 <!-- What problem does this PR solve, and why is the change needed? -->

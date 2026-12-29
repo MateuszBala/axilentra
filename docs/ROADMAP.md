@@ -82,7 +82,13 @@ See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A dispo
 
 ## Common Definition of Done
 
-For every release: scoped tests and CI pass, changelog and docs updated, versioned artifacts build and install, known limitations documented. For algorithm releases: verify numerical correctness against independent references, handle invalid inputs, audit licenses and optional dependencies, record supported backends and complexity assumptions. Benchmark claims require actual measurements.
+For every release: scoped tests and CI pass, changelog and docs updated,
+versioned artifacts build and install, known limitations documented, and the
+[release audit](RELEASE_AUDIT_STANDARD.md) is completed and accepted before
+tagging. For algorithm releases: verify numerical correctness against
+independent references, handle invalid inputs, audit licenses and optional
+dependencies, and record supported backends and complexity assumptions.
+Benchmark claims require actual measurements.
 
 ## 0.1.0 (planned, —)
 
@@ -90,16 +96,52 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 
 ### TODO
 
-- [ ] Create src-layout package, pyproject.toml, license and contribution policy.
-- [ ] Set supported Python/platform matrix and CI; configure formatting, linting, typing and tests.
-- [ ] Create public API conventions, errors, result types, registry and stable method IDs.
-- [ ] Audit original catalog: duplicates, malformed entries, families versus executable algorithms; record dispositions.
+- [x] Create src-layout package, pyproject.toml, license and contribution policy.
+- [x] Set supported Python/platform matrix and CI; configure formatting, linting, typing and tests.
+- [x] Complete public API conventions and assess error and result types for
+      the currently delivered public API.
+  - [x] Document the current public API and compatibility policy in the
+        [API stability policy](API_STABILITY_POLICY.md).
+  - [x] Record principles for function and class interfaces, errors, results
+        and array contracts in the
+        [API stability policy](API_STABILITY_POLICY.md#api-design-principles).
+  - [x] Add and test experimental examples of public backend errors and an
+        optimization result; these do not implement a backend or optimizer.
+  - [x] Assess exception types for the currently delivered public API; no
+        additional exception types are needed for its present behavior.
+  - [x] Document missing exception contracts in the vectorization
+        diagnostics, including invalid source markers, syntax and object arrays.
+  - [x] Assess result types for the currently delivered public API; no
+        additional result types are needed for its present behavior. Reassess
+        exception and result needs if the release scope changes.
+- [x] Implement a minimal explicit internal method registry with readable
+      canonical identifiers, separate catalog ID associations and a short
+      English `summary` for each method. Track planned, excluded and unresolved
+      entries in the backlog, not the registry.
+- [x] Define stability and change rules for canonical method identifiers in
+      the [method identifier policy](METHOD_IDENTIFIER_POLICY.md).
+- [x] Document the separate public API, registry and backend contract test
+      scopes and the approach to shared backend test cases in the
+      [testing conventions](TESTING_PYTHON_CONVENTIONS.md#contract-test-scopes).
+- [x] Audit the 1,124 source IDs and record preliminary dispositions,
+      relationships, rationale, and follow-up in the local 0.1.0 audit.
+      Method-level verification remains due before each method release.
 
 ### DoD
 
 - [ ] Clean install and import in supported CI environments.
-- [ ] Registry schema and API contract tests pass.
-- [ ] Eight malformed entries have explicit audit decisions or remain tracked as unresolved blockers for catalog-complete release.
+- [x] Registry model and validation tests pass, including duplicate
+      identifiers, catalog ID associations and an empty registry; test
+      fixtures are not exposed as product methods.
+- [x] Contract tests pass for the currently delivered public API: package
+      version, experimental errors, optimization result and vectorization
+      diagnostics. Reassess and rerun them if the 0.1.0 API scope changes;
+      no numerical methods or backends are delivered yet.
+- [x] All source IDs are present in the backlog, with the eight original
+      fragments and the additional unresolved entry tracked for catalog closure.
+- [x] Define how the future registry records and validates accepted alias and
+      variant relationships without treating audit dispositions as implementations,
+      in the [registry relationship design](architecture/registry_relationships.md).
 - [ ] Publish a minimal release with changelog and reproducible build.
 - [ ] Common Definition of Done satisfied.
 
@@ -110,13 +152,28 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 ### TODO
 
 - [ ] Implement lazy optional dependencies, adapters, native backend protocol, explicit backend override.
+- [ ] Define and test concrete backend error behavior and any necessary public
+      exception types, preserving recognized upstream error causes.
+- [ ] Add a documented public read-only interface for listing and looking up
+      registered methods, with defined unknown-method behavior and stability
+      guarantees; expose verified backend and dependency metadata.
+- [ ] Implement and test required canonical-name compatibility aliases in
+      the public lookup interface, following the
+      [method identifier policy](METHOD_IDENTIFIER_POLICY.md).
 - [ ] Add reference fixtures, deterministic seeds, numerical tolerances and benchmark harness.
 - [ ] Define capability metadata for time/memory complexity, streaming, devices and domains.
 
 ### DoD
 
 - [ ] Missing extras produce actionable errors without breaking base import.
-- [ ] Adapter and native reference implementation pass identical contract tests.
+- [ ] A real native reference implementation and adapter pass shared
+      contract cases for their declared capabilities, with independent
+      numerical reference tests and justified tolerances where applicable.
+- [ ] Unknown backends, unsupported capabilities and missing dependencies
+      produce documented errors without silent fallback; default and explicit
+      backend selection behave as specified.
+- [ ] Public registry discovery and lookup tests pass, including empty
+      registries, unknown methods and access without optional dependencies.
 - [ ] CI verifies clean installation, no eager optional imports and reproducible fixtures.
 - [ ] Common Definition of Done satisfied.
 
@@ -1248,6 +1305,9 @@ For every release: scoped tests and CI pass, changelog and docs updated, version
 ### DoD
 
 - [ ] Every catalog ID has a disposition; unsupported methods clearly excluded from supported API.
+- [ ] Resolve or formally reject unresolved source fragments, review possible
+      overlaps, and verify definitions and relations for entries entering the
+      supported API; do not require 1,124 distinct implementations.
 - [ ] All published methods pass contract tests and installation matrix; release candidate accepted.
 - [ ] Common Definition of Done satisfied.
 

@@ -2,7 +2,16 @@
 
 ## Status
 
-Proposed. The registry, dispatcher, and backend protocol are not implemented.
+Proposed.
+
+The minimal internal method registry has been implemented as part of
+the staged foundation work. The dispatcher and computational backend
+protocol have not yet been implemented.
+
+Implementation of the registry alone does not establish acceptance of
+the complete architectural decision. Acceptance remains subject to
+the validation requirements described in this ADR and the applicable
+backend contract.
 
 ## Context
 
@@ -35,6 +44,14 @@ for the proposed behavioral rules and acceptance tests.
 
 Defer public plugin discovery and performance-based routing until there is
 evidence that the initial contract works across representative methods.
+
+For 0.1.0, the registry is internal and explicitly records provided methods
+rather than discovering plugins or including the full planning catalog. Use
+readable canonical identifiers, separate catalog ID associations and a short
+English `summary` per method. Before releasing 0.2.0, add a documented public
+read-only interface for discovery and lookup. The exact public signatures,
+stability guarantees and detailed representation remain to be decided; this
+staging decision does not by itself validate the proposed backend contract.
 
 ## Consequences
 

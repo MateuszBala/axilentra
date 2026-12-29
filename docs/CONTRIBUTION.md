@@ -7,6 +7,8 @@ This document describes how to introduce changes to the project.
 - [Language rule](#language-rule)
 - [Environment setup](#environment-setup)
 - [Branching strategy](#branching-strategy)
+  - [Pull request targets](#pull-request-targets)
+  - [Branch protection](#branch-protection)
 - [Rules for working on a change](#rules-for-working-on-a-change)
 - [Using LLMs to implement code](#using-llms-to-implement-code)
 - [Reporting an issue](#reporting-an-issue)
@@ -16,14 +18,17 @@ This document describes how to introduce changes to the project.
 
 ## Language rule
 
-Write commit messages in English, following the [commit conventions](COMMIT_CONVENTIONS.md).
+English is the required language for all project artifacts. This includes
+source code comments, docstrings, tests and test reports, documentation,
+tutorials, benchmarks, issue and pull request titles and descriptions, review
+comments, commit messages, and validation notes. Follow the
+[commit conventions](COMMIT_CONVENTIONS.md) for commit messages.
 
-Use Polish for:
-- pull request titles and descriptions,
-- descriptions of the tests performed and validation notes in pull requests.
+Keep technical names and tool-generated output in their original form when
+changing them would make them inaccurate; write any surrounding explanation
+in English.
 
-Exception:
-- technical names and elements imposed by tools may remain in their original form.
+Conversational responses to users may follow the user's preferred language. This does not change the English-language requirement for project artifacts.
 
 ## Environment setup
 
@@ -33,9 +38,39 @@ Exception:
 
 ## Branching strategy
 
-1. Do not work directly on the main branch.
-2. Create a separate working branch for each change.
-3. Keep pull requests small and readable.
+- Do not work or commit directly on integration branches (`main` and `develop`).
+- Create a dedicated working branch from the appropriate base branch for each change.
+- Integrate changes into integration branches through pull requests.
+- Follow the applicable branch protection, review, validation, and authorization requirements.
+
+The release-specific metadata commit and post-release branch synchronization procedures are exceptions to the ordinary contribution branching strategy. 
+Follow the [version upgrade conventions](VERSION_UPGRADE_CONVENTIONS.md) and their authorization requirements.
+
+These exceptions do not authorize ordinary implementation changes directly on integration branches.
+
+### Pull request targets
+
+- Target `develop` for ordinary feature, bug-fix, documentation, testing, and maintenance changes.
+- Target `main` for release integration and explicitly authorized hotfixes.
+- After a hotfix is merged into `main`, merge `main` back into `develop` through a pull request. When the hotfix is published as a release, the [post-release synchronization](VERSION_UPGRADE_CONVENTIONS.md#9-synchronize-develop-with-main) covers this step.
+- Use another target branch only when explicitly requested or required by the applicable project workflow.
+- Verify that the target branch exists before opening a pull request.
+- Do not silently substitute another target branch when the intended branch is unavailable.
+
+### Branch protection
+
+External contributors propose changes from a fork through a pull request to `develop`. Pull requests to `main` are reserved for the maintainer.
+
+GitHub rules protect both integration branches:
+
+- Only repository administrators can update `main`, including by merging a pull request.
+- Changes to `develop` require a pull request, passing CI checks, and resolved review conversations.
+- Nobody can delete or force-push either branch.
+- CI for a pull request from an external contributor starts after the maintainer approves the run.
+
+Administrators can bypass the pull request and CI requirements. Use this only for the release procedures named above, or to merge into `main` after confirming that the required checks have passed. A bypass does not replace the [review requirements](CODE_REVIEW_CONVENTIONS.md#completing-the-review).
+
+When you rename, add, or remove a CI job, ask an administrator to update the required checks in the repository rules.
 
 ## Rules for working on a change
 

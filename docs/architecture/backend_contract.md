@@ -13,6 +13,16 @@ A method is a public mathematical operation. A backend is one implementation
 of that operation. A single canonical method identifier may have multiple
 backends; distinct labels within that method identify them. Catalog IDs
 track work and do not, on their own, make an entry callable.
+Published canonical identifiers follow the
+[method identifier policy](../METHOD_IDENTIFIER_POLICY.md), separately from
+catalog IDs and backend labels.
+
+The [registry delivery plan](overview.md#registry-delivery) starts with
+internal metadata and validation in 0.1.0. Public read-only discovery and
+lookup, along with backend integration, are due before 0.2.0 is released.
+Confirmed relationships used by the API belong in the registry; record their
+rationale in tracked documentation, not solely in the local audit. Unresolved
+catalog relationships remain in the backlog until verified.
 
 For each implementation, record:
 
@@ -20,7 +30,7 @@ For each implementation, record:
 | --- | --- |
 | Method and backend identifiers | Identify the implementation unambiguously. Reject duplicate registrations instead of silently replacing one. |
 | Execution entry point | Identifies the native implementation or adapter used after selection. |
-| Supported capabilities | Describe relevant input shapes or dtypes, supported parameters, execution mode, and devices. Declare only verified capabilities. |
+| Supported capabilities | Describe relevant input shapes or dtypes, vectorization support, supported parameters, execution mode, and devices. Declare only verified capabilities for each backend. |
 | Optional dependencies | Identify any required external package and the extra or other supported way to install it. |
 | Complexity and assumptions | Describe time and auxiliary-space bounds by phase and algorithm variant when known. Define the size variables and state the assumptions. Use *unknown* when a bound cannot be established. |
 
@@ -59,6 +69,25 @@ backends. Compare floating-point results using justified tolerances rather
 than assuming bit-for-bit equivalence. If an upstream implementation cannot
 provide the specified behavior for an option, declare it unsupported rather
 than approximating it silently.
+
+## Contract test delivery
+
+For 0.1.0, test the contracts of public APIs actually delivered and the
+internal registry's identity, catalog association and empty-state rules.
+Document the separate public API, registry and backend test scopes and the
+approach to shared backend cases. Controlled test doubles may exercise test
+mechanics, but must not be exposed as product methods or presented as evidence
+that real backends satisfy the contract.
+
+Before releasing 0.2.0, exercise the same applicable contract cases against a
+real native reference implementation and an adapter of the same method. Test
+each declared capability and documented difference, unsupported requests,
+dependency failures and the absence of silent fallback. Check numerical
+correctness against an independent reference for each backend, with justified
+tolerances; agreement between backends alone is insufficient. Also test the
+public read-only registry API.
+Later methods must meet the same relevant contract and numerical validation
+requirements for every supported backend.
 
 ## Acceptance evidence
 
