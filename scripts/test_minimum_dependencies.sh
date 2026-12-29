@@ -4,7 +4,7 @@
 #       The project environment (.venv) is not changed.
 # Arguments: None
 # Last edited: 2026-12-29
-# Script version: 1.0.0
+# Script version: 1.0.1
 
 set -euo pipefail
 
@@ -19,7 +19,7 @@ WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 PINS="$WORK_DIR/minimum.txt"
 
-EXTRAS_TEXT="$(uv run python scripts/verify_installation.py --list-extras)"
+EXTRAS_TEXT="$(uv run --isolated python scripts/verify_installation.py --list-extras)"
 if [[ -z "$EXTRAS_TEXT" ]]; then
   echo "No backend has an optional dependency."
   exit 0
@@ -29,7 +29,7 @@ while IFS= read -r extra; do
   EXTRA_OPTIONS+=(--extra "$extra")
 done <<< "$EXTRAS_TEXT"
 
-PYTHON_VERSION="$(uv run python -c 'import platform; print(platform.python_version())')"
+PYTHON_VERSION="$(uv run --isolated python -c 'import platform; print(platform.python_version())')"
 uv pip compile --quiet pyproject.toml "${EXTRA_OPTIONS[@]}" \
   --python-version "$PYTHON_VERSION" --resolution lowest-direct \
   --only-binary :all: --no-header --no-annotate --output-file "$PINS"
