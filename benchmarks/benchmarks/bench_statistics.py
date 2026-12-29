@@ -4,7 +4,13 @@ import random
 
 import numpy as np
 
-from axilentra.statistics import mean
+from axilentra.statistics import (
+    interquartile_range,
+    mean,
+    median_absolute_deviation,
+    quantile,
+    zscore,
+)
 
 SEED = 20261229
 
@@ -49,3 +55,37 @@ class MeanAlongAxis:
 
     def time_mean(self, shape, axis):
         mean(self.values, axis=axis, backend="numpy")
+
+
+class OrderAndScale:
+    """Run the quantile, spread and z-score methods on float64 arrays.
+
+    The shapes stand for a few measurements, a typical column, a large column,
+    and a table whose columns are separate samples.
+    """
+
+    methods = {
+        "quantile": lambda values, axis: quantile(values, [0.05, 0.5, 0.95], axis=axis),
+        "interquartile_range": lambda values, axis: interquartile_range(values, axis=axis),
+        "median_absolute_deviation": lambda values, axis: median_absolute_deviation(
+            values, axis=axis
+        ),
+        "zscore": lambda values, axis: zscore(values, axis=axis),
+    }
+    params = [list(methods), [(10,), (10_000,), (1_000_000,), (10_000, 100)]]
+    param_names = ["method", "shape"]
+
+    def setup(self, method, shape):
+        generator = random.Random(SEED)
+        values = [generator.random() for _ in range(int(np.prod(shape)))]
+        self.values = np.array(values).reshape(shape)
+        self.run = self.methods[method]
+        # Load the backend now, so that the import is not measured.
+        self.run(self.values, 0)
+
+    def time_method(self, method, shape):
+        self.run(self.values, 0)
+
+    def peakmem_method(self, method, shape):
+        """Measure the peak of the whole process, including input and imports."""
+        self.run(self.values, 0)
