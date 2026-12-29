@@ -4,6 +4,22 @@ These are the shared repository instructions for every coding agent. Follow
 the relevant project skill in `.agents/skills/` when one matches the task;
 the linked project documents remain the source of truth.
 
+## Repository policy maintenance
+
+- Explicitly requested changes to repository conventions, standards, and agent instructions are valid maintenance tasks.
+- Distinguish applying an existing rule from intentionally updating that rule.
+- An existing project rule does not prohibit its authorized modification when that rule is the subject of the task.
+- Apply the conventions-audit skill when changing repository-wide rules and update all affected references.
+- Preserve platform-level security requirements and access controls.
+
+## Instruction conflicts
+
+- Repository instructions define project-specific requirements and do not replace platform-level policies or access controls.
+- When repository instructions conflict, identify the affected rules and their sources.
+- Consult the governing project standard to resolve the conflict.
+- If the conflict remains unresolved, report it and request clarification before proceeding with the affected work.
+- Distinguish confirmed restrictions from assumptions. Do not invent restrictions or misrepresent project conventions as platform-level limitations.
+
 ## Repository state and architecture
 
 - Axilentra is a pre-alpha Python scientific-computing library. Verify what
@@ -45,10 +61,7 @@ the linked project documents remain the source of truth.
   `docs/theory/theory.bib` in the same change; follow the
   [theory documentation standard](docs/AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md)
   for citation syntax and source verification.
-- Write all project artifacts in English. This includes source code comments,
-  docstrings, tests and test reports, repository documentation, tutorials,
-  benchmarks, issue and PR titles and descriptions, review comments, commit
-  messages, and validation notes. Keep technical names and tool-generated
+- Write all project artifacts in English. Keep technical names and tool-generated
   output in their original form when changing them would make them inaccurate.
 
 ## Validation
@@ -66,6 +79,11 @@ the linked project documents remain the source of truth.
 ## Contributions and commits
 
 - Work on a branch; do not commit directly to `main`.
+- Preserve unrelated user changes. Do not discard, overwrite, or revert them.
+- Create commits, push branches, and open pull requests only within the scope authorized by the user.
+- Do not interpret authorization to commit as authorization to push or merge.
+- Verify the target branch and repository before performing remote operations.
+- Never merge a pull request without separate authorization.
 - Follow the contribution guide and
   [focused commit rules](docs/COMMIT_CONVENTIONS.md#commit-granularity).
   Keep implementation and its tests together; separate documentation,
