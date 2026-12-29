@@ -41,6 +41,11 @@ Conversational responses to users may follow the user's preferred language. This
 - Integrate changes into integration branches through pull requests.
 - Follow the applicable branch protection, review, validation, and authorization requirements.
 
+The release-specific metadata commit and post-release branch synchronization procedures are exceptions to the ordinary contribution branching strategy. 
+Follow the [version upgrade conventions](VERSION_UPGRADE_CONVENTIONS.md) and their authorization requirements.
+
+These exceptions do not authorize ordinary implementation changes directly on integration branches.
+
 ### Pull request targets
 
 - Target `develop` for ordinary feature, bug-fix, documentation, testing, and maintenance changes.

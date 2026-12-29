@@ -122,7 +122,7 @@ the private channel without publishing sensitive details.
 ## Report and evidence
 
 Keep the audit report and supporting local files outside Git under
-`.tmp/audtit/<version>/`, consistent with the existing audit storage
+`.tmp/audit/<version>/`, consistent with the existing audit storage
 convention. Retain the report for the release operator to review. Preserve
 accepted project decisions, non-sensitive limitations and necessary
 follow-ups in appropriate tracked project documents or issue/PR records;
