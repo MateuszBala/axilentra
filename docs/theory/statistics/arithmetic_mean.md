@@ -212,8 +212,10 @@ limited exponent range.
 - **Execution:** both backends run on the CPU and need all data in memory.
   There is no streaming interface.
 
-The mean always lies between the smallest and largest value, but it need not
-be a possible observation: the mean of 1 and 2 children is 1.5.
+The exact mean always lies between the smallest and largest value, but it need
+not be a possible observation: the mean of 1 and 2 children is 1.5. Rounding can
+move a computed mean slightly outside this range: `mean([0.1, 0.1, 0.1])` returns
+0.10000000000000002.
 
 ## When, where, and why to use the method
 

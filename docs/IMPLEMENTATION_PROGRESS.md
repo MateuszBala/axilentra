@@ -1,6 +1,6 @@
 # Axilentra — Implementation progress
 
-Canonical implementation backlog for the Axilentra Python package. All entries start unchecked because no repository implementation has been inspected. This document tracks **catalog entries**, not necessarily distinct executable algorithms.
+Canonical implementation backlog for the Axilentra Python package. Checked entries are implemented; all others are planned or need an audit. This document tracks **catalog entries**, not necessarily distinct executable algorithms.
 
 ## Table Of Contents
 
@@ -45,7 +45,7 @@ Canonical implementation backlog for the Axilentra Python package. All entries s
 
 ## How to use this checklist
 
-- [ ] Establish the method registry and canonical IDs (see `ROADMAP.md`, 0.1.0).
+- [x] Establish the method registry and canonical IDs (see `ROADMAP.md`, 0.1.0).
 
 The 0.1.0 catalog audit recorded preliminary dispositions and relationships.
 Audit reports are kept locally in `.tmp/audit/<version>/` and are not tracked

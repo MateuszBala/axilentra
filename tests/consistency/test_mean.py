@@ -7,7 +7,7 @@ new backend must pass all of them.
 import math
 import random
 from array import array
-from collections import deque
+from collections import UserString, deque
 from decimal import Decimal
 from fractions import Fraction
 
@@ -234,6 +234,9 @@ def test_empty_input_raises(backend: str, values: object) -> None:
         np.array([1, 2], dtype=np.longdouble),
         np.array(["2020-01-01"], dtype="datetime64[D]"),
         np.ma.array([1.0, 2.0], mask=[False, True]),
+        list(np.array([1, 3], dtype="timedelta64[ns]")),
+        UserString("12"),
+        [UserString("12")],
     ],
     ids=repr,
 )
@@ -255,6 +258,17 @@ def test_axis_out_of_range_raises(backend: str, axis: int) -> None:
     # Act & Assert
     with pytest.raises(ValueError, match=f"axis {axis} is out of range"):
         mean([1.0, 2.0], axis=axis, backend=backend)
+
+
+def test_big_integers_can_be_mixed_with_numpy_scalars(backend: str) -> None:
+    # Act
+    results = [
+        mean([2**64, scalar], backend=backend)
+        for scalar in (np.int64(0), np.float32(0), np.bool_(False))
+    ]
+
+    # Assert
+    assert results == [2.0**63] * 3
 
 
 def test_input_is_not_modified(backend: str) -> None:

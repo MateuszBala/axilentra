@@ -37,7 +37,7 @@ def mean(values: Sequence[float]) -> float:
     if count == 0:
         raise ValueError("mean requires at least one value")
     for element_type in set(map(type, values)):
-        if not _is_real_type(element_type):
+        if not is_real_type(element_type):
             raise TypeError(f"values must be real numbers, not {element_type.__name__}")
     try:
         return math.fsum(values) / count
@@ -52,7 +52,7 @@ def mean(values: Sequence[float]) -> float:
         return sum(special)
 
 
-def _is_real_type(element_type: type) -> bool:
+def is_real_type(element_type: type) -> bool:
     """Check whether elements of a type are supported real numbers.
 
     Parameters
@@ -68,10 +68,12 @@ def _is_real_type(element_type: type) -> bool:
     """
     if issubclass(element_type, (int, float)):
         return True
-    # A NumPy scalar exists only if NumPy has already been imported.
+    # A NumPy scalar exists only if NumPy has been imported. The attribute is
+    # missing while another thread is still importing it.
     numpy = sys.modules.get("numpy")
-    return (
-        numpy is not None
-        and issubclass(element_type, (numpy.bool_, numpy.integer, numpy.floating))
-        and numpy.dtype(element_type).itemsize <= 8
-    )
+    scalar = getattr(numpy, "generic", None)
+    if numpy is None or scalar is None or not issubclass(element_type, scalar):
+        return False
+    # Check the kind, because timedelta64 is a subclass of numpy.integer.
+    dtype = numpy.dtype(element_type)
+    return dtype.kind in "biuf" and dtype.itemsize <= 8

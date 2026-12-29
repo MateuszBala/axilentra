@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import operator
 import sys
+from collections import UserString
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, cast, overload
 
@@ -12,6 +13,9 @@ from axilentra._dispatch import resolve_backend
 if TYPE_CHECKING:
     import numpy as np
     from numpy.typing import ArrayLike, NDArray
+
+# NumPy arrays have at most this many dimensions.
+_MAX_DIMENSIONS = 64
 
 
 @overload
@@ -157,11 +161,13 @@ def _count_dimensions(values: object) -> int:
     Raises
     ------
     TypeError
-        If the input is not a sequence or a supported array.
+        If the input is not a sequence or a supported array, or is nested too
+        deeply.
     """
-    # A masked array exists only if NumPy has already been imported.
-    numpy = sys.modules.get("numpy")
-    if numpy is not None and isinstance(values, numpy.ma.MaskedArray):
+    # A masked array exists only if this module has been imported. The class is
+    # missing while another thread is still importing it.
+    masked_array = getattr(sys.modules.get("numpy.ma"), "MaskedArray", None)
+    if masked_array is not None and isinstance(values, masked_array):
         raise TypeError("masked arrays are not supported")
     dtype = getattr(values, "dtype", None)
     kind = getattr(dtype, "kind", None)
@@ -175,9 +181,13 @@ def _count_dimensions(values: object) -> int:
         if isinstance(array_dimensions, int):
             dimensions += array_dimensions
             break
-        if not isinstance(current, Sequence) or isinstance(current, (str, bytes, bytearray)):
+        if isinstance(current, (str, bytes, bytearray, UserString)):
+            raise TypeError(f"values must be real numbers, not {type(current).__name__}")
+        if not isinstance(current, Sequence):
             break
         dimensions += 1
+        if dimensions > _MAX_DIMENSIONS:
+            raise TypeError("values are nested too deeply")
         if len(current) == 0:
             break
         current = current[0]

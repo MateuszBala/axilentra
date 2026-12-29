@@ -17,8 +17,8 @@
 
 CI is configured to build the wheel and source distribution and install each
 in a fresh environment for every Python version in the matrix. It checks
-imports, version metadata, and the native backend outside the checkout without
-NumPy installed, and then the NumPy backend with the `numpy` extra.
+imports, version metadata, and loading of the native backend outside the checkout
+without NumPy installed, and then of the NumPy backend with the `numpy` extra.
 Successful runs for the relevant commit still need to be verified; they do
 not replace the [release audit](RELEASE_AUDIT_STANDARD.md).
 

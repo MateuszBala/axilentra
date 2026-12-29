@@ -90,7 +90,7 @@ targets use `uv` to run tools in the project's local environment.
 | `make test` | Runs the standard test suite with pytest, excluding release-procedure tests. |
 | `make test-release` | Runs release-procedure tests explicitly when preparing a release. |
 | `make test-minimum` | Tests the backends with the oldest supported versions of their dependencies, without changing `.venv`. |
-| `make check-distribution ARTIFACT=wheel` | Builds the package, installs it in a temporary environment, and verifies every registered backend. Use `ARTIFACT=sdist` for the source distribution. |
+| `make check-distribution ARTIFACT=wheel` | Builds the package, installs it in a temporary environment, and verifies that every registered backend loads. Use `ARTIFACT=sdist` for the source distribution. |
 | `make lint` | Runs Ruff's lint checks without changing files. |
 | `make format` | Reformats files in place with Ruff. |
 | `make typecheck` | Runs mypy on `src/`. |

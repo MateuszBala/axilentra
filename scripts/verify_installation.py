@@ -66,7 +66,7 @@ def check_backends(extras: set[str]) -> int:
         label = f"backend {backend.name!r} of {method.id!r}"
         dependency = backend.dependency
         if dependency is None:
-            load_backend(method, backend)
+            require(callable(load_backend(method, backend)), f"{label} is not callable")
             imported = sorted(names & sys.modules.keys())
             require(not imported, f"{label} or a public module imported {imported}")
         elif dependency.extra in extras:

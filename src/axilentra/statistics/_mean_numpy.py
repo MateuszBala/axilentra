@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import sys
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+
+from axilentra.statistics._mean_native import is_real_type
 
 
 def mean(values: ArrayLike, axis: int | None = None) -> float | NDArray[np.float64]:
@@ -39,7 +43,7 @@ def mean(values: ArrayLike, axis: int | None = None) -> float | NDArray[np.float
     array = _to_real_array(values)
     if (array.size if axis is None else array.shape[axis]) == 0:
         raise ValueError("mean requires at least one value")
-    with np.errstate(over="ignore", invalid="ignore"):
+    with np.errstate(all="ignore"):
         result: Any = np.mean(array, axis=axis, dtype=np.float64)
         if not np.isfinite(result).all():
             result = _resolve_non_finite(array, axis, result)
@@ -63,21 +67,52 @@ def _to_real_array(values: ArrayLike) -> NDArray[Any]:
     Raises
     ------
     TypeError
-        If the elements are not supported real numbers.
+        If the elements are not supported real numbers, or a sequence contains
+        a masked array.
     ValueError
         If nested sequences have unequal lengths.
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
     array = np.asarray(values)
-    if array.dtype == object and all(
-        issubclass(element_type, (int, float)) for element_type in set(map(type, array.flat))
-    ):
+    if array.dtype == object and all(map(is_real_type, set(map(type, array.flat)))):
         # NumPy stores Python integers beyond 64 bits as objects.
-        return array.astype(np.float64)
+        array = array.astype(np.float64)
     if array.dtype.kind not in "biuf" or array.dtype.itemsize > 8:
         raise TypeError(f"values must be real numbers of at most 64 bits, not {array.dtype}")
+    # The conversion dropped the masks of nested arrays. The class exists only
+    # if its module has been imported.
+    masked_array = getattr(sys.modules.get("numpy.ma"), "MaskedArray", None)
+    if masked_array is not None and _contains_type(values, masked_array):
+        raise TypeError("masked arrays are not supported")
     return array
+
+
+def _contains_type(values: object, searched: type) -> bool:
+    """Check whether nested sequences contain an object of a type.
+
+    Parameters
+    ----------
+    values : object
+        Input that NumPy has converted to an array of numbers, so its depth is
+        limited and it contains no text.
+    searched : type
+        Type to find.
+
+    Returns
+    -------
+    bool
+        True if an element at any depth is an instance of ``searched``. Arrays
+        are not searched.
+    """
+    if hasattr(values, "ndim") or not isinstance(values, Sequence):
+        return False
+    types = set(map(type, values))
+    if any(issubclass(element_type, searched) for element_type in types):
+        return True
+    if not any(issubclass(element_type, Sequence) for element_type in types):
+        return False
+    return any(_contains_type(value, searched) for value in values)
 
 
 def _resolve_non_finite(array: NDArray[Any], axis: int | None, result: Any) -> Any:

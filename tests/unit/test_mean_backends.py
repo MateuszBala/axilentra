@@ -3,6 +3,8 @@
 import math
 import subprocess
 import sys
+from collections import UserList
+from typing import Any
 
 import numpy as np
 import pytest
@@ -123,10 +125,23 @@ def test_numpy_reports_overflow_of_one_mean_despite_other_infinities() -> None:
 def test_numpy_ignores_error_settings_of_the_caller() -> None:
     # Act
     with np.errstate(all="raise"):
-        result = mean([math.inf, -math.inf], backend="numpy")
+        undefined = mean([math.inf, -math.inf], backend="numpy")
+        subnormal = mean([5e-324, 0.0], backend="numpy")
 
     # Assert
-    assert math.isnan(result)
+    assert math.isnan(undefined)
+    assert subnormal == 0.0
+
+
+@pytest.mark.parametrize("backend", ["native", "numpy"])
+def test_endless_nesting_is_rejected(backend: str) -> None:
+    # Arrange
+    values: list[object] = []
+    values.append(values)
+
+    # Act & Assert
+    with pytest.raises(TypeError, match="nested"):
+        mean(values, backend=backend)  # type: ignore[arg-type]
 
 
 def test_numpy_distinguishes_empty_axis_from_empty_output() -> None:
@@ -170,6 +185,87 @@ def test_numpy_adapter_is_vectorized(dtype: str, strided: bool) -> None:
     # Act & Assert
     assert_vectorized(row_means, make_args, reference=reference)
     assert_vectorized(adapter_row_means, make_args, reference=reference)
+
+
+@pytest.mark.parametrize("special", [None, math.nan, math.inf])
+def test_numpy_adapter_is_vectorized_over_all_values(special: float | None) -> None:
+    # Arrange
+    def make_args(n: int) -> tuple[np.ndarray]:
+        values = np.arange(n, dtype=np.float64)
+        if special is not None:
+            values[-1] = special
+        return (values,)
+
+    def total_mean(values: np.ndarray) -> object:
+        return mean(values, backend="numpy")
+
+    def reference(values: np.ndarray) -> float:
+        return sum(values.tolist()) / len(values)
+
+    # Act & Assert
+    assert_vectorized(
+        total_mean,
+        make_args,
+        reference=reference,
+        edge_sizes=(1,),
+        reference_sizes=(1, 2, 17, 100),
+    )
+
+
+def test_native_backend_reads_elements_separately_as_declared() -> None:
+    # Arrange
+    class CountingList(UserList[float]):
+        reads = 0
+
+        def __getitem__(self, index: Any) -> Any:
+            self.reads += 1
+            return super().__getitem__(index)
+
+    small, large = CountingList([1.0] * 100), CountingList([1.0] * 1000)
+
+    # Act
+    mean(small)
+    mean(large)
+
+    # Assert
+    assert small.reads >= 100
+    assert large.reads >= 1000
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        [np.ma.array([1.0, 999.0], mask=[False, True])],
+        [[1.0, 2.0], np.ma.array([1.0, 999.0], mask=[False, True])],
+        [[[1.0, 2.0]], [np.ma.array([1.0, 999.0], mask=[False, True])]],
+    ],
+    ids=["only", "after_list", "deep"],
+)
+def test_numpy_rejects_nested_masked_arrays(values: Any) -> None:
+    # Act & Assert
+    with pytest.raises(TypeError, match="masked arrays"):
+        mean(values, backend="numpy")
+
+
+def test_native_ignores_partially_imported_numpy() -> None:
+    # Arrange
+    # Another thread that imports NumPy exposes an incomplete module.
+    script = """
+import sys, types
+sys.modules["numpy"] = types.ModuleType("numpy")
+from axilentra.statistics import mean
+print(mean([1.0, 2.0]))
+try:
+    mean([1.0, None])
+except TypeError as error:
+    print(error)
+"""
+
+    # Act
+    output = run_python(script)
+
+    # Assert
+    assert output.splitlines() == ["1.5", "values must be real numbers, not NoneType"]
 
 
 def test_missing_numpy_gives_installation_command_and_keeps_native_working() -> None:

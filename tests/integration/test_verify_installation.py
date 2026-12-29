@@ -74,6 +74,18 @@ def test_check_backends_rejects_a_dependency_in_the_base_installation(
         script.check_backends(set())
 
 
+def test_check_backends_rejects_an_implementation_that_is_not_callable(
+    script: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    broken = replace(_backend("native"), implementation="axilentra.statistics._mean_native:__doc__")
+    _register(script, monkeypatch, broken)
+
+    # Act / Assert
+    with pytest.raises(SystemExit, match="is not callable"):
+        script.check_backends(set())
+
+
 def test_check_backends_rejects_a_missing_implementation(
     script: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
