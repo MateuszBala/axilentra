@@ -12,6 +12,8 @@ statistics/quantile.md
 statistics/interquartile_range.md
 statistics/median_absolute_deviation.md
 statistics/zscore.md
+statistics/covariance_matrix.md
+statistics/correlation_matrix.md
 ```
 
 Theory pages cite verified sources from the shared BibTeX database at

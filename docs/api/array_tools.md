@@ -21,6 +21,8 @@ descriptions say so.
 
 ```{eval-rst}
 .. autofunction:: axilentra.array_tools.to_real_array
+
+.. autofunction:: axilentra.array_tools.to_observations
 ```
 
 ## Check input
@@ -72,4 +74,10 @@ These functions raise an error for unsuitable input.
 .. autofunction:: axilentra.array_tools.sum_real_numbers
 
 .. autofunction:: axilentra.array_tools.sum_real_array
+```
+
+## Center and scale
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.scale_deviations
 ```

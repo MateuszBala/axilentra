@@ -5,8 +5,10 @@
 You can [install Axilentra](guide/installation.md) and calculate
 the [arithmetic mean](theory/statistics/arithmetic_mean.md), [quantiles](theory/statistics/quantile.md), the
 [interquartile range](theory/statistics/interquartile_range.md), the
-[median absolute deviation](theory/statistics/median_absolute_deviation.md), and
-[z-scores](theory/statistics/zscore.md).
+[median absolute deviation](theory/statistics/median_absolute_deviation.md),
+[z-scores](theory/statistics/zscore.md), and the
+[covariance](theory/statistics/covariance_matrix.md) and
+[correlation](theory/statistics/correlation_matrix.md) matrices.
 The package is pre-alpha, and these are its only numerical methods. See the [API reference](api/api.md) for what is available.
 
 ## How is Axilentra different from SciPy?
