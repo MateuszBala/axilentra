@@ -15,6 +15,10 @@ series, the public API may change between releases.
   added.
 - `axilentra.errors.UnknownMethodError`: an experimental error raised when no
   available method has the requested identifier.
+- `axilentra.errors.UnknownBackendError` and
+  `axilentra.errors.UnsupportedCapabilityError`: experimental errors for an
+  unknown backend and for a call that the selected backend does not support.
+  No public method raises them yet.
 
 ## [0.1.0] - 2026-12-29
 

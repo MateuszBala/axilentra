@@ -2,9 +2,10 @@
 
 **Status: Proposed.** This is a behavioral contract for discussion during
 the [foundation milestone](../MILESTONES.md#m01--foundation-and-backend-contracts).
-The registry records the metadata described below; backend selection and
-execution are not implemented yet. The names below describe responsibilities,
-not import paths, field names, or public Python signatures.
+The registry records the metadata described below, and the internal module
+`axilentra._dispatch` selects and loads backends. No method uses them yet, so
+the contract has not been validated with a real backend. The names below
+describe responsibilities, not import paths, field names, or public Python signatures.
 See [ADR-0003](../adr/0003-separate-api-and-backends.md) for the design decision
 under review.
 
@@ -54,8 +55,18 @@ must not require importing an optional dependency or executing the method.
 
 For a missing optional dependency, identify the selected backend and how
 to install its extra. Do not treat an unrelated import or runtime error as
-a missing dependency; retain its cause. The public exception types and
-exact syntax for selecting a backend remain to be decided.
+a missing dependency; retain its cause.
+
+| Situation | Error |
+| --- | --- |
+| The method has no backend with the requested name | `UnknownBackendError` |
+| The backend does not support the input or parameter | `UnsupportedCapabilityError` |
+| The optional dependency is not installed | `BackendUnavailableError` |
+| Another import or execution error | The original error, unchanged |
+
+The [API reference](../api/axilentra.md#experimental-exceptions) describes these
+experimental exceptions. Methods accept the backend name as a keyword-only
+`backend` argument; `None` selects the default.
 
 ## Executing the method
 
