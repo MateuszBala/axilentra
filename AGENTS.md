@@ -98,6 +98,7 @@ the linked project documents remain the source of truth.
   [version upgrade conventions](docs/VERSION_UPGRADE_CONVENTIONS.md) and the
   [release audit standard](docs/RELEASE_AUDIT_STANDARD.md). Do not tag, push,
   or publish unless explicitly asked and authorized.
+- Follow the [branching strategy](docs/CONTRIBUTION.md#branching-strategy). Do not work or commit directly on integration branches.
 
 ### Push and pull request workflow
 

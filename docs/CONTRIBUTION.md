@@ -26,6 +26,8 @@ Keep technical names and tool-generated output in their original form when
 changing them would make them inaccurate; write any surrounding explanation
 in English.
 
+Conversational responses to users may follow the user's preferred language. This does not change the English-language requirement for project artifacts.
+
 ## Environment setup
 
 1. Clone the repository.
@@ -34,9 +36,10 @@ in English.
 
 ## Branching strategy
 
-1. Do not work directly on the main branch.
-2. Create a separate working branch for each change.
-3. Keep pull requests small and readable.
+- Do not work or commit directly on integration branches (`main` and `develop`).
+- Create a dedicated working branch from the appropriate base branch for each change.
+- Integrate changes into integration branches through pull requests.
+- Follow the applicable branch protection, review, validation, and authorization requirements.
 
 ### Pull request targets
 
