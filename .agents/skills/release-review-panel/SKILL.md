@@ -1,10 +1,5 @@
 ---
 name: release-review-panel
-description: 'Use this skill to run the Axilentra role reviews before a release or a large merge: it selects the roles that apply to the change, runs each one in isolation, and combines their reports into one release verdict.'
----
-
-#---
-name: release-review-panel
 description: 'Use this skill to coordinate Axilentra role reviews before a release or a large merge, select applicable roles, preserve context isolation where available, and establish an evidence-based panel verdict.'
 ---
 
