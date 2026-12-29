@@ -10,12 +10,13 @@
 
 NumPy is the only required runtime dependency; see
 [ADR-0004](adr/0004-require-numpy.md). Code may import it directly and does not
-need to work without it. Before adding another dependency, explain what it enables, whether an existing dependency can do the job,
-and how the addition affects installation, maintenance, and reproducibility.
-For a numerical adapter, evaluate the match between the upstream operation
-and Axilentra's intended contract, including parameter defaults, edge cases,
-and numerical accuracy. Prefer a maintained, tested upstream implementation
-over duplicating an algorithm when it meets that contract.
+need to work without it. Before adding another dependency, explain what it
+enables, whether an existing dependency can do the job, and how the addition
+affects installation, maintenance, and reproducibility. For a numerical
+adapter, evaluate the match between the upstream operation and Axilentra's
+intended contract, including parameter defaults, edge cases, and numerical
+accuracy. Prefer a maintained, tested upstream implementation over duplicating
+an algorithm when it meets that contract.
 
 Review the upstream release cadence, supported Python versions and platforms,
 security maintenance, installation footprint, and transitive dependencies.

@@ -41,6 +41,8 @@ implementations may use NumPy.
 - Input checks are simpler and do not depend on which modules are loaded.
 - Every installation includes NumPy, so Axilentra needs a platform on which
   NumPy can be installed.
+- Importing `axilentra.statistics` also imports NumPy, which takes longer.
+  `import axilentra` and `axilentra.registry` do not import it.
 - The `numpy` extra is empty. It stays so that `axilentra[numpy]`, which was
   published with 0.2.0, remains a valid requirement.
 - `make test-minimum` tests the package with the oldest supported NumPy, and
