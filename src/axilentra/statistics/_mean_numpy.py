@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Sequence
+from itertools import chain
 from typing import Any
 
 import numpy as np
@@ -74,45 +75,80 @@ def _to_real_array(values: ArrayLike) -> NDArray[Any]:
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    array = np.asarray(values)
-    if array.dtype == object and all(map(is_real_type, set(map(type, array.flat)))):
+    # Subclasses are kept here to recognize masked arrays.
+    array = np.asanyarray(values)
+    # Masked arrays exist only if this module has been imported.
+    masked_array = getattr(sys.modules.get("numpy.ma"), "MaskedArray", None)
+    if masked_array is not None and (
+        isinstance(array, masked_array)
+        or any(isinstance(nested, masked_array) for nested in _nested_arrays(values, array.ndim))
+    ):
+        raise TypeError("masked arrays are not supported")
+    array = np.asarray(array)
+    if (
+        array.dtype == object
+        and all(map(is_real_type, set(map(type, array.flat))))
+        and all(nested.dtype != object for nested in _nested_arrays(values, array.ndim))
+    ):
         # NumPy stores Python integers beyond 64 bits as objects.
-        array = array.astype(np.float64)
+        return array.astype(np.float64)
     if array.dtype.kind not in "biuf" or array.dtype.itemsize > 8:
         raise TypeError(f"values must be real numbers of at most 64 bits, not {array.dtype}")
-    # The conversion dropped the masks of nested arrays. The class exists only
-    # if its module has been imported.
-    masked_array = getattr(sys.modules.get("numpy.ma"), "MaskedArray", None)
-    if masked_array is not None and _contains_type(values, masked_array):
-        raise TypeError("masked arrays are not supported")
     return array
 
 
-def _contains_type(values: object, searched: type) -> bool:
-    """Check whether nested sequences contain an object of a type.
+def _nested_arrays(values: object, depth: int) -> list[NDArray[Any]]:
+    """Find the arrays inside nested sequences.
+
+    Each level is searched as a whole, because a separate search of many short
+    rows would be slow.
 
     Parameters
     ----------
     values : object
-        Input that NumPy has converted to an array of numbers, so its depth is
-        limited and it contains no text.
-    searched : type
-        Type to find.
+        Input to search.
+    depth : int
+        Number of levels to search: the dimensions of the converted input.
+
+    Returns
+    -------
+    list of numpy.ndarray
+        Arrays inside ``values``; empty if ``values`` is not a sequence.
+    """
+    arrays: list[NDArray[Any]] = []
+    if not _is_plain_sequence(type(values)):
+        return arrays
+    parents: list[Any] = [values]
+    for _ in range(depth):
+        types = set(map(type, chain.from_iterable(parents)))
+        array_types = tuple(item for item in types if issubclass(item, np.ndarray))
+        sequence_types = tuple(filter(_is_plain_sequence, types))
+        if array_types:
+            arrays += [
+                value for value in chain.from_iterable(parents) if isinstance(value, array_types)
+            ]
+        if not sequence_types:
+            break
+        parents = [
+            value for value in chain.from_iterable(parents) if isinstance(value, sequence_types)
+        ]
+    return arrays
+
+
+def _is_plain_sequence(container: type) -> bool:
+    """Check whether a type is a sequence without array dimensions.
+
+    Parameters
+    ----------
+    container : type
+        Type to check.
 
     Returns
     -------
     bool
-        True if an element at any depth is an instance of ``searched``. Arrays
-        are not searched.
+        True for types such as `list`; False for arrays and memory views.
     """
-    if hasattr(values, "ndim") or not isinstance(values, Sequence):
-        return False
-    types = set(map(type, values))
-    if any(issubclass(element_type, searched) for element_type in types):
-        return True
-    if not any(issubclass(element_type, Sequence) for element_type in types):
-        return False
-    return any(_contains_type(value, searched) for value in values)
+    return issubclass(container, Sequence) and not hasattr(container, "ndim")
 
 
 def _resolve_non_finite(array: NDArray[Any], axis: int | None, result: Any) -> Any:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import sys
 from collections.abc import Sequence
+from typing import Any, cast
 
 
 def mean(values: Sequence[float]) -> float:
@@ -37,12 +38,15 @@ def mean(values: Sequence[float]) -> float:
     if count == 0:
         raise ValueError("mean requires at least one value")
     for element_type in set(map(type, values)):
-        if not is_real_type(element_type):
+        if not is_real_type(element_type) and not _are_real_scalar_arrays(values, element_type):
             raise TypeError(f"values must be real numbers, not {element_type.__name__}")
     try:
         return math.fsum(values) / count
     except ValueError:
-        # The only domain error of fsum: both infinities occur.
+        # fsum raises this error if both infinities occur. Keep other errors,
+        # which come from the input itself.
+        if len({value for value in map(float, values) if math.isinf(value)}) < 2:
+            raise
         return math.nan
     except OverflowError:
         # Finite values overflowed, but an infinity or NaN decides the result.
@@ -50,6 +54,29 @@ def mean(values: Sequence[float]) -> float:
         if not special:
             raise OverflowError("sum of values exceeds the range of double precision") from None
         return sum(special)
+
+
+def _are_real_scalar_arrays(values: Sequence[object], element_type: type) -> bool:
+    """Check whether the elements of a type are zero-dimensional real arrays.
+
+    Parameters
+    ----------
+    values : sequence of object
+        Values to average.
+    element_type : type
+        Type of the elements to check.
+
+    Returns
+    -------
+    bool
+        True if the type is `numpy.ndarray` and each of its elements holds one
+        supported real number. Subclasses, such as masked arrays, give False.
+    """
+    numpy = sys.modules.get("numpy")
+    if element_type is not getattr(numpy, "ndarray", None):
+        return False
+    arrays = cast(Any, [value for value in values if type(value) is element_type])
+    return all(array.ndim == 0 and is_real_type(array.dtype.type) for array in arrays)
 
 
 def is_real_type(element_type: type) -> bool:

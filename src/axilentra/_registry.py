@@ -440,7 +440,8 @@ class MethodAlias:
         ------
         ValueError
             If a field is malformed, the alias targets itself, or the removal
-            release is too early.
+            release is too early, including when no other release can be
+            published between deprecation and removal.
         """
         _check_pattern(self.id, _METHOD_ID_PATTERN, "alias identifier")
         _check_pattern(self.target, _METHOD_ID_PATTERN, "alias target")
@@ -452,6 +453,8 @@ class MethodAlias:
             raise ValueError("earliest_removal must be later than deprecated_in")
         if deprecated[0] >= 1 and removal[0] == deprecated[0]:
             raise ValueError("From 1.0, earliest_removal must be a later major version")
+        if removal == (*deprecated[:2], deprecated[2] + 1):
+            raise ValueError("There must be room for a release between the two versions")
 
     def can_be_removed_in(self, version: str, released: Collection[str]) -> bool:
         """Check whether a release may remove the alias.
