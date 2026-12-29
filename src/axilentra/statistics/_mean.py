@@ -2,20 +2,14 @@
 
 from __future__ import annotations
 
-import operator
-import sys
-from collections import UserString
-from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any, SupportsIndex, cast, overload
+from typing import TYPE_CHECKING, SupportsIndex, cast, overload
 
 from axilentra._dispatch import resolve_backend
+from axilentra.array_tools import check_axis, check_declared_type, count_dimensions
 
 if TYPE_CHECKING:
     import numpy as np
     from numpy.typing import ArrayLike, NDArray
-
-# NumPy arrays have at most this many dimensions.
-_MAX_DIMENSIONS = 64
 
 
 @overload
@@ -107,10 +101,9 @@ def mean(
     >>> mean([1, 2, 6])
     3.0
     """
-    axis = None if axis is None else _check_axis(axis)
-    dimensions = _count_dimensions(values)
-    if axis is not None and not -dimensions <= axis < dimensions:
-        raise ValueError(f"axis {axis} is out of range for input with {dimensions} dimension(s)")
+    check_declared_type(values)
+    dimensions = count_dimensions(values)
+    axis = None if axis is None else check_axis(axis, dimensions)
     run = resolve_backend(
         "statistics.mean",
         backend,
@@ -119,82 +112,3 @@ def mean(
     )
     result = run(values) if axis is None else run(values, axis=axis)
     return cast("float | NDArray[np.float64]", result)
-
-
-def _check_axis(axis: object) -> int:
-    """Convert an axis to a Python integer.
-
-    Parameters
-    ----------
-    axis : object
-        Axis given by the caller.
-
-    Returns
-    -------
-    int
-        The same axis.
-
-    Raises
-    ------
-    TypeError
-        If ``axis`` is not an integer.
-    """
-    if isinstance(axis, bool) or not hasattr(axis, "__index__"):
-        raise TypeError("axis must be an integer or None")
-    return operator.index(cast(Any, axis))
-
-
-def _count_dimensions(values: object) -> int:
-    """Check the container and return its number of dimensions.
-
-    This does not import NumPy, so it also runs without optional packages. For
-    nested sequences the depth follows the first elements; the backend detects
-    unequal lengths.
-
-    Parameters
-    ----------
-    values : object
-        Input given by the caller.
-
-    Returns
-    -------
-    int
-        Number of dimensions, at least 1.
-
-    Raises
-    ------
-    TypeError
-        If the input is not a sequence or a supported array, or is nested too
-        deeply.
-    """
-    # A masked array exists only if this module has been imported. The class is
-    # missing while another thread is still importing it.
-    masked_array = getattr(sys.modules.get("numpy.ma"), "MaskedArray", None)
-    if masked_array is not None and isinstance(values, masked_array):
-        raise TypeError("masked arrays are not supported")
-    dtype = getattr(values, "dtype", None)
-    kind = getattr(dtype, "kind", None)
-    # The labels of a pandas table can look like these attributes.
-    if isinstance(kind, str) and (kind not in "biuf" or getattr(dtype, "itemsize", 0) > 8):
-        raise TypeError(f"values must be real numbers of at most 64 bits, not {dtype}")
-
-    dimensions = 0
-    current = values
-    while True:
-        array_dimensions = getattr(current, "ndim", None)
-        if isinstance(array_dimensions, int):
-            dimensions += array_dimensions
-            break
-        if isinstance(current, (str, bytes, bytearray, UserString)):
-            raise TypeError(f"values must be real numbers, not {type(current).__name__}")
-        if not isinstance(current, Sequence):
-            break
-        dimensions += 1
-        if dimensions > _MAX_DIMENSIONS:
-            raise TypeError("values are nested too deeply")
-        if len(current) == 0:
-            break
-        current = current[0]
-    if dimensions == 0:
-        raise TypeError("values must be a sequence or an array with at least one dimension")
-    return dimensions

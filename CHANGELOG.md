@@ -7,6 +7,11 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Added
+
+- `axilentra.array_tools`: experimental functions that check and convert numerical
+  input, such as `to_real_array`. The methods of Axilentra use them.
+
 ### Fixed
 
 - `axilentra.statistics.mean`: the `"numpy"` backend again accepts a pandas
