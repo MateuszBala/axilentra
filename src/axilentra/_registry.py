@@ -759,6 +759,118 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="statistics.quantile",
+        catalog_ids=("C0172",),
+        summary="Computes empirical quantiles with linear interpolation.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._quantile_numpy:quantile",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number per sample; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the total number of values.",
+                    assumptions="The number of probabilities is fixed. Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.interquartile_range",
+        catalog_ids=("C0292",),
+        summary="Computes the difference between the third and first quartiles.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._interquartile_range_numpy:interquartile_range",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number per sample; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the total number of values.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.median_absolute_deviation",
+        catalog_ids=("C0351",),
+        summary="Computes the median absolute deviation from the median.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._median_absolute_deviation_numpy:median_absolute_deviation",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number per sample; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the total number of values.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.zscore",
+        catalog_ids=("C0763",),
+        summary="Computes deviations from the mean in standard deviations.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._zscore_numpy:zscore",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis", "ddof"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least two different finite numbers per sample; otherwise NaN.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the total number of values.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()

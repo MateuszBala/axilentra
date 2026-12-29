@@ -10,9 +10,12 @@
 Axilentra is an open-source project building a unified Python API for
 mathematical, scientific, and numerical computing.
 
-**Project status: pre-alpha.** The first numerical method, the
-[arithmetic mean](theory/statistics/arithmetic_mean.md), is available with a
-native backend and a NumPy backend. Other methods are planned. Start
+**Project status: pre-alpha.** The first numerical methods are available: the
+[arithmetic mean](theory/statistics/arithmetic_mean.md), [quantiles](theory/statistics/quantile.md), the
+[interquartile range](theory/statistics/interquartile_range.md), the
+[median absolute deviation](theory/statistics/median_absolute_deviation.md), and
+[z-scores](theory/statistics/zscore.md).
+Other methods are planned. Start
 with the [user guide](guide/guide.md), or see
 the [roadmap](ROADMAP.md) for planned work.
 

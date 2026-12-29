@@ -17,6 +17,7 @@ Follow the [Jupyter setup instructions](../README.md#quick-start) to launch Jupy
 | Notebook | What you learn |
 | --- | --- |
 | [Averaging Measurements With `mean`](tutorial-01-arithmetic-mean.ipynb) | Average readings along an axis, choose a backend, and handle missing or faulty values |
+| [Finding Unusual Readings With Quantiles And Z-Scores](tutorial-02-unusual-readings.ipynb) | Summarize a table with quantiles, measure spread, and compare three rules for faulty readings |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a

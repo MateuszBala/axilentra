@@ -34,6 +34,12 @@ These functions raise an error for unsuitable input.
 
 .. autofunction:: axilentra.array_tools.check_axis
 
+.. autofunction:: axilentra.array_tools.check_integer
+
+.. autofunction:: axilentra.array_tools.check_probabilities
+
+.. autofunction:: axilentra.array_tools.check_overflow
+
 .. autofunction:: axilentra.array_tools.count_dimensions
 
 .. autodata:: axilentra.array_tools.MAX_DIMENSIONS

@@ -2,9 +2,12 @@
 
 ## What can I use today?
 
-You can [install Axilentra](guide/installation.md) and calculate an
-[arithmetic mean](theory/statistics/arithmetic_mean.md) with a native or a NumPy
-backend. The package is pre-alpha, and this is its only numerical method. See the [API reference](api/api.md) for what is available.
+You can [install Axilentra](guide/installation.md) and calculate
+the [arithmetic mean](theory/statistics/arithmetic_mean.md), [quantiles](theory/statistics/quantile.md), the
+[interquartile range](theory/statistics/interquartile_range.md), the
+[median absolute deviation](theory/statistics/median_absolute_deviation.md), and
+[z-scores](theory/statistics/zscore.md).
+The package is pre-alpha, and these are its only numerical methods. See the [API reference](api/api.md) for what is available.
 
 ## How is Axilentra different from SciPy?
 

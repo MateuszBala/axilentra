@@ -1,7 +1,7 @@
 # Catalog Status
 
 This report counts the 1,124 source catalog entries by delivery status. It
-covers release 0.2.0. The [implementation backlog](IMPLEMENTATION_PROGRESS.md)
+covers release 0.2.2 and the changes planned for 0.3.0 so far. The [implementation backlog](IMPLEMENTATION_PROGRESS.md)
 holds the current state of each entry, and `axilentra.registry` lists the
 methods you can call.
 
@@ -21,10 +21,10 @@ Each entry has exactly one status:
 
 | Status | Entries | Meaning |
 | --- | ---: | --- |
-| Implemented | 1 | Registered, tested, and documented: [E0273](IMPLEMENTATION_PROGRESS.md#e0273) Arithmetic Mean, as `statistics.mean`. |
+| Implemented | 5 | Registered, tested, and documented: [E0273](IMPLEMENTATION_PROGRESS.md#e0273) Arithmetic Mean, as `statistics.mean`; [C0172](IMPLEMENTATION_PROGRESS.md#c0172) Empirical Quantiles, as `statistics.quantile`; [C0292](IMPLEMENTATION_PROGRESS.md#c0292) IQR, as `statistics.interquartile_range`; [C0351](IMPLEMENTATION_PROGRESS.md#c0351) MAD, as `statistics.median_absolute_deviation`; [C0763](IMPLEMENTATION_PROGRESS.md#c0763) Z-score, as `statistics.zscore`. |
 | Aliased | 0 | Accepted as another name of an implemented method. No alias has been accepted yet. |
 | Rejected | 1 | Outside the scope: [C0213](IMPLEMENTATION_PROGRESS.md#c0213) FPGA-based inference is a hardware technology. |
-| Deferred | 1,122 | Not delivered. 1,114 entries are assigned to later [roadmap](ROADMAP.md) releases, and 8 are source fragments without an identified method. |
+| Deferred | 1,118 | Not delivered. 1,110 entries are assigned to later [roadmap](ROADMAP.md) releases, and 8 are source fragments without an identified method. |
 
 A deferred entry is not an implemented method, even if a candidate package or a
 classification is recorded for it.
@@ -38,7 +38,7 @@ definitions before you implement, merge, or reject an entry.
 
 | Classification | Entries | Meaning |
 | --- | ---: | --- |
-| Retained candidate | 828 | A separate method, unless verification shows otherwise. Includes the implemented entry. |
+| Retained candidate | 828 | A separate method, unless verification shows otherwise. Includes the implemented entries. |
 | Family | 171 | A broad group of methods; choose a specific scope first. |
 | Variant | 43 | A special form of another entry; it may not need its own function. |
 | Possible overlap | 41 | May describe the same method as another entry. |

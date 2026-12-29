@@ -23,6 +23,9 @@ __all__ = [
     "REAL_TYPES",
     "check_axis",
     "check_declared_type",
+    "check_integer",
+    "check_overflow",
+    "check_probabilities",
     "check_real_elements",
     "count_dimensions",
     "declares_objects",
@@ -235,6 +238,93 @@ def check_axis(axis: object, dimensions: int) -> int:
     if not -dimensions <= index < dimensions:
         raise ValueError(f"axis {index} is out of range for input with {dimensions} dimension(s)")
     return index
+
+
+def check_integer(value: object, name: str, *, minimum: int) -> int:
+    """Check an integer parameter and convert it to a Python integer.
+
+    Parameters
+    ----------
+    value : object
+        Parameter given by the caller.
+    name : str
+        Name of the parameter for error messages.
+    minimum : int
+        Smallest allowed value.
+
+    Returns
+    -------
+    int
+        The same number.
+
+    Raises
+    ------
+    TypeError
+        If ``value`` is not an integer. Booleans are not accepted.
+    ValueError
+        If ``value`` is smaller than ``minimum``.
+    """
+    if isinstance(value, bool) or not hasattr(value, "__index__"):
+        raise TypeError(f"{name} must be an integer")
+    number = operator.index(cast(Any, value))
+    if number < minimum:
+        raise ValueError(f"{name} must be at least {minimum}, not {number}")
+    return number
+
+
+def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
+    """Check probabilities and convert them to a NumPy array.
+
+    Parameters
+    ----------
+    probabilities : array_like
+        One real number or a one-dimensional sequence of them.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``float64`` array with zero or one dimension. It can share memory with
+        the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are not supported real numbers.
+    ValueError
+        If there is more than one dimension, or a number is ``NaN`` or outside
+        0 to 1.
+    """
+    array = np.asarray(to_real_array(probabilities), dtype=np.float64)
+    if array.ndim > 1:
+        raise ValueError("probabilities must be one number or a one-dimensional sequence")
+    if not np.all((array >= 0) & (array <= 1)):
+        raise ValueError("probabilities must be between 0 and 1")
+    return array
+
+
+def check_overflow(results: ArrayLike, values: NDArray[Any], axis: int | None = None) -> None:
+    """Reject results that are not finite although all their values are.
+
+    Use it for calculations that give a finite result for finite values unless
+    they overflow.
+
+    Parameters
+    ----------
+    results : array_like
+        One result, or an array of results without the reduced axis.
+    values : numpy.ndarray
+        Real numbers from which the results were computed.
+    axis : int or None, default None
+        Axis that was reduced; ``None`` if each result uses all values.
+
+    Raises
+    ------
+    OverflowError
+        If a result is infinite or ``NaN`` and its values are finite.
+    """
+    undefined = ~np.isfinite(np.asarray(results))
+    if undefined.any() and np.any(undefined & np.isfinite(values).all(axis=axis)):
+        raise OverflowError("result of finite values exceeds the range of double precision")
 
 
 def count_dimensions(values: object) -> int:
