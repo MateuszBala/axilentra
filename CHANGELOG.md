@@ -16,9 +16,10 @@ series, the public API may change between releases.
   array of numbers.
 - `axilentra.statistics.mean`: the error for an unsupported value in such data
   names the type of the value, for example `NAType`.
-- `axilentra.statistics.mean`: the `"numpy"` backend rejects times in nanoseconds
-  (`timedelta64[ns]` and `datetime64[ns]`) in a list with integers beyond 64 bits.
-  Earlier versions averaged them as plain integers without a unit.
+- `axilentra.statistics.mean`: the `"numpy"` backend rejects times in a list with
+  numbers. Earlier versions could average times such as `timedelta64[ns]` and
+  `datetime64[ns]` as plain integers without a unit, for example in
+  `mean([[1.0, 2.0], times], backend="numpy")`. Check the results of such calls.
 - `axilentra.statistics.mean`: a pandas `DataFrame` with labels such as `dtype` and
   `kind` no longer causes an unrelated error.
 

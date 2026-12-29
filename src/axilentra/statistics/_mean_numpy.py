@@ -82,18 +82,21 @@ def _to_real_array(values: ArrayLike) -> NDArray[Any]:
     items: list[Any] = []
     if masked_array is not None or array.dtype == object:
         items = [values, *_nested_arrays(values, array.ndim)]
-    parts = [array, *map(np.asanyarray, items[1:])]
-    if masked_array is not None and any(isinstance(part, masked_array) for part in parts):
-        raise TypeError("masked arrays are not supported")
+    dtypes = []
+    # The converted parts are not kept, because they can be large.
+    for part in chain([array], map(np.asanyarray, items[1:])):
+        if masked_array is not None and isinstance(part, masked_array):
+            raise TypeError("masked arrays are not supported")
+        dtypes.append(part.dtype)
     array = np.asarray(array)
     if array.dtype == object and not any(map(_declares_objects, items)):
         # The input does not declare object data. NumPy also uses objects for
         # Python integers beyond 64 bits, and pandas for some tables of numbers.
-        for part in parts:
+        for dtype in dtypes:
             # NumPy turns times in nanoseconds into integers without a unit
             # when it combines them with objects, so check them before that.
-            if part.dtype.kind not in "biufO":
-                raise TypeError(f"values must be real numbers, not {part.dtype}")
+            if dtype.kind not in "biufO":
+                raise TypeError(f"values must be real numbers, not {dtype}")
         unsupported = find_unsupported_type(array.ravel())
         if unsupported is not None:
             raise TypeError(f"values must be real numbers, not {unsupported.__name__}")
