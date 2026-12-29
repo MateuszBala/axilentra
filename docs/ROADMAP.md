@@ -2,7 +2,7 @@
 
 Small, independently testable releases. Versions marked `planned` are proposals; their completion dates remain `—` until actual release. Dates should use YYYY-MM-DD. Versions are sequential delivery targets, not a calendar promise.
 
-Status vocabulary: `planned`, `in progress`, `blocked`, `released`. The version header records actual completion date only. Patch releases may be inserted for fixes; do not silently change catalog IDs.
+Status vocabulary: `planned`, `in progress`, `blocked`, `released`. The version header records actual completion date only. The release commit updates this file, as the [version upgrade procedure](VERSION_UPGRADE_CONVENTIONS.md#3-run-validation-mandatory) requires. Patch releases may be inserted for fixes; do not silently change catalog IDs.
 
 See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A disposition is not an implemented method; deferrals require a recorded reason and follow-up.
 

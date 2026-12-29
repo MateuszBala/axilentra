@@ -1,6 +1,6 @@
 # Axilentra — Milestones
 
-Milestones are acceptance gates, not calendar deadlines. All are initially planned. Mark complete only once evidence is linked and the corresponding roadmap releases are accepted.
+Milestones are acceptance gates, not calendar deadlines. All are initially planned. Mark complete only once evidence is linked and the corresponding roadmap releases are accepted. The release commit of a target version updates its milestones, as the [version upgrade procedure](VERSION_UPGRADE_CONVENTIONS.md#3-run-validation-mandatory) requires.
 
 | Milestone | Target release | Status | Completed |
 |---|---|---|---|

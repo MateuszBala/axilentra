@@ -108,6 +108,29 @@ git diff -- pyproject.toml src/axilentra/__init__.py README.md
 Before validation, finalize the `CHANGELOG.md` entry for the release and add a
 fresh `[Unreleased]` section. Follow the [release notes guide](RELEASE_NOTES.md).
 
+Record the release in the project plans at the same time. The release commit must
+describe the state that its tag publishes, so that no follow-up change is needed on
+`develop`:
+
+- **[ROADMAP.md](ROADMAP.md):** change the header of the version and its entry in the
+  table of contents to `X.Y.Z (released, YYYY-MM-DD)`, with the changelog date.
+  Update links to the old header. Mark the completed items, and link the pull
+  requests, the GitHub release, and the PyPI page. Add a short section for a patch
+  release that has none.
+- **[MILESTONES.md](MILESTONES.md):** update the table, status, evidence, and
+  checklist of every milestone that targets this version. Complete a milestone only
+  if all its criteria are met; otherwise use `in progress` and state what is missing.
+
+Some of these statements become true only with the audit decision and the
+publication: the audit criterion, the release status, and the links. Mark them now,
+because the tag is created only after the audit is accepted. Do not mark any other
+criterion that is not met yet; it blocks the release. Do not write the SHA of the
+release commit into these files, because a commit cannot contain its own SHA; the tag
+identifies it. If the audit is not accepted or the release date changes, correct the
+files and audit the new candidate before tagging.
+
+`make check` compares both files with the package version and the changelog.
+
 ```bash
 make check
 make test-release
@@ -129,12 +152,14 @@ publish the actual repository and do not replace the required release audit.
 
 ### 4. Commit release metadata
 
-Stage all three version files together with the changelog and inspect the
-staged changes:
+Stage all three version files together with the changelog, the roadmap, and the
+milestones, and inspect the staged changes. Add other files whose links to the
+roadmap header changed:
 
 ```bash
-git add pyproject.toml src/axilentra/__init__.py README.md CHANGELOG.md
-git diff --cached -- pyproject.toml src/axilentra/__init__.py README.md CHANGELOG.md
+git add pyproject.toml src/axilentra/__init__.py README.md CHANGELOG.md \
+  docs/ROADMAP.md docs/MILESTONES.md
+git diff --cached
 ```
 
 Once the staged changes are correct, commit them using the fixed message format:
@@ -186,6 +211,9 @@ git pull --ff-only origin develop
 git merge --no-ff main -m "chore: sync develop with main after ${TAG}"
 git push origin develop
 ```
+
+This merge also brings the updated roadmap and milestones to `develop`. Do not
+prepare a separate change to record the release.
 
 ## Post-Release Verification
 

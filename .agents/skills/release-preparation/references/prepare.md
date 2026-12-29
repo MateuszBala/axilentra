@@ -13,7 +13,10 @@ the exact steps.
    changes, or alter authentication or permissions, to make it pass.
 3. Run `bash scripts/update_version_in_files.sh X.Y.Z` and check the version files
    and the README badge. Finalize the changelog using the release notes guide, with
-   only implemented and verified changes. Review the exact diff.
+   only implemented and verified changes. In the same commit, record the release in
+   `docs/ROADMAP.md` and `docs/MILESTONES.md` as the conventions require; do not
+   leave this for `develop`. Tell the user about every milestone criterion that is
+   not met. Review the exact diff.
 4. Run the validation required by the conventions and standards on the final state,
    then the self-review in the [code-review skill](../../code-review/SKILL.md).
    Rerun checks affected by later changes.

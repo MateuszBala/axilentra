@@ -51,6 +51,8 @@ def test_release_commit_and_tag_include_all_version_updates(
         "pyproject.toml",
         "README.md",
         "CHANGELOG.md",
+        "docs/ROADMAP.md",
+        "docs/MILESTONES.md",
         "src/axilentra/__init__.py",
         "scripts/update_version_in_files.sh",
     )
@@ -89,8 +91,10 @@ def test_release_commit_and_tag_include_all_version_updates(
         run("git", "tag", "-a", f"v{original_version}", "-m", "Previous release")
     previous_tags = run("git", "tag", "--list").splitlines()
     assert previous_tags == ([f"v{original_version}"] if has_previous_release else [])
-    with (repository / "CHANGELOG.md").open("a") as changelog:
-        changelog.write(f"\nRelease {version}\n")
+    records = ("CHANGELOG.md", "docs/ROADMAP.md", "docs/MILESTONES.md")
+    for name in records:
+        with (repository / name).open("a") as record:
+            record.write(f"\nRelease {version}\n")
 
     document = (root / "docs/VERSION_UPGRADE_CONVENTIONS.md").read_text()
     for heading in (
@@ -104,7 +108,7 @@ def test_release_commit_and_tag_include_all_version_updates(
         "pyproject.toml": rf'^version\s*=\s*"{re.escape(version)}"$',
         "src/axilentra/__init__.py": rf'^__version__\s*=\s*"{re.escape(version)}"$',
         "README.md": rf"badge/version-{re.escape(version)}-informational",
-        "CHANGELOG.md": rf"Release {re.escape(version)}",
+        **{name: rf"Release {re.escape(version)}" for name in records},
     }
     for ref in ("HEAD", tag):
         for name, pattern in version_patterns.items():
