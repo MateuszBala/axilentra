@@ -153,33 +153,45 @@ Benchmark claims require actual measurements.
 
 ### TODO
 
-- [ ] Implement lazy optional dependencies, adapters, native backend protocol, explicit backend override.
-- [ ] Define and test concrete backend error behavior and any necessary public
+- [x] Implement lazy optional dependencies, adapters, native backend protocol, explicit backend override.
+- [x] Define and test concrete backend error behavior and any necessary public
       exception types, preserving recognized upstream error causes.
-- [ ] Add a documented public read-only interface for listing and looking up
+- [x] Add a documented public read-only interface for listing and looking up
       registered methods, with defined unknown-method behavior and stability
       guarantees; expose verified backend and dependency metadata.
-- [ ] Implement and test required canonical-name compatibility aliases in
+- [x] Implement and test required canonical-name compatibility aliases in
       the public lookup interface, following the
       [method identifier policy](METHOD_IDENTIFIER_POLICY.md).
-- [ ] Add reference fixtures, deterministic seeds, numerical tolerances and benchmark harness.
-- [ ] Define capability metadata for time/memory complexity, streaming, devices and domains.
-- [ ] Deliver the arithmetic mean, [E0273](IMPLEMENTATION_PROGRESS.md#e0273), as the reference method. It moved
-      here from 0.3.0 because this release needs a real method to validate the
-      backend contract.
+- [x] Add reference fixtures, deterministic seeds, numerical tolerances and benchmark harness.
+- [x] Define capability metadata for time/memory complexity, streaming, devices and domains.
+- [x] Deliver the arithmetic mean, [E0273](IMPLEMENTATION_PROGRESS.md#e0273), as the
+      reference method. It moved here from 0.3.0 because this release needs a
+      real method to validate the backend contract.
+
+### Evidence
+
+The scope was delivered in three pull requests. Each lists its checks and
+passed CI on Python 3.12, 3.13, and 3.14:
+
+- [#8](https://github.com/MateuszBala/axilentra/pull/8): method registry, public discovery, and aliases.
+- [#9](https://github.com/MateuszBala/axilentra/pull/9): backend selection, capability checks, and errors.
+- [#10](https://github.com/MateuszBala/axilentra/pull/10): arithmetic mean with its native and
+  NumPy backends, reference tests, benchmarks, and installation checks.
+
+The release audit, versioned artifacts, and publication are still due.
 
 ### DoD
 
-- [ ] Missing extras produce actionable errors without breaking base import.
-- [ ] A real native reference implementation and adapter pass shared
+- [x] Missing extras produce actionable errors without breaking base import.
+- [x] A real native reference implementation and adapter pass shared
       contract cases for their declared capabilities, with independent
       numerical reference tests and justified tolerances where applicable.
-- [ ] Unknown backends, unsupported capabilities and missing dependencies
+- [x] Unknown backends, unsupported capabilities and missing dependencies
       produce documented errors without silent fallback; default and explicit
       backend selection behave as specified.
-- [ ] Public registry discovery and lookup tests pass, including empty
+- [x] Public registry discovery and lookup tests pass, including empty
       registries, unknown methods and access without optional dependencies.
-- [ ] CI verifies clean installation, no eager optional imports and reproducible fixtures.
+- [x] CI verifies clean installation, no eager optional imports and reproducible fixtures.
 - [ ] Common Definition of Done satisfied.
 
 ## 0.3.0 (planned, —)

@@ -92,7 +92,7 @@ validation and the planned representation of variants.
    satisfy the call reports a clear error; it does not silently substitute a
    different method.
 
-See the [proposed backend contract](backend_contract.md) for registration,
+See the [backend contract](backend_contract.md) for registration,
 selection, dependency handling, and the metadata needed to compare
 implementations.
 
@@ -102,6 +102,6 @@ The [M01 milestone](../MILESTONES.md#m01--foundation-and-backend-contracts)
 targets a working registry, a native backend protocol, an adapter, and shared
 reference tests. Device-aware scheduling, automatic performance tuning,
 distributed execution, and third-party plugin discovery are not part of
-the proposed first contract. The
+the first contract. The
 [backend separation ADR](../adr/0003-separate-api-and-backends.md) records the
-proposal and its trade-offs.
+decision and its trade-offs.

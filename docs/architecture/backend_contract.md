@@ -1,13 +1,11 @@
 # Backend Contract
 
-**Status: Proposed.** This is a behavioral contract for discussion during
-the [foundation milestone](../MILESTONES.md#m01--foundation-and-backend-contracts).
+**Status: Accepted.** This behavioral contract applies to every method.
 The registry records the metadata described below, and the internal module
 `axilentra._dispatch` selects and loads backends. The arithmetic mean exercises
 the contract with a native implementation and a NumPy adapter. The names below
 describe responsibilities, not import paths, field names, or public Python signatures.
-See [ADR-0003](../adr/0003-separate-api-and-backends.md) for the design decision
-under review.
+See [ADR-0003](../adr/0003-separate-api-and-backends.md) for the design decision.
 
 ## Registration and discovery
 
@@ -20,8 +18,7 @@ Published canonical identifiers follow the
 catalog IDs and backend labels.
 
 The [registry](overview.md#registry-delivery) holds the metadata and provides
-public read-only discovery and lookup. Backend integration is due before 0.2.0
-is released.
+public read-only discovery and lookup.
 Confirmed relationships used by the API belong in the registry; record their
 rationale in tracked documentation, not solely in the local audit. Unresolved
 catalog relationships remain in the backlog until verified.
@@ -84,22 +81,16 @@ than approximating it silently.
 
 ## Contract test delivery
 
-For 0.1.0, test the contracts of public APIs actually delivered and the
-internal registry's identity, catalog association and empty-state rules.
-Document the separate public API, registry and backend test scopes and the
-approach to shared backend cases. Controlled test doubles may exercise test
-mechanics, but must not be exposed as product methods or presented as evidence
-that real backends satisfy the contract.
+Controlled test doubles may exercise test mechanics, but must not be exposed as
+product methods or presented as evidence that real backends satisfy the
+contract.
 
-Before releasing 0.2.0, exercise the same applicable contract cases against a
-real native reference implementation and an adapter of the same method. Test
-each declared capability and documented difference, unsupported requests,
-dependency failures and the absence of silent fallback. Check numerical
-correctness against an independent reference for each backend, with justified
-tolerances; agreement between backends alone is insufficient. Also test the
-public read-only registry API.
-Later methods must meet the same relevant contract and numerical validation
-requirements for every supported backend.
+Exercise the same applicable contract cases against every backend of a method.
+The arithmetic mean is the reference example: its shared cases are in
+`tests/consistency/test_mean.py`. Test each declared capability and documented
+difference, unsupported requests, dependency failures and the absence of silent
+fallback. Check numerical correctness against an independent reference for each backend, with justified
+tolerances; agreement between backends alone is insufficient.
 
 ## Acceptance evidence
 
@@ -120,4 +111,4 @@ requirements for every supported backend.
 Use the [dependency policy](../DEPENDENCY_POLICY.md) to review a proposed
 adapter's dependency. A public plugin loading mechanism, persisted registry
 schema, and automatic selection based on measured performance are outside
-this proposal.
+this contract.
