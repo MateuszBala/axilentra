@@ -11,6 +11,7 @@ See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A dispo
 - [Common Definition of Done](#common-definition-of-done)
 - [0.1.0 (released, 2026-12-29)](#010-released-2026-12-29)
 - [0.2.0 (released, 2026-12-29)](#020-released-2026-12-29)
+- [0.2.1 (released, 2026-12-29)](#021-released-2026-12-29)
 - [0.3.0 (planned, —)](#030-planned-)
 - [0.4.0 (planned, —)](#040-planned-)
 - [0.5.0 (planned, —)](#050-planned-)
@@ -194,6 +195,28 @@ The release audit was accepted for commit `8966203`. The release is published as
 - [x] Public registry discovery and lookup tests pass, including empty
       registries, unknown methods and access without optional dependencies.
 - [x] CI verifies clean installation, no eager optional imports and reproducible fixtures.
+- [x] Common Definition of Done satisfied.
+
+## 0.2.1 (released, 2026-12-29)
+
+**Scope:** Fixes for the arithmetic mean and completion of M01.
+
+### TODO
+
+- [x] Resolve the remaining findings of the 0.2.0 review and ship the `py.typed` marker:
+      [#16](https://github.com/MateuszBala/axilentra/pull/16).
+- [x] Report the status of all catalog entries in the [catalog status](CATALOG_STATUS.md):
+      [#15](https://github.com/MateuszBala/axilentra/pull/15).
+- [x] Update the roadmap and milestones in the release commit:
+      [#17](https://github.com/MateuszBala/axilentra/pull/17).
+
+The release is published as
+[v0.2.1](https://github.com/MateuszBala/axilentra/releases/tag/v0.2.1) and on
+[PyPI](https://pypi.org/project/axilentra/0.2.1/).
+
+### DoD
+
+- [x] Regression tests cover each corrected behavior of the arithmetic mean.
 - [x] Common Definition of Done satisfied.
 
 ## 0.3.0 (planned, —)

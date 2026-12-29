@@ -7,25 +7,37 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-29
+
+This patch release makes `axilentra.statistics.mean` stricter with unusual input
+and lets type checkers use the annotations of the package.
+
 ### Added
 
 - The package includes the `py.typed` marker, so type checkers use its type
-  annotations. The `axis` parameter of `axilentra.statistics.mean` is annotated
+  annotations (#16). The `axis` parameter of `axilentra.statistics.mean` is annotated
   to accept NumPy integers, which already worked.
 
 ### Changed
 
+- **BREAKING:** `axilentra.statistics.mean`: the `"numpy"` backend now raises
+  `TypeError` for masked arrays and object arrays that an `__array__` method
+  returns, and for object arrays inside a sequence. Version 0.2.0 could return a
+  value for such data, although the documentation does not allow it. A pandas
+  `DataFrame` that combines nullable columns, such as `Int64`, with ordinary
+  columns is affected, because pandas converts it to an object array (#16).
+  Migration: convert the data first, for example with
+  `frame.to_numpy(dtype=float)` or `array.astype(float)`.
 - `axilentra.statistics.mean`: the `"numpy"` backend is faster for lists with
-  many short rows when `numpy.ma` is loaded.
+  many short rows when `numpy.ma` is loaded (#16).
 
 ### Fixed
 
 - `axilentra.statistics.mean`: the `"native"` backend no longer returns `NaN`
   when an input element raises `ValueError`; the error is passed on. It also
-  accepts zero-dimensional arrays as elements, like the `"numpy"` backend.
-- `axilentra.statistics.mean`: the `"numpy"` backend rejects masked arrays
-  and object arrays that an `__array__` method returns, and object arrays inside
-  a sequence.
+  accepts zero-dimensional arrays as elements, like the `"numpy"` backend (#16).
+- `axilentra.statistics.mean`: the `"numpy"` backend accepts integers beyond 64
+  bits next to zero-dimensional arrays (#16).
 
 ## [0.2.0] - 2026-12-29
 
