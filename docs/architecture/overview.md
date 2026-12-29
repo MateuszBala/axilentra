@@ -10,16 +10,17 @@ to be delivered.
 | Area | Implementation |
 | --- | --- |
 | Package | `src/axilentra/` exposes version information and experimental interfaces, including method discovery; see the [API reference](../api/api.md). |
-| Build | Hatchling builds the package from `src/`. The base installation has no runtime dependencies. |
-| Validation | `tests/` contains version smoke tests and locations reserved for unit, integration, and independent consistency tests. |
+| Methods | `axilentra.statistics` provides the [arithmetic mean](../theory/statistics/arithmetic_mean.md). |
+| Build | Hatchling builds the package from `src/`. The base installation has no runtime dependencies; the `numpy` extra adds a backend. |
+| Validation | `tests/` contains unit, integration, documentation, and smoke tests, and independent consistency tests of numerical methods. |
 | Documentation | Sphinx builds the MyST pages and generates the available API reference. |
 | Planning | The [implementation checklist](../IMPLEMENTATION_PROGRESS.md) tracks catalog entries, not importable methods. |
 
-The method registry and its public read-only interface are implemented, but
-the registry currently contains no product methods. The internal dispatcher
-selects and loads backends, but no computational backend exists yet.
+The method registry, its public read-only interface, and the internal
+dispatcher are implemented. The first method, `statistics.mean`, has a native
+backend and a NumPy adapter.
 
-## Planned layers
+## Layers
 
 ```text
 Caller
@@ -67,8 +68,8 @@ Canonical identifiers use lowercase dot-separated components, such as
 Each catalog ID can be associated with at most one method, while a method may
 have multiple catalog IDs or none.
 
-The product registry is currently empty. Tests use controlled fixtures
-without exposing a fictitious method as product functionality.
+The registry contains `statistics.mean`. Tests of registry rules use controlled
+fixtures without exposing a fictitious method as product functionality.
 `axilentra.registry` provides experimental, read-only functions to list and
 look up methods; see the
 [API reference](../api/axilentra.md#experimental-method-discovery). Published
@@ -78,7 +79,7 @@ aliases and retired identifiers are supported, but none exist yet. The
 [registry relationship design](registry_relationships.md) describes their
 validation and the planned representation of variants.
 
-## How a planned call would flow
+## How a call flows
 
 1. The public API resolves the method and validates the input against its
    documented contract.

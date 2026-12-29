@@ -23,8 +23,30 @@ version string.
 
 The top-level package exposes {py:data}`axilentra.__version__`; experimental
 method discovery, error and result types, and vectorization diagnostics are
-available in submodules. There is no numerical method to call or backend to
-select yet. Use the
+available in submodules.
+
+Calculate an arithmetic mean:
+
+```python
+from axilentra.statistics import mean
+
+print(mean([1, 2, 6]))
+```
+
+This prints `3.0`. The default backend needs no other package. For NumPy
+arrays with several dimensions, [install the `numpy` extra](installation.md#install-optional-backends)
+and select its backend:
+
+```python
+print(mean([[1, 2], [3, 6]], axis=1, backend="numpy"))
+```
+
+This prints `[1.5 4.5]`. The [theory page](../theory/statistics/arithmetic_mean.md)
+explains the method and helps you choose a backend. The
+[notebook tutorials](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/README.md)
+show a longer example.
+
+Use the
 [API reference](../api/api.md) to check what the package actually exposes,
 the [implementation checklist](../IMPLEMENTATION_PROGRESS.md) to track
 individual methods, and the [roadmap](../ROADMAP.md) to see which releases

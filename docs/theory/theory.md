@@ -1,5 +1,15 @@
 # Theory
 
+These pages explain the mathematics behind each method, when to use it, and how
+to solve a problem with it.
+
+```{toctree}
+:maxdepth: 1
+:caption: Statistics
+
+statistics/arithmetic_mean.md
+```
+
 Theory pages cite verified sources from the shared BibTeX database at
 `docs/theory/theory.bib`. Contributors should follow the
 [theory documentation standard](../AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md)

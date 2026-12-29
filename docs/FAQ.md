@@ -2,9 +2,9 @@
 
 ## What can I use today?
 
-You can [install Axilentra](guide/installation.md) and import it to check its
-version. The package is pre-alpha and has no implemented
-numerical methods. See the [API reference](api/api.md) for what is available.
+You can [install Axilentra](guide/installation.md) and calculate an
+[arithmetic mean](theory/statistics/arithmetic_mean.md) with a native or a NumPy
+backend. The package is pre-alpha, and this is its only numerical method. See the [API reference](api/api.md) for what is available.
 
 ## How is Axilentra different from SciPy?
 
@@ -23,9 +23,9 @@ modules and catalog entries, not necessarily import paths. Check the
 
 ## Does Axilentra support GPUs or parallel execution?
 
-No. Axilentra does not currently provide computational backends, GPU support,
-or parallel and streaming execution. The [performance guide](guide/performance.md)
-explains what to check when performance data becomes available.
+No. The available backends run on the CPU, without parallel or streaming
+execution of their own. The [performance guide](guide/performance.md) explains
+how to compare them.
 
 ## How do I request a method or report an incorrect result?
 
@@ -39,5 +39,5 @@ Follow the [issue reporting guide](CONTRIBUTION.md#reporting-an-issue).
 
 Axilentra is distributed under the
 [MIT License](https://github.com/MateuszBala/axilentra/blob/main/LICENSE).
-It currently has no runtime dependencies. External projects that a future
-adapter uses retain their own licenses.
+The base package has no runtime dependencies. External projects that an
+adapter uses, such as NumPy, retain their own licenses.

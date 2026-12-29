@@ -11,8 +11,9 @@ checkout before the first release or to try unreleased changes.
   isolated Python environment. Installing from source also needs Git to clone
   the repository.
 
-The package has no runtime dependencies at this stage. The `docs` extra
-installs tools for building the documentation, not numerical backends.
+The base package has no runtime dependencies. The `numpy` extra installs an
+optional backend; see [Install optional backends](#install-optional-backends).
+The `docs` extra installs tools for building the documentation.
 See the [support policy](../SUPPORT_POLICY.md) for how compatibility
 requirements are maintained.
 
@@ -83,6 +84,24 @@ python -c "import axilentra; print(axilentra.__version__)"
 ```
 
 See [With pip](#with-pip) for how to create and activate the environment.
+
+## Install optional backends
+
+Some methods have a backend that needs another package. Extras install them:
+
+| Extra | Package | Used by |
+| --- | --- | --- |
+| `numpy` | NumPy 2.1 or newer | The `"numpy"` backend of `axilentra.statistics.mean` |
+
+```bash
+python -m pip install "axilentra[numpy]"
+python -c "from axilentra.statistics import mean; print(mean([1, 2, 6], backend='numpy'))"
+```
+
+From a source checkout, use `python -m pip install ".[numpy]"` or
+`uv sync --no-dev --extra numpy`. If you select a backend without its package,
+the error message gives the command that installs it. Axilentra does not check
+the version of a package that is already installed.
 
 ## Install from source
 

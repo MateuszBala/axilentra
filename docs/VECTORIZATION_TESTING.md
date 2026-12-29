@@ -3,7 +3,7 @@
 This guide helps contributors and coding assistants check numerical
 implementations against the [vectorization policy](VECTORIZATION_POLICY.md).
 It applies to each supported implementation and backend, including adapters.
-Axilentra does not yet provide numerical methods or backends; the example
+The example
 below illustrates a possible NumPy implementation, not a package API.
 
 ## Table Of Contents

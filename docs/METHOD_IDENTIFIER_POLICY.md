@@ -2,10 +2,9 @@
 
 This policy defines stability and change rules for canonical method
 identifiers. The [public discovery interface](api/axilentra.md#experimental-method-discovery)
-looks up methods by these identifiers and supports compatibility aliases. The
-product registry is currently empty, so no identifier has been published yet.
-Examples in this document illustrate naming only and do not claim that the
-methods are implemented.
+looks up methods by these identifiers and supports compatibility aliases. Use
+it to see which methods exist: examples in this document illustrate naming
+only and do not claim that the methods are implemented.
 
 ## Table Of Contents
 
@@ -42,8 +41,7 @@ Choose a readable, domain-qualified name for the method and document its
 definition, variant, assumptions and behavior before publishing it. The
 current registry accepts at least two dot-separated lowercase components,
 each starting with a letter and otherwise containing lowercase letters,
-digits or underscores; for example, `statistics.mean`. This is a naming
-example, not a registered product method.
+digits or underscores; for example, `statistics.mean`.
 
 Keep the identity distinct from incidental implementation details. An
 implementation replacement or compatible contract extension does not

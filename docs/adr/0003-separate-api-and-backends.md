@@ -6,7 +6,8 @@ Proposed.
 
 The method registry and its public read-only interface have been implemented
 as part of the staged foundation work. The internal dispatcher and backend
-protocol have also been implemented, but no method uses them yet.
+protocol have also been implemented. The arithmetic mean uses them with a
+native implementation and a NumPy adapter.
 
 Implementation of the registry alone does not establish acceptance of
 the complete architectural decision. Acceptance remains subject to

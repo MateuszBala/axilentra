@@ -8,7 +8,7 @@
 
 ## Choosing a dependency
 
-Axilentra has no runtime dependencies at the pre-alpha stage. Before adding
+The base package has no runtime dependencies at the pre-alpha stage. Before adding
 one, explain what it enables, whether an existing dependency can do the job,
 and how the addition affects installation, maintenance, and reproducibility.
 For a numerical adapter, evaluate the match between the upstream operation

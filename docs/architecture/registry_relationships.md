@@ -5,8 +5,8 @@ catalog associations, canonical-name aliases, retired identifiers and
 relationships between method variants.
 
 The registry validates canonical IDs, catalog associations, aliases and
-retired-ID records. It contains no entries yet. Variant relationships are not
-implemented. See the
+retired-ID records. No alias or retired ID exists yet. Variant relationships
+are not implemented. See the
 [architecture overview](overview.md#registry-delivery) for its actual fields
 and the [identifier policy](../METHOD_IDENTIFIER_POLICY.md) for stability
 and deprecation requirements.
