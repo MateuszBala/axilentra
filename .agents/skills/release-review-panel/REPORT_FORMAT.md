@@ -4,6 +4,8 @@ Every role review skill reports in this format. The comment prefixes and the
 blocking / non-blocking distinction come from
 [CODE_REVIEW_CONVENTIONS.md](../../../docs/CODE_REVIEW_CONVENTIONS.md); this
 file adds only what a role review needs on top of them.
+Write reports in English, following the
+[contribution language rule](../../../docs/CONTRIBUTION.md#language-rule).
 
 ## Rules for every role
 
