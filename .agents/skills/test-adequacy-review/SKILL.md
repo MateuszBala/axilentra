@@ -1,52 +1,84 @@
 ---
 name: test-adequacy-review
-description: 'Use this skill to review whether the Axilentra tests would catch a regression in the changed behavior: map each change to the test that protects it, find weakened or removed tests, and confirm that documented examples run.'
+description: 'Use this skill to review whether Axilentra tests protect documented behavior and detect meaningful defects and regressions: verify behavior-to-test traceability, contract coverage, regression tests, controlled mutations, validation strength, determinism, test execution, and documented examples.'
 ---
 
 # Review test adequacy
 
-You stand for a tester whose concern is the next release, not this one: if
-someone breaks this behavior later, will a test fail? The governing standard is
-[TESTING_PYTHON_CONVENTIONS.md](../../../docs/TESTING_PYTHON_CONVENTIONS.md).
-This review judges whether the tests protect the behavior. Style of the test
-code belongs to the `code-review` skill. Report in the format of
+You stand for a tester whose concern is the next release: if someone breaks this
+behavior later, will a test fail? The governing documents are the
+[testing conventions](../../../docs/TESTING_PYTHON_CONVENTIONS.md) and the
+[implementation checklist](../../../docs/IMPLEMENTATION_CHECKLIST.md). Where
+relevant, also apply the
+[numerical validation standard](../../../docs/NUMERICAL_VALIDATION_STANDARD.md),
+[backend contract](../../../docs/architecture/backend_contract.md), and
+[vectorization policy](../../../docs/VECTORIZATION_POLICY.md). Test code style
+belongs to `code-review`. Follow
 [REPORT_FORMAT.md](../release-review-panel/REPORT_FORMAT.md).
 
 ## Procedure
 
-1. Establish the scope: the diff between base and head under `src/` and
-   `tests/`.
-2. List the behavior changes in the diff: new behavior, changed behavior, fixed
-   defects, and new error paths. Work from the code, not from the commit
-   messages.
-3. Map each behavior to the test that would fail if it were reverted. Record
-   the behaviors with no such test.
-4. Confirm the mapping where it is cheap to do so. In a scratch copy outside
-   the working tree, revert or break the behavior and run the mapped test. A
-   test that still passes does not protect the behavior. Say which mappings you
-   confirmed this way and which you only read.
-5. Look for protection that was reduced in the diff:
-   - deleted tests and deleted cases in parametrized tests,
-   - new `skip` and `xfail` markers and their stated reasons,
-   - assertions replaced by weaker ones, and tolerances that were loosened,
-   - tests changed in the same commit as the code they cover, in a way that
-     makes the new behavior pass without a stated reason.
-6. For each fixed defect, check that a test reproduces the defect.
-7. Check the error paths: invalid input raises the documented exception with a
-   message a user can act on, and a test asserts both.
-8. Check for sources of flakiness: unseeded randomness, dependence on time,
-   test order, network, or the machine.
-9. Run `make check`. Run `make docs-check` and
-   `make -C tutorials/notebooks verify` so that the examples in the
-   documentation and the tutorials are executed. Record each result, and for
-   skipped tests record the count and the reasons.
+1. **Scope.** Take the diff under `src/` and `tests/`, and other changes that affect
+   behavior or test execution: dependencies, pytest configuration, the Makefile,
+   CI, and fixtures.
+2. **List the behavior changes** from the code, not from commit messages: new and
+   changed behavior, defaults, fixed defects, and error paths. Link each to its
+   documented contract and report contracts that are unclear.
+3. **Map each behavior to the test that would fail if it broke.** Read the inputs
+   and assertions; names, coverage, and a passing run are not proof. Classify it as
+   `protected`, `partially protected`, `unprotected`, or `unknown`. Shared contract
+   tests and parametrization count.
+4. **Confirm the risky mappings by mutation:** fixed defects, public behavior,
+   numerical results, boundaries, and error handling. Follow
+   [references/mutation-testing.md](references/mutation-testing.md). State which
+   mappings were confirmed by mutation and which only by reading. Exhaustive
+   mutation is not required.
+5. **Check required contracts** for public API, registry, backends, numerical
+   results, and optional dependencies, as the standards demand. A skipped backend
+   test verifies nothing, and a contract test on a test double says nothing about
+   real methods. Planned functionality needs no tests.
+6. **Check assertions.** Look for tests that only check that code runs, compare the
+   code with itself, mock what they should test, accept any exception, or ignore a
+   required shape, dtype, or value. A focused test need not check everything.
+7. **Check fixed defects.** The regression test must reproduce the original failure
+   and assert the corrected behavior. Where practical, show that it fails on the
+   defective code. Failing because an interface did not exist yet does not count.
+8. **Find reduced protection** in the diff: removed tests or cases, weaker
+   assertions, looser tolerances, new skips or xfails, changed expected values, and
+   narrower CI selection. Each needs a justification.
+9. **Check error paths and stability.** Tests should assert the documented exception
+   and the meaning of its message, not incidental wording. Look for unseeded
+   randomness and dependence on time, order, network, global state, or the machine.
+   One successful rerun does not disprove flakiness.
+10. **Check that tests really run.** Compare collected with existing tests, and
+    review markers, exclusions, and CI targets. `make check` may not run everything.
+11. **Run the validation** and record passed, failed, skipped with reasons,
+    deselected, and stages not reached:
+    - `make check`,
+    - `make test-release` for a release or changes to release tests,
+    - `make docs-check`; a successful build does not show that examples ran,
+    - `make -C tutorials/notebooks verify`; if it stops early, list what was not
+      reached.
 
 ## What to report
 
-Blocking: a changed public behavior with no test that fails without it, a fixed
-defect with no reproducing test, protection removed without a stated reason,
-and a failing or non-executing documented example. Name the behavior and the
-location of the code. Describe the missing case; do not write the test.
+**Blocking:** required behavior or a fixed defect without a test that would catch
+its loss; an ineffective assertion on mandatory behavior; circular expected
+values; unjustified removal or weakening of protection; mandatory tests that are
+not run; nondeterminism that violates the conventions; a failing documented
+example.
 
-A coverage percentage is not a finding in either direction. Report it only as
-context.
+**Non-blocking:** useful extra cases, better diagnostics, and suspected but
+unconfirmed instability.
+
+A surviving mutation is blocking only when it shows a gap in mandatory protection.
+A coverage percentage is context, not a finding. Name the behavior, its location,
+and the missing case; do not write the test.
+
+Add these tables:
+
+| Behavior | Contract | Protective test | Protection | Confirmed by |
+| --- | --- | --- | --- | --- |
+
+| Behavior | Mutation | Tests | Baseline | Mutated | Restored | Status |
+| --- | --- | --- | --- | --- | --- | --- |

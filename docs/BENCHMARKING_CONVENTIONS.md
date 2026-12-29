@@ -47,5 +47,11 @@ difference. Report meaningful regressions alongside improvements; if you
 could not measure a relevant configuration, state that instead of
 extrapolating from a different one.
 
+Distinguish measurable performance differences from practically significant regressions. Evaluate measurement variability, repeatability, workload characteristics, and applicable performance requirements before assigning regression severity.
+
+Do not classify an inconclusive comparison as evidence of improvement, regression, or performance equivalence. Report the uncertainty and the additional evidence required.
+
+Apply documented performance budgets and benchmark-specific acceptance criteria where available. Do not introduce universal regression thresholds without a justified project policy.
+
 See the [performance guide](guide/performance.md) for how users should read
 these results.

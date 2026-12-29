@@ -48,7 +48,7 @@ Canonical implementation backlog for the Axilentra Python package. All entries s
 - [ ] Establish the method registry and canonical IDs (see `ROADMAP.md`, 0.1.0).
 
 The 0.1.0 catalog audit recorded preliminary dispositions and relationships.
-Audit reports are kept locally in `.tmp/audtit/<version>/` and are not tracked
+Audit reports are kept locally in `.tmp/audit/<version>/` and are not tracked
 in Git; preserve accepted decisions in the backlog. Audit dispositions do not
 indicate implementation status and do not replace the public method registry.
 

@@ -2,7 +2,16 @@
 
 ## Status
 
-Proposed. The registry, dispatcher, and backend protocol are not implemented.
+Proposed.
+
+The minimal internal method registry has been implemented as part of
+the staged foundation work. The dispatcher and computational backend
+protocol have not yet been implemented.
+
+Implementation of the registry alone does not establish acceptance of
+the complete architectural decision. Acceptance remains subject to
+the validation requirements described in this ADR and the applicable
+backend contract.
 
 ## Context
 

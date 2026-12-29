@@ -93,6 +93,7 @@ Governance <https://github.com/MateuszBala/axilentra/blob/main/GOVERNANCE.md>
 :caption: Project development
 :maxdepth: 1
 
+AGENT_SKILLS_GUIDE.md
 DEVELOPER_CHEAT_SHEET.md
 IMPLEMENTATION_PROGRESS.md
 MILESTONES.md

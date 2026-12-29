@@ -1,15 +1,13 @@
 ---
 name: release-review-panel
-description: 'Use this skill to run the Axilentra role reviews before a release or a large merge: it selects the roles that apply to the change, runs each one in isolation, and combines their reports into one release verdict.'
+description: 'Use this skill to coordinate Axilentra role reviews before a release or a large merge, select applicable roles, preserve context isolation where available, and establish an evidence-based panel verdict.'
 ---
 
 # Run the role review panel
 
-The panel checks two things before a release: that the project is clear to the
-people it is written for, and that the change does not regress behavior,
-documentation, or rules. Each role is a separate skill. Reports follow
-[REPORT_FORMAT.md](REPORT_FORMAT.md). The panel never replaces human review,
-the `code-review` skill, or the required checks.
+Each role is a separate skill. Roles and the panel follow
+[REPORT_FORMAT.md](REPORT_FORMAT.md). The panel does not replace human review,
+mandatory checks, the formal release audit, or release authorization.
 
 ## Roles
 
@@ -27,33 +25,55 @@ the `code-review` skill, or the required checks.
 
 ## Procedure
 
-1. Establish the scope. The head is the release candidate. The base is the
-   latest release tag; if no tag exists, say so and review the whole tree
-   against the empty state for clarity roles and against `develop` history for
-   regression roles.
-2. List the changed paths between base and head and select the roles from the
-   table. For a release, run every role unless its column is untouched; record
-   each role that was skipped and why.
-3. Run each selected role in a separate agent with a fresh context, so that the
-   role's context limits hold. Give it the base and head refs and nothing from
-   the other roles. If separate agents are unavailable, run the roles one after
-   another, the context-limited ones (`new-user-review`,
-   `new-contributor-review`) first, and say in the final report that isolation
-   was not possible.
-4. Run the `code-review` skill in standard mode on the same diff, and the
-   `release-preparation` skill for the release mechanics.
-5. Collect the reports unchanged. Do not soften, merge, or drop findings. When
-   two roles report the same location, keep both and cross-reference them.
+1. **Fix the scope.** State whether this is a release or a large merge. Resolve
+   base and head to SHAs and use them for every role. The default base is the
+   preceding release tag for a release, and the merge base for a merge. Without
+   an earlier tag, review the whole tree.
+2. **Select roles** from the changed paths and their indirect effects. For a
+   release, consider every role and skip one only when its area is unaffected.
+   Record the reason for each selection and exclusion. A role that is not
+   applicable differs from a required role that could not run.
+3. **Run each role in a separate agent with a fresh context.** Give it its
+   skill, the report format, the SHAs, the scope, and only the evidence the role
+   permits. Do not pass on findings from other roles.
+   - Without independent agents, run the roles in sequence, starting with
+     `new-user-review` and `new-contributor-review`, and label them
+     `shared-context`. This is a degraded mode, not independent review.
+   - If excluded evidence already in the context prevents a meaningful review,
+     mark the role `not run`.
+4. **Run the common checks.** Use [code-review](../code-review/SKILL.md) in
+   standard mode on the same SHAs. For a release, also use
+   [release-preparation](../release-preparation/SKILL.md) in audit mode. Run the
+   applicable non-mutating validation. Do not change versions, the changelog,
+   tags, or branches.
+5. **Collect the reports unchanged.** Do not soften, merge, or drop findings.
+   Cross-reference findings about the same place. Check that every report covers
+   the agreed SHAs, and report disagreements with the evidence on both sides.
+6. **Set the verdict.** The first that applies:
+   - `blocked`: a confirmed blocking finding exists in a role report, the code
+     review, or a mandatory check.
+   - `incomplete`: no confirmed blocking finding exists, but a required role,
+     check, or independent review is missing or incomplete.
+   - `not blocked`: everything required was completed and nothing blocks.
+
+A shared-context review is useful evidence but does not satisfy a requirement
+for independent review. `not blocked` does not authorize merging or release.
 
 ## Panel report
 
-1. Scope: base, head, roles run, roles skipped with reasons.
-2. A table: role, verdict, number of blocking findings.
-3. Release verdict: `blocked` if any role or the code review is `blocking`,
-   otherwise `not blocked`. A `not blocked` verdict lists the open non-blocking
-   findings.
-4. All blocking findings in full, grouped by role.
-5. What no role covered, and every check that was skipped.
+1. **Scope:** review type, refs, SHAs, comparison strategy, limitations.
+2. **Roles:** one row per role, including skipped ones.
 
-The panel is read-only. Fix findings only when the user asks, and rerun the
-affected roles afterwards.
+   | Role | Execution status | Context isolation | Verdict | Blocking findings | Limitations |
+   | --- | --- | --- | --- | --- | --- |
+
+   Execution status is `completed`, `incomplete`, `not run`, or
+   `not applicable`.
+3. **Common checks:** code review, release mechanics, commands and results,
+   and checks not run.
+4. **Verdict** with its evidence.
+5. **Blocking findings** in full, by role, then **non-blocking findings**.
+6. **Limitations:** uncovered areas, isolation, missing evidence, and
+   unresolved disagreements.
+
+After later changes, rerun the affected roles and checks.

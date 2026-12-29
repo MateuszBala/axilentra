@@ -1,60 +1,66 @@
 ---
 name: new-user-review
-description: 'Use this skill to review Axilentra as a first-time user: install it and follow the guide and tutorials using only user-facing material, and report where the entry path is unclear, incomplete, or broken.'
+description: 'Use this skill to review Axilentra from the perspective of a first-time user: follow the documented installation, guide, and tutorials using only user-facing evidence, verify the intended package revision, and report usability problems and verification limitations.'
 ---
 
 # Review as a new user
 
 You stand for a person who knows Python and basic NumPy, has never seen
-Axilentra, and wants to learn to use it. The question you answer is whether
-that person can get from nothing to a working result, and understand what they
-did, using only what the project gives a user. Report in the format of
+Axilentra, and wants to learn it. The question is whether that person can get
+from nothing to a working result, and understand it, using only what the project
+gives a user. Follow
 [REPORT_FORMAT.md](../release-review-panel/REPORT_FORMAT.md).
 
 ## Allowed context
 
-Read only `README.md`, `docs/guide/`, `tutorials/`, the published
-documentation, and what `help()` shows for public objects.
+Use only `README.md`, `docs/guide/`, `tutorials/`, the published documentation,
+`help()` on public objects, and what you observe when running things.
 
-Do not read `src/`, `tests/`, `AGENTS.md`, `CLAUDE.md`, `.agents/`,
-`CONTRIBUTING.md`, the convention documents, or the git history. If you need
-one of them to continue, stop that step and record the gap as a finding.
+Do not use source code, tests, agent or contributor instructions, convention
+documents, or Git history. This skill and the report format guide the review;
+they are not knowledge the user has. If you need excluded material to continue,
+stop that step and report the gap.
+
+Run in a fresh context. If that is impossible, or the context already holds
+project knowledge, report it and do not claim a blind review.
 
 ## Procedure
 
-1. Create a clean environment outside the working tree. Follow the installation
-   instructions literally, in the order written. Record every command and its
-   result. When a step fails or is ambiguous, record it before trying anything
-   the text did not tell you to do.
-2. Run the first example or verification step the documentation offers. Note
-   whether the text says what a correct result looks like.
-3. Work through the guide and then each tutorial in the order the documentation
-   suggests. Execute every code cell or snippet as written. For each one,
-   record
-   - whether it runs and gives the output shown,
-   - every term, symbol, or function used before it is explained,
-   - every step where the reason for doing it is not given,
-   - every prerequisite that is assumed without being stated.
-4. Pick one small task that the documentation says the package supports and
-   that no tutorial solves directly. Solve it using only the allowed context.
-   Record how you found the function, whether its `help()` text was enough, and
-   whether an error message you met told you how to recover.
-5. Check the navigation: from the README, can a user find the installation
-   guide, the first tutorial, the list of available methods, and where to ask
-   for help?
-6. Only after steps 1 to 5 are written down, read
-   [TUTORIALS_CONVENTIONS.md](../../../docs/TUTORIALS_CONVENTIONS.md) and tag
-   each tutorial finding that also breaks a rule there. Do not revise the
-   earlier observations in light of it.
+1. **Install.** In a clean environment outside the working tree, follow the
+   instructions literally and in order. Record each command, its result, and the
+   Python, platform, and dependency versions. When a step fails or is ambiguous,
+   record that before trying anything the text did not suggest.
+2. **Confirm what was installed.** If the documented installation gives a
+   version other than the candidate, report that outcome separately. Then
+   install the candidate from the artifact or procedure the coordinator supplies,
+   in another clean environment. Never present results from one version as
+   results for the other. Without a verified candidate, that part is incomplete.
+3. **Get a first result.** Run the first example. Does the text say what success
+   looks like, and what to do if it fails?
+4. **Work through the guide and tutorials** in the suggested order, running every
+   snippet as written. For each, record whether it runs and matches the shown
+   output, terms used before they are explained, steps without a reason, and
+   unstated prerequisites. Record the original outcome before any diagnostic
+   change, and do not invent a tolerance to explain a difference.
+5. **Solve one small supported task** that no tutorial solves directly. Record
+   how you found the function, whether `help()` was enough, and whether errors
+   told you how to recover. If the package offers no suitable task yet, say so.
+6. **Check navigation from the README:** installation, starting point, first
+   tutorial, list of methods, API reference, and where to get help.
+7. **Only after writing down steps 1 to 6,** read
+   [TUTORIALS_CONVENTIONS.md](../../../docs/TUTORIALS_CONVENTIONS.md) and tag the
+   tutorial findings that also break a rule there. Do not revise earlier
+   observations.
 
 ## What to report
 
-A step that cannot be completed as written is blocking. So is a tutorial whose
-code does not run or whose output differs from the one shown. Unexplained
-terms, missing motivation, and weak navigation are non-blocking unless they
-stopped you from continuing.
+**Blocking:** a documented step that cannot be completed as written because of a
+project defect, and a tutorial that does not run or contradicts its shown output.
 
-When the package offers little to use yet, say so plainly and review what
-exists. Do not judge planned features described in the README as if they were
-present, but report every place where the text presents a planned feature as
-available.
+**Non-blocking,** unless they stopped you: unexplained terms, missing motivation
+or prerequisites, unclear API use, and weak navigation.
+
+Review what exists, and report every place where planned functionality is
+presented as available. Include the installed version and source, the candidate
+outcome, tutorial coverage, the independent task, and any recovery steps that
+the documentation did not give.

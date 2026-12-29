@@ -26,6 +26,8 @@ Keep technical names and tool-generated output in their original form when
 changing them would make them inaccurate; write any surrounding explanation
 in English.
 
+Conversational responses to users may follow the user's preferred language. This does not change the English-language requirement for project artifacts.
+
 ## Environment setup
 
 1. Clone the repository.
@@ -34,9 +36,24 @@ in English.
 
 ## Branching strategy
 
-1. Do not work directly on the main branch.
-2. Create a separate working branch for each change.
-3. Keep pull requests small and readable.
+- Do not work or commit directly on integration branches (`main` and `develop`).
+- Create a dedicated working branch from the appropriate base branch for each change.
+- Integrate changes into integration branches through pull requests.
+- Follow the applicable branch protection, review, validation, and authorization requirements.
+
+The release-specific metadata commit and post-release branch synchronization procedures are exceptions to the ordinary contribution branching strategy. 
+Follow the [version upgrade conventions](VERSION_UPGRADE_CONVENTIONS.md) and their authorization requirements.
+
+These exceptions do not authorize ordinary implementation changes directly on integration branches.
+
+### Pull request targets
+
+- Target `develop` for ordinary feature, bug-fix, documentation, testing, and maintenance changes.
+- Target `main` for release integration and explicitly authorized hotfixes.
+- After a hotfix is merged into `main`, merge `main` back into `develop` through a pull request. When the hotfix is published as a release, the [post-release synchronization](VERSION_UPGRADE_CONVENTIONS.md#9-synchronize-develop-with-main) covers this step.
+- Use another target branch only when explicitly requested or required by the applicable project workflow.
+- Verify that the target branch exists before opening a pull request.
+- Do not silently substitute another target branch when the intended branch is unavailable.
 
 ## Rules for working on a change
 
