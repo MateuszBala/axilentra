@@ -871,6 +871,62 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="statistics.covariance_matrix",
+        catalog_ids=("C0348",),
+        summary="Computes the covariance matrix of the columns of a table.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._covariance_matrix_numpy:covariance_matrix",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("ddof",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="More observations than ddof; NaN affects only its own variable.",
+                ),
+                complexity=Complexity(
+                    time="O(n d^2)",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations and d the number of variables.",
+                    assumptions="Matrix products take cubic time. Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.correlation_matrix",
+        catalog_ids=("C0344",),
+        summary="Computes the Pearson correlation matrix of the columns of a table.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._correlation_matrix_numpy:correlation_matrix",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Variables that are not constant; otherwise NaN for that variable.",
+                ),
+                complexity=Complexity(
+                    time="O(n d^2)",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations and d the number of variables.",
+                    assumptions="Matrix products take cubic time. Excludes the output.",
+                ),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()

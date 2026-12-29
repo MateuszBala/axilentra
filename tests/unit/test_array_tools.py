@@ -455,3 +455,49 @@ def test_check_overflow_ignores_samples_with_special_values() -> None:
     for result in (math.inf, -math.inf, math.nan):
         with pytest.raises(OverflowError):
             array_tools.check_overflow(np.array([result, 0.0, 0.0]), values, 1)
+
+
+def test_to_observations_converts_a_table() -> None:
+    # Act
+    result = array_tools.to_observations([[1, 2, 3], [4, 5, 2**70]])
+
+    # Assert
+    np.testing.assert_array_equal(result, np.array([[1.0, 2, 3], [4, 5, 2.0**70]]), strict=True)
+
+
+@pytest.mark.parametrize("values", [1.0, [1.0], [[[1.0]]], [[]], np.empty((0, 2))])
+def test_to_observations_rejects_other_shapes(values: Any) -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match="two dimensions|at least one observation"):
+        array_tools.to_observations(values)
+
+
+@pytest.mark.parametrize("axis", [0, 1, -1])
+def test_scale_deviations_can_be_undone(axis: int) -> None:
+    # Arrange
+    values = np.array([[1.0, 2.0, 6.0], [3.0, 3.0, 3.0], [-1e200, 0.0, 1e200]])
+    if axis == 0:
+        values = values.T
+
+    # Act
+    deviations, scale = array_tools.scale_deviations(values, axis)
+
+    # Assert
+    expected = np.array([[-2.0, -1.0, 3.0], [0.0, 0.0, 0.0], [-1e200, 0.0, 1e200]])
+    np.testing.assert_allclose(deviations * scale, expected.T if axis == 0 else expected)
+    assert np.abs(deviations).max() <= 1.0
+
+
+def test_scale_deviations_of_undefined_samples() -> None:
+    # Arrange
+    values = np.array([[1.0, math.nan], [math.inf, 1.0], [0.1, 0.1], [1.0, 2.0]])
+
+    # Act
+    deviations, _ = array_tools.scale_deviations(values, 1)
+
+    # Assert
+    np.testing.assert_array_equal(
+        deviations, [[math.nan] * 2, [math.nan] * 2, [0.0, 0.0], [-1.0, 1.0]]
+    )
+    with pytest.raises(OverflowError):
+        array_tools.scale_deviations(np.array([[-1.6e308, -1.6e308, 1.6e308], [1, 2, math.inf]]), 1)

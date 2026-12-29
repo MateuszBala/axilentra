@@ -35,8 +35,10 @@ __all__ = [
     "is_real_dtype",
     "is_real_scalar_array",
     "is_real_type",
+    "scale_deviations",
     "sum_real_array",
     "sum_real_numbers",
+    "to_observations",
     "to_real_array",
 ]
 
@@ -564,3 +566,80 @@ def sum_real_array(values: ArrayLike, axis: int | None = None) -> Any:
         special = np.where(finite, 0.0, array).sum(axis=axis, dtype=np.float64)
     # The empty index converts a zero-dimensional array to a scalar.
     return np.where(undefined, special, result)[()]
+
+
+def to_observations(values: ArrayLike) -> NDArray[np.float64]:
+    """Convert a table to a NumPy array with one observation per row.
+
+    Parameters
+    ----------
+    values : array_like
+        Real numbers with two dimensions: rows are observations and columns are
+        variables.
+
+    Returns
+    -------
+    numpy.ndarray
+        Two-dimensional ``float64`` array. It can share memory with the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are not supported real numbers.
+    ValueError
+        If the input does not have two dimensions, has no rows or no columns, or
+        nested sequences have unequal lengths.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    array = np.asarray(to_real_array(values), dtype=np.float64)
+    if array.ndim != 2:
+        raise ValueError(f"values must have two dimensions, not {array.ndim}")
+    if 0 in array.shape:
+        raise ValueError("at least one observation and one variable are required")
+    return array
+
+
+def scale_deviations(
+    values: NDArray[np.float64], axis: int
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Compute deviations from the mean, divided by the largest of them.
+
+    The squares of scaled deviations neither overflow nor underflow for very
+    large or small data. Multiply the deviations by the scale to undo the
+    scaling.
+
+    Parameters
+    ----------
+    values : numpy.ndarray
+        Real numbers in double precision, with at least one value along
+        ``axis``.
+    axis : int
+        Axis along which the values form one sample.
+
+    Returns
+    -------
+    deviations : numpy.ndarray
+        Scaled deviations with the shape of ``values``. They are exactly 0 if
+        all values of a sample are equal, and ``NaN`` if one of them is ``NaN``
+        or infinite.
+    scale : numpy.ndarray
+        Largest magnitude of the deviations, with length 1 along ``axis``.
+
+    Raises
+    ------
+    OverflowError
+        If a sum or a deviation of finite values exceeds the range of double
+        precision.
+    """
+    mean = np.expand_dims(sum_real_array(values, axis) / values.shape[axis], axis)
+    with np.errstate(all="ignore"):
+        deviations = values - mean
+        scale = np.abs(deviations).max(axis=axis, keepdims=True)
+        check_overflow(scale.squeeze(axis), values, axis)
+        deviations /= np.where(scale == 0, 1.0, scale)
+        # Remove the rounding error of the mean, which matters if the values are
+        # large compared with their spread. For equal values, the deviations are
+        # now equal to 0, 1 or -1, so they become exactly 0.
+        deviations -= deviations.mean(axis=axis, keepdims=True)
+    return deviations, scale
