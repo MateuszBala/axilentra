@@ -14,9 +14,9 @@ documented method, the contract includes its import path, accepted arguments
 and defaults, return structure, and any documented guarantees about shape,
 dtype, exceptions, or numerical behavior. Private implementation details,
 undocumented names, and catalog entries are not public interfaces. The
-pre-alpha package exposes version information, experimental error and result
-types, and experimental vectorization diagnostics; it does not yet expose
-numerical methods.
+pre-alpha package exposes version information, experimental method discovery,
+experimental error and result types, experimental vectorization diagnostics,
+and its first experimental numerical method.
 
 An interface explicitly marked **experimental** is exempt from the normal
 compatibility and deprecation guarantees. Mark it in its reference page and
@@ -27,12 +27,12 @@ the interface itself stable.
 
 ## API design principles
 
-These principles guide future APIs; they do not imply that numerical methods
-or backends are currently implemented.
+These principles guide current and future APIs.
 
 - **Interface:** Prefer functions in domain modules for stateless operations.
   Use classes where persistent state is part of the method's contract. The
-  internal registry does not require users to call methods through it.
+  registry describes methods; it does not require users to call methods
+  through it.
 - **Errors:** Use standard Python exceptions such as `TypeError` and
   `ValueError` where appropriate. Introduce a small set of Axilentra-specific
   exceptions only for distinct cases users need to handle. Document when each
@@ -45,18 +45,15 @@ or backends are currently implemented.
   unsuccessful computation raises an error or returns a clearly indicated
   failure, including whether any partial result is valid.
 - **Arrays:** Document accepted inputs, output types, shapes, dtypes,
-  mutation, and missing-value behavior for each method as applicable. Decide
-  whether to support the Python Array API standard with the first real method;
-  no Array API conformance is currently claimed. Implement numerical array
+  mutation, and missing-value behavior for each method as applicable. No
+  Python Array API standard conformance is currently claimed. Implement numerical array
   work according to the [vectorization policy](VECTORIZATION_POLICY.md).
 
-The [experimental error and result types](api/axilentra.md) are provisional
-examples, not evidence that backends or optimization methods exist. Apart from
-these explicit prototypes, select and implement public error and result types
+The experimental [optimization result](api/axilentra.md#experimental-optimization-result)
+is a provisional example, not evidence that optimization methods exist. Apart
+from this explicit prototype, select and implement public error and result types
 when needed by a delivered feature rather than publishing speculative classes.
-Define and test their public contracts before release. Backend-specific error
-behavior and shared backend tests remain part of the
-[0.2.0 foundation work](ROADMAP.md#020-planned-).
+Define and test their public contracts before release.
 
 ## Compatibility before and after 1.0
 

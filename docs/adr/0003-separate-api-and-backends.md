@@ -2,16 +2,18 @@
 
 ## Status
 
-Proposed.
+Accepted.
 
-The minimal internal method registry has been implemented as part of
-the staged foundation work. The dispatcher and computational backend
-protocol have not yet been implemented.
+The decision was validated with the arithmetic mean, which has a native
+implementation and a NumPy adapter. Both pass the same contract tests and
+independent numerical references, and tests cover unavailable optional
+dependencies. See pull requests
+[#8](https://github.com/MateuszBala/axilentra/pull/8),
+[#9](https://github.com/MateuszBala/axilentra/pull/9), and
+[#10](https://github.com/MateuszBala/axilentra/pull/10).
 
-Implementation of the registry alone does not establish acceptance of
-the complete architectural decision. Acceptance remains subject to
-the validation requirements described in this ADR and the applicable
-backend contract.
+One simple method is limited evidence. Review the capability metadata with the
+first methods of 0.3.0, and record a changed decision in a new ADR.
 
 ## Context
 
@@ -35,12 +37,12 @@ scientific packages just to inspect or import the base package.
 
 ## Decision
 
-Propose a method registry and a small internal backend contract for both
+Use a method registry and a small internal backend contract for both
 native implementations and adapters. Select an explicit backend when
 requested, otherwise use the method's declared default. Load optional
 dependencies on demand, and do not silently substitute a backend when the
 selected one cannot run. Use the [backend contract](../architecture/backend_contract.md)
-for the proposed behavioral rules and acceptance tests.
+for the behavioral rules and acceptance tests.
 
 Defer public plugin discovery and performance-based routing until there is
 evidence that the initial contract works across representative methods.
@@ -48,10 +50,9 @@ evidence that the initial contract works across representative methods.
 For 0.1.0, the registry is internal and explicitly records provided methods
 rather than discovering plugins or including the full planning catalog. Use
 readable canonical identifiers, separate catalog ID associations and a short
-English `summary` per method. Before releasing 0.2.0, add a documented public
-read-only interface for discovery and lookup. The exact public signatures,
-stability guarantees and detailed representation remain to be decided; this
-staging decision does not by itself validate the proposed backend contract.
+English `summary` per method. From 0.2.0, a documented public read-only
+interface, `axilentra.registry`, provides discovery and lookup. It is
+experimental.
 
 ## Consequences
 
@@ -59,6 +60,4 @@ The public method contract can remain separate from dependency-specific
 details, but the project must maintain explicit capability metadata and
 test implementations against shared contracts. Conservative dispatch means
 users may need to select another backend explicitly when the default is
-unavailable. Validate the proposal with a native reference implementation,
-an adapter, independent numerical results, and tests for unavailable
-optional dependencies before marking the decision accepted.
+unavailable.

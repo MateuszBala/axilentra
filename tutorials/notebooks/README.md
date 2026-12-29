@@ -1,7 +1,6 @@
 # Jupyter Notebook Tutorials
 
-Tooling and a template for worked Axilentra examples in Jupyter.
-There are no worked notebooks yet.
+Worked Axilentra examples in Jupyter, with tooling and a template.
 For command-line examples, see the [Python script tutorials](../scripts/README.md).
 
 They are documentation meant to be read by a person,
@@ -43,7 +42,8 @@ make init
 ```
 
 `make init` creates a separate `.venv` for JupyterLab and Matplotlib and
-installs Axilentra in editable mode from the repository root. The import
+installs Axilentra with the `numpy` extra in editable mode from the repository
+root. The import
 check prints the version from that checkout. If your system Python is too
 old, see the [installation guide](../../docs/guide/installation.md).
 

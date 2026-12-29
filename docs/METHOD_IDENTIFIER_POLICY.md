@@ -1,10 +1,10 @@
 # Method Identifier Policy
 
 This policy defines stability and change rules for canonical method
-identifiers. The current registry is internal and empty; public discovery,
-canonical-name aliases and their implementation are not yet available.
-The [roadmap](ROADMAP.md) tracks that future work. Examples in this document
-illustrate naming only and do not claim that the methods are implemented.
+identifiers. The [public discovery interface](api/axilentra.md#experimental-method-discovery)
+looks up methods by these identifiers and supports compatibility aliases. Use
+it to see which methods exist: examples in this document illustrate naming
+only and do not claim that the methods are implemented.
 
 ## Table Of Contents
 
@@ -41,8 +41,7 @@ Choose a readable, domain-qualified name for the method and document its
 definition, variant, assumptions and behavior before publishing it. The
 current registry accepts at least two dot-separated lowercase components,
 each starting with a letter and otherwise containing lowercase letters,
-digits or underscores; for example, `statistics.mean`. This is a naming
-example, not a registered product method.
+digits or underscores; for example, `statistics.mean`.
 
 Keep the identity distinct from incidental implementation details. An
 implementation replacement or compatible contract extension does not
@@ -84,23 +83,24 @@ release, removal may occur in a later release such as `0.4.0`. For `1.0`
 onward, follow the [API deprecation rules](API_STABILITY_POLICY.md#how-deprecations-work),
 including their exceptional security or serious correctness provisions.
 
-The future public lookup interface must support a compatibility alias when
-one is required, with documented behavior and tests. The present internal
-registry does not support canonical-name aliases; a `catalog_ids` association
-is not an implementation of this requirement.
+`axilentra.registry.get_method` resolves an active alias to the current
+canonical method and emits `DeprecationWarning`. The warning names the
+replacement, the deprecation release, and the earliest removal. An identifier
+that was removed raises `UnknownMethodError`, as does an unknown one. A
+`catalog_ids` association is not a compatibility alias.
 
 ## Delivery and verification
 
-Before exposing method discovery, implement the applicable parts of the
-[registry relationship design](architecture/registry_relationships.md),
-including validation of collisions and reserved historical identifiers.
-Add contract and regression tests for lookup, deprecation and removal
-behavior as the interface is implemented. Record the canonical ID, verified
+The registry validates collisions, aliases, and reserved historical
+identifiers as described in the
+[registry relationship design](architecture/registry_relationships.md). When
+you rename or remove a published identifier, add the alias or retired record
+and test its lookup behavior. Record the canonical ID, verified
 catalog relationships and their rationale in tracked project documentation;
 unresolved audit entries remain in the backlog, not the registry as
 implemented methods.
 
 Follow the [implementation checklist](IMPLEMENTATION_CHECKLIST.md) when
 introducing a method, and review identifier changes in the corresponding PR.
-Do not treat this policy as an implementation of registry lookup, aliasing,
-backend selection or any numerical method.
+Do not treat this policy as an implementation of backend selection or any
+numerical method.

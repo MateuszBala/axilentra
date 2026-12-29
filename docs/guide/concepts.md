@@ -1,7 +1,7 @@
 # Core concepts
 
-This page describes the design goals of Axilentra. It does not define a public
-contract for numerical methods; their interfaces are not yet implemented.
+This page describes the design goals of Axilentra. The contract of each method
+is in the [API reference](../api/api.md).
 
 ## Method, backend, and adapter
 
@@ -15,8 +15,10 @@ The goal is to let a caller express the same operation without needing to
 know the details of the underlying library. That is not a promise that every
 planned method will have multiple backends, that they will all accept the
 same input types, or that their results will be bit-for-bit identical.
-Backend discovery, selection, and fallback are not available yet.
-See the [architecture overview](../architecture/overview.md) for the planned
+The [registry interface](../api/axilentra.md#experimental-method-discovery) describes
+methods and backends. Methods accept the name of a backend in their `backend`
+parameter. A backend that cannot run is never replaced with another one.
+See the [architecture overview](../architecture/overview.md) for the
 call flow and responsibilities of each layer.
 
 ## Reading the catalog
@@ -31,8 +33,8 @@ availability.
 
 ## Reading a method's contract
 
-When a method becomes available, check its reference page rather than
-assuming library-wide defaults:
+Check the reference page of a method rather than assuming library-wide
+defaults:
 
 | Aspect | What to check |
 | --- | --- |

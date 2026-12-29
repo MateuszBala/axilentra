@@ -9,17 +9,18 @@ to be delivered.
 
 | Area | Implementation |
 | --- | --- |
-| Package | `src/axilentra/` exposes version information; see the [API reference](../api/api.md). |
-| Build | Hatchling builds the package from `src/`. The base installation has no runtime dependencies. |
-| Validation | `tests/` contains version smoke tests and locations reserved for unit, integration, and independent consistency tests. |
+| Package | `src/axilentra/` exposes version information and experimental interfaces, including method discovery; see the [API reference](../api/api.md). |
+| Methods | `axilentra.statistics` provides the [arithmetic mean](../theory/statistics/arithmetic_mean.md). |
+| Build | Hatchling builds the package from `src/`. The base installation has no runtime dependencies; the `numpy` extra adds a backend. |
+| Validation | `tests/` contains unit, integration, documentation, and smoke tests, and independent consistency tests of numerical methods. |
 | Documentation | Sphinx builds the MyST pages and generates the available API reference. |
 | Planning | The [implementation checklist](../IMPLEMENTATION_PROGRESS.md) tracks catalog entries, not importable methods. |
 
-A minimal internal metadata registry is implemented, but it currently contains
-no product methods. The dispatcher and computational backends are not yet
-implemented.
+The method registry, its public read-only interface, and the internal
+dispatcher are implemented. The first method, `statistics.mean`, has a native
+backend and a NumPy adapter.
 
-## Planned layers
+## Layers
 
 ```text
 Caller
@@ -45,17 +46,20 @@ Dispatcher (backend selection)
 
 ## Registry delivery
 
-The [0.1.0 roadmap](../ROADMAP.md#010-planned-) calls for a minimal explicit
-internal registry, implemented in `axilentra._registry`. Axilentra lists
-provided methods directly rather than discovering plugins automatically.
-Each `MethodInfo` contains a readable canonical identifier, separate catalog
-ID associations, a short English `summary`, an implementation locator stored
-as `module.path:callable`, and a required boolean `supports_vectorization`.
-The flag describes bulk array support without per-element Python calls for
-that referenced implementation, not all potential backends. It does not
-specify supported shapes or guarantee batch processing or performance. The
-locator is metadata; constructing or inspecting a registry entry does not
-import the implementation. The summary
+The registry data and validation are in the internal module
+`axilentra._registry`. Axilentra lists provided methods directly rather than
+discovering plugins automatically. Each `MethodInfo` contains a readable
+canonical identifier, separate catalog ID associations, a short English
+`summary`, its backends, and the name of the default backend. The default is
+always declared; registration order does not choose it.
+
+Each `BackendInfo` contains an implementation locator stored as
+`module.path:callable`, a required boolean `supports_vectorization`, and
+records of the capabilities, complexity, and optional dependency of that
+backend. The vectorization flag describes bulk array support without
+per-element Python calls. It does not guarantee batch processing or
+performance. The locator is metadata; constructing or inspecting a registry
+entry does not import the implementation. The method summary
 helps readers identify the method; it does not replace its full contract or
 documentation. Planned, excluded and unresolved catalog entries remain in the
 backlog; the registry is not an inventory of all 1,124 source entries.
@@ -64,18 +68,18 @@ Canonical identifiers use lowercase dot-separated components, such as
 Each catalog ID can be associated with at most one method, while a method may
 have multiple catalog IDs or none.
 
-The product registry is currently empty. Tests use controlled fixtures
-without exposing a fictitious method as product functionality. Its internal
-representation is not a public stability promise. Before the 0.2.0 release,
-the roadmap adds a documented, read-only public interface to list and inspect
-registered methods. Its exact signatures and stability guarantees remain to
-be defined. Published canonical identifiers follow the
-[method identifier policy](../METHOD_IDENTIFIER_POLICY.md); compatibility
-aliases are planned, not implemented. The
-[registry relationship design](registry_relationships.md) defines the
-future representation and validation of aliases and variants.
+The registry contains `statistics.mean`. Tests of registry rules use controlled
+fixtures without exposing a fictitious method as product functionality.
+`axilentra.registry` provides experimental, read-only functions to list and
+look up methods; see the
+[API reference](../api/axilentra.md#experimental-method-discovery). Published
+canonical identifiers follow the
+[method identifier policy](../METHOD_IDENTIFIER_POLICY.md). Compatibility
+aliases and retired identifiers are supported, but none exist yet. The
+[registry relationship design](registry_relationships.md) describes their
+validation and the planned representation of variants.
 
-## How a planned call would flow
+## How a call flows
 
 1. The public API resolves the method and validates the input against its
    documented contract.
@@ -88,7 +92,7 @@ future representation and validation of aliases and variants.
    satisfy the call reports a clear error; it does not silently substitute a
    different method.
 
-See the [proposed backend contract](backend_contract.md) for registration,
+See the [backend contract](backend_contract.md) for registration,
 selection, dependency handling, and the metadata needed to compare
 implementations.
 
@@ -98,6 +102,6 @@ The [M01 milestone](../MILESTONES.md#m01--foundation-and-backend-contracts)
 targets a working registry, a native backend protocol, an adapter, and shared
 reference tests. Device-aware scheduling, automatic performance tuning,
 distributed execution, and third-party plugin discovery are not part of
-the proposed first contract. The
+the first contract. The
 [backend separation ADR](../adr/0003-separate-api-and-backends.md) records the
-proposal and its trade-offs.
+decision and its trade-offs.

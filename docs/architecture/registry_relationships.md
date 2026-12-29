@@ -1,14 +1,12 @@
 # Registry Relationship Design
 
-This design defines how a future registry is to represent and validate
-accepted catalog associations, canonical-name aliases and relationships
-between method variants. It completes the design step in the
-[0.1.0 roadmap](../ROADMAP.md#010-planned-); it does not implement these
-future capabilities or a public discovery API.
+This design defines how the registry represents and validates accepted
+catalog associations, canonical-name aliases, retired identifiers and
+relationships between method variants.
 
-The current internal registry is empty and already validates canonical IDs
-and catalog associations. It does not implement canonical-name aliases,
-variant relationships or retired-ID records. See the
+The registry validates canonical IDs, catalog associations, aliases and
+retired-ID records. No alias or retired ID exists yet. Variant relationships
+are not implemented. See the
 [architecture overview](overview.md#registry-delivery) for its actual fields
 and the [identifier policy](../METHOD_IDENTIFIER_POLICY.md) for stability
 and deprecation requirements.
@@ -23,7 +21,7 @@ and deprecation requirements.
 
 ## Records and evidence
 
-The future model distinguishes these records:
+The model distinguishes these records:
 
 1. **Canonical method:** a provided method with its canonical ID,
    implementation metadata and zero or more catalog IDs. Catalog IDs identify
@@ -83,7 +81,7 @@ illustrative source associations, not claims about the real catalog.
 
 ## Validation rules
 
-Before accepting a future registry configuration:
+Before accepting a registry configuration:
 
 - Validate canonical and alias ID syntax against the identifier rules.
   Canonical IDs, active aliases and catalog associations must each be unique
@@ -124,13 +122,13 @@ and later, apply the policy's major-version and exceptional-action rules.
 
 After removal, lookup must not silently resolve the retired ID, and the
 historical record remains reserved independently of any active target. Unknown
-IDs must not silently resolve either. The future public lookup interface must
-document its exact error and deprecation behavior; this design does not claim
-that interface already exists.
+IDs must not silently resolve either. In both cases
+`axilentra.registry.get_method` raises `UnknownMethodError`. For an active
+alias it emits `DeprecationWarning` and returns the canonical method.
 
 ## Implementation and test plan
 
-When implementing the relevant registry capabilities, add contract and
+When implementing or changing registry capabilities, add contract and
 regression tests for valid canonical, catalog and alias lookup; direct alias
 resolution; variant pairs; and retired records. Include invalid cases for
 duplicate IDs, namespace collisions, aliases pointing to aliases or unknown
@@ -141,6 +139,9 @@ release and the applicable `1.0` rules.
 
 Test that planned or audit-only entries do not appear as implemented methods,
 and that removed or unknown IDs do not resolve. Tests establish structural
-and API behavior, not mathematical equivalence. Public lookup and required
-canonical-name compatibility aliases are planned for 0.2.0; this document
-does not independently schedule implementation of variant relationships.
+and API behavior, not mathematical equivalence.
+
+Catalog associations, aliases, retired records and public lookup have such
+tests. `MethodAlias.can_be_removed_in` checks an ordinary alias removal against
+the versions actually published. This document does not schedule the
+implementation of variant relationships.

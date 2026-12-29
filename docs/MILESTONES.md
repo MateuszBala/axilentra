@@ -29,12 +29,14 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 **Status:** planned  
 **Completed:** —  
-**Evidence:** —
+**Evidence:** [0.1.0 release](https://github.com/MateuszBala/axilentra/releases/tag/v0.1.0);
+[scope of 0.2.0](ROADMAP.md#020-planned-); [ADR-0003](adr/0003-separate-api-and-backends.md).
+The milestone stays open until 0.2.0 is released.
 
 ### Acceptance checklist
 
-- [ ] Package, CI, registry, reference tests and adapter protocol operational.
-- [ ] Public read-only registry discovery and lookup are documented and tested.
+- [x] Package, CI, registry, reference tests and adapter protocol operational.
+- [x] Public read-only registry discovery and lookup are documented and tested.
 - [ ] All roadmap versions through this gate satisfy their DoD.
 - [ ] Implemented, aliased, rejected and deferred entries are separately reported; no deferred item is counted as implemented.
 - [ ] Evidence links (release tags, CI runs, test reports and relevant decisions) recorded.

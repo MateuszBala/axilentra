@@ -1,6 +1,6 @@
 # Axilentra — Roadmap
 
-Small, independently testable releases. All versions are proposed, not started; completion dates remain `—` until actual release. Dates should use YYYY-MM-DD. Versions are sequential delivery targets, not a calendar promise.
+Small, independently testable releases. Versions marked `planned` are proposals; their completion dates remain `—` until actual release. Dates should use YYYY-MM-DD. Versions are sequential delivery targets, not a calendar promise.
 
 Status vocabulary: `planned`, `in progress`, `blocked`, `released`. The version header records actual completion date only. Patch releases may be inserted for fixes; do not silently change catalog IDs.
 
@@ -9,7 +9,7 @@ See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A dispo
 ## Table Of Contents
 
 - [Common Definition of Done](#common-definition-of-done)
-- [0.1.0 (planned, —)](#010-planned-)
+- [0.1.0 (released, 2026-12-29)](#010-released-2026-12-29)
 - [0.2.0 (planned, —)](#020-planned-)
 - [0.3.0 (planned, —)](#030-planned-)
 - [0.4.0 (planned, —)](#040-planned-)
@@ -90,7 +90,7 @@ independent references, handle invalid inputs, audit licenses and optional
 dependencies, and record supported backends and complexity assumptions.
 Benchmark claims require actual measurements.
 
-## 0.1.0 (planned, —)
+## 0.1.0 (released, 2026-12-29)
 
 **Scope:** Project foundation.
 
@@ -129,7 +129,7 @@ Benchmark claims require actual measurements.
 
 ### DoD
 
-- [ ] Clean install and import in supported CI environments.
+- [x] Clean install and import in supported CI environments.
 - [x] Registry model and validation tests pass, including duplicate
       identifiers, catalog ID associations and an empty registry; test
       fixtures are not exposed as product methods.
@@ -142,8 +142,10 @@ Benchmark claims require actual measurements.
 - [x] Define how the future registry records and validates accepted alias and
       variant relationships without treating audit dispositions as implementations,
       in the [registry relationship design](architecture/registry_relationships.md).
-- [ ] Publish a minimal release with changelog and reproducible build.
-- [ ] Common Definition of Done satisfied.
+- [x] Publish a minimal release with changelog and reproducible build:
+      [v0.1.0](https://github.com/MateuszBala/axilentra/releases/tag/v0.1.0) and
+      [PyPI](https://pypi.org/project/axilentra/0.1.0/).
+- [x] Common Definition of Done satisfied.
 
 ## 0.2.0 (planned, —)
 
@@ -151,30 +153,45 @@ Benchmark claims require actual measurements.
 
 ### TODO
 
-- [ ] Implement lazy optional dependencies, adapters, native backend protocol, explicit backend override.
-- [ ] Define and test concrete backend error behavior and any necessary public
+- [x] Implement lazy optional dependencies, adapters, native backend protocol, explicit backend override.
+- [x] Define and test concrete backend error behavior and any necessary public
       exception types, preserving recognized upstream error causes.
-- [ ] Add a documented public read-only interface for listing and looking up
+- [x] Add a documented public read-only interface for listing and looking up
       registered methods, with defined unknown-method behavior and stability
       guarantees; expose verified backend and dependency metadata.
-- [ ] Implement and test required canonical-name compatibility aliases in
+- [x] Implement and test required canonical-name compatibility aliases in
       the public lookup interface, following the
       [method identifier policy](METHOD_IDENTIFIER_POLICY.md).
-- [ ] Add reference fixtures, deterministic seeds, numerical tolerances and benchmark harness.
-- [ ] Define capability metadata for time/memory complexity, streaming, devices and domains.
+- [x] Add reference fixtures, deterministic seeds, numerical tolerances and benchmark harness.
+- [x] Define capability metadata for time/memory complexity, streaming, devices and domains.
+- [x] Deliver the arithmetic mean, [E0273](IMPLEMENTATION_PROGRESS.md#e0273), as the
+      reference method. It moved here from 0.3.0 because this release needs a
+      real method to validate the backend contract.
+
+### Evidence
+
+The scope was delivered in three pull requests. Each lists its checks and
+passed CI on Python 3.12, 3.13, and 3.14:
+
+- [#8](https://github.com/MateuszBala/axilentra/pull/8): method registry, public discovery, and aliases.
+- [#9](https://github.com/MateuszBala/axilentra/pull/9): backend selection, capability checks, and errors.
+- [#10](https://github.com/MateuszBala/axilentra/pull/10): arithmetic mean with its native and
+  NumPy backends, reference tests, benchmarks, and installation checks.
+
+The release audit, versioned artifacts, and publication are still due.
 
 ### DoD
 
-- [ ] Missing extras produce actionable errors without breaking base import.
-- [ ] A real native reference implementation and adapter pass shared
+- [x] Missing extras produce actionable errors without breaking base import.
+- [x] A real native reference implementation and adapter pass shared
       contract cases for their declared capabilities, with independent
       numerical reference tests and justified tolerances where applicable.
-- [ ] Unknown backends, unsupported capabilities and missing dependencies
+- [x] Unknown backends, unsupported capabilities and missing dependencies
       produce documented errors without silent fallback; default and explicit
       backend selection behave as specified.
-- [ ] Public registry discovery and lookup tests pass, including empty
+- [x] Public registry discovery and lookup tests pass, including empty
       registries, unknown methods and access without optional dependencies.
-- [ ] CI verifies clean installation, no eager optional imports and reproducible fixtures.
+- [x] CI verifies clean installation, no eager optional imports and reproducible fixtures.
 - [ ] Common Definition of Done satisfied.
 
 ## 0.3.0 (planned, —)
@@ -183,7 +200,7 @@ Benchmark claims require actual measurements.
 
 ### TODO
 
-- [ ] Audit and deliver the 25 assigned catalog entries: [C0126](IMPLEMENTATION_PROGRESS.md#c0126), [C0127](IMPLEMENTATION_PROGRESS.md#c0127), [C0172](IMPLEMENTATION_PROGRESS.md#c0172), [C0173](IMPLEMENTATION_PROGRESS.md#c0173), [C0174](IMPLEMENTATION_PROGRESS.md#c0174), [C0180](IMPLEMENTATION_PROGRESS.md#c0180), [C0191](IMPLEMENTATION_PROGRESS.md#c0191), [C0228](IMPLEMENTATION_PROGRESS.md#c0228), [C0243](IMPLEMENTATION_PROGRESS.md#c0243), [C0279](IMPLEMENTATION_PROGRESS.md#c0279), [C0292](IMPLEMENTATION_PROGRESS.md#c0292), [C0301](IMPLEMENTATION_PROGRESS.md#c0301), [C0303](IMPLEMENTATION_PROGRESS.md#c0303), [C0313](IMPLEMENTATION_PROGRESS.md#c0313), [C0319](IMPLEMENTATION_PROGRESS.md#c0319), [C0344](IMPLEMENTATION_PROGRESS.md#c0344), [C0348](IMPLEMENTATION_PROGRESS.md#c0348), [C0351](IMPLEMENTATION_PROGRESS.md#c0351), [C0391](IMPLEMENTATION_PROGRESS.md#c0391), [C0466](IMPLEMENTATION_PROGRESS.md#c0466), [C0536](IMPLEMENTATION_PROGRESS.md#c0536), [C0569](IMPLEMENTATION_PROGRESS.md#c0569), [C0659](IMPLEMENTATION_PROGRESS.md#c0659), [C0763](IMPLEMENTATION_PROGRESS.md#c0763), [E0273](IMPLEMENTATION_PROGRESS.md#e0273).
+- [ ] Audit and deliver the 24 assigned catalog entries: [C0126](IMPLEMENTATION_PROGRESS.md#c0126), [C0127](IMPLEMENTATION_PROGRESS.md#c0127), [C0172](IMPLEMENTATION_PROGRESS.md#c0172), [C0173](IMPLEMENTATION_PROGRESS.md#c0173), [C0174](IMPLEMENTATION_PROGRESS.md#c0174), [C0180](IMPLEMENTATION_PROGRESS.md#c0180), [C0191](IMPLEMENTATION_PROGRESS.md#c0191), [C0228](IMPLEMENTATION_PROGRESS.md#c0228), [C0243](IMPLEMENTATION_PROGRESS.md#c0243), [C0279](IMPLEMENTATION_PROGRESS.md#c0279), [C0292](IMPLEMENTATION_PROGRESS.md#c0292), [C0301](IMPLEMENTATION_PROGRESS.md#c0301), [C0303](IMPLEMENTATION_PROGRESS.md#c0303), [C0313](IMPLEMENTATION_PROGRESS.md#c0313), [C0319](IMPLEMENTATION_PROGRESS.md#c0319), [C0344](IMPLEMENTATION_PROGRESS.md#c0344), [C0348](IMPLEMENTATION_PROGRESS.md#c0348), [C0351](IMPLEMENTATION_PROGRESS.md#c0351), [C0391](IMPLEMENTATION_PROGRESS.md#c0391), [C0466](IMPLEMENTATION_PROGRESS.md#c0466), [C0536](IMPLEMENTATION_PROGRESS.md#c0536), [C0569](IMPLEMENTATION_PROGRESS.md#c0569), [C0659](IMPLEMENTATION_PROGRESS.md#c0659), [C0763](IMPLEMENTATION_PROGRESS.md#c0763).
 - [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
 - [ ] Expose canonical names and aliases through the registry; add documentation and examples.
 

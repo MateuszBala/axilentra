@@ -14,8 +14,11 @@ Follow the [Jupyter setup instructions](../README.md#quick-start) to launch Jupy
 
 ## Available Notebooks
 
-No worked notebooks are listed yet. To write the first one, start from
-[`template.ipynb`](template.ipynb) and follow the
+| Notebook | What you learn |
+| --- | --- |
+| [Averaging Measurements With `mean`](tutorial-01-arithmetic-mean.ipynb) | Average readings along an axis, choose a backend, and handle missing or faulty values |
+
+To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a
 short description here when you publish a notebook.
 

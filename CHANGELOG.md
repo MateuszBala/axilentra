@@ -7,6 +7,28 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Added
+
+- `axilentra.registry`: experimental, read-only functions `list_methods()` and
+  `get_method()` that describe the provided methods and their backends without
+  importing optional dependencies.
+- `axilentra.errors.UnknownMethodError`: an experimental error raised when no
+  available method has the requested identifier.
+- `axilentra.errors.UnknownBackendError` and
+  `axilentra.errors.UnsupportedCapabilityError`: experimental errors for an
+  unknown backend and for a call that the selected backend does not support.
+- `axilentra.statistics.mean`: the arithmetic mean, the first numerical method
+  (experimental). The default `"native"` backend needs no other package and
+  avoids the accumulation of rounding errors. The `"numpy"` backend supports
+  several dimensions and an `axis`.
+- The `numpy` extra, which installs NumPy 2.1 or newer:
+  `python -m pip install "axilentra[numpy]"`.
+
+### Changed
+
+- `axilentra.errors.BackendUnavailableError` now means that the optional
+  dependency of a backend is not installed.
+
 ## [0.1.0] - 2026-12-29
 
 First release of the project foundation. It contains experimental interfaces

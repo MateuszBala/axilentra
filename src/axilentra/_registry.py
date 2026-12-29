@@ -1,32 +1,376 @@
-"""Internal metadata registry for methods provided by Axilentra."""
+"""Metadata records and the internal registry of methods provided by Axilentra.
+
+``axilentra.registry`` re-exports the public records. Everything else in this
+module is private. Nothing here imports an implementation or its dependencies.
+"""
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
+
+from axilentra.errors import UnknownMethodError
 
 _METHOD_ID_PATTERN = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+\Z")
 _CATALOG_ID_PATTERN = re.compile(r"[CE][0-9]{4}\Z")
 _IMPLEMENTATION_PATTERN = re.compile(r"[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)*:[a-z_][a-z0-9_]*\Z")
+_LABEL_PATTERN = re.compile(r"[a-z][a-z0-9_]*\Z")
+_EXTRA_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+_PACKAGE_PATTERN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?\Z")
+_IMPORT_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*\Z")
+_VERSION_PATTERN = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
+
+
+def _check_pattern(value: object, pattern: re.Pattern[str], description: str) -> None:
+    """Require a string that matches a pattern.
+
+    Parameters
+    ----------
+    value : object
+        Value to check.
+    pattern : re.Pattern of str
+        Pattern that must match the whole value.
+    description : str
+        Description of the value used in the error message.
+
+    Raises
+    ------
+    ValueError
+        If ``value`` is not a string or does not match.
+    """
+    if not isinstance(value, str) or not pattern.fullmatch(value):
+        raise ValueError(f"Invalid {description}: {value!r}")
+
+
+def _check_text(value: object, field_name: str) -> None:
+    """Require a non-empty, single-line string.
+
+    Parameters
+    ----------
+    value : object
+        Value to check.
+    field_name : str
+        Name of the field used in the error message.
+
+    Raises
+    ------
+    ValueError
+        If ``value`` is not a string, is blank or spans multiple lines.
+    """
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field_name} must be a non-empty string")
+    if "\n" in value or "\r" in value:
+        raise ValueError(f"{field_name} must be a single line")
+
+
+def _check_names(value: object, field_name: str, *, allow_empty: bool = False) -> None:
+    """Require a tuple of unique, non-empty strings.
+
+    Parameters
+    ----------
+    value : object
+        Value to check.
+    field_name : str
+        Name of the field used in the error message.
+    allow_empty : bool, default False
+        Whether an empty tuple is accepted.
+
+    Raises
+    ------
+    TypeError
+        If ``value`` is not a tuple.
+    ValueError
+        If the tuple is empty when that is not allowed, or contains blank,
+        multi-line or repeated names.
+    """
+    if not isinstance(value, tuple):
+        raise TypeError(f"{field_name} must be a tuple of strings")
+    if not value and not allow_empty:
+        raise ValueError(f"{field_name} must not be empty")
+    for name in value:
+        _check_text(name, f"each item of {field_name}")
+    if len(value) != len(set(value)):
+        raise ValueError(f"{field_name} must not contain duplicates")
+
+
+def _parse_version(value: object, field_name: str) -> tuple[int, int, int]:
+    """Parse a release version in the ``X.Y.Z`` format.
+
+    Parameters
+    ----------
+    value : object
+        Version to parse.
+    field_name : str
+        Name of the field used in the error message.
+
+    Returns
+    -------
+    tuple of int
+        Major, minor and patch numbers.
+
+    Raises
+    ------
+    ValueError
+        If ``value`` is not a string in the ``X.Y.Z`` format.
+    """
+    match = _VERSION_PATTERN.fullmatch(value) if isinstance(value, str) else None
+    if match is None:
+        raise ValueError(f"{field_name} must use the 'X.Y.Z' format: {value!r}")
+    major, minor, patch = match.groups()
+    return int(major), int(minor), int(patch)
+
+
+@dataclass(frozen=True, slots=True)
+class OptionalDependency:
+    """Describe an external package that a backend needs.
+
+    This record is experimental and may change between releases.
+
+    Parameters
+    ----------
+    package : str
+        Name of the distribution, as used by package installers.
+    import_name : str
+        Name of the module that the backend imports.
+    extra : str
+        Axilentra extra that installs the package.
+
+    Raises
+    ------
+    ValueError
+        If a field is malformed.
+    """
+
+    package: str
+    import_name: str
+    extra: str
+
+    def __post_init__(self) -> None:
+        """Validate the dependency names.
+
+        Parameters
+        ----------
+        self : OptionalDependency
+            Record to validate.
+        """
+        _check_pattern(self.package, _PACKAGE_PATTERN, "package name")
+        _check_pattern(self.import_name, _IMPORT_NAME_PATTERN, "import name")
+        _check_pattern(self.extra, _EXTRA_PATTERN, "extra name")
+
+
+@dataclass(frozen=True, slots=True)
+class Capabilities:
+    """Describe the verified inputs and execution modes of one backend.
+
+    This record is experimental and may change between releases.
+
+    Parameters
+    ----------
+    min_dimensions : int
+        Smallest supported number of input dimensions.
+    max_dimensions : int or None
+        Largest supported number of input dimensions; ``None`` means that
+        Axilentra sets no limit.
+    dtypes : tuple of str
+        Supported kinds of input elements.
+    parameters : tuple of str
+        Optional method parameters that the backend supports. Parameters
+        handled before the backend is called, such as ``backend``, are not
+        listed.
+    devices : tuple of str
+        Devices on which the backend runs, such as ``"cpu"``.
+    streaming : bool
+        Whether the backend can process input in parts, without holding all
+        of it in memory.
+    domain : str
+        Mathematical domain of the input and its restrictions.
+
+    Raises
+    ------
+    TypeError
+        If a field has the wrong type.
+    ValueError
+        If a field has an unsupported value.
+    """
+
+    min_dimensions: int
+    max_dimensions: int | None
+    dtypes: tuple[str, ...]
+    parameters: tuple[str, ...]
+    devices: tuple[str, ...]
+    streaming: bool
+    domain: str
+
+    def __post_init__(self) -> None:
+        """Validate the declared capabilities.
+
+        Parameters
+        ----------
+        self : Capabilities
+            Record to validate.
+        """
+        for field_name, value in (
+            ("min_dimensions", self.min_dimensions),
+            ("max_dimensions", self.max_dimensions),
+        ):
+            if value is None and field_name == "max_dimensions":
+                continue
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise TypeError(f"{field_name} must be an integer")
+        if self.min_dimensions < 0:
+            raise ValueError("min_dimensions must be non-negative")
+        if self.max_dimensions is not None and self.max_dimensions < self.min_dimensions:
+            raise ValueError("max_dimensions must not be smaller than min_dimensions")
+        _check_names(self.dtypes, "dtypes")
+        _check_names(self.parameters, "parameters", allow_empty=True)
+        _check_names(self.devices, "devices")
+        if not isinstance(self.streaming, bool):
+            raise TypeError("streaming must be a bool")
+        _check_text(self.domain, "domain")
+
+
+@dataclass(frozen=True, slots=True)
+class Complexity:
+    """Describe the asymptotic cost of one backend.
+
+    The bounds are not performance claims. This record is experimental and may
+    change between releases.
+
+    Parameters
+    ----------
+    time : str
+        Time bound, or ``"unknown"``.
+    auxiliary_space : str
+        Bound on memory used in addition to input and output, or ``"unknown"``.
+    variables : str
+        Definitions of the size variables used in the bounds.
+    assumptions : str
+        Assumptions under which the bounds hold.
+
+    Raises
+    ------
+    ValueError
+        If a field is blank or spans multiple lines.
+    """
+
+    time: str
+    auxiliary_space: str
+    variables: str
+    assumptions: str
+
+    def __post_init__(self) -> None:
+        """Validate the complexity description.
+
+        Parameters
+        ----------
+        self : Complexity
+            Record to validate.
+        """
+        _check_text(self.time, "time")
+        _check_text(self.auxiliary_space, "auxiliary_space")
+        _check_text(self.variables, "variables")
+        _check_text(self.assumptions, "assumptions")
+
+
+@dataclass(frozen=True, slots=True)
+class BackendInfo:
+    """Describe one implementation of a method.
+
+    This record is experimental and may change between releases.
+
+    Parameters
+    ----------
+    name : str
+        Label of the backend, unique within its method.
+    implementation : str
+        Location of the implementation as ``module.path:callable``. It is
+        informational: do not import it directly, because it can change in
+        any release.
+    supports_vectorization : bool
+        Whether this implementation processes arrays in bulk, without
+        per-element Python calls. Accepting arrays alone is not sufficient.
+    capabilities : Capabilities
+        Verified inputs and execution modes.
+    complexity : Complexity
+        Asymptotic cost.
+    dependency : OptionalDependency or None, default None
+        External package that the backend needs, if any. It does not say
+        whether the package is installed.
+
+    Raises
+    ------
+    TypeError
+        If a field has the wrong type.
+    ValueError
+        If the name or implementation location is malformed.
+    """
+
+    name: str
+    implementation: str
+    supports_vectorization: bool
+    capabilities: Capabilities
+    complexity: Complexity
+    dependency: OptionalDependency | None = None
+
+    def __post_init__(self) -> None:
+        """Validate the metadata of a backend.
+
+        Parameters
+        ----------
+        self : BackendInfo
+            Record to validate.
+        """
+        _check_pattern(self.name, _LABEL_PATTERN, "backend name")
+        if not isinstance(self.implementation, str) or not _IMPLEMENTATION_PATTERN.fullmatch(
+            self.implementation
+        ):
+            raise ValueError("implementation must use the 'module.path:callable' format")
+        if not isinstance(self.supports_vectorization, bool):
+            raise TypeError("supports_vectorization must be a bool")
+        if not isinstance(self.capabilities, Capabilities):
+            raise TypeError("capabilities must be a Capabilities instance")
+        if not isinstance(self.complexity, Complexity):
+            raise TypeError("complexity must be a Complexity instance")
+        if self.dependency is not None and not isinstance(self.dependency, OptionalDependency):
+            raise TypeError("dependency must be an OptionalDependency instance or None")
 
 
 @dataclass(frozen=True, slots=True)
 class MethodInfo:
-    """Describe one method registered by Axilentra.
+    """Describe one method provided by Axilentra.
 
-    ``supports_vectorization`` describes the referenced implementation, not
-    every possible backend of the method. It indicates support for bulk array
-    processing without per-element Python calls; accepting arrays alone is not
-    sufficient.
+    This record is experimental and may change between releases. The method
+    identifier follows the method identifier policy.
+
+    Parameters
+    ----------
+    id : str
+        Canonical method identifier, such as ``"statistics.mean"``.
+    catalog_ids : tuple of str
+        Associated entries of the project's source catalog; may be empty.
+    summary : str
+        One-line description of the method.
+    default_backend : str
+        Name of the backend used when the caller does not select one.
+    backends : tuple of BackendInfo
+        Available implementations, with unique names.
+
+    Raises
+    ------
+    TypeError
+        If a field has the wrong type.
+    ValueError
+        If a field is malformed, backend names repeat, or the default backend
+        is not listed.
     """
 
     id: str
     catalog_ids: tuple[str, ...]
     summary: str
-    implementation: str
-    supports_vectorization: bool
+    default_backend: str
+    backends: tuple[BackendInfo, ...]
 
     def __post_init__(self) -> None:
         """Validate the metadata of a registered method.
@@ -36,8 +380,7 @@ class MethodInfo:
         self : MethodInfo
             Metadata instance to validate.
         """
-        if not isinstance(self.id, str) or not _METHOD_ID_PATTERN.fullmatch(self.id):
-            raise ValueError(f"Invalid canonical method identifier: {self.id!r}")
+        _check_pattern(self.id, _METHOD_ID_PATTERN, "canonical method identifier")
 
         if not isinstance(self.catalog_ids, tuple):
             raise TypeError("catalog_ids must be a tuple of catalog identifiers")
@@ -49,25 +392,155 @@ class MethodInfo:
         if len(self.catalog_ids) != len(set(self.catalog_ids)):
             raise ValueError("catalog_ids must not contain duplicates")
 
-        if not isinstance(self.summary, str) or not self.summary.strip():
-            raise ValueError("summary must be a non-empty string")
-        if "\n" in self.summary or "\r" in self.summary:
-            raise ValueError("summary must be a single line")
+        _check_text(self.summary, "summary")
 
-        if not isinstance(self.implementation, str) or not _IMPLEMENTATION_PATTERN.fullmatch(
-            self.implementation
+        if not isinstance(self.backends, tuple) or any(
+            not isinstance(backend, BackendInfo) for backend in self.backends
         ):
-            raise ValueError("implementation must use the 'module.path:callable' format")
+            raise TypeError("backends must be a tuple of BackendInfo instances")
+        names = [backend.name for backend in self.backends]
+        if len(names) != len(set(names)):
+            raise ValueError("backends must not contain duplicate names")
+        if self.default_backend not in names:
+            raise ValueError(
+                f"default_backend must name one of the backends: {self.default_backend!r}"
+            )
 
-        if not isinstance(self.supports_vectorization, bool):
-            raise TypeError("supports_vectorization must be a bool")
+
+@dataclass(frozen=True, slots=True)
+class MethodAlias:
+    """Keep a renamed method available under its previous identifier.
+
+    Parameters
+    ----------
+    id : str
+        Previously published canonical identifier.
+    target : str
+        Current canonical identifier of the same method.
+    deprecated_in : str
+        Release that deprecated the alias, as ``X.Y.Z``.
+    earliest_removal : str
+        Earliest release that may remove the alias, as ``X.Y.Z``.
+    """
+
+    id: str
+    target: str
+    deprecated_in: str
+    earliest_removal: str
+
+    def __post_init__(self) -> None:
+        """Validate the alias and its deprecation period.
+
+        Parameters
+        ----------
+        self : MethodAlias
+            Record to validate.
+
+        Raises
+        ------
+        ValueError
+            If a field is malformed, the alias targets itself, or the removal
+            release is too early.
+        """
+        _check_pattern(self.id, _METHOD_ID_PATTERN, "alias identifier")
+        _check_pattern(self.target, _METHOD_ID_PATTERN, "alias target")
+        if self.id == self.target:
+            raise ValueError(f"Alias must not target itself: {self.id!r}")
+        deprecated = _parse_version(self.deprecated_in, "deprecated_in")
+        removal = _parse_version(self.earliest_removal, "earliest_removal")
+        if removal <= deprecated:
+            raise ValueError("earliest_removal must be later than deprecated_in")
+        if deprecated[0] >= 1 and removal[0] == deprecated[0]:
+            raise ValueError("From 1.0, earliest_removal must be a later major version")
+
+    def can_be_removed_in(self, version: str, released: Collection[str]) -> bool:
+        """Check whether a release may remove the alias.
+
+        Comparing version numbers is not enough: the deprecation and, for
+        ``0.x``, a later release that still had the alias must have been
+        published. Exceptional removals for security or serious correctness
+        problems are not covered.
+
+        Parameters
+        ----------
+        self : MethodAlias
+            Alias to check.
+        version : str
+            Release that would remove the alias, as ``X.Y.Z``.
+        released : collection of str
+            Versions that were actually published.
+
+        Returns
+        -------
+        bool
+            True if the ordinary deprecation period has been completed.
+
+        Raises
+        ------
+        ValueError
+            If a version is malformed.
+        """
+        candidate = _parse_version(version, "version")
+        published = {_parse_version(item, "released version") for item in released}
+        deprecated = _parse_version(self.deprecated_in, "deprecated_in")
+        if candidate < _parse_version(self.earliest_removal, "earliest_removal"):
+            return False
+        if deprecated not in published:
+            return False
+        if deprecated[0] >= 1:
+            return True
+        return any(deprecated < item < candidate for item in published)
+
+
+@dataclass(frozen=True, slots=True)
+class RetiredMethod:
+    """Reserve an identifier that is no longer available.
+
+    Parameters
+    ----------
+    id : str
+        Previously published canonical identifier.
+    former_meaning : str
+        One-line description of the method it named.
+    successor : str or None, default None
+        Identifier that replaced it, if any.
+    """
+
+    id: str
+    former_meaning: str
+    successor: str | None = None
+
+    def __post_init__(self) -> None:
+        """Validate the historical record.
+
+        Parameters
+        ----------
+        self : RetiredMethod
+            Record to validate.
+
+        Raises
+        ------
+        ValueError
+            If a field is malformed or the successor is the retired identifier.
+        """
+        _check_pattern(self.id, _METHOD_ID_PATTERN, "retired method identifier")
+        _check_text(self.former_meaning, "former_meaning")
+        if self.successor is not None:
+            _check_pattern(self.successor, _METHOD_ID_PATTERN, "successor identifier")
+            if self.successor == self.id:
+                raise ValueError(f"Retired method must not succeed itself: {self.id!r}")
 
 
 class MethodRegistry:
-    """Hold method metadata indexed by canonical and catalog IDs."""
+    """Hold validated method metadata indexed by canonical and catalog IDs."""
 
-    def __init__(self, methods: Iterable[MethodInfo] = ()) -> None:
-        """Create read-only indexes for the supplied method metadata.
+    def __init__(
+        self,
+        methods: Iterable[MethodInfo] = (),
+        aliases: Iterable[MethodAlias] = (),
+        retired: Iterable[RetiredMethod] = (),
+    ) -> None:
+        """Create read-only indexes for the supplied metadata.
 
         Parameters
         ----------
@@ -75,9 +548,22 @@ class MethodRegistry:
             Registry being initialized.
         methods : iterable of MethodInfo, optional
             Methods to register; their canonical and catalog IDs must be unique.
+        aliases : iterable of MethodAlias, optional
+            Compatibility aliases; each must target a registered method.
+        retired : iterable of RetiredMethod, optional
+            Reserved identifiers that must not be used by a method or alias.
+
+        Raises
+        ------
+        TypeError
+            If an entry has the wrong type.
+        ValueError
+            If identifiers collide or an alias target is not registered.
         """
         by_id: dict[str, MethodInfo] = {}
         by_catalog_id: dict[str, MethodInfo] = {}
+        alias_by_id: dict[str, MethodAlias] = {}
+        retired_by_id: dict[str, RetiredMethod] = {}
 
         for method in methods:
             if not isinstance(method, MethodInfo):
@@ -91,8 +577,30 @@ class MethodRegistry:
                     raise ValueError(f"Catalog identifier is already associated: {catalog_id!r}")
                 by_catalog_id[catalog_id] = method
 
+        for alias in aliases:
+            if not isinstance(alias, MethodAlias):
+                raise TypeError("aliases must contain only MethodAlias instances")
+            if alias.id in by_id:
+                raise ValueError(f"Alias collides with a canonical identifier: {alias.id!r}")
+            if alias.id in alias_by_id:
+                raise ValueError(f"Duplicate alias identifier: {alias.id!r}")
+            if alias.target not in by_id:
+                raise ValueError(f"Alias target is not a registered method: {alias.target!r}")
+            alias_by_id[alias.id] = alias
+
+        for record in retired:
+            if not isinstance(record, RetiredMethod):
+                raise TypeError("retired must contain only RetiredMethod instances")
+            if record.id in retired_by_id:
+                raise ValueError(f"Duplicate retired identifier: {record.id!r}")
+            if record.id in by_id or record.id in alias_by_id:
+                raise ValueError(f"Retired identifier must not be reused: {record.id!r}")
+            retired_by_id[record.id] = record
+
         self._by_id: Mapping[str, MethodInfo] = MappingProxyType(by_id)
         self._by_catalog_id: Mapping[str, MethodInfo] = MappingProxyType(by_catalog_id)
+        self._alias_by_id: Mapping[str, MethodAlias] = MappingProxyType(alias_by_id)
+        self._retired_by_id: Mapping[str, RetiredMethod] = MappingProxyType(retired_by_id)
 
     def __iter__(self) -> Iterator[MethodInfo]:
         """Iterate over registered methods in declaration order.
@@ -115,21 +623,50 @@ class MethodRegistry:
         return len(self._by_id)
 
     def get(self, method_id: str) -> MethodInfo:
-        """Return a method by canonical identifier.
+        """Return a method by canonical identifier or active alias.
+
+        This lookup does not announce deprecated aliases; see `get_alias`.
 
         Parameters
         ----------
         self : MethodRegistry
             Registry to search.
         method_id : str
-            Canonical identifier of the method.
+            Canonical identifier of the method, or an active alias.
 
         Raises
         ------
-        KeyError
-            If ``method_id`` is not registered.
+        TypeError
+            If ``method_id`` is not a string.
+        UnknownMethodError
+            If ``method_id`` is not registered or has been retired.
         """
-        return self._by_id[method_id]
+        if not isinstance(method_id, str):
+            raise TypeError("method_id must be a string")
+        alias = self._alias_by_id.get(method_id)
+        method = self._by_id.get(method_id if alias is None else alias.target)
+        if method is not None:
+            return method
+
+        message = f"Unknown method: {method_id!r}"
+        record = self._retired_by_id.get(method_id)
+        if record is not None:
+            message = f"Method is no longer available: {method_id!r}"
+            if record.successor is not None:
+                message += f"; use {record.successor!r} instead"
+        raise UnknownMethodError(message)
+
+    def get_alias(self, method_id: str) -> MethodAlias | None:
+        """Return the active alias with the given identifier, if any.
+
+        Parameters
+        ----------
+        self : MethodRegistry
+            Registry to search.
+        method_id : str
+            Identifier to look up.
+        """
+        return self._alias_by_id.get(method_id)
 
     def get_by_catalog_id(self, catalog_id: str) -> MethodInfo:
         """Return the associated method for a catalog identifier.
@@ -149,5 +686,78 @@ class MethodRegistry:
         return self._by_catalog_id[catalog_id]
 
 
-_METHODS: tuple[MethodInfo, ...] = ()
-METHOD_REGISTRY = MethodRegistry(_METHODS)
+_REAL_DTYPES = (
+    "bool",
+    "int8",
+    "int16",
+    "int32",
+    "int64",
+    "uint8",
+    "uint16",
+    "uint32",
+    "uint64",
+    "float16",
+    "float32",
+    "float64",
+)
+
+_METHODS: tuple[MethodInfo, ...] = (
+    MethodInfo(
+        id="statistics.mean",
+        catalog_ids=("E0273",),
+        summary="Computes the arithmetic mean of real numbers.",
+        default_backend="native",
+        backends=(
+            BackendInfo(
+                name="native",
+                implementation="axilentra.statistics._mean_native:mean",
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number; infinities and NaN propagate.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(1)",
+                    variables="n is the number of values.",
+                    assumptions=(
+                        "Values fit in 64 bits; finite values do not overflow. The number of "
+                        "partial sums is bounded by the exponent range of double precision."
+                    ),
+                ),
+            ),
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._mean_numpy:mean",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number per mean; infinities and NaN propagate.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(1) for arrays with finite means, otherwise O(n)",
+                    variables="n is the total number of values.",
+                    assumptions=(
+                        "Excludes the output. Input other than NumPy arrays is first converted "
+                        "to an array of n values."
+                    ),
+                ),
+                dependency=OptionalDependency("numpy", "numpy", "numpy"),
+            ),
+        ),
+    ),
+)
+_ALIASES: tuple[MethodAlias, ...] = ()
+_RETIRED: tuple[RetiredMethod, ...] = ()
+METHOD_REGISTRY = MethodRegistry(_METHODS, _ALIASES, _RETIRED)

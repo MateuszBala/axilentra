@@ -111,7 +111,17 @@ fresh `[Unreleased]` section. Follow the [release notes guide](RELEASE_NOTES.md)
 ```bash
 make check
 make test-release
+make docs-check
+make test-minimum
+make check-distribution ARTIFACT=wheel
+make check-distribution ARTIFACT=sdist
 ```
+
+Rerun the notebooks whose compatible version is the new release, so that their
+stored output shows the new version. Follow the
+[tutorial conventions](TUTORIALS_CONVENTIONS.md), run
+`make -C tutorials/notebooks verify`, and commit the notebooks separately from
+the version files.
 
 The release-procedure tests run only when explicitly selected. They simulate
 first and subsequent releases in temporary repositories; they do not tag or

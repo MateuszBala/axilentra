@@ -15,3 +15,9 @@ venv/
 uv.lock
 .claude/
 worktrees/
+
+# Airspeed Velocity. Keep these here: the source distribution excludes only
+# files that are ignored by this top-level file.
+benchmarks/env/
+benchmarks/html/
+benchmarks/results/

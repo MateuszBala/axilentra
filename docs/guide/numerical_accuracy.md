@@ -1,8 +1,10 @@
 # Numerical accuracy and reproducibility
 
-Axilentra does not yet implement numerical methods, so it publishes no
-library-wide accuracy, determinism, or cross-backend equivalence guarantees.
-Use the guidance below when evaluating future methods or comparing a proposed
+Axilentra publishes no library-wide accuracy, determinism, or cross-backend
+equivalence guarantees. The reference and theory pages of a method describe its
+accuracy; for example, the backends of the
+[arithmetic mean](../theory/statistics/arithmetic_mean.md#rounding) round
+differently. Use the guidance below when you evaluate a method or compare an
 implementation against a reference.
 
 ## Compare the same mathematical operation
