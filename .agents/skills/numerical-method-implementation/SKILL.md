@@ -15,7 +15,10 @@ or catalog entries as implemented behavior.
 2. Define the public API contract and consult the
    [API stability policy](../../../docs/API_STABILITY_POLICY.md) and
    [dependency policy](../../../docs/DEPENDENCY_POLICY.md) as applicable.
-3. Implement code with deterministic tests, including boundary and invalid
+3. Check and convert input with the shared functions in
+   [`axilentra.array_tools`](../../../docs/api/array_tools.md). Add helpers that
+   other methods can use there, with their own tests.
+   Implement code with deterministic tests, including boundary and invalid
    inputs, regression cases, supported dtypes, and backends.
 4. Validate against an independent analytical, published, or independently
    validated reference. Justify tolerances and follow the

@@ -23,6 +23,10 @@ This document defines the Python code standard that applies in the project.
 - Keep the style consistent within a file and a module.
 - Make minimal changes, without side refactorings.
 - Remove unused code and imports.
+- Reuse the functions of [`axilentra.array_tools`](api/array_tools.md) to check and
+  convert numerical input. Put a new helper that other methods can use there, not in
+  the module of one method. Every function in that module is public, has a name
+  without a leading underscore, a description in the API reference, and its own tests.
 
 ## Formatting
 
