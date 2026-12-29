@@ -10,7 +10,9 @@ changes.
 
 - [Goals and principles](#goals-and-principles)
 - [Preparing a pull request](#preparing-a-pull-request)
+  - [Autonomous local self-review](#autonomous-local-self-review)
 - [Review scope](#review-scope)
+- [Review evidence and validation](#review-evidence-and-validation)
 - [Comments and resolving feedback](#comments-and-resolving-feedback)
 - [Use of LLM tools](#use-of-llm-tools)
 - [Completing the review](#completing-the-review)
@@ -47,15 +49,30 @@ a feature still belongs in the same PR. See the
 4. The author requests review according to project practice. LLM review is
    optional assistance, not a requirement that replaces human review.
 
-When an LLM implements a change autonomously, it must also perform a local
-self-review of its own task-related changes before reporting completion. The
-[code-review skill](https://github.com/MateuszBala/axilentra/blob/main/.agents/skills/code-review/SKILL.md) describes that
-workflow and distinguishes it from a requested review of a PR, branch, commit,
-or diff. Conduct up to three review rounds in total, stopping earlier after a
-round finds no actionable task-related issues. Report unresolved issues and
-any fixes made after the last round without another review. Local self-review
-is not an independent review or a substitute for human judgment, required
-checks, or repository approval requirements.
+### Autonomous local self-review
+
+When an LLM autonomously implements or fixes a change, it must perform
+a local self-review of all task-owned changes before reporting
+completion, regardless of whether a pull request exists.
+
+Follow the `code-review` skill in
+`.agents/skills/code-review/SKILL.md` from the reviewed repository
+revision.
+
+Conduct no more than three full self-review rounds, including the
+initial round. Stop earlier when a completed round identifies no
+remaining actionable task-related issues.
+
+Before reporting completion, reconcile the final task-owned changes
+with the reviewed scope and verify that the reported validation
+evidence remains applicable to the final implementation.
+
+Report unresolved findings, incomplete verification, skipped checks,
+and corrections that did not receive another full review round.
+
+Autonomous local self-review is not independent review or approval
+and does not replace human judgment, mandatory validation, or
+repository approval requirements.
 
 ## Review scope
 
@@ -93,6 +110,41 @@ The reviewer checks the matters relevant to the change:
 Do not treat roadmap plans or proposed ADRs as existing functionality.
 Verify claims against the current implementation.
 
+## Review evidence and validation
+
+Review conclusions must be supported by evidence applicable to the
+reviewed revision and execution conditions.
+
+Record the reviewed scope, comparison baseline, checks performed,
+actual results, and material limitations.
+
+Distinguish:
+
+- Confirmed findings from assumptions and unresolved questions.
+- Executed checks from planned or recommended checks.
+- Failed verification from unavailable verification.
+- Current validation evidence from evidence invalidated by
+  subsequent changes.
+- Independent review from local self-review or shared-context
+  review.
+- Review completeness from validation outcomes.
+
+When subsequent changes affect previously collected evidence, rerun
+the affected checks before relying on their results.
+
+Do not require repetition of unaffected checks solely because an
+unrelated change was made.
+
+A successful check against an earlier revision does not establish
+successful verification of the current revision when relevant
+changes invalidate its result.
+
+The absence of confirmed findings does not establish that all
+mandatory review and validation requirements have been satisfied.
+
+Report unavailable mandatory verification explicitly. Apply the
+acceptance requirements of the relevant governing standards.
+
 ## Comments and resolving feedback
 
 Use prefixes to make the intent of each comment clear:
@@ -116,30 +168,110 @@ rejected suggestions. Do not close a blocking thread without explaining how
 it was resolved. Unresolved matters may be discussed outside the PR, but the
 decision and its rationale must be recorded in the PR.
 
+Finding severity and evidence availability are separate properties.
+
+Do not classify an unverified assumption as a confirmed defect.
+Use `question:` when clarification or additional evidence is needed.
+
+When a governing standard explicitly requires verification before
+acceptance, missing mandatory evidence may itself constitute a
+blocking condition. Identify the missing verification as the
+blocking condition rather than claiming that the underlying
+behavior is incorrect.
+
+Determine finding severity from the applicable requirement,
+supporting evidence, and material impact. Do not assign severity
+solely from the type of check or review role.
+
+Preserve confirmed blocking findings even when other parts of the
+review remain incomplete.
+
 ## Use of LLM tools
 
-An LLM can help analyze the diff, tests, documentation, and edge cases. Its
-comments must be checked against the code, standards, and test results. The
-tool must not present speculation as a confirmed defect, invent measurements,
-or claim that checks were run when they were not. For unclear matters, use
-`question:` and identify the missing context.
+LLM-based tools may assist with reviewing implementation changes,
+tests, documentation, mathematical reasoning, and edge cases.
 
-For a requested specialized review or a release or large-merge review panel,
-the project provides role-specific skills listed in
-[AGENTS.md](https://github.com/MateuszBala/axilentra/blob/main/AGENTS.md#project-skills).
-They can provide additional perspectives and evidence, but do not replace
-human review, the required checks, or the release audit.
+Review conclusions must be checked against the applicable project
+standards and available evidence.
 
-Do not provide secrets or other confidential data to tools not authorized to
-process them. An LLM does not make the final merge decision. The author remains
-responsible for verification even when a model prepared a comment or
-suggested fix.
+LLM-based tools must not:
+
+- Present speculation as a confirmed defect.
+- Invent scientific references, measurements, or expected results.
+- Claim that unexecuted checks were performed.
+- Report unavailable verification as successful.
+- Claim independent review when the required independence was not
+  established.
+- Claim model identifiers, reasoning effort, or execution
+  capabilities without supporting evidence.
+
+For requested specialized reviews and release or large-merge review
+panels, use the applicable skills listed in the `Project skills`
+section of `AGENTS.md`.
+
+Follow the agent instructions and skills from the repository revision
+being reviewed. Do not silently substitute instructions from another
+branch, tag, or commit.
+
+Specialized reviews provide additional perspectives and evidence.
+When applicable, follow the shared report format in
+`.agents/skills/release-review-panel/REPORT_FORMAT.md`.
+
+When the intended review procedure cannot be performed because of
+environmental or capability limitations, report the limitation and
+its effect on review completeness.
+
+Do not present sequential or shared-context execution as independent
+context isolation.
+
+Do not provide secrets or confidential information to tools that
+are not authorized to process them.
+
+LLM-based review does not replace human judgment, mandatory checks,
+independent scientific evidence, repository approval requirements,
+or the formal release audit.
+
+An LLM does not make the final merge or release acceptance decision.
+The responsible contributor or authorized maintainer remains
+accountable for accepting the changes and their supporting evidence.
 
 ## Completing the review
 
-Before merging, check that blocking issues are resolved, required checks pass
-or limitations are explicitly disclosed, and documentation and tests match
-the change. Non-blocking comments may remain after the decision is recorded.
-Approval and merging are subject to the permissions and branch protections
-configured in the repository; do not assume a particular number of approvals
-is required.
+Before merging, verify that:
+
+- All blocking findings have been resolved.
+- Required checks have been executed and their applicable acceptance
+  criteria have been satisfied.
+- Validation evidence remains applicable to the final changes.
+- Tests and documentation reflect the final implementation.
+- Required review and validation evidence is complete.
+- Applicable repository approval and branch protection requirements
+  have been satisfied.
+
+Record skipped checks, unavailable verification, unresolved questions,
+and remaining risks explicitly.
+
+Disclosure of a limitation does not waive a mandatory project
+requirement.
+
+When a governing standard permits an exception, record the applicable
+exception, supporting justification, and required authorization.
+
+Do not introduce exceptions that are not permitted by the governing
+requirements.
+
+Non-blocking findings may remain after the corresponding decision
+and rationale have been recorded.
+
+A completed review, a positive review verdict, or successful
+validation does not itself authorize merging or publication.
+
+Approval and merging remain subject to the permissions, authorization
+requirements, and branch protections configured for the repository.
+
+Do not assume a particular number of approvals or infer repository
+permissions without verification.
+
+For releases, also satisfy the applicable
+[release audit standard](RELEASE_AUDIT_STANDARD.md) and
+[version upgrade conventions](VERSION_UPGRADE_CONVENTIONS.md).
