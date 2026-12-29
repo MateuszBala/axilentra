@@ -2,8 +2,8 @@
 
 ## What can I use today?
 
-You can [install Axilentra from source](guide/installation.md) and import it
-to check its version. The package is pre-alpha and has no implemented
+You can [install Axilentra](guide/installation.md) and import it to check its
+version. The package is pre-alpha and has no implemented
 numerical methods. See the [API reference](api/api.md) for what is available.
 
 ## How is Axilentra different from SciPy?

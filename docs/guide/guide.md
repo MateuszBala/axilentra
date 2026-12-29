@@ -1,6 +1,6 @@
 # User guide
 
-Start by installing Axilentra from source and verifying that you can import
+Start by installing Axilentra and verifying that you can import
 it. The remaining pages explain project terminology and what to check when
 numerical methods become available. For the interfaces available today, see
 the [API reference](../api/api.md).
