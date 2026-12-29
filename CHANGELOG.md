@@ -7,15 +7,36 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Added
+
+- `axilentra.array_tools`: experimental functions that check and convert numerical
+  input, such as `to_real_array`. The methods of Axilentra use them (#23).
+
+### Changed
+
+- **BREAKING:** NumPy 2.1 or newer is now a required dependency. The `numpy`
+  extra is empty; `axilentra[numpy]` still works, but `axilentra` is enough.
+  In `axilentra.registry`, the `"numpy"` backend of `statistics.mean` no longer
+  has a `dependency` (#24).
+- `axilentra.statistics.mean`: the `"numpy"` backend always searches lists for
+  masked arrays and times, not only when `numpy.ma` is loaded. This makes
+  lists slower; arrays are not affected (#24).
+
 ### Fixed
 
 - `axilentra.statistics.mean`: the `"numpy"` backend again accepts a pandas
   `DataFrame` with several columns of which at least one has a nullable type,
   such as `Int64`, if every value is a number. Version 0.2.1 raised `TypeError`.
   The same applies to other objects whose `__array__` method returns an object
-  array of numbers.
+  array of numbers (#19).
 - `axilentra.statistics.mean`: the error for an unsupported value in such data
-  names the type of the value, for example `NAType`.
+  names the type of the value, for example `NAType` (#19).
+- `axilentra.statistics.mean`: the `"numpy"` backend rejects times in a list with
+  numbers. Earlier versions could average times such as `timedelta64[ns]` and
+  `datetime64[ns]` as plain integers without a unit, for example in
+  `mean([[1.0, 2.0], times], backend="numpy")`. Check the results of such calls (#22).
+- `axilentra.statistics.mean`: a pandas `DataFrame` with labels such as `dtype` and
+  `kind` no longer causes an unrelated error (#22).
 
 ## [0.2.1] - 2026-12-29
 

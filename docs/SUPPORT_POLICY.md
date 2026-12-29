@@ -12,13 +12,14 @@
 | --- | --- |
 | Python | The package requires Python 3.12 or newer. CI tests CPython 3.12, 3.13, and 3.14. Being accepted by the installer does not mean a newer runtime has been tested. |
 | Operating systems | CI tests on Ubuntu. Other platforms are not currently covered by the CI matrix. |
-| Numerical dependencies | The base package has no runtime dependencies. The optional `numpy` extra supports NumPy 2.1 or newer. CI tests NumPy 2.1.0 on Python 3.12 and 3.13, NumPy 2.3.2 on Python 3.14 (the first release with wheels for it), and a current version on each. There is no minimum supported SciPy version yet. |
+| Numerical dependencies | The package requires NumPy 2.1 or newer. CI tests NumPy 2.1.0 on Python 3.12 and 3.13, NumPy 2.3.2 on Python 3.14 (the first release with wheels for it), and a current version on each. There is no minimum supported SciPy version yet. |
 | Releases | The project is pre-alpha. Use the latest release; there is no long-term support series. |
 
 CI is configured to build the wheel and source distribution and install each
 in a fresh environment for every Python version in the matrix. It checks
-imports, version metadata, and loading of the native backend outside the checkout
-without NumPy installed, and then of the NumPy backend with the `numpy` extra.
+imports, version metadata, and loading of every backend outside the checkout.
+If a backend has an optional dependency, it checks the backend without and with
+the extra.
 Successful runs for the relevant commit still need to be verified; they do
 not replace the [release audit](RELEASE_AUDIT_STANDARD.md).
 

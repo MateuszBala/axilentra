@@ -11,7 +11,8 @@ to be delivered.
 | --- | --- |
 | Package | `src/axilentra/` exposes version information and experimental interfaces, including method discovery; see the [API reference](../api/api.md). |
 | Methods | `axilentra.statistics` provides the [arithmetic mean](../theory/statistics/arithmetic_mean.md). |
-| Build | Hatchling builds the package from `src/`. The base installation has no runtime dependencies; the `numpy` extra adds a backend. |
+| Input tools | `axilentra.array_tools` checks and converts numerical input for all methods; see the [API reference](../api/array_tools.md). |
+| Build | Hatchling builds the package from `src/`. NumPy is the only required runtime dependency; see [ADR-0004](../adr/0004-require-numpy.md). |
 | Validation | `tests/` contains unit, integration, documentation, and smoke tests, and independent consistency tests of numerical methods. |
 | Documentation | Sphinx builds the MyST pages and generates the available API reference. |
 | Planning | The [implementation checklist](../IMPLEMENTATION_PROGRESS.md) tracks catalog entries, not importable methods. |

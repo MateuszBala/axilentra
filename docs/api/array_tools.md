@@ -1,0 +1,69 @@
+# axilentra.array_tools
+
+Functions that check and convert numerical input. The methods of Axilentra share
+them, so that they accept and reject the same data. You can use them for your own
+functions. They are experimental and may change between releases.
+
+A *real number* here is a boolean, an integer or a floating-point number. NumPy
+numbers can have at most 64 bits; Python integers can have any size.
+
+```python
+from axilentra.array_tools import to_real_array
+
+to_real_array([[1, 2], [3, 4.5]])  # array of float64
+to_real_array(["1", "2"])  # TypeError
+```
+
+The functions that work on separate Python objects are not vectorized; their
+descriptions say so.
+
+## Convert input
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.to_real_array
+```
+
+## Check input
+
+These functions raise an error for unsuitable input.
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.check_declared_type
+
+.. autofunction:: axilentra.array_tools.check_real_elements
+
+.. autofunction:: axilentra.array_tools.check_axis
+
+.. autofunction:: axilentra.array_tools.count_dimensions
+
+.. autodata:: axilentra.array_tools.MAX_DIMENSIONS
+```
+
+## Inspect types and containers
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.is_real_dtype
+
+.. autofunction:: axilentra.array_tools.is_real_type
+
+.. autodata:: axilentra.array_tools.REAL_TYPES
+   :no-value:
+
+.. autofunction:: axilentra.array_tools.is_real_scalar_array
+
+.. autofunction:: axilentra.array_tools.is_masked_array
+
+.. autofunction:: axilentra.array_tools.is_plain_sequence
+
+.. autofunction:: axilentra.array_tools.declares_objects
+
+.. autofunction:: axilentra.array_tools.find_nested_arrays
+```
+
+## Add numbers
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.sum_real_numbers
+
+.. autofunction:: axilentra.array_tools.sum_real_array
+```

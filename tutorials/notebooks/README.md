@@ -42,7 +42,7 @@ make init
 ```
 
 `make init` creates a separate `.venv` for JupyterLab and Matplotlib and
-installs Axilentra with the `numpy` extra in editable mode from the repository
+installs Axilentra in editable mode from the repository
 root. The import
 check prints the version from that checkout. If your system Python is too
 old, see the [installation guide](../../docs/guide/installation.md).

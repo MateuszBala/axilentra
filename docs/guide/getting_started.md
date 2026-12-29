@@ -33,9 +33,8 @@ from axilentra.statistics import mean
 print(mean([1, 2, 6]))
 ```
 
-This prints `3.0`. The default backend needs no other package. For NumPy
-arrays with several dimensions, [install the `numpy` extra](installation.md#install-optional-backends)
-and select its backend:
+This prints `3.0`. For arrays with several
+dimensions, select the `"numpy"` backend:
 
 ```python
 print(mean([[1, 2], [3, 6]], axis=1, backend="numpy"))

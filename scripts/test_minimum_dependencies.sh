@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Task: Test the backends with the oldest versions of their dependencies that
+# Task: Test the package with the oldest versions of its dependencies that
 #       pyproject.toml allows and that have wheels for the current Python.
 #       The project environment (.venv) is not changed.
 # Arguments: None
 # Last edited: 2026-12-29
-# Script version: 1.0.1
+# Script version: 1.1.0
 
 set -euo pipefail
 
@@ -20,13 +20,11 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 PINS="$WORK_DIR/minimum.txt"
 
 EXTRAS_TEXT="$(uv run --isolated python scripts/verify_installation.py --list-extras)"
-if [[ -z "$EXTRAS_TEXT" ]]; then
-  echo "No backend has an optional dependency."
-  exit 0
-fi
 EXTRA_OPTIONS=()
 while IFS= read -r extra; do
-  EXTRA_OPTIONS+=(--extra "$extra")
+  if [[ -n "$extra" ]]; then
+    EXTRA_OPTIONS+=(--extra "$extra")
+  fi
 done <<< "$EXTRAS_TEXT"
 
 PYTHON_VERSION="$(uv run --isolated python -c 'import platform; print(platform.python_version())')"

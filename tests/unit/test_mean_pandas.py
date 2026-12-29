@@ -73,6 +73,30 @@ def test_numpy_rejects_tables_with_other_values(value: Any, message: str, nested
         mean(values, backend="numpy")
 
 
+@pytest.mark.parametrize("dtype", ["m8[ns]", "M8[ns]", "m8[s]"])
+@pytest.mark.parametrize("axis", [None, 0])
+def test_numpy_rejects_times_next_to_a_nullable_table(dtype: str, axis: int | None) -> None:
+    # Arrange
+    numbers = build_frame("Int64", "float64")
+    times = np.array([[10, 20], [30, 40]], dtype=dtype)
+
+    # Act & Assert
+    for other in (times, pd.DataFrame(times)):
+        with pytest.raises(TypeError, match="real numbers"):
+            mean([numbers, other], axis=axis, backend="numpy")
+
+
+def test_labels_that_look_like_array_attributes_are_ignored() -> None:
+    # Arrange
+    ordinary = pd.DataFrame({"dtype": [1.0, 2.0], "b": [3.0, 6.0]}, index=["kind", "itemsize"])
+    nullable = build_frame("Int64", "Int64")
+    nullable.columns = pd.MultiIndex.from_tuples([("dtype", "kind"), ("dtype", "itemsize")])
+
+    # Act & Assert
+    for frame in (ordinary, nullable):
+        assert mean(frame, backend="numpy") == mean([frame, frame], backend="numpy") == 3.0
+
+
 def test_numpy_does_not_skip_missing_values_in_one_column() -> None:
     # Arrange
     column = pd.Series([1, None], dtype="Int64")

@@ -3,13 +3,14 @@
 import importlib.util
 import subprocess
 import sys
+from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 
 import pytest
 
-from axilentra.registry import BackendInfo, get_method
+from axilentra.registry import BackendInfo, OptionalDependency, get_method
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/verify_installation.py"
@@ -35,14 +36,41 @@ def _backend(name: str) -> BackendInfo:
     return next(b for b in get_method("statistics.mean").backends if b.name == name)
 
 
-def test_list_extras_reads_the_registry() -> None:
+@pytest.fixture
+def example_library(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    (tmp_path / "example_library.py").touch()
+    monkeypatch.syspath_prepend(tmp_path)
+    yield
+    sys.modules.pop("example_library", None)
+
+
+def _external_backend() -> BackendInfo:
+    dependency = OptionalDependency("example-library", "example_library", "example")
+    return replace(_backend("numpy"), name="external", dependency=dependency)
+
+
+def test_list_extras_prints_nothing_without_optional_dependencies() -> None:
     # Act
     result = subprocess.run(
         [sys.executable, str(SCRIPT), "--list-extras"], capture_output=True, text=True, check=True
     )
 
     # Assert
-    assert result.stdout.split() == ["numpy"]
+    assert result.stdout == ""
+
+
+def test_list_extras_reads_the_registry(
+    script: ModuleType, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Arrange
+    _register(script, monkeypatch, _backend("native"), _external_backend())
+    monkeypatch.setattr(sys, "argv", ["verify_installation.py", "--list-extras"])
+
+    # Act
+    script.main()
+
+    # Assert
+    assert capsys.readouterr().out == "example\n"
 
 
 def test_check_package_rejects_another_version(script: ModuleType) -> None:
@@ -55,22 +83,23 @@ def test_check_backends_rejects_an_eager_import(
     script: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Arrange
-    _register(script, monkeypatch, _backend("native"), _backend("numpy"))
-    monkeypatch.setitem(sys.modules, "numpy", ModuleType("numpy"))
+    _register(script, monkeypatch, _backend("native"), _external_backend())
+    monkeypatch.setitem(sys.modules, "example_library", ModuleType("example_library"))
 
     # Act / Assert
-    with pytest.raises(SystemExit, match="imported \\['numpy'\\]"):
+    with pytest.raises(SystemExit, match="imported \\['example_library'\\]"):
         script.check_backends(set())
 
 
+@pytest.mark.usefixtures("example_library")
 def test_check_backends_rejects_a_dependency_in_the_base_installation(
     script: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Arrange
-    _register(script, monkeypatch, _backend("numpy"))
+    _register(script, monkeypatch, _external_backend())
 
     # Act / Assert
-    with pytest.raises(SystemExit, match="loaded without the extra 'numpy'"):
+    with pytest.raises(SystemExit, match="loaded without the extra 'example'"):
         script.check_backends(set())
 
 
@@ -86,16 +115,17 @@ def test_check_backends_rejects_an_implementation_that_is_not_callable(
         script.check_backends(set())
 
 
+@pytest.mark.usefixtures("example_library")
 def test_check_backends_rejects_a_missing_implementation(
     script: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Arrange
-    broken = replace(_backend("numpy"), implementation="axilentra.statistics._absent:mean")
+    broken = replace(_external_backend(), implementation="axilentra.statistics._absent:mean")
     _register(script, monkeypatch, broken)
 
     # Act / Assert
     with pytest.raises(ModuleNotFoundError, match="_absent"):
-        script.check_backends({"numpy"})
+        script.check_backends({"example"})
 
 
 @pytest.mark.parametrize("arguments", [[], ["zip"], ["wheel", "sdist"]])
