@@ -322,7 +322,7 @@ def check_overflow(results: ArrayLike, values: NDArray[Any], axis: int | None = 
     OverflowError
         If a result is infinite or ``NaN`` and its values are finite.
     """
-    undefined = ~np.isfinite(results)
+    undefined = ~np.isfinite(np.asarray(results))
     if undefined.any() and np.any(undefined & np.isfinite(values).all(axis=axis)):
         raise OverflowError("result of finite values exceeds the range of double precision")
 
