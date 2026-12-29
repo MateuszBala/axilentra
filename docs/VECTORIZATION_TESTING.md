@@ -32,8 +32,8 @@ diagnostics with source and call-path review, independent numerical and
 contract tests, and applicable measurements.
 
 The module uses the Python standard library. Its callers provide their own
-array backend; the example uses NumPy, which is a development dependency, not
-a runtime dependency of the diagnostic module. Backend objects must support
+array backend; the example uses NumPy, but the diagnostic module does not
+import it. Backend objects must support
 the operations used by the selected checks. Calls can have side effects:
 diagnostics execute the function repeatedly, may deep-copy or serialize
 arguments, and opcode diagnostics temporarily replace the current thread's

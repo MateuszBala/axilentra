@@ -8,9 +8,6 @@ explains each method.
 | --- | --- | --- | --- |
 | `mean` | `statistics.mean` | `"native"` (default), `"numpy"` | [Arithmetic mean](../theory/statistics/arithmetic_mean.md) |
 
-The `"numpy"` backend needs the `numpy` extra; see
-[Install optional backends](../guide/installation.md#install-optional-backends).
-
 ```{eval-rst}
 .. autofunction:: axilentra.statistics.mean
 ```

@@ -12,7 +12,7 @@ mathematical, scientific, and numerical computing.
 
 **Project status: pre-alpha.** The first numerical method, the
 [arithmetic mean](theory/statistics/arithmetic_mean.md), is available with a
-native backend and an optional NumPy backend. Other methods are planned. Start
+native backend and a NumPy backend. Other methods are planned. Start
 with the [user guide](guide/guide.md), or see
 the [roadmap](ROADMAP.md) for planned work.
 

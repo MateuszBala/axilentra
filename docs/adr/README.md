@@ -29,6 +29,7 @@ choice already in use; a proposal is not evidence of implementation.
 | [ADR-0001](0001-use-sphinx-and-myst.md) | Use Sphinx and MyST for documentation | Accepted |
 | [ADR-0002](0002-use-src-layout.md) | Use a `src/` layout for the Python package | Accepted |
 | [ADR-0003](0003-separate-api-and-backends.md) | Separate mathematical interfaces from computational backends | Accepted |
+| [ADR-0004](0004-require-numpy.md) | Require NumPy | Accepted |
 
 ## Related documents
 
@@ -43,4 +44,5 @@ choice already in use; a proposal is not evidence of implementation.
 0001-use-sphinx-and-myst.md
 0002-use-src-layout.md
 0003-separate-api-and-backends.md
+0004-require-numpy.md
 ```

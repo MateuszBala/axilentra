@@ -8,8 +8,9 @@
 
 ## Choosing a dependency
 
-The base package has no runtime dependencies at the pre-alpha stage. Before adding
-one, explain what it enables, whether an existing dependency can do the job,
+NumPy is the only required runtime dependency; see
+[ADR-0004](adr/0004-require-numpy.md). Code may import it directly and does not
+need to work without it. Before adding another dependency, explain what it enables, whether an existing dependency can do the job,
 and how the addition affects installation, maintenance, and reproducibility.
 For a numerical adapter, evaluate the match between the upstream operation
 and Axilentra's intended contract, including parameter defaults, edge cases,
@@ -31,7 +32,7 @@ not an exception to license review.
 | Used only by contributors for development or tests | The appropriate group in `[dependency-groups]`. |
 | Required by the package build backend | `[build-system].requires`. |
 
-Keep feature-specific dependencies optional. Test that the base package
+Keep feature-specific dependencies other than NumPy optional. Test that the base package
 imports without extras, that a feature works with its extra installed, and
 that using the feature without its extra gives an actionable error. Do not
 silently swap to a different algorithm because a dependency is missing.

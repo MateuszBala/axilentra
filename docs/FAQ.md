@@ -39,5 +39,5 @@ Follow the [issue reporting guide](CONTRIBUTION.md#reporting-an-issue).
 
 Axilentra is distributed under the
 [MIT License](https://github.com/MateuszBala/axilentra/blob/main/LICENSE).
-The base package has no runtime dependencies. External projects that an
-adapter uses, such as NumPy, retain their own licenses.
+NumPy, which Axilentra requires, and other external projects that an adapter
+uses retain their own licenses.
