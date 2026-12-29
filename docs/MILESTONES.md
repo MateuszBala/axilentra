@@ -34,7 +34,8 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 [scope and pull requests](ROADMAP.md#020-released-2026-12-29);
 [CI run of the release commit](https://github.com/MateuszBala/axilentra/commit/8966203f82e2be5bcb9a27ea1b31845d1f0eff32/checks); [ADR-0003](adr/0003-separate-api-and-backends.md).
 The [catalog status](CATALOG_STATUS.md) separates implemented, aliased, rejected and
-deferred entries. It was added after the release of 0.2.0.
+deferred entries. It is part of
+[0.2.1](https://github.com/MateuszBala/axilentra/releases/tag/v0.2.1).
 
 ### Acceptance checklist
 
