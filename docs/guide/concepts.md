@@ -18,7 +18,7 @@ same input types, or that their results will be bit-for-bit identical.
 The [registry interface](../api/axilentra.md#experimental-method-discovery) describes
 methods and backends. Methods accept the name of a backend in their `backend`
 parameter. A backend that cannot run is never replaced with another one.
-See the [architecture overview](../architecture/overview.md) for the planned
+See the [architecture overview](../architecture/overview.md) for the
 call flow and responsibilities of each layer.
 
 ## Reading the catalog

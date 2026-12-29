@@ -81,7 +81,7 @@ With Python 3.12 or later:
 python -m pip install axilentra
 ```
 
-Before the first release, or to try unreleased changes, install from source.
+To try unreleased changes, install from source.
 
 ### Install From Source
 

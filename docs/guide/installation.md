@@ -1,7 +1,7 @@
 # Installation
 
 Axilentra is pre-alpha. Install a released version from PyPI, or use a source
-checkout before the first release or to try unreleased changes.
+checkout to try unreleased changes.
 
 ## Requirements
 
