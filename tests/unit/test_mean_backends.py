@@ -253,7 +253,7 @@ def test_numpy_rejects_nested_masked_arrays(values: Any) -> None:
     ("content", "message"),
     [
         (np.ma.array([1.0, 999.0], mask=[False, True]), "masked arrays"),
-        (np.array([1, 2], dtype=object), "object"),
+        (np.array([1, None], dtype=object), "NoneType"),
     ],
     ids=["masked", "object"],
 )

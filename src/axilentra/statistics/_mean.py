@@ -46,7 +46,10 @@ def mean(
         least one dimension. Elements are booleans, integers or floating-point
         numbers of at most 64 bits; Python integers of any size are converted
         to ``float``. Iterators, masked arrays, and complex, text and object
-        data are not accepted.
+        data are not accepted. The ``"numpy"`` backend also accepts a pandas
+        ``DataFrame`` if every value is such a number, even if its columns have
+        nullable types. Missing values (``pandas.NA``) are never skipped: they
+        give ``NaN`` or raise `TypeError`, depending on how pandas converts them.
     axis : int or None, default None
         Axis along which the means are computed; negative values count from
         the last axis. ``None`` computes one mean of all values. The
