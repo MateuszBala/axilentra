@@ -3,6 +3,8 @@ name: Architecture proposal
 about: Discuss a cross-cutting design or compatibility decision
 ---
 
+<!-- Write the issue title and description in English. Keep code, command output, and quoted material as-is when needed. -->
+
 ## Context and decision needed
 
 <!-- Explain the problem and why it spans components. Link relevant issues, roadmap releases, or existing ADRs. -->

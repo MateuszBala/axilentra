@@ -45,9 +45,11 @@ the linked project documents remain the source of truth.
   `docs/theory/theory.bib` in the same change; follow the
   [theory documentation standard](docs/AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md)
   for citation syntax and source verification.
-- Write code comments, docstrings, repository documentation, and commit
-  messages in English unless another language is explicitly requested.
-  Write PR titles, descriptions, and validation notes in Polish.
+- Write all project artifacts in English. This includes source code comments,
+  docstrings, tests and test reports, repository documentation, tutorials,
+  benchmarks, issue and PR titles and descriptions, review comments, commit
+  messages, and validation notes. Keep technical names and tool-generated
+  output in their original form when changing them would make them inaccurate.
 
 ## Validation
 

@@ -20,9 +20,10 @@ Use this mode when asked to review a PR, branch, commit, or existing changes.
 2. Check applicable items in the project conventions: correctness, public
    contracts, numerical validation, backend behavior, tests, documentation,
    security, and substantiated performance claims.
-3. Report actionable findings first, ordered by severity. Use the convention
-   prefixes, identify the file and relevant line, and describe conditions and
-   impact. Distinguish confirmed problems from questions or missing evidence.
+3. Report actionable findings first, ordered by severity. Write all findings
+   and review reports in English, use the convention prefixes, identify the
+   file and relevant line, and describe conditions and impact. Distinguish
+   confirmed problems from questions or missing evidence.
 4. Report the scope, checks performed, and any limitations. Explicitly state
    when no findings were identified; do not imply that unrun tests passed.
 

@@ -16,14 +16,15 @@ This document describes how to introduce changes to the project.
 
 ## Language rule
 
-Write commit messages in English, following the [commit conventions](COMMIT_CONVENTIONS.md).
+English is the required language for all project artifacts. This includes
+source code comments, docstrings, tests and test reports, documentation,
+tutorials, benchmarks, issue and pull request titles and descriptions, review
+comments, commit messages, and validation notes. Follow the
+[commit conventions](COMMIT_CONVENTIONS.md) for commit messages.
 
-Use Polish for:
-- pull request titles and descriptions,
-- descriptions of the tests performed and validation notes in pull requests.
-
-Exception:
-- technical names and elements imposed by tools may remain in their original form.
+Keep technical names and tool-generated output in their original form when
+changing them would make them inaccurate; write any surrounding explanation
+in English.
 
 ## Environment setup
 

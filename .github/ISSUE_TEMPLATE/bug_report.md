@@ -4,6 +4,8 @@ about: Report an error, regression, or incorrect numerical result
 labels: bug
 ---
 
+<!-- Write the issue title and description in English. Keep code, command output, and quoted material as-is when needed. -->
+
 ## Problem
 
 <!-- Which function or backend is affected? What did you expect, and what happened instead? Include a reference result or tolerance if relevant. -->

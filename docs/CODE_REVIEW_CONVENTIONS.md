@@ -34,8 +34,9 @@ a feature still belongs in the same PR. See the
 
 1. The author reviews their own diff, removes accidental files, and describes
    the purpose, scope, related issues, risks, and how to reproduce validation.
-   PR titles and descriptions, descriptions of tests performed, and
-   validation results are written in Polish.
+   Write PR titles and descriptions, test reports, descriptions of tests
+   performed, and validation results in English, as required by the
+   [contribution language rule](CONTRIBUTION.md#language-rule).
 2. The author runs checks relevant to the change, particularly `make check`
    and, for documentation, `make docs-check`. Report results and reasons for
    skipped checks. CI validates Python 3.12–3.14 and builds the documentation;

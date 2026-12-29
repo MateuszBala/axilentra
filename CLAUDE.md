@@ -17,8 +17,9 @@ release restrictions in `AGENTS.md`.
    repository's configured default base. Verify the base exists; do not assume
    that `develop` exists. If the correct base is unclear, ask the user.
 3. Follow the [code review conventions](docs/CODE_REVIEW_CONVENTIONS.md) and
-   the pull request template. Write the title, description, and validation
-   results in Polish. Include actual checks, skipped checks, and known risks.
+   the pull request template. Write the title, description, test reports, and
+   validation results in English. Include actual checks, skipped checks, and
+   known risks.
 4. Report the resulting URL. If the pull request cannot be created or checked,
    report the failure and reason; do not claim that it was opened. Do not merge
    the pull request without separate authorization.
