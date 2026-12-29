@@ -47,6 +47,9 @@ jobs:
       - name: Run full validation
         run: make check
 
+      - name: Test with the minimum supported dependencies
+        run: make test-minimum
+
   package-install:
     name: install ${{ matrix.artifact }} (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
@@ -70,60 +73,8 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Build distributions
-        run: uv build --sdist --wheel --out-dir "$RUNNER_TEMP/axilentra-distributions"
-
       - name: Install and verify distribution
-        env:
-          ARTIFACT_KIND: ${{ matrix.artifact }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          if [[ "$ARTIFACT_KIND" == "wheel" ]]; then
-            artifacts=("$RUNNER_TEMP"/axilentra-distributions/*.whl)
-          elif [[ "$ARTIFACT_KIND" == "sdist" ]]; then
-            artifacts=("$RUNNER_TEMP"/axilentra-distributions/*.tar.gz)
-          else
-            echo "Unsupported artifact kind: $ARTIFACT_KIND" >&2
-            exit 1
-          fi
-          if [[ "${#artifacts[@]}" -ne 1 ]]; then
-            echo "Expected exactly one $ARTIFACT_KIND distribution, found ${#artifacts[@]}" >&2
-            exit 1
-          fi
-
-          expected_version="$(python -c 'import pathlib, tomllib; print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"])')"
-          environment="$RUNNER_TEMP/axilentra-install"
-          uv venv --python "$(command -v python)" "$environment"
-          uv pip install --python "$environment/bin/python" "${artifacts[0]}"
-          cd "$RUNNER_TEMP"
-          "$environment/bin/python" -I - "$expected_version" <<'PY'
-          import importlib
-          import importlib.metadata
-          import importlib.util
-          from pathlib import Path
-          import sys
-
-          import axilentra
-
-          expected_version = sys.argv[1]
-          assert axilentra.__version__ == expected_version, (
-              f"Module version {axilentra.__version__} != {expected_version}"
-          )
-          installed_version = importlib.metadata.version("axilentra")
-          assert installed_version == expected_version, (
-              f"Distribution version {installed_version} != {expected_version}"
-          )
-          package_path = Path(axilentra.__file__).resolve()
-          assert package_path.is_relative_to(Path(sys.prefix).resolve()), (
-              f"Package imported outside the environment: {package_path}"
-          )
-          assert importlib.util.find_spec("numpy") is None, "NumPy is installed"
-          for name in ("errors", "registry", "results", "vectorization_checks"):
-              importlib.import_module(f"axilentra.{name}")
-          print(f"Verified {axilentra.__version__} from {axilentra.__file__}")
-          PY
+        run: make check-distribution ARTIFACT=${{ matrix.artifact }}
 
   docs:
     name: docs

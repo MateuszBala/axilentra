@@ -1,14 +1,31 @@
 # Performance
 
-Axilentra does not yet run numerical kernels, select computational backends,
-or offer batch, parallel, or streaming execution. The repository contains
-[Airspeed Velocity (ASV) scaffolding](https://github.com/MateuszBala/axilentra/tree/main/benchmarks),
-but it does not yet provide numerical benchmark results.
+Axilentra does not offer parallel or streaming execution, and does not choose a
+backend by speed. The repository contains
+[Airspeed Velocity (ASV) benchmarks](https://github.com/MateuszBala/axilentra/tree/main/benchmarks)
+that you can run on your machine.
+
+## Example: arithmetic mean
+
+These times are from one run for `float64` values without an axis. They show
+that the better backend depends on the container and the size:
+
+| Values | Container | `"native"` | `"numpy"` |
+| --- | --- | --- | --- |
+| 10 | list | 2.4 ± 0.2 µs | 5.8 ± 0.1 µs |
+| 10 | NumPy array | 3.8 ± 0.3 µs | 5.5 ± 0.2 µs |
+| 10,000 | list | 146 ± 7 µs | 236 ± 9 µs |
+| 10,000 | NumPy array | 523 ± 10 µs | 8.5 ± 0.3 µs |
+| 1,000,000 | list | 15.7 ± 0.1 ms | 20.2 ± 0.4 ms |
+| 1,000,000 | NumPy array | 50.9 ± 3 ms | 0.66 ± 0.03 ms |
+
+Measured with ASV 0.6.6 at commit `f3eccc8`, on Python 3.14 with NumPy 2.6.0
+and an Intel Core i7-1355U laptop running Linux. Laptop timings vary with load
+and temperature, so measure your own workload before you decide.
 
 ## Compare implementations on your workload
 
-When results become available, start with the operation and constraints that
-matter to you:
+Start with the operation and constraints that matter to you:
 
 - **Latency:** how long a single call takes, including setup when your
   application pays that cost on each call.

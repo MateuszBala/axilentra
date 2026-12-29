@@ -3,8 +3,8 @@
 **Status: Proposed.** This is a behavioral contract for discussion during
 the [foundation milestone](../MILESTONES.md#m01--foundation-and-backend-contracts).
 The registry records the metadata described below, and the internal module
-`axilentra._dispatch` selects and loads backends. No method uses them yet, so
-the contract has not been validated with a real backend. The names below
+`axilentra._dispatch` selects and loads backends. The arithmetic mean exercises
+the contract with a native implementation and a NumPy adapter. The names below
 describe responsibilities, not import paths, field names, or public Python signatures.
 See [ADR-0003](../adr/0003-separate-api-and-backends.md) for the design decision
 under review.

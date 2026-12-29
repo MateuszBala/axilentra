@@ -2,7 +2,8 @@
 
 The top-level package exposes version information. Experimental method
 discovery, error, result, and vectorization diagnostic APIs are available from
-the submodules below; no numerical methods or backends are provided yet.
+the submodules below. Numerical methods have their own pages, starting with
+[axilentra.statistics](statistics.md).
 
 ## Package version
 
@@ -17,7 +18,7 @@ For unreleased code, record the commit as well to identify the exact revision.
 
 `axilentra.registry` lists the methods provided by the installed version and
 describes their backends. It is read-only: it does not register, import, or run
-methods. The list is currently empty because no methods are provided yet.
+methods.
 
 ```python
 from axilentra.registry import list_methods
@@ -56,8 +57,8 @@ location given in `BackendInfo.implementation`; it can change in any release.
 ## Experimental exceptions
 
 These public types are experimental and may change between releases. Method
-lookup raises `UnknownMethodError`. The other errors describe backend
-selection; no public method raises them yet, because no methods are provided.
+lookup raises `UnknownMethodError`. Methods with a `backend` parameter raise
+the other errors.
 
 An unavailable or unsuitable backend is never replaced with another one. To
 use a different backend, select it explicitly.

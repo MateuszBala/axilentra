@@ -63,7 +63,14 @@ Axilentra is designed for researchers, scientists, quantitative analysts, data s
 
 ## Quick Start
 
-Axilentra is pre-alpha and does not yet provide numerical methods.
+Axilentra is pre-alpha. It provides its first numerical method, the
+[arithmetic mean](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/arithmetic_mean.md):
+
+```python
+from axilentra.statistics import mean
+
+mean([1, 2, 6])  # 3.0
+```
 
 ### Install From PyPI
 

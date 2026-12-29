@@ -214,7 +214,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0763)=
   <a name="c0763"></a>
-- [ ] **E0273** — Arithmetic Mean — AUDIT — select adapter or native — `0.3.0`
+- [x] **E0273** — Arithmetic Mean — IMPLEMENTED — native and `numpy` adapter — `0.2.0`
+
+  Identifier `statistics.mean`; callable [`axilentra.statistics.mean`](api/statistics.md); [theory](theory/statistics/arithmetic_mean.md).
 
   (e0273)=
   <a name="e0273"></a>

@@ -42,7 +42,7 @@ def list_methods() -> tuple[MethodInfo, ...]:
     --------
     >>> from axilentra.registry import list_methods
     >>> [method.id for method in list_methods()]
-    []
+    ['statistics.mean']
     """
     return tuple(sorted(METHOD_REGISTRY, key=lambda method: method.id))
 
@@ -82,6 +82,8 @@ def get_method(method_id: str) -> MethodInfo:
     --------
     >>> from axilentra.errors import UnknownMethodError
     >>> from axilentra.registry import get_method
+    >>> [backend.name for backend in get_method("statistics.mean").backends]
+    ['native', 'numpy']
     >>> try:
     ...     get_method("statistics.unknown")
     ... except UnknownMethodError as error:

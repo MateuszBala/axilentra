@@ -686,7 +686,78 @@ class MethodRegistry:
         return self._by_catalog_id[catalog_id]
 
 
-_METHODS: tuple[MethodInfo, ...] = ()
+_REAL_DTYPES = (
+    "bool",
+    "int8",
+    "int16",
+    "int32",
+    "int64",
+    "uint8",
+    "uint16",
+    "uint32",
+    "uint64",
+    "float16",
+    "float32",
+    "float64",
+)
+
+_METHODS: tuple[MethodInfo, ...] = (
+    MethodInfo(
+        id="statistics.mean",
+        catalog_ids=("E0273",),
+        summary="Computes the arithmetic mean of real numbers.",
+        default_backend="native",
+        backends=(
+            BackendInfo(
+                name="native",
+                implementation="axilentra.statistics._mean_native:mean",
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number; infinities and NaN propagate.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(1)",
+                    variables="n is the number of values.",
+                    assumptions=(
+                        "Values fit in 64 bits; finite values do not overflow. The number of "
+                        "partial sums is bounded by the exponent range of double precision."
+                    ),
+                ),
+            ),
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._mean_numpy:mean",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number per mean; infinities and NaN propagate.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(1) for arrays with finite means, otherwise O(n)",
+                    variables="n is the total number of values.",
+                    assumptions=(
+                        "Excludes the output. Input other than NumPy arrays is first converted "
+                        "to an array of n values."
+                    ),
+                ),
+                dependency=OptionalDependency("numpy", "numpy", "numpy"),
+            ),
+        ),
+    ),
+)
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()
 METHOD_REGISTRY = MethodRegistry(_METHODS, _ALIASES, _RETIRED)
