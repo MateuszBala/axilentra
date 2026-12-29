@@ -1,6 +1,6 @@
 # Axilentra — Roadmap
 
-Small, independently testable releases. All versions are proposed, not started; completion dates remain `—` until actual release. Dates should use YYYY-MM-DD. Versions are sequential delivery targets, not a calendar promise.
+Small, independently testable releases. Versions marked `planned` are proposals; their completion dates remain `—` until actual release. Dates should use YYYY-MM-DD. Versions are sequential delivery targets, not a calendar promise.
 
 Status vocabulary: `planned`, `in progress`, `blocked`, `released`. The version header records actual completion date only. Patch releases may be inserted for fixes; do not silently change catalog IDs.
 
@@ -9,7 +9,7 @@ See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A dispo
 ## Table Of Contents
 
 - [Common Definition of Done](#common-definition-of-done)
-- [0.1.0 (planned, —)](#010-planned-)
+- [0.1.0 (released, 2026-12-29)](#010-released-2026-12-29)
 - [0.2.0 (planned, —)](#020-planned-)
 - [0.3.0 (planned, —)](#030-planned-)
 - [0.4.0 (planned, —)](#040-planned-)
@@ -90,7 +90,7 @@ independent references, handle invalid inputs, audit licenses and optional
 dependencies, and record supported backends and complexity assumptions.
 Benchmark claims require actual measurements.
 
-## 0.1.0 (planned, —)
+## 0.1.0 (released, 2026-12-29)
 
 **Scope:** Project foundation.
 
@@ -129,7 +129,7 @@ Benchmark claims require actual measurements.
 
 ### DoD
 
-- [ ] Clean install and import in supported CI environments.
+- [x] Clean install and import in supported CI environments.
 - [x] Registry model and validation tests pass, including duplicate
       identifiers, catalog ID associations and an empty registry; test
       fixtures are not exposed as product methods.
@@ -142,8 +142,10 @@ Benchmark claims require actual measurements.
 - [x] Define how the future registry records and validates accepted alias and
       variant relationships without treating audit dispositions as implementations,
       in the [registry relationship design](architecture/registry_relationships.md).
-- [ ] Publish a minimal release with changelog and reproducible build.
-- [ ] Common Definition of Done satisfied.
+- [x] Publish a minimal release with changelog and reproducible build:
+      [v0.1.0](https://github.com/MateuszBala/axilentra/releases/tag/v0.1.0) and
+      [PyPI](https://pypi.org/project/axilentra/0.1.0/).
+- [x] Common Definition of Done satisfied.
 
 ## 0.2.0 (planned, —)
 

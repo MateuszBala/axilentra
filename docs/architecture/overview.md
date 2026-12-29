@@ -45,7 +45,7 @@ Dispatcher (backend selection)
 
 ## Registry delivery
 
-The [0.1.0 roadmap](../ROADMAP.md#010-planned-) calls for a minimal explicit
+The [0.1.0 roadmap](../ROADMAP.md#010-released-2026-12-29) calls for a minimal explicit
 internal registry, implemented in `axilentra._registry`. Axilentra lists
 provided methods directly rather than discovering plugins automatically.
 Each `MethodInfo` contains a readable canonical identifier, separate catalog
