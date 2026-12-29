@@ -3,6 +3,8 @@
 #        management for feature branches created from develop.
 # USAGE:
 #   make init | install | install-user | test | test-release | lint | format | typecheck | check
+#   make test-minimum
+#   make check-distribution ARTIFACT=wheel|sdist
 #   make worktree BRANCH_NAME=feature/description
 #   make switch-to-worktree BRANCH_NAME=feature/description
 
@@ -12,7 +14,7 @@ SHELL := /bin/bash
 WORKTREE_ROOT ?= ./worktrees
 WORKTREE_LOCKS_DIR ?= .tmp/worktree-locks
 
-.PHONY: init install install-user test test-release lint format typecheck check docs docs-check worktree switch-to-worktree
+.PHONY: init install install-user test test-release test-minimum check-distribution lint format typecheck check docs docs-check worktree switch-to-worktree
 
 # Install dependencies and create the virtual environment (uv).
 init:
@@ -37,6 +39,15 @@ test:
 # Run release-procedure tests explicitly.
 test-release:
 	uv run pytest -o addopts='' tests/release
+
+# Test the backends with the oldest supported versions of their dependencies.
+test-minimum:
+	bash scripts/test_minimum_dependencies.sh
+
+# Build, install, and verify a distribution in a temporary environment.
+ARTIFACT ?= wheel
+check-distribution:
+	bash scripts/check_distribution.sh "$(ARTIFACT)"
 
 # Check code style (lint).
 lint:
