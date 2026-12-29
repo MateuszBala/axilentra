@@ -1,20 +1,19 @@
-"""Adapter of `numpy.mean` for the arithmetic mean."""
+"""Arithmetic mean based on NumPy."""
 
 from __future__ import annotations
-
-from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from axilentra.array_tools import resolve_non_finite_sums, to_real_array
+from axilentra.array_tools import sum_real_array, to_real_array
 
 
 def mean(values: ArrayLike, axis: int | None = None) -> float | NDArray[np.float64]:
-    """Compute means with `numpy.mean` in double precision.
+    """Compute means with `numpy.sum` in double precision.
 
-    Unlike `numpy.mean`, it accumulates every dtype in ``float64``, rejects
-    empty reductions, and reports overflow of finite data as an error.
+    `numpy.mean` does the same calculation. Unlike it, this function adds every
+    dtype in ``float64``, rejects empty reductions, and reports overflow of
+    finite data as an error.
 
     Parameters
     ----------
@@ -39,10 +38,11 @@ def mean(values: ArrayLike, axis: int | None = None) -> float | NDArray[np.float
         precision.
     """
     array = to_real_array(values)
-    if (array.size if axis is None else array.shape[axis]) == 0:
+    count = array.size if axis is None else array.shape[axis]
+    if count == 0:
         raise ValueError("mean requires at least one value")
+    total = sum_real_array(array, axis)
+    # The error settings of the caller must not turn underflow into an error.
     with np.errstate(all="ignore"):
-        result: Any = np.mean(array, axis=axis, dtype=np.float64)
-        if not np.isfinite(result).all():
-            result = resolve_non_finite_sums(array, axis, result)
-    return result if isinstance(result, np.ndarray) and result.ndim else float(result)
+        result: NDArray[np.float64] = total / count
+    return result if result.ndim else float(result)

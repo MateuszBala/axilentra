@@ -102,7 +102,7 @@ def test_returned_metadata_is_read_only() -> None:
         method.default_backend = "external"  # type: ignore[misc]
 
 
-def test_registry_access_imports_only_standard_library_and_axilentra() -> None:
+def test_registry_access_imports_no_optional_dependency() -> None:
     # Arrange
     script = (
         "import sys\n"
@@ -110,7 +110,7 @@ def test_registry_access_imports_only_standard_library_and_axilentra() -> None:
         "from axilentra.registry import list_methods\n"
         "list_methods()\n"
         "roots = {name.partition('.')[0] for name in set(sys.modules) - before}\n"
-        "print(sorted(roots - set(sys.stdlib_module_names) - {'axilentra'}))\n"
+        "print(sorted(roots - set(sys.stdlib_module_names) - {'axilentra', 'numpy'}))\n"
     )
 
     # Act

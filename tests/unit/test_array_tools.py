@@ -3,8 +3,6 @@
 import ast
 import inspect
 import math
-import subprocess
-import sys
 from array import array
 from collections import UserList, UserString, deque
 from decimal import Decimal
@@ -40,31 +38,7 @@ def test_every_function_is_public_and_listed() -> None:
 
     # Assert
     assert not [name for name in functions if name.startswith("_")]
-    assert sorted([*functions, "MAX_DIMENSIONS"]) == array_tools.__all__
-
-
-def test_tools_work_without_importing_numpy() -> None:
-    # Arrange
-    code = """
-import sys
-from axilentra.array_tools import *
-check_declared_type([1.0])
-check_real_elements([1, 2.0, True])
-assert count_dimensions([[1], [2]]) == 2
-assert check_axis(-1, 2) == -1
-assert find_nested_arrays([[1], [2]], 2) == []
-assert sum_real_numbers([1, 2]) == 3.0
-assert not is_masked_array([1]) and not is_real_scalar_array(1) and not is_real_type(str)
-assert "numpy" not in sys.modules
-"""
-
-    # Act
-    completed = subprocess.run(
-        [sys.executable, "-c", code], check=False, capture_output=True, text=True
-    )
-
-    # Assert
-    assert completed.returncode == 0, completed.stderr
+    assert sorted([*functions, "MAX_DIMENSIONS", "REAL_TYPES"]) == array_tools.__all__
 
 
 @pytest.mark.parametrize(
@@ -89,6 +63,8 @@ def test_is_real_dtype(dtype: Any, expected: bool) -> None:
     [
         *((item, True) for item in (bool, int, float, np.bool_, np.int8, np.uint64, np.float16)),
         *((item, False) for item in (complex, str, Decimal, np.complex64, np.timedelta64)),
+        *((item, False) for item in (np.generic, np.number, np.floating, np.integer)),
+        (np.longdouble, np.dtype(np.longdouble).itemsize <= 8),
         (np.ndarray, False),
         (type(None), False),
     ],
@@ -184,6 +160,13 @@ def test_check_real_elements_names_the_unsupported_type(value: Any) -> None:
         array_tools.check_real_elements([1.0, np.array(1.0), value])
 
 
+@pytest.mark.parametrize("values", [iter([1, "a", None]), (value for value in [1, 1j])])
+def test_check_real_elements_rejects_iterators(values: Any) -> None:
+    # Act & Assert
+    with pytest.raises(TypeError, match="iterator"):
+        array_tools.check_real_elements(values)
+
+
 @pytest.mark.parametrize("axis", [0, 1, -1, -2, np.int64(1)])
 def test_check_axis_returns_a_python_integer(axis: Any) -> None:
     # Act
@@ -233,15 +216,20 @@ def test_count_dimensions_limits_the_depth() -> None:
         values = [values]
     endless: list[Any] = []
     endless.append(endless)
+    array_inside: Any = np.ones(2)
+    for _ in range(array_tools.MAX_DIMENSIONS):
+        array_inside = [array_inside]
 
     # Act & Assert
     assert array_tools.count_dimensions(values) == array_tools.MAX_DIMENSIONS
-    for nested in ([values], endless):
+    for nested in ([values], endless, array_inside):
         with pytest.raises(TypeError, match="too deeply"):
             array_tools.count_dimensions(nested)
 
 
-@pytest.mark.parametrize("values", ["12", b"12", [UserString("1")], 5, iter([1]), np.array(1.0)])
+@pytest.mark.parametrize(
+    "values", ["12", b"12", bytearray(b"12"), [UserString("1")], 5, iter([1]), np.array(1.0)]
+)
 def test_count_dimensions_rejects_text_and_values_without_dimensions(values: Any) -> None:
     # Act & Assert
     with pytest.raises(TypeError, match="values must be"):
@@ -283,6 +271,15 @@ def test_to_real_array_converts_real_numbers(values: Any, expected: list[Any]) -
     assert type(result) is np.ndarray
     assert array_tools.is_real_dtype(result.dtype)
     np.testing.assert_array_equal(result, expected)
+
+
+@pytest.mark.filterwarnings("ignore:the matrix subclass:PendingDeprecationWarning")
+def test_to_real_array_returns_a_base_array_for_a_subclass() -> None:
+    # Act
+    result = array_tools.to_real_array(np.matrix([[1.0, 2.0]]))
+
+    # Assert
+    assert type(result) is np.ndarray
 
 
 def test_to_real_array_does_not_copy_a_supported_array() -> None:
@@ -358,26 +355,51 @@ def test_sum_real_numbers_reports_overflow_and_input_errors() -> None:
 
 
 @pytest.mark.parametrize("axis", [None, 0, 1])
-def test_resolve_non_finite_sums_keeps_the_effect_of_special_values(axis: int | None) -> None:
+def test_sum_real_array_keeps_the_effect_of_special_values(axis: int | None) -> None:
     # Arrange
     values = np.array([[1.0, math.inf, 2.0], [3.0, 1.0, math.nan], [1.0, -math.inf, 4.0]])
     expected = {None: math.nan, 0: [5.0, math.nan, math.nan], 1: [math.inf, math.nan, -math.inf]}
-    with np.errstate(invalid="ignore"):
-        result = values.sum(axis=axis)
 
     # Act
     with np.errstate(all="raise"):
-        resolved = array_tools.resolve_non_finite_sums(values, axis, result)
+        result = array_tools.sum_real_array(values, axis)
 
     # Assert
-    np.testing.assert_array_equal(resolved, expected[axis])
+    np.testing.assert_array_equal(result, expected[axis])
 
 
-def test_resolve_non_finite_sums_separates_overflow_from_infinity() -> None:
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        (np.array([3e38, 3e38], dtype=np.float32), 2 * float(np.float32(3e38))),
+        (np.array([200, 200], dtype=np.uint8), 400.0),
+        (np.array([True, True]), 2.0),
+        (np.array([]), 0.0),
+        (np.array([math.inf, 1.0]), math.inf),
+    ],
+    ids=["float32", "uint8", "bool", "empty", "infinity"],
+)
+def test_sum_real_array_returns_a_double_precision_scalar(values: Any, expected: float) -> None:
+    # Act
+    result = array_tools.sum_real_array(values)
+
+    # Assert
+    assert type(result) is np.float64
+    assert result == expected
+
+
+def test_sum_real_array_separates_overflow_from_infinity() -> None:
     # Arrange
     values = np.array([[1e308, 1e308, 1e308], [1e308, 1e308, math.inf]])
 
     # Act & Assert
-    assert array_tools.resolve_non_finite_sums(values[1], None, np.float64(math.inf)) == math.inf
+    assert array_tools.sum_real_array(values[1]) == math.inf
     with pytest.raises(OverflowError, match="double precision"):
-        array_tools.resolve_non_finite_sums(values, 1, np.array([math.inf, math.inf]))
+        array_tools.sum_real_array(values, 1)
+
+
+@pytest.mark.parametrize("values", [TIMES, MASKED, np.array([1j])], ids=["times", "masked", "1j"])
+def test_sum_real_array_rejects_other_data(values: Any) -> None:
+    # Act & Assert
+    with pytest.raises(TypeError):
+        array_tools.sum_real_array(values)

@@ -255,7 +255,7 @@ def test_unsupported_values_raise_type_error(backend: str, values: object) -> No
 @pytest.mark.parametrize("axis", [1.0, "0", True, (0,)])
 def test_non_integer_axis_raises_type_error(backend: str, axis: object) -> None:
     # Act & Assert
-    with pytest.raises(TypeError, match="axis must be an integer or None"):
+    with pytest.raises(TypeError, match="axis must be an integer"):
         mean([1.0], axis=axis, backend=backend)  # type: ignore[call-overload]
 
 
