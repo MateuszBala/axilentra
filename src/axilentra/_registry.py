@@ -756,7 +756,6 @@ _METHODS: tuple[MethodInfo, ...] = (
                         "to an array of n values."
                     ),
                 ),
-                dependency=OptionalDependency("numpy", "numpy", "numpy"),
             ),
         ),
     ),

@@ -14,9 +14,8 @@ to_real_array([[1, 2], [3, 4.5]])  # array of float64
 to_real_array(["1", "2"])  # TypeError
 ```
 
-The module does not need NumPy, except for `to_real_array` and
-`resolve_non_finite_sums`. The functions that work on separate Python objects are
-not vectorized; their descriptions say so.
+The functions that work on separate Python objects are not vectorized; their
+descriptions say so.
 
 ## Convert input
 
@@ -47,6 +46,9 @@ These functions raise an error for unsuitable input.
 
 .. autofunction:: axilentra.array_tools.is_real_type
 
+.. autodata:: axilentra.array_tools.REAL_TYPES
+   :no-value:
+
 .. autofunction:: axilentra.array_tools.is_real_scalar_array
 
 .. autofunction:: axilentra.array_tools.is_masked_array
@@ -63,5 +65,5 @@ These functions raise an error for unsuitable input.
 ```{eval-rst}
 .. autofunction:: axilentra.array_tools.sum_real_numbers
 
-.. autofunction:: axilentra.array_tools.resolve_non_finite_sums
+.. autofunction:: axilentra.array_tools.sum_real_array
 ```

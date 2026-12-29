@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, SupportsIndex, cast, overload
+from typing import SupportsIndex, cast, overload
+
+import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 from axilentra._dispatch import resolve_backend
 from axilentra.array_tools import check_axis, check_declared_type, count_dimensions
-
-if TYPE_CHECKING:
-    import numpy as np
-    from numpy.typing import ArrayLike, NDArray
 
 
 @overload
@@ -50,9 +49,9 @@ def mean(
         ``"native"`` backend supports only ``None``.
     backend : str or None, default None
         ``"native"`` uses the standard library and supports one-dimensional
-        input. ``"numpy"`` supports any number of dimensions and needs the
-        ``numpy`` extra. ``None`` selects ``"native"``. The backend is never
-        chosen by input type or replaced with another one.
+        input. ``"numpy"`` supports any number of dimensions. ``None`` selects
+        ``"native"``. The backend is never chosen by input type or replaced
+        with another one.
 
     Returns
     -------
@@ -76,8 +75,6 @@ def mean(
         If the backend does not exist.
     axilentra.errors.UnsupportedCapabilityError
         If the backend does not support the number of dimensions or ``axis``.
-    axilentra.errors.BackendUnavailableError
-        If the backend needs a package that is not installed.
 
     Notes
     -----
@@ -85,7 +82,7 @@ def mean(
     ``NaN``. One kind of infinity gives that infinity.
 
     The backends round differently. ``"native"`` uses `math.fsum`, which avoids
-    the accumulation of rounding errors. ``"numpy"`` uses `numpy.mean` in
+    the accumulation of rounding errors. ``"numpy"`` uses `numpy.sum` in
     double precision, whose error can be large relative to the result when
     large values cancel.
 

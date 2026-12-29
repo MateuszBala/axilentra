@@ -31,9 +31,7 @@ The full signature is `mean(values, *, axis=None, backend=None)`. See the
 [API reference](../../api/statistics.md) for accepted types and errors. The
 function is available from version 0.2.0.
 
-The default `"native"` backend needs no other package. The `"numpy"` backend
-needs the `numpy` extra; see
-[Install optional backends](../../guide/installation.md#install-optional-backends).
+The default backend is `"native"`. Both backends are part of every installation.
 
 ## API arguments and mathematical notation
 
@@ -173,7 +171,7 @@ cancel, $R$ is large, and a small relative error is not guaranteed. The two back
   whose digits do not overlap; adding one more number to such a list is again
   exact {footcite:p}`shewchuk1997` (Theorem 10). Only the final sum and the
   division are rounded.
-- `"numpy"` uses `numpy.mean` with double-precision accumulation. NumPy often
+- `"numpy"` uses `numpy.sum` with double-precision accumulation. NumPy often
   adds in pairs of partial sums {footcite:p}`numpy-sum`. Then $k$ grows like
   $\log_2 n$ rather than $n$. Its documentation limits this improvement to
   sums along the fast axis in memory; along other axes, $k$ can be close to

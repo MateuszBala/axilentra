@@ -15,6 +15,9 @@ dependencies. See pull requests
 One simple method is limited evidence. Review the capability metadata with the
 first methods of 0.3.0, and record a changed decision in a new ADR.
 
+[ADR-0004](0004-require-numpy.md) later made NumPy a required dependency. Other
+libraries remain optional.
+
 ## Context
 
 Axilentra plans to expose mathematical operations through a consistent API,

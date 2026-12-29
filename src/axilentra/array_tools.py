@@ -1,9 +1,6 @@
 """Tools that check and convert numerical input.
 
 Methods share these functions, so that they accept and reject the same data.
-The module imports without NumPy. Functions that receive NumPy objects
-recognize them only if NumPy has already been imported; `to_real_array` imports
-it.
 
 A *real number* here is a boolean, an integer or a floating-point number. NumPy
 numbers can have at most 64 bits; Python integers can have any size.
@@ -13,17 +10,17 @@ from __future__ import annotations
 
 import math
 import operator
-import sys
 from collections import UserString
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterator, Sequence
 from itertools import chain
-from typing import TYPE_CHECKING, Any, cast
+from typing import Any, cast
 
-if TYPE_CHECKING:
-    from numpy.typing import ArrayLike, NDArray
+import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 __all__ = [
     "MAX_DIMENSIONS",
+    "REAL_TYPES",
     "check_axis",
     "check_declared_type",
     "check_real_elements",
@@ -35,13 +32,25 @@ __all__ = [
     "is_real_dtype",
     "is_real_scalar_array",
     "is_real_type",
-    "resolve_non_finite_sums",
+    "sum_real_array",
     "sum_real_numbers",
     "to_real_array",
 ]
 
 #: Largest number of dimensions of a NumPy array and of nested sequences.
 MAX_DIMENSIONS = 64
+
+#: Types of supported real numbers: `int`, `float`, and the NumPy scalars of at
+#: most 64 bits. `bool` is a subclass of `int`.
+REAL_TYPES: tuple[type, ...] = (
+    int,
+    float,
+    *{
+        np.dtype(code).type
+        for code in "?" + np.typecodes["AllInteger"] + np.typecodes["Float"]
+        if np.dtype(code).itemsize <= 8
+    },
+)
 
 
 def is_real_dtype(dtype: object) -> bool:
@@ -78,16 +87,7 @@ def is_real_type(element_type: type) -> bool:
         True for Python booleans, integers and floats, and for the NumPy
         scalars of at most 64 bits that correspond to them.
     """
-    if issubclass(element_type, (int, float)):
-        return True
-    # A NumPy scalar exists only if NumPy has been imported. The attribute is
-    # missing while another thread is still importing it.
-    numpy = sys.modules.get("numpy")
-    scalar = getattr(numpy, "generic", None)
-    if numpy is None or scalar is None or not issubclass(element_type, scalar):
-        return False
-    # Check the dtype, because timedelta64 is a subclass of numpy.integer.
-    return is_real_dtype(numpy.dtype(element_type))
+    return issubclass(element_type, REAL_TYPES)
 
 
 def is_real_scalar_array(value: object) -> bool:
@@ -104,11 +104,7 @@ def is_real_scalar_array(value: object) -> bool:
         True for a zero-dimensional `numpy.ndarray` with a supported dtype.
         Subclasses, such as masked arrays, give False.
     """
-    array_type = getattr(sys.modules.get("numpy"), "ndarray", None)
-    if array_type is None or type(value) is not array_type:
-        return False
-    array = cast(Any, value)
-    return array.ndim == 0 and is_real_dtype(array.dtype)
+    return type(value) is np.ndarray and value.ndim == 0 and is_real_dtype(value.dtype)
 
 
 def is_masked_array(value: object) -> bool:
@@ -124,10 +120,7 @@ def is_masked_array(value: object) -> bool:
     bool
         True for `numpy.ma.MaskedArray` and its subclasses.
     """
-    # A masked array exists only if this module has been imported. The class is
-    # missing while another thread is still importing it.
-    masked_array = getattr(sys.modules.get("numpy.ma"), "MaskedArray", None)
-    return masked_array is not None and isinstance(value, masked_array)
+    return isinstance(value, np.ma.MaskedArray)
 
 
 def is_plain_sequence(container: type) -> bool:
@@ -188,7 +181,7 @@ def check_declared_type(values: object) -> None:
         raise TypeError(f"values must be real numbers of at most 64 bits, not {dtype}")
 
 
-def check_real_elements(values: Iterable[object]) -> None:
+def check_real_elements(values: Sequence[object] | NDArray[Any]) -> None:
     """Reject elements that are not supported real numbers.
 
     Zero-dimensional arrays of one real number are accepted. The function works
@@ -196,14 +189,17 @@ def check_real_elements(values: Iterable[object]) -> None:
 
     Parameters
     ----------
-    values : iterable of object
-        Values to check. It must support repeated iteration.
+    values : sequence of object
+        One-dimensional sequence or array to check.
 
     Raises
     ------
     TypeError
-        If an element has an unsupported type.
+        If an element has an unsupported type, or the input is an iterator,
+        which this check would use up.
     """
+    if isinstance(values, Iterator):
+        raise TypeError("values must be a sequence or an array, not an iterator")
     for element_type in set(map(type, values)):
         if is_real_type(element_type):
             continue
@@ -234,7 +230,7 @@ def check_axis(axis: object, dimensions: int) -> int:
         If ``axis`` is out of range.
     """
     if isinstance(axis, bool) or not hasattr(axis, "__index__"):
-        raise TypeError("axis must be an integer or None")
+        raise TypeError("axis must be an integer")
     index = operator.index(cast(Any, axis))
     if not -dimensions <= index < dimensions:
         raise ValueError(f"axis {index} is out of range for input with {dimensions} dimension(s)")
@@ -261,7 +257,7 @@ def count_dimensions(values: object) -> int:
     ------
     TypeError
         If the input is text, is not a sequence or an array, has no dimension,
-        or is nested more than `MAX_DIMENSIONS` times.
+        or has more than `MAX_DIMENSIONS` dimensions.
     """
     dimensions = 0
     current = values
@@ -269,6 +265,8 @@ def count_dimensions(values: object) -> int:
         array_dimensions = getattr(current, "ndim", None)
         if isinstance(array_dimensions, int):
             dimensions += array_dimensions
+            if dimensions > MAX_DIMENSIONS:
+                raise TypeError("values are nested too deeply")
             break
         if isinstance(current, (str, bytes, bytearray, UserString)):
             raise TypeError(f"values must be real numbers, not {type(current).__name__}")
@@ -303,16 +301,23 @@ def find_nested_arrays(values: object, depth: int) -> list[Any]:
     list
         Objects with an ``__array__`` method inside ``values``, not converted
         and without NumPy scalars; empty if ``values`` is not a sequence.
+
+    Notes
+    -----
+    Only registered sequences, such as `list` and `collections.deque`, are
+    searched. Classes that only define ``__len__`` and ``__getitem__``, and
+    objects that only have an ``__array_interface__``, are not recognized.
     """
     arrays: list[Any] = []
     if not is_plain_sequence(type(values)):
         return arrays
-    scalar = getattr(sys.modules.get("numpy"), "generic", ())
     parents: list[Any] = [values]
     for _ in range(depth):
         types = set(map(type, chain.from_iterable(parents)))
         array_types = tuple(
-            item for item in types if hasattr(item, "__array__") and not issubclass(item, scalar)
+            item
+            for item in types
+            if hasattr(item, "__array__") and not issubclass(item, np.generic)
         )
         sequence_types = tuple(filter(is_plain_sequence, types))
         if array_types:
@@ -330,9 +335,9 @@ def find_nested_arrays(values: object, depth: int) -> list[Any]:
 def to_real_array(values: ArrayLike) -> NDArray[Any]:
     """Convert input to a NumPy array of real numbers.
 
-    Unlike `numpy.asarray`, this does not lose masks or units of time, and it
-    accepts Python integers beyond 64 bits and pandas tables of numbers with
-    nullable columns.
+    Unlike `numpy.asarray`, this rejects masked arrays and times inside
+    sequences instead of dropping their masks or units. It accepts Python
+    integers beyond 64 bits and pandas tables of numbers with nullable columns.
 
     Parameters
     ----------
@@ -354,16 +359,15 @@ def to_real_array(values: ArrayLike) -> NDArray[Any]:
         If nested sequences have unequal lengths.
     OverflowError
         If a Python integer exceeds the range of double precision.
-    ImportError
-        If NumPy is not installed.
-    """
-    import numpy as np
 
+    Notes
+    -----
+    Masks and units can still be lost in unusual containers that
+    `find_nested_arrays` does not search.
+    """
     # Subclasses are kept here to recognize masked arrays.
     array = np.asanyarray(values)
-    nested: list[Any] = []
-    if array.dtype == object or "numpy.ma" in sys.modules:
-        nested = find_nested_arrays(values, array.ndim)
+    nested = find_nested_arrays(values, array.ndim)
     dtypes = []
     # The converted parts are not kept, because they can be large.
     for part in chain([array], map(np.asanyarray, nested)):
@@ -385,11 +389,12 @@ def to_real_array(values: ArrayLike) -> NDArray[Any]:
     return array
 
 
-def sum_real_numbers(values: Sequence[float]) -> float:
+def sum_real_numbers(values: Sequence[float] | NDArray[Any]) -> float:
     """Add real numbers with `math.fsum`.
 
     `math.fsum` adds values without accumulating rounding errors, but it works
-    on separate Python objects, so this function is not vectorized.
+    on separate Python objects, so this function is not vectorized. Check the
+    values first, for example with `check_real_elements`.
 
     Parameters
     ----------
@@ -407,6 +412,8 @@ def sum_real_numbers(values: Sequence[float]) -> float:
     OverflowError
         If a finite value or an intermediate sum exceeds the range of double
         precision.
+    TypeError or ValueError
+        If a value cannot be converted to ``float``.
     """
     try:
         return math.fsum(values)
@@ -424,39 +431,46 @@ def sum_real_numbers(values: Sequence[float]) -> float:
         return sum(special)
 
 
-def resolve_non_finite_sums(array: NDArray[Any], axis: int | None, result: Any) -> Any:
-    """Separate overflow of finite data from infinities and NaN in the input.
+def sum_real_array(values: ArrayLike, axis: int | None = None) -> Any:
+    """Add the values of an array with `numpy.sum` in double precision.
 
-    Use it after a sum, or a mean, that was computed with NumPy and is not
-    finite. NumPy gives the same result for overflow and for infinite input.
+    Unlike `numpy.sum`, it adds every dtype in ``float64`` and reports overflow
+    of finite data as an error.
 
     Parameters
     ----------
-    array : numpy.ndarray
-        Added values.
-    axis : int or None
-        Reduced axis.
-    result : numpy.ndarray or numpy.float64
-        Computed sums or means.
+    values : array-like
+        Real numbers. `to_real_array` converts and checks them.
+    axis : int or None, default None
+        Axis along which values are added; ``None`` adds all values.
 
     Returns
     -------
-    numpy.ndarray or numpy.float64
-        Results in which non-finite input values decide the non-finite ones.
-        Finite results do not change.
+    numpy.float64 or numpy.ndarray
+        One sum, or an array of sums without the reduced axis. A sum of no
+        values is 0. A sum is ``NaN`` if one of its values is ``NaN`` or both
+        infinities occur. One kind of infinity gives that infinity.
 
     Raises
     ------
+    TypeError
+        If a value is not a supported real number.
+    ValueError
+        If nested sequences have unequal lengths.
     OverflowError
-        If a result is not finite although all its values are.
+        If a finite value or an intermediate sum exceeds the range of double
+        precision.
     """
-    import numpy as np
-
-    finite = np.isfinite(array)
-    undefined = ~np.isfinite(result)
-    if np.any(undefined & finite.all(axis=axis)):
-        raise OverflowError("sum of values exceeds the range of double precision")
-    # Opposite infinities give NaN, which is the intended result.
-    with np.errstate(invalid="ignore"):
+    array = to_real_array(values)
+    with np.errstate(all="ignore"):
+        result = array.sum(axis=axis, dtype=np.float64)
+        undefined = ~np.isfinite(result)
+        if not undefined.any():
+            return result
+        # Overflow and infinite input give the same result, so check the input.
+        finite = np.isfinite(array)
+        if np.any(undefined & finite.all(axis=axis)):
+            raise OverflowError("sum of values exceeds the range of double precision")
         special = np.where(finite, 0.0, array).sum(axis=axis, dtype=np.float64)
+    # The empty index converts a zero-dimensional array to a scalar.
     return np.where(undefined, special, result)[()]

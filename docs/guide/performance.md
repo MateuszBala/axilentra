@@ -19,8 +19,9 @@ that the better backend depends on the container and the size:
 | 1,000,000 | list | 15.7 ± 0.1 ms | 20.2 ± 0.4 ms |
 | 1,000,000 | NumPy array | 50.9 ± 3 ms | 0.66 ± 0.03 ms |
 
-If your program uses `numpy.ma`, the `"numpy"` backend also searches lists for
-masked arrays, which makes lists slower. NumPy arrays are not searched. Both
+The `"numpy"` backend also searches lists for masked arrays and times. The table
+does not include this search, which makes lists slower than shown. NumPy arrays
+are not searched. Both
 backends use one thread for this calculation.
 
 Measured with ASV 0.6.6 at commit `f3eccc8`, on Python 3.14 with NumPy 2.6.0

@@ -92,7 +92,8 @@ def main() -> None:
     options = parser.parse_args()
     known = {dependency.extra for dependency in dependencies()}
     if options.list_extras:
-        print(*sorted(known), sep="\n")
+        for extra in sorted(known):
+            print(extra)
         return
     if options.version is None:
         parser.error("VERSION is required")

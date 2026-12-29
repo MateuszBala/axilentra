@@ -1,8 +1,6 @@
 """Tests of behavior specific to one backend of the arithmetic mean."""
 
 import math
-import subprocess
-import sys
 import warnings
 from collections import UserList
 from typing import Any
@@ -19,14 +17,6 @@ from axilentra.statistics._mean_numpy import mean as numpy_adapter
 from axilentra.vectorization_checks import assert_vectorized
 
 CANCELLING = [1e16, 1.0, -1e16]
-
-
-def run_python(script: str) -> str:
-    result = subprocess.run(
-        [sys.executable, "-c", script], capture_output=True, text=True, check=False
-    )
-    assert result.returncode == 0, result.stderr
-    return result.stdout.strip()
 
 
 def test_default_backend_is_native_also_for_arrays() -> None:
@@ -307,68 +297,3 @@ def test_numpy_rejects_nested_object_arrays() -> None:
     # Act & Assert
     with pytest.raises(TypeError, match="object"):
         mean([np.array([1, 2], dtype=object)], backend="numpy")
-
-
-def test_native_ignores_partially_imported_numpy() -> None:
-    # Arrange
-    # Another thread that imports NumPy exposes an incomplete module.
-    script = """
-import sys, types
-sys.modules["numpy"] = types.ModuleType("numpy")
-from axilentra.statistics import mean
-print(mean([1.0, 2.0]))
-try:
-    mean([1.0, None])
-except TypeError as error:
-    print(error)
-"""
-
-    # Act
-    output = run_python(script)
-
-    # Assert
-    assert output.splitlines() == ["1.5", "values must be real numbers, not NoneType"]
-
-
-def test_missing_numpy_gives_installation_command_and_keeps_native_working() -> None:
-    # Arrange
-    script = """
-import sys
-sys.modules["numpy"] = None
-from axilentra.errors import BackendUnavailableError
-from axilentra.statistics import mean
-assert mean([1, 2, 6]) == 3.0
-try:
-    mean([1, 2, 6], backend="numpy")
-except BackendUnavailableError as error:
-    assert isinstance(error.__cause__, ModuleNotFoundError)
-    print(error)
-"""
-
-    # Act
-    output = run_python(script)
-
-    # Assert
-    assert 'python -m pip install "axilentra[numpy]"' in output
-
-
-def test_numpy_is_imported_only_when_its_backend_runs() -> None:
-    # Arrange
-    script = """
-import sys
-import axilentra
-import axilentra.statistics
-from axilentra.registry import get_method, list_methods
-list_methods()
-get_method("statistics.mean")
-axilentra.statistics.mean([1, 2, 6])
-before = "numpy" in sys.modules
-axilentra.statistics.mean([1, 2, 6], backend="numpy")
-print(before, "numpy" in sys.modules)
-"""
-
-    # Act
-    output = run_python(script)
-
-    # Assert
-    assert output == "False True"

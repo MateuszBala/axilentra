@@ -99,7 +99,7 @@ current thread's trace function, so coverage tools and debuggers do not
 observe the traced calls. Timing and traced-memory checks are optional;
 they do not establish performance or account for all native or device memory.
 
-For example, in a Python source file with NumPy installed:
+For example, in a Python source file:
 
 ```python
 import numpy as np
@@ -119,7 +119,7 @@ def test_relu_vectorization():
     assert_vectorized(relu, make_args)
 ```
 
-This example requires NumPy, but the diagnostic module does not. By default
+The diagnostic module itself does not import NumPy. By default
 the aggregate checks expect supported numeric array output, unchanged
 top-level mutable arguments and support for empty and single-element inputs.
 Select suitable sizes or individual checks for a different contract. The
