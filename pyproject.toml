@@ -20,6 +20,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+numpy = ["numpy>=2.1"]
 # Declared as an extra rather than a dependency group: ReadTheDocs installs
 # with pip and extra_requirements, and does not read PEP 735 groups.
 docs = [

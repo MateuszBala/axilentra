@@ -4,6 +4,7 @@ from dataclasses import replace
 
 import pytest
 
+from axilentra._dispatch import load_backend
 from axilentra._registry import (
     METHOD_REGISTRY,
     BackendInfo,
@@ -18,14 +19,24 @@ from axilentra._registry import (
 from axilentra.errors import UnknownMethodError
 
 
-def test_product_registry_starts_empty() -> None:
+def test_empty_registry_has_no_methods() -> None:
     # Act
-    count = len(METHOD_REGISTRY)
-    methods = list(METHOD_REGISTRY)
+    registry = MethodRegistry()
 
     # Assert
-    assert count == 0
-    assert methods == []
+    assert len(registry) == 0
+    assert list(registry) == []
+
+
+def test_product_methods_refer_to_existing_implementations() -> None:
+    # Act
+    implementations = [
+        load_backend(method, backend) for method in METHOD_REGISTRY for backend in method.backends
+    ]
+
+    # Assert
+    assert implementations
+    assert all(callable(implementation) for implementation in implementations)
 
 
 def test_registry_looks_up_method_and_catalog_ids(method_info: MethodInfo) -> None:
