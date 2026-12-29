@@ -4,7 +4,7 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 | Milestone | Target release | Status | Completed |
 |---|---|---|---|
-| M01 — Foundation and backend contracts | 0.2.0 | in progress | — |
+| M01 — Foundation and backend contracts | 0.2.0 | completed | 2026-12-29 |
 | M02 — Numerical and signal foundation | 0.25.0 | planned | — |
 | M03 — Time-series and mathematical intelligence | 0.37.0 | planned | — |
 | M04 — Geometry and optimization | 0.43.0 | planned | — |
@@ -27,20 +27,21 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 
 ## M01 — Foundation and backend contracts
 
-**Status:** in progress  
-**Completed:** —  
+**Status:** completed  
+**Completed:** 2026-12-29  
 **Evidence:** [0.1.0 release](https://github.com/MateuszBala/axilentra/releases/tag/v0.1.0);
 [0.2.0 release](https://github.com/MateuszBala/axilentra/releases/tag/v0.2.0) and its
 [scope and pull requests](ROADMAP.md#020-released-2026-12-29);
 [CI run of the release commit](https://github.com/MateuszBala/axilentra/commit/8966203f82e2be5bcb9a27ea1b31845d1f0eff32/checks); [ADR-0003](adr/0003-separate-api-and-backends.md).
-The milestone stays open until the separate report of catalog entries is confirmed.
+The [catalog status](CATALOG_STATUS.md) separates implemented, aliased, rejected and
+deferred entries. It was added after the release of 0.2.0.
 
 ### Acceptance checklist
 
 - [x] Package, CI, registry, reference tests and adapter protocol operational.
 - [x] Public read-only registry discovery and lookup are documented and tested.
 - [x] All roadmap versions through this gate satisfy their DoD.
-- [ ] Implemented, aliased, rejected and deferred entries are separately reported; no deferred item is counted as implemented.
+- [x] Implemented, aliased, rejected and deferred entries are separately reported; no deferred item is counted as implemented.
 - [x] Evidence links (release tags, CI runs, test reports and relevant decisions) recorded.
 
 ## M02 — Numerical and signal foundation
