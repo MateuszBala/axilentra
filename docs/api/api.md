@@ -9,5 +9,6 @@ and deprecation rules.
 :maxdepth: 1
 
 axilentra.md
+array_tools.md
 statistics.md
 ```
