@@ -56,8 +56,9 @@ a local self-review of all task-owned changes before reporting
 completion, regardless of whether a pull request exists.
 
 Follow the `code-review` skill in
-`.agents/skills/code-review/SKILL.md` from the reviewed repository
-revision.
+`.agents/skills/code-review/SKILL.md`. When the task changes that skill
+or other review rules, use their version from the task baseline, as
+described in [Use of LLM tools](#use-of-llm-tools).
 
 Conduct no more than three full self-review rounds, including the
 initial round. Stop earlier when a completed round identifies no
@@ -209,9 +210,16 @@ For requested specialized reviews and release or large-merge review
 panels, use the applicable skills listed in the `Project skills`
 section of `AGENTS.md`.
 
-Follow the agent instructions and skills from the repository revision
-being reviewed. Do not silently substitute instructions from another
-branch, tag, or commit.
+Follow the agent instructions and skills that apply to the reviewed
+revision. Do not silently substitute those of an unrelated branch, tag,
+or commit.
+
+When the reviewed change modifies agent instructions, skills, or review
+standards, follow their versions from the comparison base and treat the
+modified versions as material under review. State in the report which
+revision supplied the rules. Proposed rules take effect only after the
+change has been accepted, so a change must not be approved on the basis
+of rules that it introduces or weakens.
 
 Specialized reviews provide additional perspectives and evidence.
 When applicable, follow the shared report format in
