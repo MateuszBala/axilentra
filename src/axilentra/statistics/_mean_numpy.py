@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from axilentra.statistics._mean_native import is_real_type
+from axilentra.statistics._mean_native import find_unsupported_type
 
 
 def mean(values: ArrayLike, axis: int | None = None) -> float | NDArray[np.float64]:
@@ -87,7 +87,8 @@ def _to_real_array(values: ArrayLike) -> NDArray[Any]:
     array = np.asarray(array)
     if (
         array.dtype == object
-        and all(map(is_real_type, set(map(type, array.flat))))
+        and _is_plain_sequence(type(values))
+        and find_unsupported_type(array.ravel()) is None
         and all(nested.dtype != object for nested in _nested_arrays(values, array.ndim))
     ):
         # NumPy stores Python integers beyond 64 bits as objects.
@@ -98,7 +99,7 @@ def _to_real_array(values: ArrayLike) -> NDArray[Any]:
 
 
 def _nested_arrays(values: object, depth: int) -> list[NDArray[Any]]:
-    """Find the arrays inside nested sequences.
+    """Find the arrays and array-like objects inside nested sequences.
 
     Each level is searched as a whole, because a separate search of many short
     rows would be slow.
@@ -113,7 +114,7 @@ def _nested_arrays(values: object, depth: int) -> list[NDArray[Any]]:
     Returns
     -------
     list of numpy.ndarray
-        Arrays inside ``values``; empty if ``values`` is not a sequence.
+        Arrays inside ``values``, converted if needed; empty if ``values`` is not a sequence.
     """
     arrays: list[NDArray[Any]] = []
     if not _is_plain_sequence(type(values)):
@@ -121,11 +122,18 @@ def _nested_arrays(values: object, depth: int) -> list[NDArray[Any]]:
     parents: list[Any] = [values]
     for _ in range(depth):
         types = set(map(type, chain.from_iterable(parents)))
-        array_types = tuple(item for item in types if issubclass(item, np.ndarray))
+        # NumPy scalars also have this method, but cannot hide a mask.
+        array_types = tuple(
+            item
+            for item in types
+            if hasattr(item, "__array__") and not issubclass(item, np.generic)
+        )
         sequence_types = tuple(filter(_is_plain_sequence, types))
         if array_types:
             arrays += [
-                value for value in chain.from_iterable(parents) if isinstance(value, array_types)
+                np.asanyarray(value)
+                for value in chain.from_iterable(parents)
+                if isinstance(value, array_types)
             ]
         if not sequence_types:
             break

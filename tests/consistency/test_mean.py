@@ -270,11 +270,11 @@ def test_big_integers_can_be_mixed_with_numpy_scalars(backend: str) -> None:
     # Act
     results = [
         mean([2**64, scalar], backend=backend)
-        for scalar in (np.int64(0), np.float32(0), np.bool_(False))
+        for scalar in (np.int64(0), np.float32(0), np.bool_(False), np.array(0))
     ]
 
     # Assert
-    assert results == [2.0**63] * 3
+    assert results == [2.0**63] * 4
 
 
 def test_zero_dimensional_arrays_are_accepted_as_elements(backend: str) -> None:

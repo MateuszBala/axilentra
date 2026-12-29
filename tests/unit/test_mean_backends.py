@@ -248,17 +248,30 @@ def test_numpy_rejects_nested_masked_arrays(values: Any) -> None:
         mean(values, backend="numpy")
 
 
-def test_numpy_rejects_masks_from_the_array_protocol() -> None:
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        (np.ma.array([1.0, 999.0], mask=[False, True]), "masked arrays"),
+        (np.array([1, 2], dtype=object), "object"),
+    ],
+    ids=["masked", "object"],
+)
+def test_numpy_checks_arrays_from_the_array_protocol(
+    content: Any, message: str, nested: bool
+) -> None:
     # Arrange
     class Wrapper:
         ndim = 1
 
         def __array__(self, dtype: Any = None, copy: Any = None) -> Any:
-            return np.ma.array([1.0, 999.0], mask=[False, True])
+            return content
+
+    values: Any = [Wrapper(), Wrapper()] if nested else Wrapper()
 
     # Act & Assert
-    with pytest.raises(TypeError, match="masked arrays"):
-        mean(Wrapper(), backend="numpy")
+    with pytest.raises(TypeError, match=message):
+        mean(values, backend="numpy")
 
 
 @pytest.mark.parametrize("masked", [np.ma.masked, np.ma.array(5.0, mask=True)])

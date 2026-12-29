@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import Any, cast
 
 
@@ -37,9 +37,9 @@ def mean(values: Sequence[float]) -> float:
     count = len(values)
     if count == 0:
         raise ValueError("mean requires at least one value")
-    for element_type in set(map(type, values)):
-        if not is_real_type(element_type) and not _are_real_scalar_arrays(values, element_type):
-            raise TypeError(f"values must be real numbers, not {element_type.__name__}")
+    unsupported = find_unsupported_type(values)
+    if unsupported is not None:
+        raise TypeError(f"values must be real numbers, not {unsupported.__name__}")
     try:
         return math.fsum(values) / count
     except ValueError:
@@ -56,13 +56,32 @@ def mean(values: Sequence[float]) -> float:
         return sum(special)
 
 
-def _are_real_scalar_arrays(values: Sequence[object], element_type: type) -> bool:
+def find_unsupported_type(values: Iterable[object]) -> type | None:
+    """Find a type of elements that are not supported real numbers.
+
+    Parameters
+    ----------
+    values : iterable of object
+        Values to check. It must support repeated iteration.
+
+    Returns
+    -------
+    type or None
+        An unsupported type, or ``None`` if all elements are supported.
+    """
+    for element_type in set(map(type, values)):
+        if not _is_real_type(element_type) and not _are_real_scalar_arrays(values, element_type):
+            return element_type
+    return None
+
+
+def _are_real_scalar_arrays(values: Iterable[object], element_type: type) -> bool:
     """Check whether the elements of a type are zero-dimensional real arrays.
 
     Parameters
     ----------
-    values : sequence of object
-        Values to average.
+    values : iterable of object
+        Values to check.
     element_type : type
         Type of the elements to check.
 
@@ -76,10 +95,10 @@ def _are_real_scalar_arrays(values: Sequence[object], element_type: type) -> boo
     if element_type is not getattr(numpy, "ndarray", None):
         return False
     arrays = cast(Any, [value for value in values if type(value) is element_type])
-    return all(array.ndim == 0 and is_real_type(array.dtype.type) for array in arrays)
+    return all(array.ndim == 0 and _is_real_type(array.dtype.type) for array in arrays)
 
 
-def is_real_type(element_type: type) -> bool:
+def _is_real_type(element_type: type) -> bool:
     """Check whether elements of a type are supported real numbers.
 
     Parameters

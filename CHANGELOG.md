@@ -23,9 +23,9 @@ series, the public API may change between releases.
 - `axilentra.statistics.mean`: the `"native"` backend no longer returns `NaN`
   when an input element raises `ValueError`; the error is passed on. It also
   accepts zero-dimensional arrays as elements, like the `"numpy"` backend.
-- `axilentra.statistics.mean`: the `"numpy"` backend rejects an object whose
-  `__array__` method returns a masked array, and object arrays inside a
-  sequence.
+- `axilentra.statistics.mean`: the `"numpy"` backend rejects masked arrays
+  and object arrays that an `__array__` method returns, and object arrays inside
+  a sequence.
 
 ## [0.2.0] - 2026-12-29
 
