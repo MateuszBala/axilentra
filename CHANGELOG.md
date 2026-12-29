@@ -7,9 +7,18 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-29
+
+First release of the project foundation. It contains experimental interfaces
+only; no numerical methods or computational backends are provided yet.
+
 ### Added
 
-- Experimental standard-library vectorization diagnostics; these are
+- `axilentra.vectorization_checks`: experimental diagnostics that look for
+  signs of unvectorized array code. They use only the standard library and are
   heuristics, not proofs of vectorization.
-- Experimental public backend error types and a successful optimization
-  result type. No backend or optimization method is provided yet.
+- `axilentra.errors.AxilentraError` and
+  `axilentra.errors.BackendUnavailableError`: experimental error types. No
+  backend raises them yet.
+- `axilentra.results.OptimizationResult`: an experimental type for successful
+  optimization results. No optimization method returns it yet.
