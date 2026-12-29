@@ -56,13 +56,20 @@ location given in `BackendInfo.implementation`; it can change in any release.
 ## Experimental exceptions
 
 These public types are experimental and may change between releases. Method
-lookup raises `UnknownMethodError`. No backend raises
-`BackendUnavailableError` yet.
+lookup raises `UnknownMethodError`. The other errors describe backend
+selection; no public method raises them yet, because no methods are provided.
+
+An unavailable or unsuitable backend is never replaced with another one. To
+use a different backend, select it explicitly.
 
 ```{eval-rst}
 .. autoclass:: axilentra.errors.AxilentraError
 
 .. autoclass:: axilentra.errors.UnknownMethodError
+
+.. autoclass:: axilentra.errors.UnknownBackendError
+
+.. autoclass:: axilentra.errors.UnsupportedCapabilityError
 
 .. autoclass:: axilentra.errors.BackendUnavailableError
 ```

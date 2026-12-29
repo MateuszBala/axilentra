@@ -16,8 +16,8 @@ to be delivered.
 | Planning | The [implementation checklist](../IMPLEMENTATION_PROGRESS.md) tracks catalog entries, not importable methods. |
 
 The method registry and its public read-only interface are implemented, but
-the registry currently contains no product methods. The dispatcher and computational backends are not yet
-implemented.
+the registry currently contains no product methods. The internal dispatcher
+selects and loads backends, but no computational backend exists yet.
 
 ## Planned layers
 
