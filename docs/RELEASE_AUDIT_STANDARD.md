@@ -154,3 +154,8 @@ independent review that did not occur, mark skipped work as passed, or
 disclose sensitive information. Report blockers and unresolved gaps to the
 user. An assistant cannot accept the audit or authorize a release in place of
 the administrator.
+
+The optional
+[release review panel](https://github.com/MateuszBala/axilentra/blob/main/.agents/skills/release-review-panel/SKILL.md)
+can provide role-specific evidence for the audit. It does not replace any
+required audit area, check, or administrator decision.

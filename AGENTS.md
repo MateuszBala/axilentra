@@ -92,3 +92,19 @@ Load and follow the applicable skill for:
 - performance measurements: [benchmark-authoring](.agents/skills/benchmark-authoring/SKILL.md)
 - Bash scripts: [shell-script-maintenance](.agents/skills/shell-script-maintenance/SKILL.md)
 - releases: [release-preparation](.agents/skills/release-preparation/SKILL.md)
+
+For requested specialized reviews, use:
+
+- release or large-merge role panel: [release-review-panel](.agents/skills/release-review-panel/SKILL.md)
+- first-time user experience: [new-user-review](.agents/skills/new-user-review/SKILL.md)
+- first-time contributor experience: [new-contributor-review](.agents/skills/new-contributor-review/SKILL.md)
+- theory and scientific sources: [theory-review](.agents/skills/theory-review/SKILL.md)
+- numerical validation evidence: [numerical-validation-review](.agents/skills/numerical-validation-review/SKILL.md)
+- public API consistency and compatibility: [api-consistency-review](.agents/skills/api-consistency-review/SKILL.md)
+- architecture and dependency boundaries: [architecture-review](.agents/skills/architecture-review/SKILL.md)
+- project rules and conventions: [conventions-audit](.agents/skills/conventions-audit/SKILL.md)
+- adequacy of regression tests: [test-adequacy-review](.agents/skills/test-adequacy-review/SKILL.md)
+- benchmarks and performance claims: [benchmark-review](.agents/skills/benchmark-review/SKILL.md)
+
+These reviews provide additional evidence; they do not replace human review,
+required checks, or the release audit.

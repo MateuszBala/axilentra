@@ -123,6 +123,12 @@ tool must not present speculation as a confirmed defect, invent measurements,
 or claim that checks were run when they were not. For unclear matters, use
 `question:` and identify the missing context.
 
+For a requested specialized review or a release or large-merge review panel,
+the project provides role-specific skills listed in
+[AGENTS.md](https://github.com/MateuszBala/axilentra/blob/main/AGENTS.md#project-skills).
+They can provide additional perspectives and evidence, but do not replace
+human review, the required checks, or the release audit.
+
 Do not provide secrets or other confidential data to tools not authorized to
 process them. An LLM does not make the final merge decision. The author remains
 responsible for verification even when a model prepared a comment or
