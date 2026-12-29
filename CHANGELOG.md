@@ -7,6 +7,16 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Fixed
+
+- `axilentra.statistics.mean`: the `"numpy"` backend again accepts a pandas
+  `DataFrame` with several columns of which at least one has a nullable type,
+  such as `Int64`, if every value is a number. Version 0.2.1 raised `TypeError`.
+  The same applies to other objects whose `__array__` method returns an object
+  array of numbers.
+- `axilentra.statistics.mean`: the error for an unsupported value in such data
+  names the type of the value, for example `NAType`.
+
 ## [0.2.1] - 2026-12-29
 
 This patch release makes `axilentra.statistics.mean` stricter with unusual input
@@ -24,8 +34,8 @@ and lets type checkers use the annotations of the package.
   `TypeError` for masked arrays and object arrays that an `__array__` method
   returns, and for object arrays inside a sequence. Version 0.2.0 could return a
   value for such data, although the documentation does not allow it. A pandas
-  `DataFrame` that combines nullable columns, such as `Int64`, with ordinary
-  columns is affected, because pandas converts it to an object array (#16).
+  `DataFrame` with several columns is affected if at least one has a nullable
+  type, such as `Int64`, because pandas converts it to an object array (#16).
   Migration: convert the data first, for example with
   `frame.to_numpy(dtype=float)` or `array.astype(float)`.
 - `axilentra.statistics.mean`: the `"numpy"` backend is faster for lists with

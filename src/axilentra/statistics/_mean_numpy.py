@@ -81,24 +81,29 @@ def _to_real_array(values: ArrayLike) -> NDArray[Any]:
     masked_array = getattr(sys.modules.get("numpy.ma"), "MaskedArray", None)
     if masked_array is not None and (
         isinstance(array, masked_array)
-        or any(isinstance(nested, masked_array) for nested in _nested_arrays(values, array.ndim))
+        or any(
+            isinstance(np.asanyarray(nested), masked_array)
+            for nested in _nested_arrays(values, array.ndim)
+        )
     ):
         raise TypeError("masked arrays are not supported")
     array = np.asarray(array)
-    if (
-        array.dtype == object
-        and _is_plain_sequence(type(values))
-        and find_unsupported_type(array.ravel()) is None
-        and all(nested.dtype != object for nested in _nested_arrays(values, array.ndim))
+    if array.dtype == object and not any(
+        getattr(getattr(item, "dtype", None), "kind", None) == "O"
+        for item in (values, *_nested_arrays(values, array.ndim))
     ):
-        # NumPy stores Python integers beyond 64 bits as objects.
+        # The input does not declare object data. NumPy also uses objects for
+        # Python integers beyond 64 bits, and pandas for some tables of numbers.
+        unsupported = find_unsupported_type(array.ravel())
+        if unsupported is not None:
+            raise TypeError(f"values must be real numbers, not {unsupported.__name__}")
         return array.astype(np.float64)
     if array.dtype.kind not in "biuf" or array.dtype.itemsize > 8:
         raise TypeError(f"values must be real numbers of at most 64 bits, not {array.dtype}")
     return array
 
 
-def _nested_arrays(values: object, depth: int) -> list[NDArray[Any]]:
+def _nested_arrays(values: object, depth: int) -> list[Any]:
     """Find the arrays and array-like objects inside nested sequences.
 
     Each level is searched as a whole, because a separate search of many short
@@ -113,10 +118,11 @@ def _nested_arrays(values: object, depth: int) -> list[NDArray[Any]]:
 
     Returns
     -------
-    list of numpy.ndarray
-        Arrays inside ``values``, converted if needed; empty if ``values`` is not a sequence.
+    list
+        Arrays and array-like objects inside ``values``, not converted; empty
+        if ``values`` is not a sequence.
     """
-    arrays: list[NDArray[Any]] = []
+    arrays: list[Any] = []
     if not _is_plain_sequence(type(values)):
         return arrays
     parents: list[Any] = [values]
@@ -131,9 +137,7 @@ def _nested_arrays(values: object, depth: int) -> list[NDArray[Any]]:
         sequence_types = tuple(filter(_is_plain_sequence, types))
         if array_types:
             arrays += [
-                np.asanyarray(value)
-                for value in chain.from_iterable(parents)
-                if isinstance(value, array_types)
+                value for value in chain.from_iterable(parents) if isinstance(value, array_types)
             ]
         if not sequence_types:
             break
