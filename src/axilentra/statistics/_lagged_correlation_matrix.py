@@ -73,7 +73,7 @@ def lagged_correlation_matrix(
     The means and the denominator use all rows, but the sum in the numerator has only
     :math:`n - h` terms. So the results shrink for large lags, and a delayed copy of a
     variable usually gives less than 1. For the correlation of the overlapping rows
-    alone, use ``cross_correlation_matrix(values[h:], values[:-h])``.
+    alone, use ``cross_correlation_matrix(values[h:], values[:-h])`` with :math:`h > 0`.
 
     The correlation with a constant variable is undefined and given as ``NaN`` without a
     warning. Missing values are not skipped. A variable with ``NaN`` or an infinity gives

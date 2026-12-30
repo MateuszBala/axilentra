@@ -62,6 +62,12 @@ series, the public API may change between releases.
   `axilentra.array_tools.to_sample_and_points`: the shared calculations and checks of these methods
   (#42).
 
+### Changed
+
+- Errors about an unsupported type name the wrong argument, such as `mean` or `y`, instead of `values`, in the
+  methods with several inputs. `axilentra.array_tools.check_declared_type`,
+  `axilentra.array_tools.check_real_elements`, `axilentra.array_tools.count_dimensions`, and `axilentra.array_tools.to_real_array` accept this name.
+
 ### Fixed
 
 - `axilentra.statistics.energy_distance` of one variable gave 0 or an inaccurate result if the samples

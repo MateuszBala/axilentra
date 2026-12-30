@@ -19,11 +19,15 @@ from axilentra.array_tools import normalize_deviations
 from axilentra.errors import UnknownBackendError, UnsupportedCapabilityError
 from axilentra.registry import get_method
 from axilentra.statistics import (
+    conditional_quantile,
     correlation_matrix,
     covariance_matrix,
     cross_correlation_matrix,
+    distance_correlation,
+    energy_distance,
     hotelling_t_squared,
     lagged_correlation_matrix,
+    quantile_regression,
 )
 
 pytestmark = pytest.mark.consistency
@@ -205,8 +209,25 @@ def test_cross_correlation_requires_matching_rows() -> None:
         cross_correlation_matrix([1, 2, 3, 4, 5], TABLE)
     with pytest.raises(ValueError, match="y must contain at least one"):
         cross_correlation_matrix(TABLE, np.empty((5, 0)))
-    with pytest.raises(TypeError):
-        cross_correlation_matrix(TABLE, [["a"]] * 5)
+    for wrong in ([["a"]] * 5, [[None]] * 5, np.ones((5, 1), dtype=complex)):
+        with pytest.raises(TypeError, match="^y must be real numbers"):
+            cross_correlation_matrix(TABLE, wrong)
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda wrong: energy_distance([1.0, 2.0], wrong),
+        lambda wrong: distance_correlation([1.0, 2.0], wrong),
+        lambda wrong: quantile_regression([1.0, 2.0], wrong, 0.5),
+        lambda wrong: conditional_quantile([1.0, 2.0], wrong, 1.0, 0.5, radius=1),
+    ],
+)
+@pytest.mark.parametrize("wrong", [["a", "b"], np.array(["a", "b"]), [None, 1.0]])
+def test_type_errors_name_the_wrong_argument(call: Any, wrong: Any) -> None:
+    # Act & Assert
+    with pytest.raises(TypeError, match="^y must be real numbers"):
+        call(wrong)
 
 
 # Correlations with a lag
@@ -366,11 +387,12 @@ def test_no_lags_give_no_matrices(lag: Any) -> None:
         np.timedelta64(1, "ns"),
         [np.timedelta64(1, "ns")],
         np.ma.masked_array([1, 2], mask=[0, 1]),
+        [1, np.ma.masked_array(2, mask=True)],
     ],
 )
 def test_lags_of_another_type_raise(lag: Any) -> None:
     # Act & Assert
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match="^lag"):
         lagged_correlation_matrix(TABLE, lag)
 
 
@@ -513,7 +535,7 @@ def test_unsuitable_data_for_t_squared_raise(table: Any, mean: Any, message: str
 )
 def test_mean_of_another_type_raises(mean: Any) -> None:
     # Act & Assert
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match="^mean"):
         hotelling_t_squared(TABLE, mean)
 
 

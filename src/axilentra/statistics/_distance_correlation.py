@@ -82,9 +82,9 @@ def distance_correlation(x: ArrayLike, y: ArrayLike, *, backend: str | None = No
     >>> round(distance_correlation([-1, 0, 1], [1, 0, 1]), 6)
     0.562341
     """
-    for sample in (x, y):
-        check_declared_type(sample)
+    for name, sample in (("x", x), ("y", y)):
+        check_declared_type(sample, name)
         run = resolve_backend(
-            "statistics.distance_correlation", backend, dimensions=count_dimensions(sample)
+            "statistics.distance_correlation", backend, dimensions=count_dimensions(sample, name)
         )
     return cast("float", run(x, y))

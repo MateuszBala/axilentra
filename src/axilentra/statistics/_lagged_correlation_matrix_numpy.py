@@ -83,7 +83,9 @@ def check_lags(lag: Any, count: int) -> list[int]:
     ValueError
         If there is more than one dimension, or no pair of rows has this lag.
     """
-    check_declared_type(lag)
+    # Before a conversion: a masked element inside a list would raise another error.
+    for part in (lag, *lag) if isinstance(lag, (list, tuple)) else (lag,):
+        check_declared_type(part, "lag")
     dimensions = np.ndim(lag)
     if dimensions > 1:
         raise ValueError("lag must be one integer or a one-dimensional sequence of integers")

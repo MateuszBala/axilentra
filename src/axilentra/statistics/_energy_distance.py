@@ -82,9 +82,9 @@ def energy_distance(x: ArrayLike, y: ArrayLike, *, backend: str | None = None) -
     >>> energy_distance([[0, 0]], [[3, 4], [3, 4]]) ** 2
     10.000000000000002
     """
-    for sample in (x, y):
-        check_declared_type(sample)
+    for name, sample in (("x", x), ("y", y)):
+        check_declared_type(sample, name)
         run = resolve_backend(
-            "statistics.energy_distance", backend, dimensions=count_dimensions(sample)
+            "statistics.energy_distance", backend, dimensions=count_dimensions(sample, name)
         )
     return cast("float", run(x, y))

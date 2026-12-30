@@ -180,7 +180,7 @@ def declares_objects(values: object) -> bool:
     return isinstance(kind, str) and kind == "O"
 
 
-def check_declared_type(values: object) -> None:
+def check_declared_type(values: object, name: str = "values") -> None:
     """Reject masked arrays and input whose dtype does not hold real numbers.
 
     This checks the container only, so it takes constant time. Input without a
@@ -190,6 +190,8 @@ def check_declared_type(values: object) -> None:
     ----------
     values : object
         Input to check.
+    name : str, default "values"
+        Name of the parameter for error messages.
 
     Raises
     ------
@@ -197,13 +199,13 @@ def check_declared_type(values: object) -> None:
         If the input is a masked array or declares another kind of data.
     """
     if is_masked_array(values):
-        raise TypeError("masked arrays are not supported")
+        raise TypeError(f"{name}: masked arrays are not supported")
     dtype = getattr(values, "dtype", None)
     if isinstance(getattr(dtype, "kind", None), str) and not is_real_dtype(dtype):
-        raise TypeError(f"values must be real numbers of at most 64 bits, not {dtype}")
+        raise TypeError(f"{name} must be real numbers of at most 64 bits, not {dtype}")
 
 
-def check_real_elements(values: Sequence[object] | NDArray[Any]) -> None:
+def check_real_elements(values: Sequence[object] | NDArray[Any], name: str = "values") -> None:
     """Reject elements that are not supported real numbers.
 
     Zero-dimensional arrays of one real number are accepted. The function works
@@ -213,6 +215,8 @@ def check_real_elements(values: Sequence[object] | NDArray[Any]) -> None:
     ----------
     values : sequence of object
         One-dimensional sequence or array to check.
+    name : str, default "values"
+        Name of the parameter for error messages.
 
     Raises
     ------
@@ -221,12 +225,12 @@ def check_real_elements(values: Sequence[object] | NDArray[Any]) -> None:
         which this check would use up.
     """
     if isinstance(values, Iterator):
-        raise TypeError("values must be a sequence or an array, not an iterator")
+        raise TypeError(f"{name} must be a sequence or an array, not an iterator")
     for element_type in set(map(type, values)):
         if is_real_type(element_type):
             continue
         if not all(is_real_scalar_array(value) for value in values if type(value) is element_type):
-            raise TypeError(f"values must be real numbers, not {element_type.__name__}")
+            raise TypeError(f"{name} must be real numbers, not {element_type.__name__}")
 
 
 def check_axis(axis: object, dimensions: int) -> int:
@@ -364,7 +368,7 @@ def to_numbers(values: ArrayLike, name: str) -> NDArray[np.float64]:
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    numbers = to_real_array(values)
+    numbers = to_real_array(values, name)
     if numbers.dtype == np.bool_:
         raise TypeError(f"{name} must be real numbers, not booleans")
     if numbers.ndim > 1:
@@ -446,7 +450,7 @@ def check_overflow(results: ArrayLike, values: NDArray[Any], axis: int | None = 
         raise OverflowError("result of finite values exceeds the range of double precision")
 
 
-def count_dimensions(values: object) -> int:
+def count_dimensions(values: object, name: str = "values") -> int:
     """Count the dimensions of a sequence or an array.
 
     This does not convert the input. For nested sequences the depth follows the
@@ -456,6 +460,8 @@ def count_dimensions(values: object) -> int:
     ----------
     values : object
         Input to check.
+    name : str, default "values"
+        Name of the parameter for error messages.
 
     Returns
     -------
@@ -475,20 +481,20 @@ def count_dimensions(values: object) -> int:
         if isinstance(array_dimensions, int):
             dimensions += array_dimensions
             if dimensions > MAX_DIMENSIONS:
-                raise TypeError("values are nested too deeply")
+                raise TypeError(f"{name}: nested too deeply")
             break
         if isinstance(current, (str, bytes, bytearray, UserString)):
-            raise TypeError(f"values must be real numbers, not {type(current).__name__}")
+            raise TypeError(f"{name} must be real numbers, not {type(current).__name__}")
         if not isinstance(current, Sequence):
             break
         dimensions += 1
         if dimensions > MAX_DIMENSIONS:
-            raise TypeError("values are nested too deeply")
+            raise TypeError(f"{name}: nested too deeply")
         if len(current) == 0:
             break
         current = current[0]
     if dimensions == 0:
-        raise TypeError("values must be a sequence or an array with at least one dimension")
+        raise TypeError(f"{name} must be a sequence or an array with at least one dimension")
     return dimensions
 
 
@@ -509,8 +515,8 @@ def check_single_variable(values: object, name: str) -> None:
     axilentra.errors.UnsupportedCapabilityError
         If the sample does not have exactly one dimension.
     """
-    check_declared_type(values)
-    dimensions = count_dimensions(values)
+    check_declared_type(values, name)
+    dimensions = count_dimensions(values, name)
     if dimensions != 1:
         raise UnsupportedCapabilityError(
             f"{name} must have one dimension, not {dimensions}: select one column of a table"
@@ -534,8 +540,8 @@ def check_table(values: object, name: str = "values") -> None:
     axilentra.errors.UnsupportedCapabilityError
         If the table does not have exactly two dimensions.
     """
-    check_declared_type(values)
-    dimensions = count_dimensions(values)
+    check_declared_type(values, name)
+    dimensions = count_dimensions(values, name)
     if dimensions != 2:
         raise UnsupportedCapabilityError(
             f"{name} must have two dimensions, not {dimensions}: give a table with one "
@@ -592,7 +598,7 @@ def find_nested_arrays(values: object, depth: int) -> list[Any]:
     return arrays
 
 
-def to_real_array(values: ArrayLike) -> NDArray[Any]:
+def to_real_array(values: ArrayLike, name: str = "values") -> NDArray[Any]:
     """Convert input to a NumPy array of real numbers.
 
     Unlike `numpy.asarray`, this rejects masked arrays and times inside
@@ -603,6 +609,8 @@ def to_real_array(values: ArrayLike) -> NDArray[Any]:
     ----------
     values : array_like
         Input to convert.
+    name : str, default "values"
+        Name of the parameter for error messages.
 
     Returns
     -------
@@ -632,7 +640,7 @@ def to_real_array(values: ArrayLike) -> NDArray[Any]:
     # The converted parts are not kept, because they can be large.
     for part in chain([array], map(np.asanyarray, nested)):
         if is_masked_array(part):
-            raise TypeError("masked arrays are not supported")
+            raise TypeError(f"{name}: masked arrays are not supported")
         dtypes.append(part.dtype)
     array = np.asarray(array)
     if array.dtype == object and not any(map(declares_objects, [values, *nested])):
@@ -642,10 +650,10 @@ def to_real_array(values: ArrayLike) -> NDArray[Any]:
             # NumPy turns times in nanoseconds into integers without a unit
             # when it combines them with objects, so check them before that.
             if dtype.kind != "O" and not is_real_dtype(dtype):
-                raise TypeError(f"values must be real numbers of at most 64 bits, not {dtype}")
-        check_real_elements(array.ravel())
+                raise TypeError(f"{name} must be real numbers of at most 64 bits, not {dtype}")
+        check_real_elements(array.ravel(), name)
         return array.astype(np.float64)
-    check_declared_type(array)
+    check_declared_type(array, name)
     return array
 
 
@@ -762,7 +770,7 @@ def to_observations(values: ArrayLike, name: str = "values") -> NDArray[np.float
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    array = np.asarray(to_real_array(values), dtype=np.float64)
+    array = np.asarray(to_real_array(values, name), dtype=np.float64)
     if array.ndim != 2:
         raise ValueError(f"{name} must have two dimensions, not {array.ndim}")
     if 0 in array.shape:
@@ -798,7 +806,7 @@ def to_sample(values: ArrayLike, name: str = "values") -> NDArray[np.float64]:
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    array = np.asarray(to_real_array(values), dtype=np.float64)
+    array = np.asarray(to_real_array(values, name), dtype=np.float64)
     return to_observations(array[:, np.newaxis] if array.ndim == 1 else array, name)
 
 
@@ -831,7 +839,7 @@ def to_sample_and_points(
         If a Python integer exceeds the range of double precision.
     """
     array = np.asarray(to_real_array(values), dtype=np.float64)
-    targets = np.asarray(to_real_array(points), dtype=np.float64)
+    targets = np.asarray(to_real_array(points, "points"), dtype=np.float64)
     if targets.ndim != array.ndim:
         plural = "" if array.ndim == 1 else "s"
         raise ValueError(f"points must have {array.ndim} dimension{plural}, like the values")

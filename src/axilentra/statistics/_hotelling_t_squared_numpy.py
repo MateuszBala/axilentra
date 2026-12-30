@@ -48,8 +48,8 @@ def hotelling_t_squared(values: ArrayLike, mean: ArrayLike) -> float:
     """
     table = to_observations(values)
     count, variables = table.shape
-    check_declared_type(mean)
-    target = np.asarray(to_real_array(mean), dtype=np.float64)
+    check_declared_type(mean, "mean")
+    target = np.asarray(to_real_array(mean, "mean"), dtype=np.float64)
     if target.shape != (variables,):
         raise ValueError(
             f"mean must be a one-dimensional sequence with one number per variable, "
