@@ -274,6 +274,147 @@ them. The 50 minutes lie far outside, 23.9 standard deviations from the center. 
 about 12 minutes, and find out separately what happened on the long delivery. The figure shows
 that it is unusual, not why. With only five values, the exact ends of the bar are uncertain.
 
+## Advanced example: 300 measurements of a pump
+
+### Problem statement
+
+A pump reports its temperature (°C), pressure (bar), flow (liters per minute), and vibration
+(mm/s) once per hour. In the last 45 of 300 hours, a partly blocked filter reduced the flow by 30
+liters per minute and raised the pressure by 0.3 bar. A limit for each
+single sensor misses almost all of these hours. Can the method find them, and how many false alarms does it cause?
+
+The data are simulated, so it is known which hours are faulty. The four variables follow a common
+load of the pump. Unlike in the first example, the variables have different units, they are
+correlated, and one of them is skewed: vibration has many small and a few large values.
+
+### Mathematical setup
+
+There are $n = 300$ observations and $p = 4$ variables. The threshold for the distance is
+$\sqrt{\chi^2_{4;\,0.975}} = \sqrt{11.14} = 3.34$. The different units need no preparation, because
+the distances do not depend on them.
+
+The skewness does. The threshold assumes approximately normal data, and the logarithm of the
+vibration is normal here. With real data, compare a histogram of the variable and of its logarithm.
+
+### Step-by-step mathematical solution
+
+*Why single sensors do not show the fault.* In the simulation, the load has the standard deviation
+1. It contributes 15 and the noise 5 to the deviation of the flow, together
+$\sqrt{15^2 + 5^2} = 15.8$. For the pressure, it is $\sqrt{0.5^2 + 0.15^2} = 0.52$. The fault changes the
+flow by $30 / 15.8 = 1.9$ and the pressure by $0.3 / 0.52 = 0.6$ standard deviations. Both are common
+values.
+
+*Why the combination shows it.* Pressure and flow normally rise together. Here, one rises and the
+other falls. Let $a = (4, 0.5, 15, 0.3)$ be the effects of the load and
+$d = (3^2, 0.15^2, 5^2, 0.8^2)$ the variances of the noise. The covariance matrix is
+$\Sigma = \operatorname{diag}(d) + a a^\top$. For the shift $s = (0, 0.3, -30, 0)$, the squared distance
+{eq}`mcd-distance` is
+
+$$
+s^\top \Sigma^{-1} s
+= \sum_j \frac{s_j^2}{d_j} - \frac{\bigl(\sum_j a_j s_j / d_j\bigr)^2}{1 + \sum_j a_j^2 / d_j}
+= 40 - \frac{(-11.33)^2}{23.03} = 34.4 .
+$$
+
+The distance is 5.9, well above 3.34. The noise of each hour adds $p = 4$ to the squared distance on
+average, so a typical faulty hour has a distance of about $\sqrt{34.4 + 4} = 6.2$.
+
+*How many false alarms to expect.* For normal data, 2.5% of the 255 correct hours exceed the
+threshold, about 6.
+
+### Reproduction with Python and Axilentra
+
+```python
+import math
+import random
+
+import numpy as np
+
+from axilentra.statistics import covariance_matrix, minimum_covariance_determinant, zscore
+
+generator = random.Random(1)
+hours = []
+for hour in range(300):
+    load = generator.gauss(0, 1)
+    pressure = 5 + 0.5 * load + generator.gauss(0, 0.15)
+    flow = 120 + 15 * load + generator.gauss(0, 5)
+    temperature = 60 + 4 * load + generator.gauss(0, 3)
+    vibration = math.exp(0.3 * load + generator.gauss(0, 0.8))
+    if hour >= 255:
+        flow -= 30
+        pressure += 0.3
+    hours.append([temperature, pressure, flow, vibration])
+raw = np.array(hours)
+prepared = raw.copy()
+prepared[:, 3] = np.log(raw[:, 3])
+
+threshold = 3.34
+deviations = prepared - prepared.mean(axis=0)
+inverse = np.linalg.inv(covariance_matrix(prepared))
+robust = minimum_covariance_determinant(prepared)
+robust_raw = minimum_covariance_determinant(raw)
+alarms = {
+    "single sensors": (np.abs(zscore(prepared, axis=0)) > 3).any(axis=1),
+    "usual distance": np.sum(deviations @ inverse * deviations, axis=1) > threshold**2,
+    "MCD, raw": robust_raw.distances > threshold,
+    "MCD, logarithm": robust.distances > threshold,
+}
+for name, alarm in alarms.items():
+    print(f"{name:15} found {alarm[255:].sum():2} of 45, false alarms {alarm[:255].sum():2} of 255")
+
+# Compare with the solution above; the estimate and the hours are random.
+assert abs(np.median(robust.distances[255:]) - 6.2) < 0.5
+print(f"median distance of the faulty hours: {np.median(robust.distances[255:]):.1f}")
+
+# Another random search leads to the same alarms.
+again = minimum_covariance_determinant(prepared, seed=1)
+assert ((again.distances > threshold) == alarms["MCD, logarithm"]).all()
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+single sensors  found  2 of 45, false alarms  1 of 255
+usual distance  found  7 of 45, false alarms  1 of 255
+MCD, raw        found 45 of 45, false alarms 40 of 255
+MCD, logarithm  found 45 of 45, false alarms  4 of 255
+median distance of the faulty hours: 6.2
+```
+
+```{figure} assets/mcd_advanced.svg
+:alt: Two plots. Left, flow against pressure. The correct hours form a narrow rising band. The faulty hours form a parallel band below it, inside the usual range of each variable. Right, the distance for each hour with the logarithm of the vibration. The correct hours lie mostly below the threshold 3.34, and all 45 faulty hours at the right end lie above it, between 3.8 and 8.3.
+
+Left: two of the four variables. Right: the robust distances, calculated with the logarithm of
+the vibration.
+```
+
+**How to read the figure.** On the left, look at the position relative to the band and not at the
+axes. Almost every faulty hour has a usual pressure and a usual flow, but it lies below the band: the
+flow is too small for this pressure. On the right, each point is one hour, and the dashed line is the
+threshold. Look for two things: single points above the line, and long runs of them. Single points are
+expected among correct hours. A run, as at the right end, is a sign of a lasting change.
+
+**What this means for the pump.**
+
+- Single sensors and the usual distance miss most of the faulty hours. The usual covariance matrix
+  contains these hours, so it treats their unusual combination as part of the normal spread.
+- The MCD finds all of them, both with and without the logarithm. Without it, however, the correct
+  hours cause many times more false alarms: they are hours with strong but normal vibration.
+- With the logarithm, the number of false alarms is about as expected. They are the price of the
+  threshold and not an error of the method.
+
+**Before you use this with your own data:**
+
+- Look at each variable first, and transform skewed ones. The method does not warn you about them.
+- Decide how many false alarms you accept. With 0.975, a table of 10,000 correct rows causes about
+  250. A higher threshold reduces them and can miss weak faults.
+- Repeat the calculation with another `seed`. If the alarms change, do not rely on them.
+- The faulty rows must be a clear minority. If the filter had been blocked in most hours, the method
+  would describe the blocked state as normal.
+- An alarm tells you which rows to check. It does not tell you the cause.
+
 ## References and Further Reading
 
 The review by Hubert, Debruyne, and Rousseeuw defines the estimate and describes the search;

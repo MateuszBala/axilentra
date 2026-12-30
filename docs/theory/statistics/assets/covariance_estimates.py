@@ -5,9 +5,13 @@ Run from the repository root:
     uv run --with matplotlib python docs/theory/statistics/assets/covariance_estimates.py
 """
 
+import contextlib
+import io
 import math
 import random
+import re
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -188,6 +192,105 @@ def draw_graphical_lasso_example() -> None:
     save(figure, "graphical_lasso_example.svg")
 
 
+def run_advanced_example(page: str) -> dict[str, Any]:
+    """Run the last example of a page and return its variables."""
+    text = (ASSETS.parent / page).read_text(encoding="utf-8")
+    code = re.findall(r"^```python\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)[-1]
+    variables: dict[str, Any] = {}
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec(compile(code, page, "exec"), variables)
+    return variables
+
+
+def draw_ledoit_wolf_advanced() -> None:
+    """Compare predicted and later risks and the shares of the portfolios."""
+    example = run_advanced_example("ledoit_wolf_covariance.md")
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4))
+    names = ["usual", "Ledoit-Wolf"]
+    later = {
+        name: (example["later"] @ shares).std()
+        for name, (shares, _) in example["portfolios"].items()
+    }
+    place = np.arange(2)
+    predicted = left.bar(
+        place - 0.2, [example["portfolios"][n][1] for n in names], 0.4, color="#9bbfdd"
+    )
+    reached = left.bar(place + 0.2, [later[n] for n in names], 0.4, color=BLUE)
+    predicted.set_label("predicted")
+    reached.set_label("later")
+    left.bar_label(predicted, fmt="%.1f")
+    left.bar_label(reached, fmt="%.1f")
+    left.axhline(later["equal shares"], color=GRAY, linestyle="--", label="equal shares, later")
+    left.set_xticks(place, ["usual matrix", "Ledoit–Wolf"])
+    left.set(ylabel="risk (% per month)", title="Risk of the portfolios", ylim=(0, 7))
+    left.legend(loc="upper right", fontsize="small")
+    order = np.arange(1, 31)
+    for name, marker, color in (("usual", "s", ORANGE), ("Ledoit-Wolf", "o", BLUE)):
+        shares = np.sort(example["portfolios"][name][0])
+        right.plot(order, shares, marker, color=color, markersize=4, label=name)
+    right.axhline(1 / 30, color=GRAY, linestyle="--", label="equal shares")
+    right.set(xlabel="stock, sorted by share", ylabel="share", title="Shares of the 30 stocks")
+    right.legend()
+    save(figure, "ledoit_wolf_advanced.svg")
+
+
+def draw_mcd_advanced() -> None:
+    """Show the faulty hours of the pump and the robust distances."""
+    example = run_advanced_example("minimum_covariance_determinant.md")
+    raw, distances = example["raw"], example["robust"].distances
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4))
+    groups = (("correct", slice(0, 255), "o", BLUE), ("faulty", slice(255, 300), "x", ORANGE))
+    for name, rows, marker, color in groups:
+        left.plot(raw[rows, 1], raw[rows, 2], marker, color=color, markersize=4, label=name)
+        hours = np.arange(300)[rows] + 1
+        right.plot(hours, distances[rows], marker, color=color, markersize=4, label=name)
+    threshold = example["threshold"]
+    right.axhline(threshold, color=GRAY, linestyle="--", label=f"threshold {threshold}")
+    left.set(xlabel="pressure (bar)", ylabel="flow (l/min)", title="Two of four variables")
+    right.set(xlabel="hour", ylabel="robust distance", title="Distances from the center")
+    left.legend()
+    right.legend(loc="upper left")
+    save(figure, "mcd_advanced.svg")
+
+
+def draw_graphical_lasso_advanced() -> None:
+    """Show the choice of the penalty and the estimated network."""
+    example = run_advanced_example("graphical_lasso.md")
+    penalties, scores = example["penalties"], example["scores"]
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4.4))
+    left.plot(penalties, scores, "o-", color=BLUE)
+    left.plot(example["best"], max(scores), "D", color=ORANGE, label="best penalty")
+    standardized = example["zscore"](example["table"], axis=0)
+    for penalty, score in zip(penalties, scores, strict=True):
+        precision = graphical_lasso(standardized, penalty).precision
+        count = sum(precision[pair] != 0 for pair in example["pairs"])
+        left.annotate(str(count), (penalty, score), (4, 7), textcoords="offset points")
+    left.set_xscale("log")
+    left.set_xticks(penalties, [str(penalty) for penalty in penalties], fontsize="small")
+    left.minorticks_off()
+    left.margins(y=0.12)
+    left.set(xlabel="penalty", ylabel="score", title="Score of new data")
+    left.legend(loc="lower left")
+
+    places = [(3, 3), (2, 2), (1, 1), (0, 0.1), (2.7, 1.3), (2.3, -0.5), (5, 2), (5, 1)]
+    places += [(4.2, 0.1), (5.8, -0.5)]
+    for j, k in example["pairs"]:
+        strength = abs(example["partial"][j, k])
+        if strength == 0:
+            continue
+        ends = np.array([places[j], places[k]]).T
+        if strength > 0.1:
+            right.plot(*ends, color=BLUE, linewidth=8 * strength, zorder=2)
+        else:
+            right.plot(*ends, ":", color=GRAY, linewidth=1, zorder=1)
+    for number, (x, y) in enumerate(places, start=1):
+        right.plot(x, y, "o", color="white", markeredgecolor=BLUE, markersize=20, zorder=3)
+        right.annotate(str(number), (x, y), ha="center", va="center", zorder=4)
+    right.set(title="Remaining relations", xlim=(-0.6, 6.4), ylim=(-0.9, 3.4))
+    right.axis("off")
+    save(figure, "graphical_lasso_advanced.svg")
+
+
 if __name__ == "__main__":
     draw_ledoit_wolf_definition()
     draw_ledoit_wolf_example()
@@ -195,3 +298,6 @@ if __name__ == "__main__":
     draw_mcd_example()
     draw_graphical_lasso_definition()
     draw_graphical_lasso_example()
+    draw_ledoit_wolf_advanced()
+    draw_mcd_advanced()
+    draw_graphical_lasso_advanced()

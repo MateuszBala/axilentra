@@ -260,6 +260,145 @@ An investor should not prefer fund B as the calmer one because of these data. Th
 show that the funds are equally variable. With more months, and the same difference, the
 dashed line would move to the left and the gap would grow.
 
+## Advanced example: a portfolio of 30 stocks
+
+### Problem statement
+
+An investor has the returns of 30 stocks in 48 months and looks for the portfolio with the
+smallest risk. Risk is the standard deviation of the monthly return in percent. Which covariance
+matrix leads to the better portfolio, and can the investor trust the risk that it predicts?
+
+The returns are simulated: a common market movement, to which each stock reacts more or less
+strongly, plus a movement of its own. This makes it possible to observe each portfolio in 600
+further months, which the investor does not have.
+
+This example differs from the first one in three ways: there are many variables, they are
+correlated, and the matrix is not the result but the input of the next calculation.
+
+### Mathematical setup
+
+There are $n = 48$ observations and $p = 30$ variables. Let $w$ be the shares of the stocks, which
+add up to 1. A negative share is a bet on a falling price. With the covariance matrix $\Sigma$, the
+variance of the portfolio is $w^\top \Sigma w$. It is smallest for
+
+$$
+w = \frac{\Sigma^{-1} \mathbf{1}}{\mathbf{1}^\top \Sigma^{-1} \mathbf{1}}, \qquad
+w^\top \Sigma w = \frac{1}{\mathbf{1}^\top \Sigma^{-1} \mathbf{1}},
+$$ (ledoit-wolf-portfolio)
+
+where $\mathbf{1}$ is a column of ones. All returns are percentages, so the variables are not
+standardized: their different variances are part of the problem.
+
+### Step-by-step mathematical solution
+
+*A small instance.* For the two funds of the first example, the matrices are diagonal, so the
+shares are proportional to $1 / \Sigma_{jj}$:
+
+| Matrix | Share of A | Share of B | Predicted variance |
+| --- | --- | --- | --- |
+| Sample, $\operatorname{diag}(2, 0.5)$ | $0.5 / 2.5 = 0.2$ | 0.8 | $1 / 2.5 = 0.4$ |
+| Ledoit–Wolf, $\operatorname{diag}(1.292, 1.208)$ | 0.483 | 0.517 | 0.624 |
+
+The sample leads to a more extreme portfolio with a smaller predicted risk.
+
+*Why the prediction is too good.* The calculation looks for the shares with the smallest variance
+*in the given months*. It prefers combinations whose movements happened to cancel, and rewards
+chance. The more variables there are, the more combinations it can choose from. In terms of
+eigenvalues, the inverse in {eq}`ledoit-wolf-portfolio` depends most on the smallest eigenvalues of
+$\Sigma$, and these are the ones that the sample underestimates most. The Ledoit–Wolf estimate
+raises them.
+
+*What to compare.* The predicted risk $\sqrt{w^\top \Sigma w}$ is calculated from the same months as
+$w$. A fair test needs other months. As a reference, use equal shares, which need no matrix.
+
+### Reproduction with Python and Axilentra
+
+```python
+import random
+
+import numpy as np
+
+from axilentra.statistics import covariance_matrix, ledoit_wolf_covariance
+
+generator = random.Random(1)
+sensitivity = [generator.uniform(0.6, 1.4) for _ in range(30)]
+own_risk = [generator.uniform(4, 10) for _ in range(30)]
+
+
+def simulate_months(count):
+    months = []
+    for _ in range(count):
+        market = generator.gauss(0, 4)
+        months.append(
+            [b * market + generator.gauss(0, s) for b, s in zip(sensitivity, own_risk)]
+        )
+    return np.array(months)
+
+
+known, later = simulate_months(48), simulate_months(600)
+estimate = ledoit_wolf_covariance(known)
+print(f"weight of the simple matrix: {estimate.shrinkage:.2f}")
+
+portfolios = {"equal shares": (np.full(30, 1 / 30), known.std(axis=0, ddof=1).mean())}
+ones = np.ones(30)
+for name, matrix in [("usual", covariance_matrix(known)), ("Ledoit-Wolf", estimate.covariance)]:
+    solution = np.linalg.solve(matrix, ones)
+    shares = solution / solution.sum()
+    predicted = np.sqrt(shares @ matrix @ shares)
+    # Both expressions of the formula for the smallest variance agree.
+    assert np.isclose(predicted**2, 1 / solution.sum())
+    portfolios[name] = shares, predicted
+    print(
+        f"{name:12} predicted risk {predicted:.1f}, later {(later @ shares).std():.1f}, "
+        f"shares from {shares.min():.2f} to {shares.max():.2f}"
+    )
+print(f"equal shares: later risk {(later @ portfolios['equal shares'][0]).std():.1f}")
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+weight of the simple matrix: 0.22
+usual        predicted risk 2.3, later 5.6, shares from -0.27 to 0.43
+Ledoit-Wolf  predicted risk 3.0, later 3.6, shares from -0.16 to 0.16
+equal shares: later risk 4.0
+```
+
+```{figure} assets/ledoit_wolf_advanced.svg
+:alt: Two plots. Left, bars for the usual matrix and the Ledoit-Wolf estimate. The usual matrix predicts the risk 2.3, but the later risk is 5.6. Ledoit-Wolf predicts 3.0 and reaches 3.6. A dashed line marks the later risk of equal shares, 4.0. Right, the sorted shares of the 30 stocks. Those of the usual matrix range from minus 0.27 to 0.43, those of Ledoit-Wolf from minus 0.16 to 0.16.
+
+Left: the risk that each portfolio promised and the risk it had later. Right: the shares, sorted
+separately for each portfolio.
+```
+
+**How to read the figure.** On the left, compare the two bars of each pair first. Their difference
+shows how far the prediction was off. Then compare the dark bars, the later risk, with one
+another and with the dashed line of equal shares: lower is better. On the right, a flat line
+near $1/30 \approx 0.03$ would mean equal shares. The further the ends move away, the more the
+portfolio relies on a few large bets.
+
+**What this means for the investor.**
+
+- The portfolio from the usual matrix looks best before the investment and is worst after it. Its
+  later risk is more than twice the predicted one, and higher than with equal shares.
+- The Ledoit–Wolf portfolio has the smallest later risk. Its prediction is also too low, although
+  much less. The method reduces the problem and does not remove it.
+- This is not a lucky draw: in four other simulations, the three portfolios had the same order.
+- A weight of only 0.22 was enough. A small weight does not mean that the correction is
+  unimportant.
+
+**Before you use this with your own data:**
+
+- Judge a result with data that were not used to calculate it. The predicted risk alone would have
+  led to the wrong choice.
+- Compare with a simple alternative, such as equal shares.
+- Think about units. Here, all variables are percentages. For variables such as prices and
+  volumes, the mean variance has no meaning, so standardize them first.
+- Real returns contain extreme months and change over time. The simulation has neither, so the
+  advantage in practice can be smaller or larger.
+
 ## References and Further Reading
 
 The article defines the estimate and proves its properties. The statements above were

@@ -254,6 +254,178 @@ penalty is strong compared with the others. Here, the correlation in the sample 
 from only four days, so it is weak evidence. With more than two variables, there is one such
 curve per pair, and the pairs whose curves are not yet 0 form the graph.
 
+## Advanced example: a network of ten sensors
+
+### Problem statement
+
+Ten sensors measure the water temperature in a heating network. The plan of the pipes is lost. Which
+sensors are directly connected? Five sensors report °C and five °F.
+
+The 300 measurements are simulated, so the answer is known: water flows from sensor 1 through the
+branches 1–2–3–4, 2–5–6, 1–7–8–9, and 8–10. Each sensor follows the previous one with some deviation.
+
+Unlike in the first example, all pairs of variables are correlated, the units differ, and nobody
+provides a penalty.
+
+### Mathematical setup
+
+There are $n = 300$ observations and $p = 10$ variables, so 45 pairs, of which 9 are connected.
+
+*Units.* Standardize each variable. $S$ is then the correlation matrix, and one penalty has the same
+meaning for all pairs.
+
+*Strength.* The elements of $\Theta$ depend on the scale of the variables. The *partial correlation*
+does not. It is the correlation of two variables after the linear effect of all others is removed:
+
+$$
+\rho_{jk} = - \frac{\Theta_{jk}}{\sqrt{\Theta_{jj} \Theta_{kk}}} .
+$$ (graphical-lasso-partial)
+
+*Penalty.* Split the measurements into five parts. For each penalty, estimate $\Theta$ from four parts
+and evaluate how well it describes the fifth part with the covariance matrix $S_5$:
+
+$$
+\log \det \Theta - \operatorname{tr}(S_5 \Theta) .
+$$ (graphical-lasso-score)
+
+These are the first two terms of {eq}`graphical-lasso-objective` with the opposite sign, so larger is
+better. Repeat this for each part and add the results.
+
+### Step-by-step mathematical solution
+
+*A small instance.* Take the chain 1–2–3 with the correlation 0.6 between neighbors. Sensors 1 and 3
+then have the correlation $0.6 \cdot 0.6 = 0.36$, although they are not connected. The inverse is
+
+$$
+\begin{pmatrix} 1 & 0.6 & 0.36 \\ 0.6 & 1 & 0.6 \\ 0.36 & 0.6 & 1 \end{pmatrix}^{-1}
+= \begin{pmatrix} 1.5625 & -0.9375 & 0 \\ -0.9375 & 2.125 & -0.9375 \\ 0 & -0.9375 & 1.5625 \end{pmatrix} .
+$$
+
+The indirect relation is 0, and the direct ones have the partial correlation
+$0.9375 / \sqrt{1.5625 \cdot 2.125} = 0.51$. With exact correlations, no penalty would be necessary.
+With 300 measurements, the 0 becomes a small random number, and the penalty has to remove it.
+
+*Why the best penalty keeps too much.* The penalty also weakens the correct relations. A small
+penalty describes new data better, because it weakens them less, even if some wrong relations
+remain. So {eq}`graphical-lasso-score` is suitable for choosing a good covariance matrix, but not for
+counting relations. The scikit-learn guide gives the same warning {footcite:p}`sklearn-covariance`.
+
+*Procedure.* Choose the penalty with {eq}`graphical-lasso-score`, and then sort the remaining pairs by
+{eq}`graphical-lasso-partial`. Look for a gap between strong and weak relations.
+
+### Reproduction with Python and Axilentra
+
+```python
+import random
+
+import numpy as np
+
+from axilentra.statistics import correlation_matrix, graphical_lasso, zscore
+
+generator = random.Random(1)
+previous = [None, 0, 1, 2, 1, 4, 0, 6, 7, 7]
+rows = []
+for _ in range(300):
+    row = []
+    for source in previous:
+        if source is None:
+            row.append(generator.gauss(0, 1))
+        else:
+            row.append(0.6 * row[source] + generator.gauss(0, 0.8))
+    rows.append(row)
+celsius = 60 + 5 * np.array(rows)
+table = celsius.copy()
+table[:, 5:] = 1.8 * celsius[:, 5:] + 32
+
+penalties = [0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3]
+part = np.arange(300) % 5
+scores = []
+for penalty in penalties:
+    score = 0.0
+    for left_out in range(5):
+        training, new = table[part != left_out], table[part == left_out]
+        # Standardize the new data with the values of the training data.
+        new = (new - training.mean(axis=0)) / training.std(axis=0)
+        precision = graphical_lasso(zscore(training, axis=0), penalty).precision
+        fit = np.trace(new.T @ new / len(new) @ precision)
+        score += np.linalg.slogdet(precision).logabsdet - fit
+    scores.append(score)
+best = penalties[int(np.argmax(scores))]
+
+precision = graphical_lasso(zscore(table, axis=0), best).precision
+deviations = np.sqrt(precision.diagonal())
+partial = -precision / np.outer(deviations, deviations)
+pairs = [(j, k) for j in range(10) for k in range(j + 1, 10)]
+connected = {(source, k) for k, source in enumerate(previous) if source is not None}
+correlated = np.abs(correlation_matrix(table))
+print("pairs with a correlation above 0.2:", sum(correlated[pair] > 0.2 for pair in pairs))
+print(f"best penalty {best}, remaining pairs:", sum(partial[pair] != 0 for pair in pairs))
+
+order = sorted(pairs, key=lambda pair: -abs(partial[pair]))
+for j, k in order[:12]:
+    print(f"{j + 1:2}-{k + 1:<2} {partial[j, k]:5.2f} {'pipe' if (j, k) in connected else ''}".rstrip())
+
+# The nine strongest relations are the nine pipes.
+assert set(order[:9]) == connected
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+pairs with a correlation above 0.2: 31
+best penalty 0.03, remaining pairs: 24
+ 8-10  0.44 pipe
+ 1-7   0.42 pipe
+ 3-4   0.42 pipe
+ 2-5   0.41 pipe
+ 8-9   0.41 pipe
+ 5-6   0.41 pipe
+ 7-8   0.40 pipe
+ 2-3   0.37 pipe
+ 1-2   0.32 pipe
+ 3-6   0.09
+ 2-7   0.07
+ 4-6   0.05
+```
+
+```{figure} assets/graphical_lasso_advanced.svg
+:alt: Two plots. Left, the score against the penalty on a logarithmic axis. It rises slightly to a maximum at 0.03 and then falls steeply. Numbers at the points show the remaining pairs. Right, the ten sensors drawn as a tree. Nine thick lines connect the sensors along the pipes. Thin dotted lines show the other remaining relations, which are all weak.
+
+Left: the score of new data; the numbers count the remaining pairs. Right: the remaining relations
+for the best penalty. Thick lines are partial correlations above 0.1, dotted lines weaker ones.
+```
+
+**How to read the figure.** On the left, the highest point marks the penalty that describes new data
+best. Look also at the shape: near the maximum the curve is flat, so penalties next to it are almost
+equally good, while the number of pairs changes considerably. On the right, each line is an element of
+the precision matrix that is not 0. A missing line means that the estimate explains the relation of the two
+sensors by the others. The position of the sensors has no meaning for the method; they were placed
+along the pipes to make the picture readable.
+
+**What this means for the network.**
+
+- Correlations do not answer the question. Many more pairs are clearly correlated than are
+  connected, because all sensors depend on sensor 1.
+- The graphical lasso removes many pairs, but it keeps more than the nine pipes. "Not 0" does not
+  mean "connected".
+- The sorted list has a clear gap: the nine pipes have partial correlations of at least 0.3, all others
+  less than 0.1. The gap, and not the number of zeros, gives the answer here.
+- The lines have no direction. The result does not tell which way the water flows.
+
+**Before you use this with your own data:**
+
+- Standardize variables with different units, and mention it in the report.
+- Do not report every element that is not 0 as a relation. Report its strength, and check whether it
+  remains for other penalties and for a part of the data.
+- Do not expect such a clear gap. In other simulations of this network, a single wrong pair sometimes
+  exceeded 0.1 as well. With fewer measurements or weaker relations, the two groups overlap.
+- The measurements here are independent. Values that follow one another in time are often similar, so
+  they contain less information than their number suggests.
+- A cause that was not measured creates relations. If sensor 1 were missing, sensors 2 and 7 would
+  appear to be connected.
+
 ## References and Further Reading
 
 The article introduces the algorithm; the statements above were checked in the authors' copy
