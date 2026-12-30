@@ -235,14 +235,14 @@ variances: [1.292 1.208]
 The numbers agree with the solution above.
 
 ```{figure} assets/ledoit_wolf_example.svg
-:alt: Two lines over the weight from 0 to 1. The variance of fund A falls from 2 to 1.25 and that of fund B rises from 0.5 to 1.25. A dashed vertical line marks the calculated weight 0.944, where the variances are 1.29 and 1.21.
+:alt: Two plots. Left, the returns of both funds in four months; fund A moves by 2 and fund B by 1 percent. Right, two lines over the weight from 0 to 1. The variance of fund A falls from 2 to 1.25 and that of fund B rises from 0.5 to 1.25. A dashed vertical line marks the calculated weight 0.944, where the variances are 1.29 and 1.21.
 
-The estimated variances for every possible weight. The dashed line marks the weight that
-the data determine.
+The returns (left), and the estimated variances for every possible weight (right). The dashed line
+marks the weight that the data determine.
 ```
 
-**How to read the figure.** The horizontal axis shows how much the simple matrix counts, and
-each line shows the resulting variance of one fund:
+**How to read the figure.** The left plot shows the data: each fund moved in only two of the four
+months. On the right, the horizontal axis shows how much the simple matrix counts, and each line shows the resulting variance of one fund:
 
 - At the left edge, the weight is 0. The variances are those of the sample, 2 for fund A and
   0.5 for fund B.
@@ -250,7 +250,7 @@ each line shows the resulting variance of one fund:
   mean variance 1.25.
 - The dashed line crosses the lines at the result: 1.292 for fund A and 1.208 for fund B.
 
-The vertical gap between the lines is the difference in variance that the estimate accepts.
+The vertical gap between the lines on the right is the difference in variance that the estimate accepts.
 It shrinks from 1.5 at the left edge to 0.083 at the dashed line, which is $1/18$ of it.
 
 **What this means for the funds.** The dashed line lies close to the right edge: the four

@@ -225,18 +225,20 @@ The program prints:
 The numbers agree with the solution above.
 
 ```{figure} assets/graphical_lasso_example.svg
-:alt: The covariance falls along a straight line from 0.5 at the penalty 0 to 0 at the penalty 0.5 and stays 0. The element of the precision matrix rises along a curve from minus 2 to 0 at the same penalty and stays 0. Dashed lines mark 0.25 and minus 0.571 at the penalty 0.25.
+:alt: Three plots. Left, sales against temperature for the four days: two points at 0 sales, one high on the warm side, and one low on the cold side. Middle and right: the covariance falls along a straight line from 0.5 at the penalty 0 to 0 at the penalty 0.5 and stays 0. The element of the precision matrix rises along a curve from minus 2 to 0 at the same penalty and stays 0. Dashed lines mark 0.25 and minus 0.571 at the penalty 0.25.
 
-The covariance and the element of the precision matrix for different penalties. Both are
+The four days (left), and the covariance and the element of the precision matrix for different
+penalties. Both are
 exactly 0 from the penalty 0.5 on. The dashed lines mark the penalty of the example.
 ```
 
-**How to read the figure.** Both plots show the relation between temperature and sales, the
+**How to read the figure.** The left plot shows the data: day 1 was warm with high sales, and day 2 cold
+with low sales. The other two days do not follow this pattern. The other plots show the relation between temperature and sales, the
 element in row 1 and column 2 of a matrix. The penalty grows from left to right. To read the
 result for a penalty, go up or down to the curve and then left to the axis, as the dashed lines
 do for 0.25:
 
-- On the left, the covariance is 0.25. Without a penalty, it would be 0.5, the value of the
+- In the middle, the covariance is 0.25. Without a penalty, it would be 0.5, the value of the
   sample. The line falls by exactly the penalty, as {eq}`graphical-lasso-conditions` requires.
 - On the right, the element of the precision matrix is −0.571. The negative sign means that the
   two quantities rise together. Its distance from 0 shows that a direct relation remains.

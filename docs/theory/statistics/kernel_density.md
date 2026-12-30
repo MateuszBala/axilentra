@@ -251,6 +251,167 @@ The numbers agree with the solution above.
 Both estimates. The marks on the axis show the four deliveries.
 ```
 
+**How to read the figure.** The marks on the axis are the data: two deliveries at each of two times. A
+high curve means that deliveries near this time are likely, and the area under each curve is 1. The
+dashed curve uses Scott's rule and the solid one kernels of one hour. Look at 11 o'clock, where nothing was
+delivered: the wide kernels fill the gap, and the narrow ones leave it empty.
+
+## Advanced example: waiting times that cannot be negative
+
+### Problem statement
+
+A hospital recorded the waiting times of 400 patients. How are they distributed, and how likely
+are very short waits? The default estimate says that the density falls towards 0 minutes, as if
+short waits were rare. It also gives a density for negative times.
+
+The data are simulated from an exponential distribution with a mean of 12 minutes. Its density
+is highest at 0.
+
+In the simple example, the question was the bandwidth. Here, there is a second problem: the data
+have a limit that the method does not know.
+
+### Mathematical setup
+
+Near 0, a kernel spreads part of its probability to negative times, where it is lost. Mirror the
+data: estimate the density of $x_1, \dots, x_n, -x_1, \dots, -x_n$, and double it for $x \ge 0$.
+What a kernel loses on the left comes back from its mirror image:
+
+$$
+\hat{f}_{\text{mirrored}}(x) = \hat{f}(x) + \hat{f}(-x), \qquad x \ge 0 .
+$$ (kde-mirrored)
+
+*Bandwidth.* Split the data into five parts. For each factor, estimate the density from four
+parts, and compute the mean logarithm of the density at the observations of the fifth part. A
+good density makes the left-out observations likely. Choose the factor with the largest mean.
+
+`bandwidth_factor` is relative to the standard deviation of the data it receives. The mirrored
+data have a larger one, so the program converts the factor.
+
+### Step-by-step mathematical solution
+
+*The loss at the limit.* For one kernel centered at $x_i = 0$, half of its area lies at negative
+times. In general, the share $\Phi(-x_i/h)$ of a kernel is lost. For exponential data with the
+mean $\lambda = 12$, the average loss is, for small $h$,
+
+$$
+\int_0^\infty \frac{1}{\lambda} e^{-x/\lambda}\, \Phi(-x/h)\, dx \approx \frac{h}{\lambda \sqrt{2 \pi}} .
+$$
+
+Scott's rule gives $b = 400^{-1/5} = 0.30$ and $h \approx 0.30 \cdot 12 = 3.6$ minutes. The loss
+is about $0.30 \cdot 0.399 = 12\%$ of all patients.
+
+*The density at 0.* Without mirroring, only the half of the neighborhood that contains data
+contributes, so the estimate is less than half of the true $1/12 = 0.083$. Mirroring doubles it.
+The result is still too low, because the mirrored curve is flat at 0, while the true density
+falls from there.
+
+### Reproduction with Python and Axilentra
+
+```python
+import random
+
+import numpy as np
+
+from axilentra.statistics import kernel_density
+
+generator = random.Random(16)
+waiting = np.array([generator.expovariate(1 / 12) for _ in range(400)])
+part = np.arange(400) % 5
+
+
+def mirrored_density(values, points, factor=None):
+    """Estimate the density of values that cannot be negative."""
+    both = np.concatenate([values, -values])
+    # The factor is relative to the deviation, which is larger for the mirrored data.
+    scale = values.std(ddof=1) / both.std(ddof=1)
+    density = 2 * kernel_density(both, points, bandwidth_factor=factor * scale)
+    return np.where(points >= 0, density, 0)
+
+
+factors = [0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8]
+scores = [
+    np.mean(
+        [
+            np.log(mirrored_density(waiting[part != k], waiting[part == k], factor)).mean()
+            for k in range(5)
+        ]
+    )
+    for factor in factors
+]
+best = factors[int(np.argmax(scores))]
+print("best factor:", best, " Scott's rule:", round(400 ** (-1 / 5), 2))
+
+grid = np.linspace(-20, 80, 1001)
+curves = {
+    "default": kernel_density(waiting, grid),
+    "mirrored": mirrored_density(waiting, grid, best),
+}
+exact = np.where(grid >= 0, np.exp(-grid / 12) / 12, 0)
+for name, curve in curves.items():
+    impossible = curve[grid < 0].sum() * 0.1
+    print(
+        f"{name:9} at 0 minutes {curve[200]:.3f}, at 12 minutes {curve[320]:.3f}, "
+        f"share of negative times {impossible:.1%}"
+    )
+print(f"exact     at 0 minutes {exact[200]:.3f}, at 12 minutes {exact[320]:.3f}")
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+best factor: 0.4  Scott's rule: 0.3
+default   at 0 minutes 0.037, at 12 minutes 0.029, share of negative times 11.5%
+mirrored  at 0 minutes 0.068, at 12 minutes 0.031, share of negative times 0.0%
+exact     at 0 minutes 0.083, at 12 minutes 0.031
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/kernel_density_data.svg
+:alt: Histogram of the 400 waiting times in intervals of two minutes. The bars are highest at the left edge, 75 patients in the first, and fall towards the right, with single patients beyond 50 minutes.
+
+The 400 waiting times. The marks below the axis show the single patients.
+```
+
+**How to read the figure.** The height of a bar shows how many patients waited that long. The
+bars end abruptly at 0, and the first ones are the highest. Any density that falls towards 0
+contradicts this plot.
+
+#### The densities
+
+```{figure} assets/kernel_density_advanced.svg
+:alt: Two plots. Left, the exact density falls from 0.083 at 0 minutes. The default estimate is 0.037 at 0, has its maximum near 4 minutes, and extends to minus 10 minutes. The mirrored estimate starts at 0.068 and follows the exact density closely from about 5 minutes. Right, the mean logarithm of the density for left-out patients against the factor, with a maximum at 0.4 and a flat top between 0.3 and 0.6.
+
+Left: both estimates and the exact density. Right: choice of the bandwidth factor.
+```
+
+**How to read the figure.** On the left, look at the region around 0. The default curve
+continues into impossible times and bends down where the exact one is highest. Beyond about 10
+minutes, all curves agree. On the right, the highest point marks the best factor. The top is
+flat, so factors from 0.3 to 0.6 are almost equally good.
+
+**What this means for the hospital.** Short waits are the most frequent ones. The default
+estimate hides this and assigns 11.5% of the patients to negative times. The mirrored estimate
+assigns none, and its value at 0 is 0.068 instead of 0.037. The exact value, 0.083, is not
+reached: statements about the first two minutes remain uncertain. Away from the limit, the
+default estimate is good enough.
+
+**Before you use this with your own data:**
+
+- Ask whether your variable has a limit, such as 0 for times and amounts, or 0 and 1 for shares.
+  Compute the density beyond it, as in the program.
+- Mirroring helps if the density is not 0 at the limit. It suits a flat density best.
+- For positive data that spread over several orders of magnitude, estimate the density of the
+  logarithms instead, and divide it by $x$ to convert it back.
+- Choose the bandwidth with left-out data or by comparing several curves. Scott's rule assumes
+  data with one peak.
+- Compare the curve with a histogram. If they disagree at an edge, trust the histogram.
+
 ## References and Further Reading
 
 The NIST Dataplot manual supports the definition for one variable. The SciPy

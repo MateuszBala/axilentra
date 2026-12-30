@@ -136,7 +136,12 @@ def draw_correlation_definition() -> None:
 
 def draw_correlation_example() -> None:
     """Show the centered distances of the example."""
-    figure, both = plt.subplots(1, 2, figsize=(7, 3.6))
+    figure, (data, *both) = plt.subplots(1, 3, figsize=(10.5, 3.6))
+    data.plot([-1, 0, 1], [1, 0, 1], "o", color=BLUE)
+    for number, place in enumerate(((-1, 1), (0, 0), (1, 1)), start=1):
+        data.annotate(str(number), place, (7, -4), textcoords="offset points")
+    data.set(xlabel="deviation (°C)", ylabel="corrections", title="Observations")
+    data.set(xlim=(-1.4, 1.4), ylim=(-0.3, 1.3), xticks=(-1, 0, 1), yticks=(0, 1))
     for axes, name, values in zip(both, "AB", ([-1, 0, 1], [1, 0, 1]), strict=True):
         distances = np.abs(np.subtract.outer(values, values)).astype(float)
         means = distances.mean(axis=0)
@@ -167,7 +172,17 @@ def draw_matrix_example() -> None:
     """Compare both matrices of the example."""
     table = [[-1, 1, 10], [0, 0, 12], [1, 1, 14]]
     labels = ["temp.", "corr.", "press."]
-    figure, both = plt.subplots(1, 2, figsize=(8, 3.8))
+    figure, (data, *both) = plt.subplots(1, 3, figsize=(11.5, 3.8))
+    deviation, corrections, pressure = np.array(table).T
+    data.plot(deviation, corrections, "o", color=BLUE, label="corrections")
+    data.set(xlabel="deviation of the temperature (°C)", ylabel="corrections", xticks=(-1, 0, 1))
+    data.set(title="Observations", ylim=(-0.3, 1.8), yticks=(0, 1))
+    other = data.twinx()
+    other.plot(deviation, pressure, "x", color=ORANGE, label="pressure")
+    other.set(ylabel="pressure (kPa)", ylim=(9, 16.5), yticks=(10, 12, 14))
+    other.grid(visible=False)
+    marks = [axes.get_lines()[0] for axes in (data, other)]
+    data.legend(handles=marks, loc="upper center", ncols=2, fontsize="small")
     draw_heat_map(both[0], correlation_matrix(table), labels, 1)
     both[0].set_title("Correlation")
     draw_heat_map(both[1], distance_correlation_matrix(table), labels, 1)

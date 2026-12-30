@@ -13,29 +13,6 @@ PAGES = {
     for page in sorted(THEORY.glob("*/*.md"))
 }
 
-# Pages written before an advanced example was required. Remove a page when it gets one, and
-# do not add any: see section 4.9 of docs/AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md.
-WITHOUT_ADVANCED_EXAMPLE = {
-    f"statistics/{name}.md"
-    for name in (
-        "arithmetic_mean",
-        "correlation_matrix",
-        "covariance_matrix",
-        "cumulant",
-        "distance_correlation",
-        "distance_correlation_matrix",
-        "energy_distance",
-        "expectile",
-        "interquartile_range",
-        "kernel_density",
-        "median_absolute_deviation",
-        "principal_component_analysis",
-        "quantile",
-        "quantile_regression",
-        "singular_value_decomposition",
-        "zscore",
-    )
-}
 SUBSECTIONS = [
     "Problem statement",
     "Mathematical setup",
@@ -73,7 +50,7 @@ def test_theory_page_has_a_simple_and_an_advanced_example(page: str) -> None:
 
     # Assert
     assert len(simple) == 1
-    assert bool(advanced) == (page not in WITHOUT_ADVANCED_EXAMPLE)
+    assert len(advanced) >= 1
     for example in simple + advanced:
         assert re.findall(r"^### (.+)$", example, re.MULTILINE) == SUBSECTIONS
         assert "```{figure}" in example.split(f"### {SUBSECTIONS[-1]}\n")[1]

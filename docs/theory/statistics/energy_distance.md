@@ -250,6 +250,156 @@ Desk B differs from A for a longer range of times, so its energy distance is lar
 example, $D^2$ equals the size of the gray area, but only because every height is $1/2$. In
 general, the square gives large differences more weight than small ones.
 
+## Advanced example: a change that no single variable shows
+
+### Problem statement
+
+A coating process is described by the temperature (°C), the pressure (bar), and the thickness of
+the layer (µm). The control system was updated between two weeks with 150 parts each. Did the
+process change? Separate comparisons of each variable show nothing.
+
+The data are simulated. In the first week, the pressure rises with the temperature; in the
+second week, it falls. The distribution of each single variable is the same in both weeks.
+
+The simple example had one variable and two patients per desk. Here, there are three variables
+with different units, and the question whether a distance is more than chance.
+
+### Mathematical setup
+
+Equation {eq}`energy-definition` also applies to rows with several variables, with the Euclidean
+distance. The distance adds the squares of all differences, so the variables need comparable
+scales. Standardize them with the mean and the standard deviation of *both weeks together*.
+Separate scaling would hide a difference between the weeks.
+
+*Is the distance more than chance?* If the process did not change, the assignment of the parts
+to the weeks means nothing. Mix all 300 parts, divide them at random into two groups of 150, and
+compute the distance. Repeat this 199 times. The share of results, including the observed one,
+that are at least as large as the observed distance tells how unusual it is.
+
+### Step-by-step mathematical solution
+
+*A small instance.* Two weeks have two parts each, with two standardized variables:
+
+$$
+\text{week 1: } (-1, -1),\ (1, 1), \qquad \text{week 2: } (-1, 1),\ (1, -1) .
+$$
+
+Each variable takes the values −1 and 1 in both weeks, so the energy distance of each single
+variable is 0. For the rows, all four distances between the weeks are 2, and the distance within
+each week is $2\sqrt{2}$ for two of four pairs, on average $\sqrt{2}$. So
+
+$$
+D^2 = 2 \cdot 2 - \sqrt{2} - \sqrt{2} = 1.17, \qquad D = 1.08 .
+$$
+
+The distance of the rows sees the relation between the variables.
+
+*Why the scales matter.* Without scaling, the squared distance of two parts is on average
+$2 \cdot 5^2 = 50$ from the temperature, $2 \cdot 0.2^2 = 0.08$ from the pressure, and
+$2 \cdot 1^2 = 2$ from the thickness. The pressure contributes 0.2% and practically disappears.
+
+### Reproduction with Python and Axilentra
+
+```python
+import random
+
+import numpy as np
+
+from axilentra.statistics import energy_distance, zscore
+
+generator = random.Random(18)
+
+
+def produce(count, relation):
+    rows = []
+    for _ in range(count):
+        a, b, c = (generator.gauss(0, 1) for _ in range(3))
+        rows.append([200 + 5 * a, 3 + 0.2 * (relation * a + (1 - relation**2) ** 0.5 * b), 50 + c])
+    return np.array(rows)
+
+
+# Temperature (°C), pressure (bar), and thickness (µm) of two weeks of production.
+first, second = produce(150, 0.8), produce(150, -0.6)
+scaled = zscore(np.concatenate([first, second]), axis=0)
+
+
+def test(table, repeats=199):
+    """Compare the distance of the halves with random divisions of the same rows."""
+    observed = energy_distance(table[:150], table[150:])
+    rows, by_chance = list(range(300)), []
+    for _ in range(repeats):
+        generator.shuffle(rows)
+        by_chance.append(energy_distance(table[rows[:150]], table[rows[150:]]))
+    share = (1 + sum(value >= observed for value in by_chance)) / (repeats + 1)
+    return observed, by_chance, share
+
+
+names = ["temperature", "pressure", "thickness"]
+results = {name: test(scaled[:, j]) for j, name in enumerate(names)}
+results["all three"] = test(scaled)
+results["without scaling"] = test(np.concatenate([first, second]))
+for name, (observed, by_chance, share) in results.items():
+    print(f"{name:16} D = {observed:.3f}, by chance {np.mean(by_chance):.3f}, share {share:.3f}")
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+temperature      D = 0.072, by chance 0.115, share 0.905
+pressure         D = 0.117, by chance 0.120, share 0.415
+thickness        D = 0.092, by chance 0.114, share 0.740
+all three        D = 0.318, by chance 0.167, share 0.005
+without scaling  D = 0.198, by chance 0.269, share 0.745
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/energy_distance_data.svg
+:alt: Two rows of plots. Top, histograms of temperature, pressure, and thickness for both weeks, which cover each other almost completely. Bottom, pressure against temperature: in week 1 the points form a rising cloud, in week 2 a falling one.
+
+All 300 parts. Top: each variable by itself. Bottom: pressure and temperature together.
+```
+
+**How to read the figure.** In the upper row, the outlines of both weeks have the same position
+and width: no variable changed. In the lower row, each point is one part. The cloud rises in
+week 1 and falls in week 2. With three variables, such a plot can still be found by trying all
+pairs; with 30 variables, there are 435 pairs.
+
+#### The tests
+
+```{figure} assets/energy_distance_advanced.svg
+:alt: Five rows, one per comparison. Gray points show the distances of 199 random divisions, and a marker the observed distance. For temperature, pressure, and thickness alone, the marker lies among the gray points. For all three scaled variables, it lies far to the right, at 0.32. Without scaling, it lies among the gray points again.
+
+Observed distances and those of 199 random divisions of the same parts.
+```
+
+**How to read the figure.** The gray points show which distances occur by chance. They are not
+close to 0, so the size of a distance alone says nothing. A diamond to the right of all gray
+points means a difference that chance does not explain. Compare each diamond only with the
+points of its own row.
+
+**What this means for the process.** The process changed: no random division reaches the
+observed distance of the three scaled variables, and the share 0.005 is the smallest possible
+one for 199 divisions. The separate tests are not wrong. No single variable changed; the
+relation between them did. Without scaling, the same method misses the change, because the
+temperature dominates the distances.
+
+**Before you use this with your own data:**
+
+- Scale variables with different units, with the same numbers for both samples.
+- Never judge a distance without a comparison. For small samples, it is large even without a
+  difference.
+- The test says *that* the samples differ, not *how*. Plot pairs of variables afterwards.
+- Random divisions assume independent rows. If neighboring parts are similar, divide whole
+  blocks of parts instead.
+- Many unimportant variables hide a change in a few of them. Choose the variables before you
+  look at the result.
+
 ## References and Further Reading
 
 The article by Rizzo and Székely supports the definition for several variables and the

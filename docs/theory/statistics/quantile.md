@@ -273,6 +273,162 @@ responses, the mean above all of them. The quantile at 0.9 falls into the empty
 gap before the slow response.
 ```
 
+**How to read the figure.** Each point is one request, sorted by its time, so the points can only rise.
+Half of them lie below the line of the median. Seven of eight lie below the line of the mean: it is
+pulled up by the single slow request. The line at 90% crosses the empty gap between the seventh and
+the eighth point. It is an interpolation, and no request took this long.
+
+## Advanced example: the slowest requests of a web service
+
+### Problem statement
+
+A web service promises that 99% of its requests are answered within a certain time. The
+monitoring system stores the 99% quantile of each hour. For the report of the day, somebody
+averages the 24 numbers and gets 344 milliseconds. Is this the time that 99% of the requests did
+not exceed?
+
+The day had 10,200 requests. They are simulated: 800 per hour from 8 to 20 o'clock and 50 per
+hour at night. At night, a backup slows down one of ten requests.
+
+Compared with the simple example, the quantile lies far in the tail, and it has to be computed
+from groups of very different sizes.
+
+### Mathematical setup
+
+The quantile of the day is $Q(0.99)$ of all 10,200 values. A mean of hourly quantiles gives
+every hour the same weight, although an hour of the day has 16 times as many requests as an hour
+of the night.
+
+To judge the uncertainty, count how many of $n$ independent requests lie below the true
+quantile. This number has the mean $n p$ and the standard deviation $\sqrt{n p (1-p)}$. So, in
+about 95% of cases, the true quantile lies between the ordered values with the numbers
+
+$$
+n p \pm 1.96 \sqrt{n p (1 - p)} .
+$$ (quantile-interval)
+
+No assumption about the shape of the distribution is needed.
+
+### Step-by-step mathematical solution
+
+*A small instance.* In one hour, 990 requests take 50 ms each. In another hour, 8 of 10 requests
+take 50 ms and 2 take 400 ms. By {eq}`quantile-position`, the position in the second hour is
+$1 + 0.99 \cdot 9 = 9.91$, between two values of 400 ms. The hourly quantiles are 50 and 400 ms,
+with the mean 225 ms. For all 1000 requests, the position is $1 + 0.99 \cdot 999 = 990.01$. The
+value there is 50 ms. The mean of the quantiles is wrong by a factor of 4.5.
+
+*Uncertainty of the day.* For $n = 10{,}200$, {eq}`quantile-interval` gives $10{,}098 \pm 19.7$.
+The quantile lies between the ordered values 10,078 and 10,118.
+
+*Uncertainty of one hour at night.* For $n = 50$, it gives $49.5 \pm 1.4$. The upper number, 51,
+does not exist: 50 requests cannot limit their 99% quantile from above.
+
+### Reproduction with Python and Axilentra
+
+```python
+import math
+import random
+
+import numpy as np
+
+from axilentra.statistics import mean, quantile
+
+generator = random.Random(5)
+hours = []
+for hour in range(24):
+    busy = 8 <= hour < 20
+    count, slow_share = (800, 0.002) if busy else (50, 0.10)
+    times = [
+        generator.lognormvariate(math.log(400), 0.3)
+        if generator.random() < slow_share
+        else generator.lognormvariate(math.log(50), 0.4)
+        for _ in range(count)
+    ]
+    hours.append(np.array(times))
+everything = np.concatenate(hours)
+
+hourly = np.array([quantile(times, 0.99) for times in hours])
+overall = quantile(everything, 0.99)
+print(f"mean of the 24 hourly quantiles: {mean(hourly):.0f} ms")
+print(f"quantile of all requests:        {overall:.0f} ms")
+for name, value in [("mean of quantiles", mean(hourly)), ("overall quantile", overall)]:
+    print(f"slower than the {name}: {np.mean(everything > value):.2%} of the requests")
+
+
+def interval(times, probability):
+    """Return two ordered values between which the quantile lies in about 95% of cases."""
+    ordered, count = np.sort(times), len(times)
+    margin = 1.96 * math.sqrt(count * probability * (1 - probability))
+    low = math.floor(count * probability - margin)
+    high = math.ceil(count * probability + margin)
+    return ordered[max(low, 1) - 1], ordered[high - 1] if high <= count else math.inf
+
+
+print("interval for all requests: {:.0f} to {:.0f} ms".format(*interval(everything, 0.99)))
+print("interval for hour 3:       {:.0f} to {:.0f} ms".format(*interval(hours[3], 0.99)))
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+mean of the 24 hourly quantiles: 344 ms
+quantile of all requests:        178 ms
+slower than the mean of quantiles: 0.72% of the requests
+slower than the overall quantile: 1.00% of the requests
+interval for all requests: 155 to 293 ms
+interval for hour 3:       373 to inf ms
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/quantile_data.svg
+:alt: Response times of all requests on a logarithmic axis against the hour. From 8 to 20 o clock, a dense cloud lies between about 15 and 200 milliseconds with a few points above. At night, there are few points, and several of them lie around 400 milliseconds.
+
+All 10,200 requests of the day. Each point is one request.
+```
+
+**How to read the figure.** Each column of points is one hour. The vertical axis is logarithmic,
+so equal steps mean equal factors. Look at the number of points and at the second group around
+400 ms. At night, it makes up a visible part of the few requests. During the day, slow requests
+are rare exceptions.
+
+#### The quantiles
+
+```{figure} assets/quantile_advanced.svg
+:alt: The 99 percent quantile of each hour as points. At night they lie between about 330 and 700 milliseconds. From 8 to 20 o clock they lie between 120 and 150, except one near 290. A dashed line marks their mean at 344 and a solid line the quantile of all requests at 178, with a shaded band from 155 to 293.
+
+The hourly quantiles, their mean, and the quantile of all requests with its interval.
+```
+
+**How to read the figure.** Each point summarizes one hour. The dashed line is the mean of the
+points, and the solid line the quantile of all requests. The band shows where the true quantile
+of the day probably lies. The dashed line is above the band, so the difference is not chance.
+
+**What this means for the service.**
+
+- The time for 99% of the requests is about 180 ms, not 344 ms. The mean of the hourly quantiles
+  is exceeded by 0.72% of the requests instead of 1%.
+- The interval from 155 to 293 ms is wide although there are 10,200 values, because only about
+  100 of them lie above the quantile. A promise of 180 ms would be risky.
+- The quantiles of the night are not useless. They show a problem that the number for the day
+  hides. The 50 values of an hour, however, are too few for a reliable 99% quantile.
+
+**Before you use this with your own data:**
+
+- Do not average quantiles of groups. Compute the quantile from all values. If only summaries
+  are stored, store counts per range of values instead.
+- Check how many values lie beyond the quantile. With fewer than about ten, the result depends
+  on single values.
+- The interval assumes independent values. Slow requests often come together, and then the true
+  uncertainty is larger.
+- Report the quantile of important groups as well: the overall number is dominated by the busy
+  hours.
+
 ## References and Further Reading
 
 The NIST handbook supports the definition of percentiles and the statement that

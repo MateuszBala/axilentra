@@ -86,7 +86,12 @@ def draw_ledoit_wolf_definition() -> None:
 def draw_ledoit_wolf_example() -> None:
     """Show the variances of the two funds for every weight."""
     weight = ledoit_wolf_covariance([[2, 0], [-2, 0], [0, 1], [0, -1]]).shrinkage
-    figure, axes = plt.subplots(figsize=(7, 3.8))
+    figure, (data, axes) = plt.subplots(1, 2, figsize=(10.5, 3.8))
+    data.plot(range(1, 5), [2, -2, 0, 0], "o-", color=BLUE, label="fund A")
+    data.plot(range(1, 5), [0, 0, 1, -1], "s-.", color=ORANGE, label="fund B")
+    data.set(xlabel="month", ylabel="deviation from the mean (%)", title="Returns")
+    data.set_xticks(range(1, 5))
+    data.legend()
     for name, variance, style, color in (("A", 2, "-", BLUE), ("B", 0.5, "-.", ORANGE)):
         axes.plot([0, 1], [variance, 1.25], style, color=color, label=f"fund {name}")
         axes.plot(weight, weight * 1.25 + (1 - weight) * variance, "o", color=color)
@@ -181,7 +186,12 @@ def draw_graphical_lasso_example() -> None:
     penalties = np.linspace(0.001, 0.7, 100)
     results = [graphical_lasso(days, float(penalty)) for penalty in penalties]
     marked = graphical_lasso(days, 0.25)
-    figure, plots = plt.subplots(1, 2, figsize=(10, 3.8))
+    figure, (data, *plots) = plt.subplots(1, 3, figsize=(12.5, 3.8))
+    for number, day in enumerate(days, start=1):
+        data.plot(*day, "o", color=GRAY)
+        data.annotate(f"day {number}", day, (6, 6), textcoords="offset points")
+    data.set(xlabel="temperature (10 °C)", ylabel="sales (100 ice creams)", title="Four days")
+    data.set(xlim=(-1.5, 1.6), ylim=(-1.4, 1.5))
     for axes, name, color in zip(plots, ("covariance", "precision"), (BLUE, ORANGE), strict=True):
         axes.plot(penalties, [getattr(result, name)[0, 1] for result in results], color=color)
         value = getattr(marked, name)[0, 1]

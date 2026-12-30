@@ -271,6 +271,153 @@ Sales per day. The two products vary strongly, but in opposite directions, so
 their total hardly changes.
 ```
 
+**How to read the figure.** Each line follows one quantity over the days. The two products move in opposite
+directions: when one line rises, the other falls. This is the negative covariance, −8.5. The top line
+is their sum. It stays almost flat, because on each day the high sales of one product balance the low
+sales of the other. Its small variation is the variance of 1.
+
+## Advanced example: a second wind farm
+
+### Problem statement
+
+A company runs a wind farm at the site north 1 and wants to build a second one. Its customers
+need a steady supply, so the total power should vary as little as possible. Four sites are
+available, and the daily power of all of them is known for one year. Which site is best?
+
+The data are simulated. All farms produce 40 MW on average. The two northern sites have the same
+weather, the southern ones have their own, and south 2 tends to be calm when it is windy in the
+north.
+
+The simple example used a covariance matrix to explain a total. Here, it is used for a decision,
+and the obvious choice is wrong.
+
+### Mathematical setup
+
+There are $n = 365$ observations and $p = 5$ variables. For the total of the sites 1 and $k$,
+{eq}`covariance-sum` gives the variance
+
+$$
+s_{11} + s_{kk} + 2 s_{1k} .
+$$
+
+In general, with a weight $w_j$ for each site, it is $w^{\mathsf T} S w$. The first term is the
+same for all candidates, so the best site has the smallest $s_{kk} + 2 s_{1k}$. All variables
+have the same unit, MW, so the covariances can be added.
+
+### Step-by-step mathematical solution
+
+In the simulation, one day at north 1 is $40 + 9 a + 3 e$, where $a$ is the weather in the north
+and $e$ a local deviation, both with the variance 1. This gives the exact values:
+
+| Second site | Weather | $s_{kk}$ | $s_{1k}$ | $s_{11} + s_{kk} + 2 s_{1k}$ | Deviation of the total |
+| --- | --- | --- | --- | --- | --- |
+| north 2 | $8a$ | $64 + 9 = 73$ | $9 \cdot 8 = 72$ | $90 + 73 + 144 = 307$ | 17.5 MW |
+| south 2 | $-3a + 11c$ | $9 + 121 + 9 = 139$ | $9 \cdot (-3) = -27$ | $90 + 139 - 54 = 175$ | 13.2 MW |
+
+The site north 2 varies least by itself, but its good days are the good days of north 1. South 2
+varies most by itself, but part of its variation cancels that of north 1.
+
+### Reproduction with Python and Axilentra
+
+```python
+import random
+
+import numpy as np
+
+from axilentra.statistics import covariance_matrix
+
+generator = random.Random(6)
+names = ["north 1", "north 2", "coast", "south 1", "south 2"]
+# Reaction of each site to the weather in the north, on the coast, and in the south.
+reactions = np.array([[9, 0, 0], [8, 0, 0], [3, 8, 0], [0, 2, 10], [-3, 0, 11]])
+
+
+def simulate(days):
+    weather = np.array([[generator.gauss(0, 1) for _ in range(3)] for _ in range(days)])
+    local = np.array([[generator.gauss(0, 3) for _ in range(5)] for _ in range(days)])
+    return 40 + weather @ reactions.T + local
+
+
+known, later = simulate(365), simulate(365)
+covariance = covariance_matrix(known)
+print("deviation of each site:", np.sqrt(np.diag(covariance)).round(1))
+
+owned = [0, 0, 0, 0, 0]
+owned[0] = 1  # The company already runs one farm at the first site.
+print("second site  own deviation  deviation of the total  next year")
+for site in range(1, 5):
+    weights = np.array(owned)
+    weights[site] = 1
+    total = np.sqrt(weights @ covariance @ weights)
+    # The formula and the variance of the daily totals agree.
+    assert np.isclose(total, (known @ weights).std(ddof=1))
+    print(
+        f"{names[site]:11} {np.sqrt(covariance[site, site]):14.1f} {total:23.1f} "
+        f"{(later @ weights).std(ddof=1):10.1f}"
+    )
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+deviation of each site: [ 9.5  8.6  9.  10.1 11. ]
+second site  own deviation  deviation of the total  next year
+north 2                8.6                    17.7       18.6
+coast                  9.0                    14.9       15.9
+south 1               10.1                    14.1       15.7
+south 2               11.0                    13.1       14.0
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/covariance_matrix_data.svg
+:alt: Two plots. Left, the daily power of the sites north 1, north 2, and south 2 during the first 60 days. The two northern curves rise and fall together; south 2 often moves the other way. Right, the 5 by 5 correlation matrix. North 1 and north 2 have 0.9, the southern sites 0.9 with each other, and north 1 and south 2 are negative.
+
+The first 60 of 365 days for three of the five sites, and the correlations of all sites over the
+year.
+```
+
+**How to read the figure.** On the left, follow the two northern curves: they have their high
+and low days together. The third curve often goes the other way. On the right, each field shows
+the correlation of two sites. Red means that they have good days together, and blue that one
+tends to be strong when the other is weak. For a steady total, look for pale or blue fields in
+the first row.
+
+#### The totals
+
+```{figure} assets/covariance_matrix_advanced.svg
+:alt: Bars for the four possible second sites. The deviation of the site itself rises from 8.6 at north 2 to 11.0 at south 2. The deviation of the total falls from 17.7 to 13.1 in the same order. Markers for the next year lie slightly above but in the same order.
+
+Standard deviations in MW: of each site, and of its total with north 1 in the known and in the
+next year.
+```
+
+**How to read the figure.** For each site, the light bar shows how much it varies by itself, and
+the dark bar how much the total varies. Low dark bars are good. From left to right, the light
+bars rise while the dark ones fall. The markers show the totals in the following year, which was
+not used for the decision.
+
+**What this means for the company.** The best site is south 2, the one with the *largest*
+variation of its own. The total then varies by 13.1 MW instead of 17.7 MW at north 2. The next
+year confirms the order, although all totals varied a little more. If the company wanted the
+steadiest single farm, north 2 would be right: the answer depends on what it already owns.
+
+**Before you use this with your own data:**
+
+- Write down the quantity you want to be steady, and compute its variance. The variances of the
+  parts do not answer the question.
+- Use the covariance, not the correlation, if the parts are added and have the same unit.
+- Check the result with data from another period. Covariances are estimates and change.
+- A steady total on average does not exclude days without wind everywhere. Look at the worst
+  days as well.
+- With many candidates and few observations, the best one looks better than it is; see the
+  [Ledoit–Wolf estimate](ledoit_wolf_covariance.md).
+
 ## References and Further Reading
 
 The NIST handbook supports the definition with $d = 1$.

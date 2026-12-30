@@ -286,6 +286,171 @@ The readings and their scores. The arrows show the components, with lengths of o
 standard deviation. The scores are the same points, rotated and with the mean at 0.
 ```
 
+**How to read the figure.** Each point is one reading of both thermometers. On the left, the long arrow
+points along the line on which both agree, and the short one across it. On the right, the same points
+are turned so that the arrows become the axes. The horizontal position is the common temperature, and
+the vertical one the difference between the thermometers. The points spread much more horizontally:
+this is the 90%.
+
+## Advanced example: a slow fault among eight sensors
+
+### Problem statement
+
+Eight sensors measure the temperature in a cooling system once per day. After 200 days, sensor 4
+starts to read 1.5 °C too little. No value is unusual by itself, because the load and the
+weather change all temperatures by several degrees. Can principal components reveal the fault?
+
+The 300 days are simulated. The first 150 days are known to be normal and serve as a reference.
+
+In the simple example, the important component was the one with the largest variance. Here, the
+answer is in the part that explains almost nothing.
+
+### Mathematical setup
+
+All sensors report °C, so the variables are not standardized. Compute the components from the
+first 150 days only. With the mean $\bar{x}$ and the matrix $V_2$ of the first two components,
+split each day into two parts:
+
+$$
+x - \bar{x} = \underbrace{V_2 V_2^{\mathsf T} (x - \bar{x})}_{\text{in the plane}} + \underbrace{r}_{\text{the rest}} .
+$$ (pca-residual)
+
+The first part describes the usual common changes. The length $\lVert r \rVert$ is the distance
+from the plane of these changes. As the limit for an alarm, use the 99% quantile of the
+distances in the reference.
+
+### Step-by-step mathematical solution
+
+*A small instance.* Two sensors always change together, so the first component is
+$v_1 = (1, 1)/\sqrt{2}$. The common temperature has a standard deviation of 3 °C, and each
+sensor has an error of 0.3 °C. The scores then have the standard deviation $3\sqrt{2} = 4.2$.
+Now sensor 2 reads 1.5 °C too little, which adds $(0, -1.5)$:
+
+- The score changes by $-1.5/\sqrt{2} = -1.06$. This is a quarter of its standard deviation and
+  cannot be noticed.
+- The distance from the line changes by $1.5/\sqrt{2} = 1.06$. Without a fault, this distance
+  has the standard deviation 0.3, so the change is 3.5 times as large.
+
+The same fault is invisible along the component with the large variance and clear in the
+direction with the small one.
+
+*The cooling system.* Two causes, load and weather, change all eight sensors. So two components
+should explain nearly everything, and the other six contain only the errors of the sensors.
+
+### Reproduction with Python and Axilentra
+
+```python
+import math
+import random
+
+import numpy as np
+
+from axilentra.statistics import principal_component_analysis, quantile
+
+generator = random.Random(12)
+days = 300
+load = np.array([generator.gauss(0, 1) for _ in range(days)])
+outside = np.array([generator.gauss(0, 1) for _ in range(days)])
+effects = np.array(
+    [[3.0, 2.5, 2.0, 2.8, 0.5, 0.2, 1.0, 1.5], [0.3, 0.8, 1.5, 0.1, 2.5, 2.8, 2.0, 1.0]]
+)
+noise = np.array([[generator.gauss(0, 0.3) for _ in range(8)] for _ in range(days)])
+temperatures = 60 + np.column_stack([load, outside]) @ effects + noise
+temperatures[200:, 3] -= 1.5  # From day 201, sensor 4 reads too little.
+
+normal = principal_component_analysis(temperatures[:150])
+print("shares of the variance:", normal.variance_shares.round(3))
+
+
+def split(readings):
+    """Return the scores of two components and the distance from their plane."""
+    deviations = readings - normal.mean
+    plane = normal.components[:, :2]
+    scores = deviations @ plane
+    return scores, np.sqrt(np.sum((deviations - scores @ plane.T) ** 2, axis=1))
+
+
+scores, distances = split(temperatures)
+size = np.sqrt(np.sum(scores**2 / normal.variances[:2], axis=1))
+sensor = temperatures[:, 3]
+low, high = quantile(sensor[:150], [0.005, 0.995])
+rules = {
+    "sensor 4 alone": (sensor < low) | (sensor > high),
+    "two components": size > quantile(size[:150], 0.99),
+    "distance from the plane": distances > quantile(distances[:150], 0.99),
+}
+for name, alarm in rules.items():
+    print(
+        f"{name:24} days 151-200: {alarm[150:200].mean():4.0%}, days 201-300: {alarm[200:].mean():4.0%}"
+    )
+
+rest = temperatures[200:] - normal.mean - scores[200:] @ normal.components[:, :2].T
+print("mean remaining deviation per sensor:", rest.mean(axis=0).round(1))
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+shares of the variance: [0.752 0.238 0.002 0.002 0.002 0.001 0.001 0.001]
+sensor 4 alone           days 151-200:   0%, days 201-300:   0%
+two components           days 151-200:   0%, days 201-300:   3%
+distance from the plane  days 151-200:   2%, days 201-300:  77%
+mean remaining deviation per sensor: [ 0.5  0.3  0.3 -1.1 -0.1 -0.2  0.1  0.1]
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/principal_component_analysis_data.svg
+:alt: Two plots. Left, the readings of sensors 1, 4, and 6 over 300 days. All vary between about 52 and 70 degrees; the readings of sensor 4 after day 200 look like those before. Right, sensor 4 against sensor 1: a narrow rising band, and the points after day 200 lie slightly below it.
+
+Three of the eight sensors over time, and sensors 1 and 4 against each other.
+```
+
+**How to read the figure.** On the left, the shaded part shows the days with the fault. Its
+values lie in the usual range of sensor 4, and the line shows no step. On the right, each point
+is one day. Both sensors react to the load, so the points form a band. The days with the fault
+lie at its lower edge, but this pair of sensors alone does not separate them.
+
+#### Components and distances
+
+```{figure} assets/principal_component_analysis_advanced.svg
+:alt: Two plots over the days. Top, the size of the first two scores: it varies irregularly and does not change at day 200. Bottom, the distance from the plane: it stays below the limit until day 200 and lies mostly above it afterwards.
+
+Two measures for each day, each with the limit from the 150 reference days.
+```
+
+**How to read the figure.** Each point is one day, and the dashed lines are the limits. A few
+points above a limit are expected. Look for a lasting change. In the upper plot, there is none:
+the usual changes continue as before. In the lower plot, the points jump up at day 200 and stay
+there.
+
+**What this means for the cooling system.**
+
+- Two components explain 99% of the variance. Somebody who keeps only them, as is common for
+  plots, removes the fault from the data.
+- The distance from the plane gives an alarm on 77% of the days with the fault, but on only 2%
+  of days 151 to 200. A single alarm means little, a series of them a lot.
+- The mean of the rest per sensor has the largest deviation, −1.1 °C, at sensor 4. The other
+  sensors deviate too, because the plane distributes the error among them. The largest deviation
+  is a hint where to look first, not a proof.
+
+**Before you use this with your own data:**
+
+- Compute the components from data that are known to be normal. A fault in the reference becomes
+  part of the "usual" changes.
+- A small share of the variance does not mean that a component is unimportant. It depends on the
+  question.
+- Check the limit with normal days that were not used for the components, as days 151 to 200
+  here.
+- New but harmless conditions, such as a hotter summer than in the reference, can also increase
+  the distance if the sensors react differently.
+- Standardize the variables first if their units differ.
+
 ## References and Further Reading
 
 The NIST handbook supports the definition by maximal variance, for standardized

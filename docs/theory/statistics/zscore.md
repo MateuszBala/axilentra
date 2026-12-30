@@ -258,6 +258,150 @@ standardization, both exams have the same center and spread, and E stands out in
 physics.
 ```
 
+**How to read the figure.** Each point is one student. On the left, both exams use points, so
+mathematics seems to separate the students more. This is only its scale. On the right, both exams have
+the mean 0 and the standard deviation 1, and heights can be compared. The order of the students within
+an exam is the same on both sides; only the scale changed.
+
+## Advanced example: does a new batch differ from the reference?
+
+### Problem statement
+
+A factory measures the length, the mass, and the electrical resistance of its parts. A reference
+of 400 good parts exists. A new batch of 60 parts arrives. Is it like the reference?
+
+The data are simulated: in the new batch, the mass is 0.8 standard deviations too large, and the
+other two quantities are unchanged.
+
+In the simple example, all values were standardized together. Here, there are two groups, and it
+matters which mean and which standard deviation are used.
+
+### Mathematical setup
+
+Let $\bar{x}$ and $s$ be the mean and the standard deviation of a quantity in the *reference*.
+The score of a new part is
+
+$$
+z = \frac{x_{\text{new}} - \bar{x}}{s} .
+$$ (zscore-reference)
+
+`zscore` always uses the mean and the standard deviation of the values that it receives. For the
+reference itself, it gives exactly {eq}`zscore-reference`. For new parts, apply the formula with
+the stored numbers.
+
+The mean score of $m = 60$ new parts, compared with $n = 400$ reference parts, varies by chance
+with the standard error $\sqrt{1/m + 1/n}$ if both come from the same production.
+
+### Step-by-step mathematical solution
+
+*Why the batch must not be standardized by itself.* The sum of the deviations from a mean is 0,
+so the mean of the scores of any batch is 0, however different the batch is. For example, the
+masses 46, 47, and 48 g have the scores $-1.22$, $0$, and $1.22$. The masses 56, 57, and 58 g
+have the same scores.
+
+*Why single parts do not show the shift.* With a shift of 0.8, a part exceeds the limit 3 if its
+own deviation exceeds 2.2. This happens with a probability of 1.4%, less than one of 60 parts on
+average.
+
+*Why the mean shows it.* The standard error is $\sqrt{1/60 + 1/400} = 0.138$. A shift of 0.8 is
+$0.8 / 0.138 = 5.8$ standard errors, far more than chance explains.
+
+### Reproduction with Python and Axilentra
+
+```python
+import random
+
+import numpy as np
+
+from axilentra.statistics import mean, zscore
+
+generator = random.Random(8)
+names = ["length (mm)", "mass (g)", "resistance (ohm)"]
+centers, deviations = [120, 45, 4.7], [0.2, 0.6, 0.05]
+
+
+def produce(count, shift):
+    return np.array(
+        [
+            [generator.gauss(c + s * d, d) for c, d, s in zip(centers, deviations, shift)]
+            for _ in range(count)
+        ]
+    )
+
+
+reference = produce(400, [0, 0, 0])
+batch = produce(60, [0, 0.8, 0])
+
+own = zscore(batch, axis=0)
+center, deviation = reference.mean(axis=0), reference.std(axis=0)
+scores = (batch - center) / deviation
+# The same formula gives the scores of the reference parts themselves.
+np.testing.assert_allclose((reference - center) / deviation, zscore(reference, axis=0), atol=1e-9)
+
+print("parts of the batch with a score beyond 3:", int((np.abs(scores) > 3).any(axis=1).sum()))
+print("quantity           own scale  reference scale  in standard errors")
+error = np.sqrt(1 / 60 + 1 / 400)
+for name, a, b in zip(names, own.T, scores.T):
+    print(f"{name:17} {abs(mean(a)):10.2f} {mean(b):16.2f} {mean(b) / error:19.1f}")
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+parts of the batch with a score beyond 3: 3
+quantity           own scale  reference scale  in standard errors
+length (mm)             0.00             0.17                 1.2
+mass (g)                0.00             1.05                 7.6
+resistance (ohm)        0.00            -0.05                -0.3
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/zscore_data.svg
+:alt: Three plots, one per quantity, with the reference as a gray histogram and the batch as an outlined one. For length and resistance, both have the same position. For mass, the batch lies further to the right but still inside the range of the reference.
+
+Measurements of the 400 reference parts and the 60 parts of the batch, as shares per interval.
+```
+
+**How to read the figure.** Compare the position of the outlined bars with the filled ones. For
+the length and the resistance, they cover the same range. For the mass, they are shifted to the
+right, but nearly every single part would still pass as a reference part. The outlines are
+rough, because 60 parts are few.
+
+#### The scores
+
+```{figure} assets/zscore_advanced.svg
+:alt: Mean score per quantity with error bars. With the scale of the batch itself, all three means are exactly 0. With the scale of the reference, the mass has a mean of 1.05 with an error bar far from 0, while length and resistance are near 0.
+
+Mean scores of the batch. The bars show two standard errors in each direction.
+```
+
+**How to read the figure.** Each marker is the mean score of the 60 parts. A bar that does not
+reach the zero line indicates a difference that is too large for chance. The crosses, computed
+with the batch's own mean, lie exactly on the line for every quantity. This is not a result but
+a consequence of the formula.
+
+**What this means for the factory.** The parts of the batch are too heavy by about one standard
+deviation of the reference, 0.6 g, and this is 7.6 standard errors. Only three parts exceed the
+limit 3, so a check of single parts would probably not stop the batch. Whether the additional
+mass matters is a technical question, not a statistical one.
+
+**Before you use this with your own data:**
+
+- Decide which data define "normal", and store their mean and standard deviation. Do not call
+  `zscore` on each new batch separately.
+- The same applies to models: standardize new data with the numbers of the training data.
+- Look at the mean of a batch *and* at single parts. They reveal different problems.
+- A large number of parts makes even unimportant shifts clear. Judge the size of a shift in the
+  original units.
+- If the reference contains faulty parts, its standard deviation is too large. Consider the
+  [median absolute deviation](median_absolute_deviation.md).
+
 ## References and Further Reading
 
 The NIST handbook supports the definition with $d = 1$ and the limit of the

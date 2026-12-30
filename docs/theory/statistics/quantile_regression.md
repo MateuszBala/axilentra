@@ -256,6 +256,169 @@ The median regression ignores how far the last trip lies above the line. Least s
 follows it.
 ```
 
+**How to read the figure.** Each point is one trip. A line is a prediction of the duration for every
+distance. The solid line passes through four trips and ignores how far away the fifth one is. The dashed
+line tries to come closer to the fifth trip and therefore misses the others. For a trip of 1 km,
+it predicts 4 minutes, although such a trip took 12.
+
+## Advanced example: a heat limit for every temperature
+
+### Problem statement
+
+A district heating company needs a limit for the daily demand (MWh) that is kept on 95% of days,
+depending on the outside temperature. A line at the level 0.95 is kept on 95.4% of new days. Is
+it a good limit?
+
+The 800 known days are simulated. The buildings are heated only below 15 °C. The colder it is,
+the larger the demand and its variation.
+
+In the simple example, the relation was a line. Here, it has a bend, and a number that looks
+right on average hides large errors.
+
+### Mathematical setup
+
+Let $x$ be the outside temperature. Quantile regression fits a line in the variables that it
+receives, so the reader has to choose them. Compare two choices for the level $\tau = 0.95$:
+
+1. the temperature $x$ itself;
+2. the degrees below 15 °C, $h = \max(15 - x, 0)$. A line in $h$ has a bend at 15 °C as a
+   function of $x$.
+
+Check both models on 20,000 new days, and not only for all days, but for four groups of
+temperatures. A good limit is kept on about 95% of the days in *each* group.
+
+### Step-by-step mathematical solution
+
+*The exact limit.* In the simulation, the demand is $20 + 3h + (2 + 0.3h)\,e$ with a standard
+normal $e$. The 0.95 quantile of $e$ is 1.645. For every $h$, the 0.95 quantile of the demand is
+
+$$
+20 + 3h + (2 + 0.3 h) \cdot 1.645 = 23.29 + 3.49\, h .
+$$
+
+This is a line in $h$, so the second model can describe it exactly. Other levels change the
+slope: it is 3 for the median and $3 + 0.3 \cdot 2.326 = 3.70$ for 0.99.
+
+*Why the overall share cannot reveal the wrong model.* The property
+{eq}`quantile-regression-constraints` forces about 95% of the *known* days below any fitted line
+with an intercept, whether its shape is right or not. For the temperature itself, a straight
+line must be too low where the exact limit is above it, at both ends, and too high in the
+middle.
+
+### Reproduction with Python and Axilentra
+
+```python
+import random
+
+import numpy as np
+
+from axilentra.statistics import quantile_regression
+
+generator = random.Random(24)
+
+
+def simulate(days):
+    outside = np.array([generator.uniform(-15, 25) for _ in range(days)])
+    heating = np.maximum(15 - outside, 0)
+    noise = np.array([generator.gauss(0, 1) for _ in range(days)])
+    return outside, 20 + 3 * heating + (2 + 0.3 * heating) * noise
+
+
+outside, demand = simulate(800)
+new_outside, new_demand = simulate(20_000)
+
+
+def line(x):
+    return x
+
+
+def bend(x):
+    """Return the degrees below 15 °C, below which the buildings are heated."""
+    return np.maximum(15 - x, 0)
+
+
+groups = [(-15, -5), (-5, 5), (5, 15), (15, 25)]
+models = {}
+for name, prepare in [("temperature", line), ("degrees below 15", bend)]:
+    models[name] = quantile_regression(prepare(outside), demand, 0.95)
+    model = models[name]
+    limit = model.intercept + model.coefficients[0] * prepare(new_outside)
+    kept = new_demand <= limit
+    shares = [np.mean(kept[(new_outside >= a) & (new_outside < b)]) for a, b in groups]
+    print(f"{name}: {model.intercept:.1f} + {model.coefficients[0]:.2f} x")
+    print(
+        f"  kept on {kept.mean():.1%} of new days, per group", " ".join(f"{s:.1%}" for s in shares)
+    )
+
+levels = [0.5, 0.95, 0.99]
+slopes = [quantile_regression(bend(outside), demand, level).coefficients[0] for level in levels]
+exact = [3, 3 + 0.3 * 1.645, 3 + 0.3 * 2.326]
+print("slopes at 0.5, 0.95, 0.99:", np.round(slopes, 2), " exact:", np.round(exact, 2))
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+temperature: 81.6 + -2.53 x
+  kept on 95.4% of new days, per group 89.8% 98.6% 100.0% 93.3%
+degrees below 15: 23.5 + 3.51 x
+  kept on 95.9% of new days, per group 96.2% 95.3% 96.4% 95.7%
+slopes at 0.5, 0.95, 0.99: [2.99 3.51 3.66]  exact: [3.   3.49 3.7 ]
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/quantile_regression_data.svg
+:alt: Demand against the outside temperature for 800 days. Above 15 degrees, the points form a horizontal band around 20 MWh. Below 15 degrees, they rise towards the left, up to about 130 MWh at minus 15 degrees, and spread more and more.
+
+The 800 known days. Each point is one day.
+```
+
+**How to read the figure.** From right to left, the band of points is first flat and then rises
+from about 15 °C on. Its width grows as well. No straight line can follow the upper edge of this
+band.
+
+#### The limits
+
+```{figure} assets/quantile_regression_advanced.svg
+:alt: Two plots. Left, the data with both limits: the straight line crosses the upper edge of the points, too low below minus 5 and above about 23 degrees and too high between. The limit with a bend follows the edge. Right, the share of new days within the limit for four groups of temperatures. The straight line has 90, 99, 100, and 93 percent, the bent one 95 to 96 percent in each group.
+
+Left: both limits. Right: share of 20,000 new days within the limit, by temperature.
+```
+
+**How to read the figure.** On the left, about 5% of the points should lie above a limit
+*everywhere*. For the straight line, they gather at the cold end, and in the middle there are
+none. On the right, each marker shows how often the limit was kept in one group. The dashed line
+is the goal. A model that is right on average but wrong in every group has markers above and
+below it.
+
+**What this means for the company.**
+
+- Both limits are kept on about 95% of all days. The straight line, however, fails on 10% of the
+  coldest days, twice as often as promised, and those are the days on which a failure is worst.
+- In the middle, the straight line is never exceeded. The company would prepare too much heat
+  there.
+- The limit with the bend is close to 95% in every group, and its numbers, $23.5 + 3.51\,h$, are
+  close to the exact ones.
+- The slopes grow with the level: cold days need not only more heat but also a larger reserve.
+
+**Before you use this with your own data:**
+
+- Plot the data and the fitted lines. Think about which variables describe the shape: bends,
+  squares, or groups.
+- Check the share of kept limits on new data *and* within groups. The overall share on the known
+  data is always about right.
+- Do not use the limit outside the range of the data. For −25 °C, nothing is known here.
+- For levels close to 1, few days determine the result. At 0.99, only about 8 of the 800 days
+  lie above the line.
+- The bend at 15 °C was known here. If you estimate it from the data, check the result on new
+  data again.
+
 ## References and Further Reading
 
 Koenker and Hallock introduce the method and its loss. Koenker's overview supports the

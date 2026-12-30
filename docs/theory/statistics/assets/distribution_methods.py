@@ -115,7 +115,12 @@ def draw_expectile_example() -> None:
 
     amounts = np.linspace(2, 10, 161)
     best, middle = expectile(DEMAND, 0.75), mean(DEMAND)
-    figure, axes = plt.subplots(figsize=(7, 3.8))
+    figure, (data, axes) = plt.subplots(1, 2, figsize=(10, 3.8))
+    data.plot(range(1, 6), DEMAND, "o", color=GRAY, label="demand")
+    data.axhline(best, color=BLUE, label="expectile")
+    data.axhline(middle, color=ORANGE, linestyle="--", label="mean")
+    data.set(xlabel="day", ylabel="heat (MWh)", title="Demand of five days", xticks=range(1, 6))
+    data.legend(loc="upper left")
     axes.plot(amounts, cost(amounts), color=GRAY)
     for place, color, name in ((best, BLUE, "expectile"), (middle, ORANGE, "mean")):
         axes.plot(

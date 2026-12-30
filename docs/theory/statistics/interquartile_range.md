@@ -233,6 +233,147 @@ The nine trips. The shaded band is the interquartile range, and the dashed
 lines are the inner fences. Only the trip of 75 minutes lies outside.
 ```
 
+**How to read the figure.** Each point is one trip. The shaded band contains the middle half of the trips,
+and its width is the interquartile range, 4 minutes. The dashed lines are the fences. Eight trips lie
+between them, and one far to the right of the upper one. Moving this point even further would change
+neither the band nor the fences.
+
+## Advanced example: wrong records among 500 households
+
+### Problem statement
+
+An energy supplier has the monthly electricity use of 500 households in kWh. In a few records,
+the decimal point was lost or placed wrongly, so the value is 100 times too large or too small.
+Which records should somebody check?
+
+The data are simulated, with eight wrong records: four too small and four too large. The use of
+correct households is skewed: most use 150 to 400 kWh, and a few use more than 1000.
+
+In the simple example, one unusual value stood out from a compact group. Here, the correct
+values themselves have a long tail.
+
+### Mathematical setup
+
+The inner fences are $Q_1 - 1.5\,\mathrm{IQR}$ and $Q_3 + 1.5\,\mathrm{IQR}$. They are symmetric
+around the middle half of the data, so they suit roughly symmetric data. For a normal
+distribution, the quartiles lie 0.674 standard deviations from the mean. The fences are then at
+$\pm 2.70$ standard deviations, and 0.7% of correct values lie outside.
+
+Errors by a *factor* and a long right tail both suggest logarithms. A factor of 100 becomes a
+shift by $\ln 100 = 4.6$, and here the logarithms of correct values are normal, with the
+standard deviation 0.6.
+
+### Step-by-step mathematical solution
+
+*The fences for the raw values.* In the simulation, the median is 250 kWh. The quartiles are
+$250\, e^{\pm 0.674 \cdot 0.6}$, which is 167 and 375 kWh. The interquartile range is 208 kWh,
+and the fences are $167 - 312 = -145$ and $375 + 312 = 687$ kWh.
+
+- The lower fence is negative. No use of electricity can lie below it, so the rule *cannot* find
+  records that are too small.
+- The value 687 kWh is $\ln(687/250)/0.6 = 1.68$ standard deviations above the median on the
+  logarithmic scale. About 4.6% of correct households exceed it, 23 of 500.
+
+*The fences for the logarithms.* They lie $2.70 \cdot 0.6 = 1.62$ from $\ln 250$. Converted
+back, this is $250\, e^{\pm 1.62}$, or about 50 and 1260 kWh. About 0.7% of correct records lie
+outside, 3 or 4 of 500. A record that is 100 times too small or too large crosses a fence unless
+the correct value was itself extreme.
+
+### Reproduction with Python and Axilentra
+
+```python
+import math
+import random
+
+import numpy as np
+
+from axilentra.statistics import interquartile_range, quantile
+
+generator = random.Random(2)
+true_use = np.array([generator.lognormvariate(math.log(250), 0.6) for _ in range(500)])
+recorded = true_use.copy()
+too_small, too_large = [20, 90, 170, 260], [310, 380, 420, 470]
+recorded[too_small] /= 100
+recorded[too_large] *= 100
+wrong = np.zeros(500, dtype=bool)
+wrong[too_small + too_large] = True
+
+
+def find_unusual(values):
+    first, third = quantile(values, [0.25, 0.75])
+    margin = 1.5 * interquartile_range(values)
+    return first - margin, third + margin, (values < first - margin) | (values > third + margin)
+
+
+lower, upper, unusual = find_unusual(recorded)
+print(f"fences: {lower:.0f} to {upper:.0f} kWh")
+print(f"found {unusual[wrong].sum()} of 8 errors, marked {unusual[~wrong].sum()} correct records")
+
+log_lower, log_upper, log_unusual = find_unusual(np.log(recorded))
+print(f"fences from logarithms: {math.exp(log_lower):.0f} to {math.exp(log_upper):.0f} kWh")
+print(
+    f"found {log_unusual[wrong].sum()} of 8 errors, "
+    f"marked {log_unusual[~wrong].sum()} correct records"
+)
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+fences: -147 to 686 kWh
+found 4 of 8 errors, marked 20 correct records
+fences from logarithms: 49 to 1269 kWh
+found 8 of 8 errors, marked 0 correct records
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/interquartile_range_data.svg
+:alt: Two histograms of the 500 records. Left, in kWh up to 1500: a hump between 100 and 400 with a long tail to the right. The title says that four records lie beyond the range. Right, on a logarithmic axis: a symmetric hump around 250 kWh, with four records far to the left below 10 and four far to the right above 10,000.
+
+The same 500 records on both scales. The wrong records are marked; in a real case, they are
+unknown.
+```
+
+**How to read the figure.** The height of a bar shows the number of households. On the left, the
+long tail belongs to correct households, and the wrong small values disappear in the first bar.
+On the right, equal steps mean equal factors. The hump is symmetric, and the wrong records are
+clearly separate on both sides.
+
+#### The fences
+
+```{figure} assets/interquartile_range_advanced.svg
+:alt: Two rows of points on a logarithmic axis. In the upper row, the fence for the raw values lies at 686. It marks the four large errors and 20 correct households, and no small error. In the lower row, the fences from the logarithms lie at 49 and 1269. All eight errors lie outside and no correct household does.
+
+Records and fences for both rules. The vertical position within a row has no meaning.
+```
+
+**How to read the figure.** Every point is a household, and the dashed lines are the fences. A
+good rule has all crosses outside and all dots between the lines. In the upper row, there is no
+lower line, because the lower fence is negative. Several correct households lie to the right of
+the upper fence.
+
+**What this means for the supplier.** With the raw values, somebody would check 24 records, 20
+of them in vain, and miss half of the errors. With the logarithms, eight checks find all eight
+errors. That no correct record was marked is partly luck: three or four are expected.
+
+**Before you use this with your own data:**
+
+- Draw a histogram first. If the data are skewed, the fences mark correct values in the long
+  tail.
+- Check whether the fences are possible values. A negative fence for a positive quantity shows
+  that the scale does not fit.
+- A logarithm needs positive values, and it does not suit every skewed quantity. Check the
+  histogram of the logarithms as well.
+- If more than a quarter of the records are wrong in the same direction, the quartiles move too.
+- The rule finds errors by a factor of 100. An error by a factor of 2 would hide in the normal
+  variation.
+
 ## References and Further Reading
 
 The NIST handbook supports the definition and the fences. The relation to the

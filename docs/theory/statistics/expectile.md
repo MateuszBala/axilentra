@@ -208,11 +208,181 @@ prepare 7.333 MWh
 The number agrees with the solution above.
 
 ```{figure} assets/expectile_example.svg
-:alt: Total cost against the prepared heat from 2 to 10 MWh. The curve is lowest at 7.33 MWh. The mean, 6 MWh, is marked and has a higher cost.
+:alt: Two plots. Left, the demand on five days, 2 to 10 MWh, with horizontal lines at the mean, 6, and the expectile, 7.33. Right, total cost against the prepared heat from 2 to 10 MWh. The curve is lowest at 7.33 MWh. The mean, 6 MWh, is marked and has a higher cost.
 
-Total cost of the five days for every possible amount. The minimum is at the
-expectile, not at the mean.
+The demand of the five days (left), and their total cost for every possible amount (right). The
+minimum is at the expectile, not at the mean.
 ```
+
+On the left, a point above a line is a day with a shortage. With the expectile, two days have a
+shortage and three a surplus. On the right, each position is a possible amount, and the height is its
+cost. Moving left from the minimum raises the cost faster than moving right, because shortages are
+more expensive.
+
+## Advanced example: heat for cold and mild days
+
+### Problem statement
+
+The heating plant of the simple example now has the data of 600 days: the outside temperature
+and the demand for heat in MWh. A shortage is nine times as bad as a surplus, and the cost grows
+with the square of the error. How much heat should the plant prepare on a day whose temperature
+is known?
+
+The data are simulated. The demand rises by 0.4 MWh per degree of cold, and it is less
+predictable below 0 °C.
+
+In the simple example, all days were comparable. Here, the days differ in their usual demand and
+in their uncertainty.
+
+### Mathematical setup
+
+The costs have the ratio $\alpha : (1 - \alpha) = 9 : 1$, so $\alpha = 0.9$. Split the demand
+into a part that the temperature $T$ explains, and a rest:
+
+$$
+\text{demand} = \text{trend}(T) + \text{rest} .
+$$
+
+If the rest has the same distribution on all days, the best amount is
+$\text{trend}(T) + e_{0.9}(\text{rest})$. The expectile is the *reserve*. If the rest varies
+more on cold days, each group needs its own reserve. The plans are compared by their mean cost
+on 5000 new days.
+
+### Step-by-step mathematical solution
+
+*Shifting and scaling.* If all values are multiplied by $c > 0$ and increased by $d$, both sides
+of {eq}`expectile-definition` are multiplied by $c$ at the point $c\,t + d$. So
+$e_\alpha(c x + d) = c\, e_\alpha(x) + d$. A group that varies three times as much needs three
+times the reserve.
+
+*The reserve for a normal distribution.* For the standard normal distribution with the density
+$\varphi$ and the distribution function $\Phi$, equation {eq}`expectile-definition` becomes
+
+$$
+0.9\, \bigl(\varphi(t) - t\,(1 - \Phi(t))\bigr) = 0.1\, \bigl(\varphi(t) + t\, \Phi(t)\bigr) .
+$$
+
+The solution is $t \approx 0.862$: there, $\varphi = 0.2752$ and $\Phi = 0.8057$, so the left
+side is $0.9 \cdot 0.1077 = 0.097$ and the right side $0.1 \cdot 0.9697 = 0.097$. The standard
+deviations of the simulation are 1.6 MWh on cold days and 0.5 MWh on mild days, so the best
+reserves are $1.6 \cdot 0.862 = 1.38$ and $0.5 \cdot 0.862 = 0.43$ MWh.
+
+*Shortages.* At $t = 0.862$, a share of $1 - 0.806 = 19\%$ of the days has a shortage. The level
+0.9 does not mean 10%.
+
+### Reproduction with Python and Axilentra
+
+```python
+import random
+
+import numpy as np
+
+from axilentra.statistics import expectile, mean, quantile
+
+generator = random.Random(15)
+
+
+def simulate(count):
+    outside = np.array([generator.uniform(-10, 15) for _ in range(count)])
+    spread = np.where(outside < 0, 1.6, 0.5)
+    noise = np.array([generator.gauss(0, 1) for _ in range(count)])
+    demand = 14 - 0.4 * outside + spread * noise
+    return outside, demand
+
+
+def cost(demand, prepared):
+    """Count a shortage with the weight 0.9 and a surplus with 0.1."""
+    difference = demand - prepared
+    return np.mean(np.where(difference > 0, 0.9, 0.1) * difference**2)
+
+
+outside, demand = simulate(600)
+new_outside, new_demand = simulate(5000)
+trend = np.polynomial.Polynomial.fit(outside, demand, 1)
+rest, cold = demand - trend(outside), outside < 0
+new_cold = new_outside < 0
+
+plans = {
+    "one amount for all days": np.full(5000, expectile(demand, 0.9)),
+    "trend + mean": trend(new_outside) + mean(rest),
+    "trend + quantile": trend(new_outside) + quantile(rest, 0.9),
+    "trend + expectile": trend(new_outside) + expectile(rest, 0.9),
+    "trend + two expectiles": trend(new_outside)
+    + np.where(new_cold, expectile(rest[cold], 0.9), expectile(rest[~cold], 0.9)),
+}
+for name, prepared in plans.items():
+    short = np.mean(new_demand > prepared)
+    print(f"{name:24} cost {cost(new_demand, prepared):.2f}, shortage on {short:.0%} of the days")
+print(
+    f"reserve on cold days {expectile(rest[cold], 0.9):.2f} MWh, "
+    f"on mild days {expectile(rest[~cold], 0.9):.2f} MWh"
+)
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+one amount for all days  cost 2.48, shortage on 24% of the days
+trend + mean             cost 0.62, shortage on 49% of the days
+trend + quantile         cost 0.38, shortage on 11% of the days
+trend + expectile        cost 0.38, shortage on 13% of the days
+trend + two expectiles   cost 0.31, shortage on 18% of the days
+reserve on cold days 1.38 MWh, on mild days 0.43 MWh
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/expectile_data.svg
+:alt: Demand against the outside temperature for 600 days. The demand falls along a line from about 18 MWh at minus 10 degrees to 8 at 15 degrees. The points spread widely around the line below 0 degrees and closely above.
+
+The 600 known days. Each point is one day.
+```
+
+**How to read the figure.** The falling band shows how the demand depends on the temperature.
+Its width shows the uncertainty: at the dashed line, 0 °C, it becomes clearly narrower. One
+amount for all days would be a horizontal line, far too high on mild days and too low on cold
+ones.
+
+#### The plans
+
+```{figure} assets/expectile_advanced.svg
+:alt: Two plots. Left, the rest of the demand after the trend against the temperature. One reserve is a horizontal line at about 0.9; two reserves are at 1.38 below 0 degrees and at 0.43 above. Right, bars of the mean cost on new days: 2.48 for one amount, 0.62 for trend and mean, 0.38 for the quantile, 0.38 for one expectile, 0.31 for two expectiles.
+
+Left: what the trend does not explain, and the reserves. Right: mean cost of each plan on 5000
+new days.
+```
+
+**How to read the figure.** On the left, the zero line is the trend, and a point above it is a
+day with more demand than usual. The common reserve is too low for the cold days and higher than
+necessary for the mild ones. The two steps fit both groups. On the right, a shorter bar is a
+cheaper plan.
+
+**What this means for the plant.**
+
+- Using the temperature matters most: it reduces the cost from 2.48 to 0.38.
+- Two reserves instead of one reduce it further to 0.31. They are 1.38 and 0.43 MWh, as
+  calculated.
+- The best plan has a shortage on 18% of the days, more than the plan with one quantile. This is
+  right for this cost: many small shortages are cheaper than a large surplus every day.
+- The 0.9 quantile costs almost the same as the single expectile here. This is a coincidence of
+  these data, not a rule. It minimizes a different cost, in which the size of an error counts
+  linearly.
+
+**Before you use this with your own data:**
+
+- Write down the cost of an error first. If the cost grows linearly with the error, use a
+  [quantile](quantile.md). If a shortage must be rare, use a quantile too.
+- Remove what is known in advance, such as the temperature, before you compute a reserve.
+- Check whether the rest varies equally for all conditions. If not, use groups, but keep enough
+  days in each.
+- Compare the plans on days that were not used to choose the reserve.
+- The trend used the known temperature. In reality, the plant has a forecast, whose errors
+  require a larger reserve.
 
 ## References and Further Reading
 

@@ -245,6 +245,146 @@ The numbers agree with the solution above.
 The measurements. Only the plot reveals that vibration depends on the load.
 ```
 
+**How to read the figure.** Each point is one measurement. On the left, the points rise from left to right
+but not exactly along a line, which gives 0.8. On the right, they form a V. The falling half and the
+rising half cancel in the sum of the products, so the correlation is 0. A flat cloud without any
+relation would also give 0. The number cannot tell these cases apart, but the plot can.
+
+## Advanced example: ice cream, accidents, and the season
+
+### Problem statement
+
+A town has the monthly sales of ice cream, the number of bicycle accidents, and the spending on
+ice cream advertising for ten years. Ice cream and accidents have a correlation of 0.80, ice
+cream and advertising only 0.23. Does ice cream have more to do with accidents than with
+advertising?
+
+The data are simulated. Ice cream and accidents both follow the season but do not influence each
+other. Advertising increases the sales of ice cream.
+
+The simple example showed a relation that the correlation misses. This one shows the opposite: a
+strong correlation without a direct relation, and a weak one that hides an influence.
+
+### Mathematical setup
+
+There are $n = 120$ months and $p = 3$ variables. To remove the season, subtract from each value
+the mean of its calendar month over the ten years. What remains says, for example, whether a
+July was better than other Julys. Then compute the correlation of these differences.
+
+If two variables are not related, the correlation of $m$ independent values lies within about
+$\pm 2/\sqrt{m}$ in 95% of cases. Twelve means per variable were estimated from the 120 values,
+so use $m = 120 - 12 = 108$. The limit is 0.19.
+
+### Step-by-step mathematical solution
+
+In the simulation, the sales are $100 + 40 q + 4 (w - 10) + e$ and the accidents
+$50 + 15 q + f$, where $q$ is the season between −1 and 1 with the variance $\tfrac12$, $w$ the
+advertising with the variance 4, and $e$ and $f$ random deviations with the variances 64 and 25.
+The exact correlations follow from the variances and covariances:
+
+| | Raw | Without the season |
+| --- | --- | --- |
+| Variance of the sales | $800 + 64 + 64 = 928$ | $64 + 64 = 128$ |
+| Variance of the accidents | $112.5 + 25 = 137.5$ | $25$ |
+| Covariance of both | $40 \cdot 15 \cdot \tfrac12 = 300$ | $0$ |
+| Correlation of both | $300 / \sqrt{928 \cdot 137.5} = 0.84$ | $0$ |
+| Covariance of sales and advertising | $4 \cdot 4 = 16$ | $16$ |
+| Correlation of both | $16 / \sqrt{928 \cdot 4} = 0.26$ | $16 / \sqrt{128 \cdot 4} = 0.71$ |
+
+The season creates the first correlation. In the second one, it only increases the variance of
+the sales, which makes the influence of advertising look small.
+
+### Reproduction with Python and Axilentra
+
+```python
+import math
+import random
+
+import numpy as np
+
+from axilentra.statistics import correlation_matrix, mean
+
+generator = random.Random(9)
+names = ["ice cream", "accidents", "advertising"]
+months = np.arange(120)
+season = -np.cos(2 * math.pi * months / 12)
+advertising = np.array([generator.gauss(10, 2) for _ in months])
+ice_cream = 100 + 40 * season + 4 * (advertising - 10) + [generator.gauss(0, 8) for _ in months]
+accidents = 50 + 15 * season + [generator.gauss(0, 5) for _ in months]
+table = np.column_stack([ice_cream, accidents, advertising])
+
+raw = correlation_matrix(table)
+# Subtract from each value the mean of its calendar month over the ten years.
+by_month = table.reshape(10, 12, 3)
+adjusted = (by_month - mean(by_month, axis=0, backend="numpy")).reshape(120, 3)
+within = correlation_matrix(adjusted)
+
+print("pair                        raw  without season")
+for j, k in [(0, 1), (0, 2), (1, 2)]:
+    print(f"{names[j] + ' and ' + names[k]:25} {raw[j, k]:5.2f} {within[j, k]:15.2f}")
+
+# Without a relation, a correlation of n values is within about 2 / sqrt(n) of 0.
+# The means of 12 months were estimated, so 108 values remain.
+print("limit for chance:", round(2 / math.sqrt(108), 2))
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+pair                        raw  without season
+ice cream and accidents    0.80           -0.05
+ice cream and advertising  0.23            0.71
+accidents and advertising -0.05            0.12
+limit for chance: 0.19
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/correlation_matrix_data.svg
+:alt: Three plots of 120 months. Ice cream sales and accidents both show ten regular waves with their peaks in summer. Advertising varies irregularly between about 5 and 16 without waves.
+
+The three variables over ten years.
+```
+
+**How to read the figure.** Each wave is one year. Ice cream and accidents rise and fall
+together with the season, which explains their correlation. Advertising shows no season, and no
+relation is visible by eye.
+
+#### The relations
+
+```{figure} assets/correlation_matrix_advanced.svg
+:alt: Four scatter plots. Top, raw values: ice cream against accidents forms a rising cloud with r = 0.80, ice cream against advertising a wide cloud with r = 0.23. Bottom, without the season: the first cloud has no direction, r = −0.05, and the second one rises clearly, r = 0.71.
+
+Accidents and advertising against the sales of ice cream, before (top) and after (bottom) the
+season was removed.
+```
+
+**How to read the figure.** Each point is one month. A cloud that rises from left to right means
+a positive correlation. Compare the plots in each column from top to bottom: on the left, the
+direction disappears together with the season; on the right, it appears.
+
+**What this means for the town.** Within the same calendar month, more ice cream does not mean
+more accidents: −0.05 is inside the limits for chance. The correlation of 0.80 is real and would
+help to *predict* accidents from sales, but forbidding ice cream would prevent none.
+Advertising, which seemed unimportant, has a clear relation to the sales, 0.71. The correlation
+of accidents and advertising, 0.12, is inside the limits too.
+
+**Before you use this with your own data:**
+
+- Plot values over time before you correlate them. A common season or trend creates correlations
+  between unrelated quantities.
+- Remove a season or trend from all variables in the same way, and say so in the report.
+- Removing the season does not prove a cause. Another common influence, such as warm days within
+  a month, could remain.
+- The limit $2/\sqrt{m}$ holds for one pair and independent values. With many pairs, some exceed
+  it by chance; and values that follow one another are often similar, which makes the limit too
+  small.
+
 ## References and Further Reading
 
 The NIST Dataplot manual supports the definition.

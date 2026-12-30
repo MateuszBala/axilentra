@@ -372,6 +372,176 @@ The numbers agree with the solution above.
 Distribution for one machine and for the total of five. The total is less asymmetric.
 ```
 
+**How to read the figure.** The height of a bar is the probability of a number of failures per week. The left
+plot shows the data: three of four weeks without a failure, and one with four. The right plot follows
+from it for five machines. Its bars rise quickly and fall slowly, so it still has a longer tail to the
+right, but it is closer to a symmetric shape than the left one.
+
+## Advanced example: a reserve for 40 insurance claims
+
+### Problem statement
+
+A small insurer expects 40 claims next year. From earlier years, it knows the amounts of 2000
+claims, in thousand euros. Which amount will the total exceed in only 1% of years?
+
+The claims are simulated from a gamma distribution with a mean of 2, so the exact cumulants are
+known. Most claims are small, and a few are very large.
+
+The simple example computed the cumulants of a total. This one turns them into a decision, and
+has to judge how reliable they are.
+
+### Mathematical setup
+
+By {eq}`cumulant-additivity`, the cumulants of the total of $q = 40$ independent claims are
+$K_n = 40\,\kappa_n$. If the total were normal, 99% of the years would lie below
+$K_1 + z \sqrt{K_2}$ with $z = 2.326$.
+
+The first correction of the Edgeworth series, described above, adds the skewness
+$\gamma = K_3 / K_2^{3/2}$ to the distribution function:
+$F(x) \approx \Phi(x) - \frac{\gamma}{6}(x^2 - 1)\varphi(x)$. Setting $x = z + \delta$ and
+requiring $F(x) = \Phi(z)$ gives, for small $\delta$,
+$\delta \varphi(z) = \frac{\gamma}{6}(z^2-1)\varphi(z)$. So the corrected limit is
+
+$$
+K_1 + \left( z + \frac{z^2 - 1}{6}\, \gamma \right) \sqrt{K_2} .
+$$ (cumulant-limit)
+
+### Step-by-step mathematical solution
+
+A gamma distribution with the shape $\tfrac12$ and the scale 4 has the cumulants
+$\kappa_n = \tfrac12 \cdot 4^n\, (n-1)!$:
+
+| Order $n$ | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| One claim, $\kappa_n$ | 2 | 8 | 64 | 768 |
+| 40 claims, $K_n$ | 80 | 320 | 2560 | 30,720 |
+
+The skewness of one claim is $64 / 8^{3/2} = 2.83$, and that of the total
+$2.83 / \sqrt{40} = 0.447$. The standard deviation of the total is $\sqrt{320} = 17.9$.
+
+- Normal approximation: $80 + 2.326 \cdot 17.9 = 121.6$.
+- With the skewness: $(2.326^2 - 1)/6 \cdot 0.447 = 0.329$, so
+  $80 + (2.326 + 0.329) \cdot 17.9 = 127.5$.
+
+These are the exact values for the distribution. The insurer does not know them and uses the
+cumulants of its 2000 claims, so its numbers differ somewhat.
+
+### Reproduction with Python and Axilentra
+
+```python
+import math
+import random
+
+import numpy as np
+
+from axilentra.statistics import cumulant, mean, quantile
+
+generator = random.Random(14)
+claims = np.array([generator.gammavariate(0.5, 4) for _ in range(2000)])
+number = 40
+
+average, variance, third, fourth = (number * cumulant(claims, n) for n in (1, 2, 3, 4))
+skewness = third / variance**1.5
+print(f"one claim: skewness {cumulant(claims, 3) / cumulant(claims, 2) ** 1.5:.2f}")
+print(f"total:     skewness {skewness:.2f}")
+
+z = 2.326  # 99% of a normal distribution lie below this value.
+deviation = math.sqrt(variance)
+normal = average + z * deviation
+corrected = average + (z + (z**2 - 1) / 6 * skewness) * deviation
+print(f"99% limit, normal approximation: {normal:.0f}")
+print(f"99% limit, with the skewness:    {corrected:.0f}")
+
+# Check: draw 40 claims 20,000 times.
+totals = (
+    np.array(generator.choices(claims.tolist(), k=number * 20_000)).reshape(-1, number).sum(axis=1)
+)
+print(f"99% limit, simulation:           {quantile(totals, 0.99):.0f}")
+for name, limit in [("normal", normal), ("corrected", corrected)]:
+    print(f"years above the {name} limit: {np.mean(totals > limit):.1%}")
+
+# How reliable are the cumulants? Compare ten parts of the data.
+parts = claims.reshape(10, 200)
+for order, exact in [(2, 8), (3, 64), (4, 768)]:
+    estimates = cumulant(parts, order, axis=1)
+    print(
+        f"order {order}: exact {exact}, parts of 200 claims {estimates.min():.0f} to {estimates.max():.0f}"
+    )
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+one claim: skewness 3.36
+total:     skewness 0.53
+99% limit, normal approximation: 128
+99% limit, with the skewness:    135
+99% limit, simulation:           135
+years above the normal limit: 2.0%
+years above the corrected limit: 0.9%
+order 2: exact 8, parts of 200 claims 6 to 13
+order 3: exact 64, parts of 200 claims 26 to 210
+order 4: exact 768, parts of 200 claims 115 to 5446
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/cumulant_data.svg
+:alt: Histogram of the 2000 claims with a logarithmic vertical axis. Most claims are below 2 thousand euros. The number falls steadily, and beyond 20 there are only single claims, up to 34.
+
+Amounts of the 2000 known claims. The vertical axis is logarithmic, so that rare large claims
+remain visible.
+```
+
+**How to read the figure.** The height of a bar shows how many claims had this amount, and each
+step on the axis means ten times as many. Most claims are in the first bars. The few on the
+right determine the higher cumulants, because their deviations enter with the third and the
+fourth power.
+
+#### The limits
+
+```{figure} assets/cumulant_advanced.svg
+:alt: Two plots. Left, histogram of 20,000 simulated totals with a longer tail to the right, the normal density as a line, and two vertical lines at the normal limit 128 and the corrected limit 135. Right, estimates of the cumulants of orders 2, 3, and 4 from ten parts of the data, divided by the exact value. Order 2 lies between 0.8 and 1.6, order 4 between 0.15 and 7.
+
+Left: simulated totals of 40 claims and both limits. Right: cumulants from ten parts of 200
+claims, relative to the exact ones.
+```
+
+**How to read the figure.** On the left, compare the bars with the curve of the normal
+distribution. At the right end, the bars are higher: very expensive years are more frequent than
+the curve claims. The second line, with the skewness, lies further to the right. On the right,
+each point is an estimate from 200 claims, and 1 means exact. The points spread more for each
+higher order.
+
+**What this means for the insurer.**
+
+- The normal approximation gives 128 thousand euros, but 2.0% of the simulated years exceed it,
+  twice as many as intended. The corrected limit of 135 is exceeded in 0.9%, and it agrees with
+  the simulation.
+- The correction needed only one more number, the third cumulant.
+- The simulation draws from the same 2000 claims. It confirms the formula, not the data. The
+  exact limit is lower, about 128, because these 2000 claims happen to contain more large ones
+  than expected.
+- A fourth cumulant would not help here: from 200 claims, its estimates lie between 115 and 5446
+  instead of 768.
+
+**Before you use this with your own data:**
+
+- Check whether the parts are independent. After a storm, many claims come together, and the
+  cumulants of a total are then not the sums.
+- Estimate the cumulants from parts of your data, as in the figure. If they differ strongly, do
+  not use that order.
+- Do not use the approximation for very rare events. For a limit of 0.01%, neither formula is
+  reliable.
+- The number of claims also varies in reality, which increases the risk.
+- One unusually large claim in the data can dominate the third cumulant. Compute it with and
+  without this claim.
+
 ## References and Further Reading
 
 The Encyclopedia of Mathematics supports the definition, the additivity, and the

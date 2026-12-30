@@ -263,11 +263,184 @@ The program prints:
 The numbers agree with the solution above.
 
 ```{figure} assets/singular_value_decomposition_example.svg
-:alt: Speed of the tool against the direction of the motor speeds from 0 to 180 degrees. The curve has its maximum of 6.7 at 45 degrees and its minimum of 2.2 at 135 degrees.
+:alt: Two plots. Left, arrows for the velocity of the tool if only motor 1 turns, (3, 4), and if only motor 2 turns, (0, 5). Right, the speed of the tool against the direction of the motor speeds from 0 to 180 degrees. The curve has its maximum of 6.7 at 45 degrees and its minimum of 2.2 at 135 degrees.
 
-Speed of the tool for all combinations of motor speeds with length 1. At an angle
-of 0°, only motor 1 turns, and at 90°, only motor 2.
+The columns of the matrix as velocities of the tool (left), and its speed for all combinations of
+motor speeds with length 1 (right). At an angle of 0°, only motor 1 turns, and at 90°, only motor 2.
 ```
+
+The left plot shows the data of the example. Both arrows have the length 5 and point in similar
+directions, so the motors support each other if they turn in the same direction. This is why the curve
+on the right is highest at 45°, where both turn equally, and lowest at 135°, where they work against each
+other.
+
+## Advanced example: how many dyes are in the mixtures?
+
+### Problem statement
+
+A laboratory has 50 liquids, each mixed from the same unknown dyes in different amounts. For
+each liquid, a device measures how much light it absorbs at 80 wavelengths. How many dyes are
+there, and can the measurement noise be reduced?
+
+The data are simulated: three dyes, amounts between 0 and 1, and noise with the standard
+deviation 0.05.
+
+The matrix of the simple example was known exactly. Here, every element has an error, so no
+singular value is 0, and the reader has to decide which ones count.
+
+### Mathematical setup
+
+Without noise, the matrix of the measurements is a product of the amounts ($50 \times 3$) and
+the spectra of the dyes ($3 \times 80$). Its rank is the number of dyes, so only three singular
+values would differ from 0.
+
+A matrix of independent random errors with the standard deviation $\sigma$ has singular values
+up to about
+
+$$
+\sigma \left( \sqrt{m} + \sqrt{n} \right) .
+$$ (svd-noise-limit)
+
+This is an approximation for large matrices. The program checks it for the noise of this
+example. Singular values clearly above it cannot come from noise alone. By {eq}`svd-definition`,
+keeping only the first $r$ parts of the sum gives a matrix of the rank $r$.
+
+### Step-by-step mathematical solution
+
+*A small instance without noise.* Two dyes absorb at three wavelengths with $(1, 1, 0)$ and
+$(0, 1, 1)$. Three liquids contain only the first, only the second, and both:
+
+$$
+A = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 2 & 1 \end{pmatrix}, \qquad
+A^{\mathsf T} A = \begin{pmatrix} 2 & 3 & 1 \\ 3 & 6 & 3 \\ 1 & 3 & 2 \end{pmatrix} .
+$$
+
+The eigenvalues of $A^{\mathsf T} A$ are 9 for $(1, 2, 1)$, 1 for $(1, 0, -1)$, and 0 for
+$(1, -1, 1)$. The singular values are 3, 1, and
+0. Two of them are not 0, so there are two dyes. But neither $(1, 2, 1)$ nor $(1, 0, -1)$ is the
+   spectrum of a dye: the vectors are perpendicular *combinations* of the spectra, and one has a
+   negative element.
+
+*The limit for the measurements.* With $\sigma = 0.05$, $m = 50$, and $n = 80$,
+{eq}`svd-noise-limit` gives $0.05 \cdot (7.07 + 8.94) = 0.80$.
+
+### Reproduction with Python and Axilentra
+
+```python
+import math
+import random
+
+import numpy as np
+
+from axilentra.statistics import singular_value_decomposition
+
+generator = random.Random(10)
+wavelengths = np.linspace(400, 700, 80)
+
+
+def peak(center, width):
+    return np.exp(-(((wavelengths - center) / width) ** 2) / 2)
+
+
+dyes = np.array([peak(450, 25), peak(540, 30) + 0.4 * peak(610, 20), peak(620, 25)])
+amounts = np.array([[generator.random() for _ in range(3)] for _ in range(50)])
+noise = np.array([[generator.gauss(0, 0.05) for _ in wavelengths] for _ in range(50)])
+exact = amounts @ dyes
+spectra = exact + noise
+
+result = singular_value_decomposition(spectra)
+values = result.singular_values
+limit = 0.05 * (math.sqrt(50) + math.sqrt(80))
+print("largest singular values:", values[:6].round(2))
+print(f"limit for noise alone: {limit:.2f}")
+print("values that are exactly 0:", int((values == 0).sum()), "of", len(values))
+count = int((values > limit).sum())
+print("number of dyes:", count)
+
+
+def rebuild(rank):
+    left, right = result.left_vectors[:, :rank], result.right_vectors[:, :rank]
+    return (left * values[:rank]) @ right.T
+
+
+for rank in (1, 2, 3, 10, 50):
+    error = np.sqrt(np.mean((rebuild(rank) - exact) ** 2))
+    print(f"{rank:2} parts: typical error {error:.3f}")
+print("smallest element of the second right vector:", result.right_vectors[:, 1].min().round(2))
+
+# The limit describes the noise, and the dyes are combinations of the first three right vectors.
+assert singular_value_decomposition(noise).singular_values[0] < limit
+basis = result.right_vectors[:, :3]
+assert np.sqrt(np.mean((dyes - dyes @ basis @ basis.T) ** 2)) < 0.03
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+largest singular values: [26.37  6.95  5.17  0.77  0.72  0.7 ]
+limit for noise alone: 0.80
+values that are exactly 0: 0 of 50
+number of dyes: 3
+ 1 parts: typical error 0.136
+ 2 parts: typical error 0.082
+ 3 parts: typical error 0.015
+10 parts: typical error 0.032
+50 parts: typical error 0.050
+smallest element of the second right vector: -0.13
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/singular_value_decomposition_data.svg
+:alt: Two plots. Left, six of the 50 measured spectra between 400 and 700 nanometers as noisy lines with humps near 450, 540, and 620. Right, all 50 spectra as a picture with one row per liquid; bright vertical bands show the same three regions with different strength in each row.
+
+Six of the spectra, and all 50 of them as a matrix.
+```
+
+**How to read the figure.** On the left, each line is the spectrum of one liquid. Its small
+irregular steps are noise. On the right, each row is one liquid, and a bright field means strong
+absorption. The vertical bands show wavelengths at which many liquids absorb. Neither plot tells
+reliably how many dyes there are, because their bands overlap.
+
+#### The singular values
+
+```{figure} assets/singular_value_decomposition_advanced.svg
+:alt: Two plots. Left, the singular values on a logarithmic axis: 26.4, 7.0, and 5.2, then a jump to 0.77 followed by a slowly falling line. A dashed line marks the limit 0.80. Right, one measured spectrum as a noisy line, the version from three parts as a smooth line, and the exact spectrum, which the smooth line almost covers.
+
+Left: all singular values and the limit for noise. Right: one spectrum before and after the
+noise was reduced.
+```
+
+**How to read the figure.** On the left, look for a jump. Three values lie far above the dashed
+line, and all others form one smooth sequence below it. This sequence is typical of noise. The
+position of the jump is the answer. On the right, the thin line is the measurement, and the
+thick one contains only three parts of the sum. The dashed line, known only in a simulation,
+shows that the thick line is close to the truth.
+
+**What this means for the laboratory.**
+
+- There are three dyes. No singular value is 0, so counting those that are not 0 would have
+  given 50.
+- Three parts reduce the typical error from 0.050 to 0.015. Fewer parts remove a dye, and more
+  parts bring back noise.
+- The right vectors are not the spectra of the dyes. The second one has negative elements, and
+  no dye absorbs a negative amount of light. The decomposition gives the *number* and the space
+  of the dyes; to find each spectrum, more knowledge is necessary.
+
+**Before you use this with your own data:**
+
+- Estimate the noise from repeated measurements. The limit {eq}`svd-noise-limit` depends on it.
+- The limit assumes errors that are independent and equally large everywhere. Draw the singular
+  values, and be careful if there is no clear jump.
+- A dye with a small amount in all liquids can disappear below the limit. The count is a lower
+  bound.
+- Two dyes whose amounts always have the same ratio count as one.
+- Do not interpret single vectors as physical components without further reasons.
 
 ## References and Further Reading
 
