@@ -70,6 +70,8 @@ class OrderAndScale:
         "zscore": lambda values, axis: statistics.zscore(values, axis=axis),
         "cumulant": lambda values, axis: statistics.cumulant(values, 4, axis=axis),
         "expectile": lambda values, axis: statistics.expectile(values, 0.8, axis=axis),
+        "skewness": lambda values, axis: statistics.skewness(values, axis=axis),
+        "octosis": lambda values, axis: statistics.octosis(values, axis=axis),
     }
     params = [list(methods), [(10,), (10_000,), (1_000_000,), (10_000, 100)]]
     param_names = ["method", "shape"]
@@ -86,6 +88,22 @@ class OrderAndScale:
     def peakmem_method(self, method, shape):
         """Measure the peak of the whole process, including input and imports."""
         self.run(self.values, 0)
+
+
+class MomentConversion:
+    """Convert moments of a normal distribution, for a few and for many orders."""
+
+    params = [[4, 8, 30], ["cumulants", "moments"]]
+    param_names = ["orders", "target"]
+
+    def setup(self, orders, target):
+        self.values = np.zeros(orders)
+        self.values[1] = 1.0
+        # Load the backend now, so that the import is not measured.
+        statistics.moment_cumulant_conversion(self.values, target)
+
+    def time_conversion(self, orders, target):
+        statistics.moment_cumulant_conversion(self.values, target)
 
 
 class Matrices:
