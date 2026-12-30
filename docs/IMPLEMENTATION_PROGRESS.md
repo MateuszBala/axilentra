@@ -95,7 +95,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0127)=
   <a name="c0127"></a>
-- [ ] **C0169** — Empirical Characteristic Function (O(nk)) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0169** — Empirical Characteristic Function (O(nk)) — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.empirical_characteristic_function`; callable [`axilentra.statistics.empirical_characteristic_function`](api/statistics.md); [theory](theory/statistics/empirical_characteristic_function.md).
 
   (c0169)=
   <a name="c0169"></a>
@@ -169,7 +171,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0303)=
   <a name="c0303"></a>
-- [ ] **C0305** — Kernel Mean Embedding (Gram matrix) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0305** — Kernel Mean Embedding (Gram matrix) — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.kernel_mean_embedding`; callable [`axilentra.statistics.kernel_mean_embedding`](api/statistics.md); [theory](theory/statistics/kernel_mean_embedding.md). It returns the embedding at given points, the means of the rows of a Gram matrix, not the matrix.
 
   (c0305)=
   <a name="c0305"></a>
@@ -367,27 +371,37 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   (e0365)=
   <a name="e0365"></a>
 
-- [ ] **E0366** — Kolmogorov–Smirnov Distance — ADAPTER? `scipy` — `0.4.0`
+- [x] **E0366** — Kolmogorov–Smirnov Distance — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.kolmogorov_smirnov_distance`; callable [`axilentra.statistics.kolmogorov_smirnov_distance`](api/statistics.md); [theory](theory/statistics/kolmogorov_smirnov_distance.md).
 
   (e0366)=
   <a name="e0366"></a>
 
-- [ ] **E0367** — Cramér Distance — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0367** — Cramér Distance — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.cramer_distance`; callable [`axilentra.statistics.cramer_distance`](api/statistics.md); [theory](theory/statistics/cramer_distance.md).
 
   (e0367)=
   <a name="e0367"></a>
 
-- [ ] **E0368** — Lévy Distance — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0368** — Lévy Distance — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.levy_distance`; callable [`axilentra.statistics.levy_distance`](api/statistics.md); [theory](theory/statistics/levy_distance.md).
 
   (e0368)=
   <a name="e0368"></a>
 
-- [ ] **E0369** — Cramér–von Mises Criterion — ADAPTER? `scipy` — `0.4.0`
+- [x] **E0369** — Cramér–von Mises Criterion — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.cramer_von_mises_criterion`; callable [`axilentra.statistics.cramer_von_mises_criterion`](api/statistics.md); [theory](theory/statistics/cramer_von_mises_criterion.md).
 
   (e0369)=
   <a name="e0369"></a>
 
-- [ ] **E0370** — Anderson–Darling Criterion — ADAPTER? `scipy` — `0.4.0`
+- [x] **E0370** — Anderson–Darling Criterion — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.anderson_darling_criterion`; callable [`axilentra.statistics.anderson_darling_criterion`](api/statistics.md); [theory](theory/statistics/anderson_darling_criterion.md).
 
   (e0370)=
   <a name="e0370"></a>

@@ -20,9 +20,18 @@ series, the public API may change between releases.
 - `axilentra.array_tools.moments_of_deviations`, `axilentra.array_tools.moments_to_cumulants`, and
   `axilentra.array_tools.cumulants_to_moments`: the shared calculations of these methods
   (#41).
-- `axilentra.array_tools.compare_distribution_functions` and
-  `axilentra.array_tools.integrate_squared_difference`: the shared calculations of the comparisons of
-  two samples.
+- `axilentra.statistics.kolmogorov_smirnov_distance`, `axilentra.statistics.cramer_distance`, and
+  `axilentra.statistics.levy_distance`: distances between the distributions of two samples of one
+  variable.
+- `axilentra.statistics.cramer_von_mises_criterion` and
+  `axilentra.statistics.anderson_darling_criterion`: two-sample criteria that depend only on the
+  order of the values. They return no p-value.
+- `axilentra.statistics.empirical_characteristic_function`: the characteristic function of a sample.
+- `axilentra.statistics.kernel_mean_embedding`: the mean similarity between a sample and given
+  points, with a Gaussian or Laplacian kernel.
+- `axilentra.array_tools.compare_distribution_functions`,
+  `axilentra.array_tools.integrate_squared_difference`, and
+  `axilentra.array_tools.to_sample_and_points`: the shared calculations and checks of these methods.
 
 ### Fixed
 

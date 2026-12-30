@@ -23,7 +23,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from axilentra.statistics import correlation_matrix, cumulant, kurtosis, skewness
+from axilentra.statistics import (
+    correlation_matrix,
+    cumulant,
+    kernel_mean_embedding,
+    kurtosis,
+    skewness,
+)
 
 ASSETS = Path(__file__).resolve().parent
 BLUE = "#1f5f99"
@@ -664,6 +670,177 @@ def draw_conversion(example: Example) -> None:
     save(figure, "moment_cumulant_conversion_advanced")
 
 
+def draw_shares(axes: plt.Axes, samples: dict[str, Any]) -> None:
+    """Show the empirical distribution functions of two samples."""
+    for (label, values), color, style in zip(
+        samples.items(), (BLUE, ORANGE), ("-", "--"), strict=True
+    ):
+        ordered = np.sort(values)
+        shares = np.arange(1, len(ordered) + 1) / len(ordered)
+        axes.step(ordered, shares, style, where="post", color=color, label=label)
+
+
+def draw_kolmogorov_smirnov(example: Example) -> None:
+    """Show the durations of both studies and the tests of their distances."""
+    figure, both = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+    for axes, (name, (old, new)) in zip(both, example["studies"].items(), strict=True):
+        draw_shares(axes, {"old route": old, "new route": new})
+        axes.set(xlabel="duration (minutes)", title=name)
+    both[0].set_ylabel("share of deliveries")
+    both[0].legend()
+    save(figure, "kolmogorov_smirnov_distance_data")
+
+    figure, axes = plt.subplots(figsize=(9, 2.8))
+    draw_tests(axes, example["results"], "Kolmogorov–Smirnov distance")
+    save(figure, "kolmogorov_smirnov_distance_advanced")
+
+
+def draw_cramer(example: Example) -> None:
+    """Show the forecasts and both distances."""
+    figure, axes = plt.subplots(figsize=(9, 3.8))
+    bins = np.arange(22, 98, 1)
+    axes.hist(example["actual"], bins, color=GRAY, alpha=0.35, label="actual")
+    styles = zip(
+        example["forecasts"].items(), (BLUE, ORANGE, "black"), ("-", "--", ":"), strict=True
+    )
+    for (name, forecast), color, style in styles:
+        label = f"service {name}"
+        axes.hist(forecast, bins, histtype="step", color=color, linestyle=style, lw=2, label=label)
+    axes.set(xlabel="duration (minutes)", ylabel="deliveries")
+    axes.legend(loc="upper center")
+    save(figure, "cramer_distance_data")
+
+    figure, both = plt.subplots(1, 2, figsize=(9, 3.6))
+    names = list(example["results"])
+    for column, (axes, title) in enumerate(
+        zip(both, ("Kolmogorov–Smirnov", "Cramér"), strict=True)
+    ):
+        heights = [example["results"][name][column] for name in names]
+        bars = axes.bar(names, heights, color=(GRAY, BLUE)[column])
+        axes.bar_label(bars, fmt="%.2f")
+        axes.set(title=title, xlabel="service", ylim=(0, 1.15 * max(heights)))
+    both[0].set_ylabel("distance")
+    save(figure, "cramer_distance_advanced")
+
+
+def draw_levy(example: Example) -> None:
+    """Show the rounded temperatures and the distances of each step."""
+    steps = example["steps"]
+    figure, plots = plt.subplots(1, 3, figsize=(11, 3.6), sharey=True)
+    for axes, step in zip(plots, steps, strict=True):
+        samples = {"measured": example["measured"], "rounded": example["rounded"][step]}
+        draw_shares(axes, samples)
+        axes.set(xlabel="temperature (°C)", title=f"step {step} °C")
+    plots[0].set_ylabel("share of values")
+    plots[0].legend(loc="upper left", fontsize="small")
+    save(figure, "levy_distance_data")
+
+    figure, axes = plt.subplots(figsize=(7, 4.2))
+    axes.loglog(steps, example["largest"], "s-", color=ORANGE, label="Kolmogorov–Smirnov")
+    axes.loglog(steps, [step / 2 for step in steps], "--", color=GRAY, label="limit: half a step")
+    axes.loglog(steps, example["levy"], "o-", color=BLUE, label="Lévy")
+    axes.set(xlabel="step of rounding (°C)", ylabel="distance")
+    axes.legend()
+    save(figure, "levy_distance_advanced")
+
+
+def draw_cramer_von_mises(example: Example) -> None:
+    """Show the materials, and the criterion against the sample size."""
+    grid = np.linspace(-4, 4.3, 300)
+    figure, axes = plt.subplots(figsize=(7, 3.6))
+    for mean, color, style in ((0, BLUE, "-"), (0.3, ORANGE, "--")):
+        density = np.exp(-((grid - mean) ** 2) / 2) / math.sqrt(2 * math.pi)
+        axes.plot(grid, density, style, color=color, label=f"material with the mean {mean}")
+    axes.set(xlabel="strength (standard deviations)", ylabel="density", ylim=(0, 0.52))
+    axes.legend(loc="upper left")
+    save(figure, "cramer_von_mises_criterion_data")
+
+    figure, both = plt.subplots(1, 2, figsize=(10, 4))
+    sizes = np.array(example["sizes"])
+    results = (("different", ORANGE, "different materials"), ("same", GRAY, "same material"))
+    for axes, divisor in zip(both, (np.ones(len(sizes)), sizes / 2), strict=True):
+        for key, color, label in results:
+            values = np.array([example[key][n] for n in sizes]) / divisor[:, np.newaxis]
+            axes.plot(sizes, values, ".", color=color, alpha=0.3, markersize=4)
+            axes.plot(sizes, values.mean(axis=1), "o-", color=color, label=label)
+        axes.set(xscale="log", yscale="log", xlabel="samples per material")
+        axes.set_xticks(sizes, [str(n) for n in sizes])
+        axes.minorticks_off()
+    both[0].set(ylabel="criterion", title="Criterion")
+    both[1].set(title="Divided by n/2")
+    both[0].legend(loc="upper left")
+    save(figure, "cramer_von_mises_criterion_advanced")
+
+
+def draw_anderson_darling(example: Example) -> None:
+    """Show the deviations of both machines and the tests of three measures."""
+    old, new = np.array(example["old"]), np.array(example["new"])
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.8))
+    limit = max(abs(old).max(), abs(new).max())
+    bins = np.arange(-math.ceil(limit), math.ceil(limit) + 0.1, 0.5)
+    left.hist(old, bins, histtype="step", color=BLUE, lw=2, label="old machine")
+    left.hist(new, bins, histtype="step", color=ORANGE, ls="--", lw=2, label="new machine")
+    left.set(xlabel="deviation (0.01 mm)", ylabel="parts")
+    left.legend(loc="upper left", fontsize="small")
+    pooled = np.sort(np.concatenate([old, new]))
+    shares = [np.searchsorted(np.sort(values), pooled, side="right") / 400 for values in (old, new)]
+    right.plot(np.arange(1, 801) / 800, shares[0] - shares[1], color=BLUE)
+    right.axhline(0, color=GRAY, lw=1)
+    right.set(xlabel="share H of all parts", ylabel="F − G (old minus new)")
+    save(figure, "anderson_darling_criterion_data")
+
+    figure, axes = plt.subplots(figsize=(9, 3.2))
+    relative = {}
+    for name, (observed, by_chance, share) in example["results"].items():
+        typical = sum(by_chance) / len(by_chance)
+        relative[name] = (observed / typical, [value / typical for value in by_chance], share)
+    draw_tests(axes, relative, "result divided by its mean by chance")
+    save(figure, "anderson_darling_criterion_advanced")
+
+
+def draw_characteristic_function(example: Example) -> None:
+    """Show both samples and the magnitudes of their characteristic functions."""
+    samples = (("exact", BLUE), ("suspicious", ORANGE))
+    figure, both = plt.subplots(1, 2, figsize=(9, 3.4), sharey=True)
+    for axes, (name, color) in zip(both, samples, strict=True):
+        axes.hist(example[name], np.arange(42.75, 58, 1), color=color)
+        axes.set(xlabel="weight (g)", title=f"{name} scale")
+    both[0].set_ylabel("weights")
+    save(figure, "empirical_characteristic_function_data")
+
+    figure, both = plt.subplots(2, 1, figsize=(9, 5), sharex=True, sharey=True)
+    for axes, (name, color) in zip(both, samples, strict=True):
+        axes.plot(example["inverse_steps"], example["spectra"][name], color=color)
+        axes.axhline(example["noise"], color=GRAY, ls="--")
+        axes.set(ylabel="magnitude", title=f"{name} scale")
+    both[1].set_xlabel("1 / step (1/g)")
+    save(figure, "empirical_characteristic_function_advanced")
+
+
+def draw_embedding(example: Example) -> None:
+    """Show the errors of both lines and their embeddings for three bandwidths."""
+    lines = (("single", BLUE, "-", "one setting"), ("switching", ORANGE, "--", "two settings"))
+    figure, both = plt.subplots(1, 2, figsize=(9, 3.4), sharey=True)
+    for axes, (name, color, _, title) in zip(both, lines, strict=True):
+        axes.hist(example[name], np.arange(-3, 3.1, 0.25), color=color)
+        axes.set(xlabel="error (ml)", title=title)
+    both[0].set_ylabel("fillings")
+    save(figure, "kernel_mean_embedding_data")
+
+    grid = np.linspace(-3, 3, 1201)
+    figure, plots = plt.subplots(1, 3, figsize=(11, 3.6))
+    for axes, bandwidth in zip(plots, example["results"], strict=True):
+        for name, color, style, title in lines:
+            curve = kernel_mean_embedding(example[name], grid, bandwidth)
+            width = 0.7 if bandwidth < 0.1 else 2
+            axes.plot(grid, curve, style, color=color, lw=width, label=title)
+        axes.set(xlabel="error (ml)", title=f"bandwidth {bandwidth} ml")
+        axes.set_ylim(0, None if bandwidth < 100 else 1.1)
+    plots[0].set_ylabel("embedding")
+    plots[2].legend(loc="lower center")
+    save(figure, "kernel_mean_embedding_advanced")
+
+
 FIGURES: dict[str, Callable[[Example], None]] = {
     "arithmetic_mean": draw_mean,
     "quantile": draw_quantile,
@@ -682,6 +859,13 @@ FIGURES: dict[str, Callable[[Example], None]] = {
     "moment_cumulant_conversion": draw_conversion,
     "kernel_density": draw_density,
     "energy_distance": draw_energy,
+    "kolmogorov_smirnov_distance": draw_kolmogorov_smirnov,
+    "cramer_distance": draw_cramer,
+    "levy_distance": draw_levy,
+    "cramer_von_mises_criterion": draw_cramer_von_mises,
+    "anderson_darling_criterion": draw_anderson_darling,
+    "empirical_characteristic_function": draw_characteristic_function,
+    "kernel_mean_embedding": draw_embedding,
     "distance_correlation": draw_distance_correlation,
     "distance_correlation_matrix": draw_distance_correlation_matrix,
     "quantile_regression": draw_quantile_regression,

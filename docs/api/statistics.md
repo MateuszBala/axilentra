@@ -32,6 +32,13 @@ explains each method.
 | `gaussian_mixture` | `statistics.gaussian_mixture` | `"sklearn"` | [Gaussian mixture model](../theory/statistics/gaussian_mixture.md) |
 | `independent_component_analysis` | `statistics.independent_component_analysis` | `"numpy"`, `"picard"` | [Independent component analysis](../theory/statistics/independent_component_analysis.md) |
 | `energy_distance` | `statistics.energy_distance` | `"numpy"` | [Energy distance](../theory/statistics/energy_distance.md) |
+| `kolmogorov_smirnov_distance` | `statistics.kolmogorov_smirnov_distance` | `"numpy"` | [Kolmogorov–Smirnov distance](../theory/statistics/kolmogorov_smirnov_distance.md) |
+| `cramer_distance` | `statistics.cramer_distance` | `"numpy"` | [Cramér distance](../theory/statistics/cramer_distance.md) |
+| `levy_distance` | `statistics.levy_distance` | `"numpy"` | [Lévy distance](../theory/statistics/levy_distance.md) |
+| `cramer_von_mises_criterion` | `statistics.cramer_von_mises_criterion` | `"numpy"` | [Cramér–von Mises criterion](../theory/statistics/cramer_von_mises_criterion.md) |
+| `anderson_darling_criterion` | `statistics.anderson_darling_criterion` | `"numpy"` | [Anderson–Darling criterion](../theory/statistics/anderson_darling_criterion.md) |
+| `empirical_characteristic_function` | `statistics.empirical_characteristic_function` | `"numpy"` | [Empirical characteristic function](../theory/statistics/empirical_characteristic_function.md) |
+| `kernel_mean_embedding` | `statistics.kernel_mean_embedding` | `"numpy"` | [Kernel mean embedding](../theory/statistics/kernel_mean_embedding.md) |
 | `distance_correlation` | `statistics.distance_correlation` | `"numpy"` | [Distance correlation](../theory/statistics/distance_correlation.md) |
 | `distance_correlation_matrix` | `statistics.distance_correlation_matrix` | `"numpy"` | [Distance correlation matrix](../theory/statistics/distance_correlation_matrix.md) |
 
@@ -98,6 +105,20 @@ These rules hold for every function:
 .. autofunction:: axilentra.statistics.independent_component_analysis
 
 .. autofunction:: axilentra.statistics.energy_distance
+
+.. autofunction:: axilentra.statistics.kolmogorov_smirnov_distance
+
+.. autofunction:: axilentra.statistics.cramer_distance
+
+.. autofunction:: axilentra.statistics.levy_distance
+
+.. autofunction:: axilentra.statistics.cramer_von_mises_criterion
+
+.. autofunction:: axilentra.statistics.anderson_darling_criterion
+
+.. autofunction:: axilentra.statistics.empirical_characteristic_function
+
+.. autofunction:: axilentra.statistics.kernel_mean_embedding
 
 .. autofunction:: axilentra.statistics.distance_correlation
 
