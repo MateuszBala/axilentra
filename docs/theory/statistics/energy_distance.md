@@ -228,9 +228,27 @@ The numbers agree with the solution above.
 ```{figure} assets/energy_distance_example.svg
 :alt: Two plots of step functions with the area between them shaded. Left, desks A and B: the functions differ by one half from 1 to 4 and from 6 to 9 minutes. Right, desks A and C: they differ by one half from 4 to 8 minutes.
 
-Distribution functions of the waiting times. The squared height of the shaded area,
-integrated over the time and doubled, is $D^2$.
+Distribution functions of the waiting times. At each time, a line shows the share of
+patients who waited at most that long. The gray areas show where the desks differ.
 ```
+
+The gray areas lie between the two distribution functions. At a time $t$, their height is
+$|F(t) - G(t)|$: the difference between the shares of patients who waited at most $t$
+minutes. For example, after 3 minutes, half of the patients of desk B were served, but none
+of desk A. The height is $1/2$. Where there is no gray area, as between 4 and 6 minutes on
+the left, the shares are equal.
+
+The width of an area shows for how long the difference lasts. For the energy distance, the
+height is squared, multiplied by the width, and doubled, as in {eq}`energy-integral`:
+
+| Desks | Height | Total width | $D^2$ |
+| --- | --- | --- | --- |
+| A and B | $1/2$ | $3 + 3 = 6$ minutes | $2 \cdot \tfrac14 \cdot 6 = 3$ |
+| A and C | $1/2$ | $2 + 2 = 4$ minutes | $2 \cdot \tfrac14 \cdot 4 = 2$ |
+
+Desk B differs from A for a longer range of times, so its energy distance is larger. In this
+example, $D^2$ equals the size of the gray area, but only because every height is $1/2$. In
+general, the square gives large differences more weight than small ones.
 
 ## References and Further Reading
 

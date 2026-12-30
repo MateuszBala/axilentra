@@ -102,9 +102,10 @@ def draw_energy_example() -> None:
     figure, both = plt.subplots(1, 2, figsize=(9, 3.6), sharey=True)
     for axes, name, values in zip(both, "BC", ([1, 9], [6, 8]), strict=True):
         distance = energy_distance([4, 6], values)
-        axes.fill_between(grid, share([4, 6]), share(values), color=GRAY, alpha=0.25)
-        axes.plot(grid, share([4, 6]), color=BLUE, label="desk A")
-        axes.plot(grid, share(values), "--", color=ORANGE, label=f"desk {name}")
+        first, second = share([4, 6]), share(values)
+        axes.plot(grid, first, color=BLUE, label="desk A")
+        axes.plot(grid, second, "--", color=ORANGE, label=f"desk {name}")
+        axes.fill_between(grid, first, second, color=GRAY, alpha=0.25, label="difference")
         axes.set(xlabel="waiting time (minutes)", title=f"A and {name}: D = {distance:.3f}")
         axes.legend(loc="upper left")
     both[0].set_ylabel("share of patients")
