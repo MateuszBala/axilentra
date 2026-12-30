@@ -112,6 +112,18 @@ def _find_median_of_noise(ratio: float) -> float:
     root = math.sqrt(ratio)
 
     def compute_density(angle: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Return the density after the substitution, without constant factors.
+
+        Parameters
+        ----------
+        angle : numpy.ndarray
+            Angles from 0 to pi.
+
+        Returns
+        -------
+        numpy.ndarray
+            Values of the density, in the shape of ``angle``.
+        """
         density: NDArray[np.float64] = np.sin(angle) ** 2 / (1 + ratio + 2 * root * np.cos(angle))
         return density
 
