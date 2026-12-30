@@ -10,7 +10,9 @@ from axilentra.statistics import (
     interquartile_range,
     mean,
     median_absolute_deviation,
+    principal_component_analysis,
     quantile,
+    singular_value_decomposition,
     zscore,
 )
 
@@ -94,7 +96,7 @@ class OrderAndScale:
 
 
 class Matrices:
-    """Run the covariance and correlation matrices on float64 tables.
+    """Run the matrix methods on float64 tables.
 
     The shapes stand for a few measurements, a typical and a long table with few
     variables, and a table with many variables.
@@ -103,6 +105,8 @@ class Matrices:
     methods = {
         "covariance_matrix": covariance_matrix,
         "correlation_matrix": correlation_matrix,
+        "singular_value_decomposition": singular_value_decomposition,
+        "principal_component_analysis": principal_component_analysis,
     }
     params = [list(methods), [(10, 3), (10_000, 3), (1_000_000, 3), (10_000, 100)]]
     param_names = ["method", "shape"]
