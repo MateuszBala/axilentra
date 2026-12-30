@@ -272,12 +272,14 @@ The release is published as
 ### TODO
 
 - [ ] Audit and deliver the 23 assigned catalog entries: [C0088](IMPLEMENTATION_PROGRESS.md#c0088), [C0092](IMPLEMENTATION_PROGRESS.md#c0092), [E0274](IMPLEMENTATION_PROGRESS.md#e0274), [C0169](IMPLEMENTATION_PROGRESS.md#c0169), [C0275](IMPLEMENTATION_PROGRESS.md#c0275), [E0275](IMPLEMENTATION_PROGRESS.md#e0275), [C0305](IMPLEMENTATION_PROGRESS.md#c0305), [C0316](IMPLEMENTATION_PROGRESS.md#c0316), [E0276](IMPLEMENTATION_PROGRESS.md#e0276), [E0277](IMPLEMENTATION_PROGRESS.md#e0277), [E0278](IMPLEMENTATION_PROGRESS.md#e0278), [C0345](IMPLEMENTATION_PROGRESS.md#c0345), [C0349](IMPLEMENTATION_PROGRESS.md#c0349), [E0279](IMPLEMENTATION_PROGRESS.md#e0279), [C0427](IMPLEMENTATION_PROGRESS.md#c0427), [E0280](IMPLEMENTATION_PROGRESS.md#e0280), [E0281](IMPLEMENTATION_PROGRESS.md#e0281), [C0502](IMPLEMENTATION_PROGRESS.md#c0502), [C0573](IMPLEMENTATION_PROGRESS.md#c0573), [C0575](IMPLEMENTATION_PROGRESS.md#c0575), [E0282](IMPLEMENTATION_PROGRESS.md#e0282), [E0283](IMPLEMENTATION_PROGRESS.md#e0283), [E0284](IMPLEMENTATION_PROGRESS.md#e0284).
+- [ ] Add `skewness` and `kurtosis` to `axilentra.statistics`. They are not in the catalog yet: assign extension IDs first. Define the result for constant data, the bias correction, and whether the kurtosis of a normal distribution is 0 or 3.
 - [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
 - [ ] Expose canonical names and aliases through the registry; add documentation and examples.
 
 ### DoD
 
 - [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
+- [ ] `skewness` and `kurtosis` are delivered under their extension IDs, or explicitly dispositioned with rationale.
 - [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
 - [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [ ] Common Definition of Done satisfied.
