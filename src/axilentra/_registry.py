@@ -927,6 +927,62 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="statistics.singular_value_decomposition",
+        catalog_ids=("C0659",),
+        summary="Computes the reduced singular value decomposition of a matrix.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._singular_value_decomposition_numpy:singular_value_decomposition",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values.",
+                ),
+                complexity=Complexity(
+                    time="O(n d min(n, d))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of rows and d the number of columns.",
+                    assumptions="The number of iterations per singular value is bounded.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.principal_component_analysis",
+        catalog_ids=("C0466",),
+        summary="Finds the directions of the largest variance in a table.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._principal_component_analysis_numpy:principal_component_analysis",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values and at least two observations.",
+                ),
+                complexity=Complexity(
+                    time="O(n d min(n, d))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations and d the number of variables.",
+                    assumptions="The number of iterations per singular value is bounded.",
+                ),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()

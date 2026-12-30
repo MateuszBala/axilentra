@@ -501,3 +501,12 @@ def test_scale_deviations_of_undefined_samples() -> None:
     )
     with pytest.raises(OverflowError):
         array_tools.scale_deviations(np.array([[-1.6e308, -1.6e308, 1.6e308], [1, 2, math.inf]]), 1)
+
+
+def test_check_finite() -> None:
+    # Act & Assert
+    array_tools.check_finite(np.array([[1.0, -1.7e308]]))
+    array_tools.check_finite(np.array([1, 2]))
+    for special in (math.nan, math.inf, -math.inf):
+        with pytest.raises(ValueError, match="must be finite"):
+            array_tools.check_finite(np.array([1.0, special]))

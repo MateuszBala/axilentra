@@ -13,6 +13,8 @@ explains each method.
 | `zscore` | `statistics.zscore` | `"numpy"` | [Z-score](../theory/statistics/zscore.md) |
 | `covariance_matrix` | `statistics.covariance_matrix` | `"numpy"` | [Covariance matrix](../theory/statistics/covariance_matrix.md) |
 | `correlation_matrix` | `statistics.correlation_matrix` | `"numpy"` | [Correlation matrix](../theory/statistics/correlation_matrix.md) |
+| `singular_value_decomposition` | `statistics.singular_value_decomposition` | `"numpy"` | [Singular value decomposition](../theory/statistics/singular_value_decomposition.md) |
+| `principal_component_analysis` | `statistics.principal_component_analysis` | `"numpy"` | [Principal component analysis](../theory/statistics/principal_component_analysis.md) |
 
 ```{eval-rst}
 .. autofunction:: axilentra.statistics.mean
@@ -28,4 +30,18 @@ explains each method.
 .. autofunction:: axilentra.statistics.covariance_matrix
 
 .. autofunction:: axilentra.statistics.correlation_matrix
+
+.. autofunction:: axilentra.statistics.singular_value_decomposition
+
+.. autofunction:: axilentra.statistics.principal_component_analysis
+```
+
+## Result types
+
+Methods with several results return one of these objects from `axilentra.results`.
+
+```{eval-rst}
+.. autoclass:: axilentra.results.SingularValueDecomposition
+
+.. autoclass:: axilentra.results.PrincipalComponentAnalysis
 ```

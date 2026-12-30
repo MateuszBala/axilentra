@@ -14,9 +14,11 @@ mathematical, scientific, and numerical computing.
 [arithmetic mean](theory/statistics/arithmetic_mean.md), [quantiles](theory/statistics/quantile.md), the
 [interquartile range](theory/statistics/interquartile_range.md), the
 [median absolute deviation](theory/statistics/median_absolute_deviation.md),
-[z-scores](theory/statistics/zscore.md), and the
+[z-scores](theory/statistics/zscore.md), the
 [covariance](theory/statistics/covariance_matrix.md) and
-[correlation](theory/statistics/correlation_matrix.md) matrices.
+[correlation](theory/statistics/correlation_matrix.md) matrices, the
+[singular value decomposition](theory/statistics/singular_value_decomposition.md), and
+[principal component analysis](theory/statistics/principal_component_analysis.md).
 Other methods are planned. Start
 with the [user guide](guide/guide.md), or see
 the [roadmap](ROADMAP.md) for planned work.

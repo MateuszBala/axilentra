@@ -1,0 +1,52 @@
+"""Singular value decomposition based on NumPy."""
+
+from __future__ import annotations
+
+import numpy as np
+from numpy.typing import ArrayLike
+
+from axilentra.array_tools import check_finite, to_observations
+from axilentra.results import SingularValueDecomposition
+
+# Elements whose magnitudes differ by less than this share count as equal, so
+# that rounding does not decide which of them determines the sign.
+_SIGN_TOLERANCE = 1e-8
+
+
+def singular_value_decomposition(values: ArrayLike) -> SingularValueDecomposition:
+    """Decompose a matrix with `numpy.linalg.svd` and fix the signs.
+
+    Parameters
+    ----------
+    values : array_like
+        Matrix of finite real numbers.
+
+    Returns
+    -------
+    axilentra.results.SingularValueDecomposition
+        Reduced decomposition. In each right vector, the first of the elements
+        with the largest magnitude is positive.
+
+    Raises
+    ------
+    TypeError
+        If the elements are not supported real numbers.
+    ValueError
+        If the input is not a matrix with values, or a value is not finite.
+    OverflowError
+        If a singular value exceeds the range of double precision.
+    numpy.linalg.LinAlgError
+        If the iteration of LAPACK does not converge.
+    """
+    matrix = to_observations(values)
+    check_finite(matrix)
+    left, singular_values, rows = np.linalg.svd(matrix, full_matrices=False)
+    if not np.isfinite(singular_values).all():
+        raise OverflowError("a singular value exceeds the range of double precision")
+    right = rows.T
+    magnitudes = np.abs(right)
+    first = np.argmax(magnitudes >= magnitudes.max(axis=0) * (1 - _SIGN_TOLERANCE), axis=0)
+    signs = np.copysign(1.0, right[first, np.arange(len(first))])
+    return SingularValueDecomposition(
+        left_vectors=left * signs, singular_values=singular_values, right_vectors=right * signs
+    )
