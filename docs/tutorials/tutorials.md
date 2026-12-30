@@ -16,6 +16,7 @@ Axilentra can do. Choose a question:
 | In which state was a machine that nobody watched? | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
 | Do two data sets with the same mean and spread really behave alike? | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | How do I measure the difference between two samples? | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| What is the usual value if some readings are wrong? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 | Which time can I promise under these conditions? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 
 ```{toctree}
