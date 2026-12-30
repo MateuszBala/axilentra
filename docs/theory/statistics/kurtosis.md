@@ -115,7 +115,7 @@ polynomial $z^4 - 6z^2 + 3$, whose variance is $4! = 24$.
 - **Rounding:** the deviations are divided by the largest of them before the powers are
   taken, so very large or small units cause no overflow.
 - **Missing values and infinities:** one `NaN` or infinity makes the result of its sample
-  `NaN`.
+  `NaN`. Remove missing values first if that suits your problem.
 - **Equal values:** without variance, the result is undefined and given as `NaN`.
 - **Execution:** the calculation runs on the CPU, processes arrays in bulk, and needs all
   data in memory. There is no streaming interface.

@@ -140,7 +140,10 @@ $0 - 1^2 = -1$, which no distribution has. The function does not check this.
   nearly cancel in {eq}`conversion-cumulants`. Rounding errors of the moments then dominate the
   result. Use central moments, or moments around a value near the mean. The advanced
   example shows the effect.
-- **Order 0:** the moment $m'_0 = 1$ must not be part of the list.
+- **Order 0:** the moment $m'_0 = 1$ must not be part of the list. The function cannot notice this
+  mistake: the moments 2, 8, 48 give the skewness 2, but 1, 2, 8, 48 give 4.
+- **Central moments:** start the list with the first central moment, which is 0. Without it, the
+  variance is taken for the mean, and all results are wrong without an error.
 - **Missing values and infinities:** the function raises `ValueError`. If higher moments of a
   distribution do not exist, pass only the lower ones.
 - **Overflow:** the function raises `OverflowError` if a result or an intermediate result exceeds
@@ -161,6 +164,10 @@ Avoid it when:
   [kurtosis](kurtosis.md), which avoid the loss of digits;
 - the moments are rounded and the mean is large;
 - the quantities depend on one another. Their cumulants do not add up.
+
+To get the skewness or the excess kurtosis from the cumulants, divide by a power of the variance:
+$\lambda_3 = \kappa_3 / \kappa_2^{3/2}$ and $\lambda_4 = \kappa_4 / \kappa_2^2$. For example, the moments
+2, 8, 48 give the cumulants 2, 4, 16, and the skewness $16 / 4^{3/2} = 2$.
 
 ## Illustrations of the theory
 

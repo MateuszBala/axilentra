@@ -20,8 +20,8 @@ mathematical, scientific, and numerical computing.
 [singular value decomposition](theory/statistics/singular_value_decomposition.md),
 [principal component analysis](theory/statistics/principal_component_analysis.md),
 [cumulants](theory/statistics/cumulant.md), [skewness](theory/statistics/skewness.md),
-[kurtosis](theory/statistics/kurtosis.md), their
-[higher orders](theory/statistics/higher_normalized_cumulants.md),
+[kurtosis](theory/statistics/kurtosis.md),
+[pentosis to octosis](theory/statistics/higher_normalized_cumulants.md),
 [moment conversion](theory/statistics/moment_cumulant_conversion.md), [expectiles](theory/statistics/expectile.md),
 [kernel density estimation](theory/statistics/kernel_density.md),
 [quantile regression](theory/statistics/quantile_regression.md),

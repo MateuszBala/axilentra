@@ -66,6 +66,8 @@ def moment_cumulant_conversion(
 
     Central moments are the moments of :math:`x - \operatorname{E}[x]`. To convert them,
     pass 0 as the first value. Then the first cumulant is 0 as well, instead of the mean.
+    Without this 0, or with the moment of order 0 in front, the results are wrong, and
+    the function cannot notice it.
 
     The function does not check whether a distribution with these moments exists.
 

@@ -128,7 +128,7 @@ estimate is biased.
   cumulants are small differences of large terms, so the last digits are uncertain. This
   error is much smaller than the random scatter.
 - **Missing values and infinities:** one `NaN` or infinity makes the result of its sample
-  `NaN`.
+  `NaN`. Remove missing values first if that suits your problem.
 - **Equal values:** without variance, the result is undefined and given as `NaN`.
 - **Execution:** the calculation runs on the CPU, processes arrays in bulk, and needs all
   data in memory. There is no streaming interface.
