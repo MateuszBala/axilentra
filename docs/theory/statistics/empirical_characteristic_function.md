@@ -58,7 +58,7 @@ fields write $e^{-2\pi i f x}$ with a frequency $f$ instead. Use $t = -2\pi f$ f
 Each observation is an arrow of the length 1 with the angle $t \cdot x_j$. The function is the mean of the arrows. If they
 point in the same direction, its magnitude is 1. If they point in all directions, they cancel.
 
-Three properties follow: $c_n(0) = 1$, $|c_n(t)| \le 1$, and $c_n(-t)$ is the mirror image of $c_n(t)$ (its complex conjugate). Negative
+Three properties follow: $c_n(0) = 1$, $|c_n(t)| \le 1$ (the computed magnitude can exceed 1 by a rounding), and $c_n(-t)$ is the mirror image of $c_n(t)$ (its complex conjugate). Negative
 points add nothing new.
 
 ### Shifts turn, but do not shrink
@@ -96,9 +96,11 @@ For $n$ observations, $k$ points, and $d$ variables:
 | Processes arrays in bulk | Yes |
 
 - **Missing values and infinities:** in `values`, all results are `NaN`. In a point, only its own result is.
-- **Precision:** the product $t \cdot x$ is rounded, which changes the angle by up to about $10^{-16} \, |t x|$. For an angle of
+- **Precision:** the product $t \cdot x$ is rounded, which changes the angle by up to about $10^{-16} \, |t x|$. For several
+  variables, add the magnitudes of all products of coordinates, also if the products cancel. For an angle of
   $10^9$, about seven digits remain; beyond $10^{15}$, none. Subtract a constant from values that are far from 0, such as times in seconds since 1970.
-- **Overflow:** if the product of finite numbers exceeds double precision, the function raises `OverflowError`.
+- **Overflow:** if the product of finite numbers exceeds double precision, the function raises `OverflowError`. For several variables, this
+  includes intermediate sums.
 - **Speed:** each point uses all observations. There is no fast transform for equally spaced points.
 
 ## When, where, and why to use the method
@@ -182,10 +184,10 @@ $1/\sqrt{3} \approx 0.58$.
 ### Problem statement
 
 A laboratory delivers 500 weights around 50 g with two decimals and claims that the scale has a resolution of 0.01 g. An auditor suspects that
-the scale only shows steps of 0.5 g. For comparison, there are 500 weights from a scale that is known to be exact.
+the scale only shows steps of 0.5 g. For comparison, the same objects were weighed with a scale that is known to be exact.
 
 The simple example had one point. Here, a whole range of points is searched, and the noise is taken into account. The
-data are simulated.
+data are simulated. The "exact" weights have two decimals too, a step far below the searched range.
 
 ### Mathematical setup
 
@@ -199,7 +201,8 @@ $r = 5$ g, $t = 1.26$ and $|c| = 0.04$. For smaller steps, it is practically 0, 
 $1/\sqrt{500} = 0.045$ is left.
 
 *What rounding does.* Multiples of 0.5 g give the magnitude 1 at $r = 0.5$, and also at $0.25$, because each multiple of 0.5
-is a multiple of 0.25.
+is a multiple of 0.25. The magnitude alone shows only that all weights *differ* by multiples of 0.5 g: the values 50.25 and 50.75 give 1 too. For
+multiples of 0.5 g themselves, all arrows point to the right, so the angle is 0.
 
 ### Reproduction with Python and Axilentra
 
@@ -214,7 +217,7 @@ from axilentra.statistics import empirical_characteristic_function
 generator = random.Random(7)
 
 # Weights in grams, and what a scale with steps of 0.5 g shows.
-exact = [generator.gauss(50, 2) for _ in range(500)]
+exact = [round(generator.gauss(50, 2), 2) for _ in range(500)]
 suspicious = [round(2 * weight) / 2 for weight in exact]
 
 inverse_steps = np.arange(0.02, 4.41, 0.01)
@@ -228,6 +231,8 @@ for name, sample in (("exact", exact), ("suspicious", suspicious)):
     steps = [5, 1, 0.5, 0.4, 0.25]
     sizes = abs(empirical_characteristic_function(sample, [2 * math.pi / step for step in steps]))
     print(f"{name:10}", ", ".join(f"{s} g: {size:.3f}" for s, size in zip(steps, sizes, strict=True)))
+(at_half,) = empirical_characteristic_function(suspicious, [2 * math.pi / 0.5])
+print(f"suspicious, 0.5 g: angle {abs(math.degrees(np.angle(at_half))):.1f}°")
 ```
 
 ### Results and example visualizations
@@ -236,8 +241,9 @@ The program prints:
 
 ```text
 noise about 0.045
-exact      5 g: 0.112, 1 g: 0.053, 0.5 g: 0.024, 0.4 g: 0.008, 0.25 g: 0.024
-suspicious 5 g: 0.117, 1 g: 0.064, 0.5 g: 1.000, 0.4 g: 0.034, 0.25 g: 1.000
+exact      5 g: 0.112, 1 g: 0.053, 0.5 g: 0.024, 0.4 g: 0.008, 0.25 g: 0.021
+suspicious 5 g: 0.116, 1 g: 0.076, 0.5 g: 1.000, 0.4 g: 0.032, 0.25 g: 1.000
+suspicious, 0.5 g: angle 0.0°
 ```
 
 The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
@@ -251,7 +257,8 @@ runs this code, so both use the same data.
 Both samples in bins of 1 g.
 ```
 
-**How to read the figure.** With these bins, both scales look alike. Finer bins would show the steps, but only if their width fits. The
+**How to read the figure.** The edges of these bins lie between the steps, so both histograms are the same. Finer bins would show the steps, but
+only if their width and position fit. The
 characteristic function does not need bins.
 
 #### The magnitudes
@@ -262,8 +269,8 @@ characteristic function does not need bins.
 Magnitudes for both scales. The dashed line shows the noise $1/\sqrt{n}$.
 ```
 
-**What this means for the audit.** All weights of the suspicious scale are multiples of 0.5 g: the magnitude 1 is only possible if
-all arrows coincide. The claim of 0.01 g is wrong. The other values up to about 0.1 are noise, in both samples.
+**What this means for the audit.** The magnitude 1 is only possible if all arrows coincide, so all weights of the suspicious scale differ by multiples of
+0.5 g. The angle is 0, so they are multiples of 0.5 g themselves. The claim of 0.01 g is wrong. The other values up to about 0.1 are noise, in both samples.
 
 **Before you use this with your own data:**
 
@@ -273,10 +280,11 @@ all arrows coincide. The claim of 0.01 g is wrong. The other values up to about 
 
 ## Tutorials
 
-This tutorial uses the method in practice, with a simple and an advanced notebook:
+This tutorial compares the methods in practice, with a simple and an advanced notebook:
 
 - [Choosing how to compare two samples](../../tutorials/tutorial-11-comparing-distributions.md):
-  how to find rounded values before you compare samples.
+  how to find rounded values before you compare samples, in the advanced
+  notebook.
 
 ## References and Further Reading
 

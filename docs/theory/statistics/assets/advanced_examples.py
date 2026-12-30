@@ -783,8 +783,10 @@ def draw_anderson_darling(example: Example) -> None:
     left.set(xlabel="deviation (0.01 mm)", ylabel="parts")
     left.legend(loc="upper left", fontsize="small")
     pooled = np.sort(np.concatenate([old, new]))
-    shares = [np.searchsorted(np.sort(values), pooled, side="right") / 400 for values in (old, new)]
-    right.plot(np.arange(1, 801) / 800, shares[0] - shares[1], color=BLUE)
+    shares = [
+        np.searchsorted(np.sort(values), pooled, side="right") / 1000 for values in (old, new)
+    ]
+    right.plot(np.arange(1, 2001) / 2000, shares[0] - shares[1], color=BLUE)
     right.axhline(0, color=GRAY, lw=1)
     right.set(xlabel="share H of all parts", ylabel="F − G (old minus new)")
     save(figure, "anderson_darling_criterion_data")

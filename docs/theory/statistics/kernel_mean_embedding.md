@@ -77,12 +77,15 @@ $$
 \| \hat\mu_x - \hat\mu_y \|^2 = \overline{k(x, x')} + \overline{k(y, y')} - 2\, \overline{k(x, y)} .
 $$ (kme-distance)
 
-This is the squared *maximum mean discrepancy*. Each mean is the mean of an embedding at the observations. Axilentra has no
+This is the squared *maximum mean discrepancy*, in the version that includes the pairs of an observation with
+itself {footcite:p}`muandet-2017`. Each mean is the mean of an embedding at the observations. Axilentra has no
 function for it yet; the advanced example shows the three calls.
 
 ### Relation to the kernel density
 
-For the Gaussian kernel and one variable, $\hat\mu(t) = \sqrt{2\pi}\,\sigma \cdot$ the kernel density with the same width. The embedding is not a
+For the Gaussian kernel and one variable, $\hat\mu(t) = \sqrt{2\pi}\,\sigma \cdot$ the kernel density with the same width. For
+[`kernel_density`](kernel_density.md), this is `bandwidth_factor` $= \sigma / s$, with the standard deviation $s$ of the sample (divisor
+$n - 1$). The embedding is not a
 density: it does not integrate to 1, and its values are similarities.
 
 ### Choice of the bandwidth
@@ -214,8 +217,8 @@ $\frac{\sigma}{\sqrt{\sigma^2 + s^2}} \exp\big( -\frac{a^2}{2(\sigma^2 + s^2)} \
 - Single setting, $a = 0$, $s^2 = 1$: $0.5/\sqrt{1.25} = 0.447$.
 - Two settings, $a = \pm 0.9$, $s^2 = 0.19$: $0.5/\sqrt{0.44} \cdot e^{-0.81/0.88} = 0.754 \cdot 0.398 = 0.300$.
 
-*For $\sigma = 100$.* All distances are tiny compared with $\sigma$. The similarities are about $1 - (x - t)^2/20000$, so the embedding only
-sees the mean and the spread, which are equal.
+*For $\sigma = 100$.* All distances are tiny compared with $\sigma$. The similarities are about $1 - (x - t)^2/20000$. In {eq}`kme-distance`, the
+spread then cancels, and about $(\bar{x} - \bar{y})^2/\sigma^2$ remains. Only the means count, and they are equal except for chance.
 
 ### Reproduction with Python and Axilentra
 
@@ -251,7 +254,7 @@ results = {bandwidth: test(bandwidth) for bandwidth in (0.01, 0.5, 100)}
 for bandwidth, (observed, _, share) in results.items():
     at_zero = [kernel_mean_embedding(z, [0.0], bandwidth)[0] for z in (single, switching)]
     print(
-        f"bandwidth {bandwidth:<4}  at 0: {at_zero[0]:.4f} and {at_zero[1]:.4f}, "
+        f"bandwidth {bandwidth:<4}  at 0: {at_zero[0]:.5f} and {at_zero[1]:.5f}, "
         f"squared distance {observed:.1e}, share {share:.3f}"
     )
 ```
@@ -261,9 +264,9 @@ for bandwidth, (observed, _, share) in results.items():
 The program prints:
 
 ```text
-bandwidth 0.01  at 0: 0.0085 and 0.0066, squared distance 1.5e-02, share 0.080
-bandwidth 0.5   at 0: 0.4542 and 0.2790, squared distance 5.9e-02, share 0.005
-bandwidth 100   at 0: 1.0000 and 0.9999, squared distance 4.8e-07, share 0.560
+bandwidth 0.01  at 0: 0.00845 and 0.00657, squared distance 1.5e-02, share 0.080
+bandwidth 0.5   at 0: 0.45420 and 0.27905, squared distance 5.9e-02, share 0.005
+bandwidth 100   at 0: 0.99995 and 0.99995, squared distance 4.8e-07, share 0.560
 ```
 
 The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
@@ -302,10 +305,11 @@ center.
 
 ## Tutorials
 
-This tutorial uses the method in practice, with a simple and an advanced notebook:
+This tutorial compares the methods in practice, with a simple and an advanced notebook:
 
 - [Choosing how to compare two samples](../../tutorials/tutorial-11-comparing-distributions.md):
-  the choice of a bandwidth for a real question.
+  the choice of a bandwidth for a real question, in the advanced
+  notebook.
 
 ## References and Further Reading
 

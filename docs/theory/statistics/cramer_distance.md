@@ -59,7 +59,7 @@ $$
 C^2 = \sum_{k=1}^{K-1} \big( F(z_k) - G(z_k) \big)^2 \, (z_{k+1} - z_k) .
 $$ (cramer-sum)
 
-All terms are positive, so nothing cancels. Outside the values, the functions agree.
+No term is negative, so nothing cancels. Outside the values, the functions agree.
 
 ### Relation to the energy distance
 
@@ -116,8 +116,8 @@ Avoid it, or take care, when:
 ```{figure} assets/cramer_distance_definition.svg
 :alt: Distance against the shift of a normal distribution, from 0 to 10 standard deviations. The Kolmogorov-Smirnov distance rises quickly to 1 and stays there. The Cramér distance keeps growing, like a square root.
 
-Distances between a normal distribution and its shifted copy. The Kolmogorov–Smirnov distance reaches 1 as
-soon as the distributions no longer overlap. The Cramér distance keeps growing.
+Distances between 1000 quantiles of a normal distribution and their shifted copy. The Kolmogorov–Smirnov distance
+is almost 1 as soon as the distributions hardly overlap. The Cramér distance keeps growing.
 ```
 
 The figures on this page are calculated from constructed values, with the
@@ -275,7 +275,7 @@ large, because the distance grows like a square root.
 
 ## Tutorials
 
-This tutorial uses the method in practice, with a simple and an advanced notebook:
+This tutorial compares the methods in practice, with a simple and an advanced notebook:
 
 - [Choosing how to compare two samples](../../tutorials/tutorial-11-comparing-distributions.md):
   why two forecasts that are both wrong can still be ranked.

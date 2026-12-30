@@ -199,7 +199,7 @@ distances that are at least as large as the observed one, including itself, tell
 $1/15 = 0.067$. The gap 0.467 of the pilot needs only seven deliveries more on one side. With 2000 deliveries,
 the same gap needs 933.
 
-*How chance shrinks.* The random part of a share of $n$ observations is about $1/\sqrt{n}$. From 15 to 2000
+*How chance shrinks.* The standard deviation of a share of $n$ observations is at most $1/(2\sqrt{n})$. From 15 to 2000
 observations, it shrinks by the factor $\sqrt{2000/15} \approx 12$.
 
 ### Reproduction with Python and Axilentra
@@ -259,19 +259,19 @@ Shares of the deliveries that took at most the given time.
 ```
 
 **How to read the figure.** On the left, the lines are far apart, but each step is one delivery. On the right,
-the lines almost touch, and one of them is always a little lower.
+the lines almost touch, and one of them is almost always a little lower.
 
 #### The tests
 
 ```{figure} assets/kolmogorov_smirnov_distance_advanced.svg
-:alt: Two rows. For the pilot, gray points of random divisions spread from 0.13 to 0.67, and the observed distance 0.47 is larger than almost all of them. For the full study, the gray points lie below 0.05, and the observed distance 0.07 is to the right of all of them.
+:alt: Two rows. For the pilot, gray points of random divisions spread from 0.13 to 0.67, and the observed distance 0.47 is larger than almost all of them. For the full study, the gray points lie below 0.06, and the observed distance 0.07 is to the right of all of them.
 
 Observed distances and those of 199 random divisions.
 ```
 
 **What this means for the decision.** The full study shows a difference: no random division reaches its
-distance. The pilot has a distance almost seven times as large, but about one in eighteen random divisions
-does as well. This is weak evidence, and here the routes were in fact equal. Whether 0.3 minutes
+distance. The pilot has a distance almost seven times as large, but 10 of the 199 random divisions
+reach it as well. This is weak evidence, and here the routes were in fact equal. Whether 0.3 minutes
 matter is another question, which no distance answers.
 
 **Before you use this with your own data:**
@@ -282,7 +282,7 @@ matter is another question, which no distance answers.
 
 ## Tutorials
 
-This tutorial uses the method in practice, with a simple and an advanced notebook:
+This tutorial compares the methods in practice, with a simple and an advanced notebook:
 
 - [Choosing how to compare two samples](../../tutorials/tutorial-11-comparing-distributions.md):
   how to choose between the distances, and what each of them overlooks.

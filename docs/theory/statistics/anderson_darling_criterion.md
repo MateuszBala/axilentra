@@ -111,12 +111,13 @@ Let $N = n + m$ be the number of all observations.
 
 Use the criterion when:
 
-- rare large or small values matter, as for losses, floods, or strengths of materials;
+- the *shares* of large or small values matter, such as the share of parts outside a tolerance;
 - you test two samples with random divisions and expect differences in the spread or in the tails.
 
 Avoid it, or take care, when:
 
-- the extreme values are unreliable. They have a large weight here;
+- it matters *how large* the extreme values are. The criterion does not see this. Use the
+  [Cramér distance](cramer_distance.md) or compare high [quantiles](quantile.md);
 - you need a distance, or compare samples with other sizes;
 - the data have many equal values, and the direction of the scale is arbitrary.
 
@@ -189,35 +190,42 @@ Contribution of each day to the criterion.
 **How to read the figure.** The bars add up to the criterion. The second day counts twice, because two parcels arrived then, but its difference is
 small.
 
-## Advanced example: equal centers, different tails
+## Advanced example: only the large errors grow
 
 ### Problem statement
 
-A supplier replaces a machine. The deviations from the target size have the same mean and nearly the same spread as before, but the new
-machine makes a large error now and then. Which measure reacts to this?
+A supplier replaces a machine. Small deviations from the target size are as common as before. But when a deviation
+exceeds 0.01 mm, the part beyond this limit is twice as large as before. Which measure notices this?
 
-The simple example described five parcels. Here, three measures are tested on the same 800 parts. The data are simulated: the
-deviations of the old machine are normal, those of the new one follow a $t$ distribution with 3 degrees of freedom,
-scaled to the same variance.
+The simple example described five parcels. Here, three measures are tested on the same 2000 parts. The data are simulated, so the
+change is known.
 
 ### Mathematical setup
 
 Compute {eq}`ad-definition`, the [Cramér–von Mises criterion](cramer_von_mises_criterion.md), and the
 [Kolmogorov–Smirnov distance](kolmogorov_smirnov_distance.md). Compare each with the results of 199 random divisions of
-the 800 parts into two groups of 400.
+the 2000 parts into two groups of 1000.
 
 ### Step-by-step mathematical solution
 
-*Where the distributions differ.* With the same variance, heavy tails need a narrower center. So the new
-machine has more small deviations and more very large ones, and fewer in between. The distribution functions cross in the center.
+*Where the distributions differ.* The deviations of the old machine follow a normal distribution with the standard deviation 1, in
+hundredths of a millimeter. Up to 1, both distribution functions are equal. For $t > 1$, a deviation of the new machine
+is at most $t$ if it was at most $1 + (t - 1)/2$ before:
 
-*The weight.* At $H = 1/2$, the weight is $1/(0.5 \cdot 0.5) = 4$. At $H = 0.01$, it is $1/(0.01 \cdot 0.99) \approx 101$. The same
-squared difference counts 25 times as much.
+$$
+F(t) - G(t) = \Phi(t) - \Phi\big( \tfrac{1 + t}{2} \big) ,
+$$
+
+where $\Phi$ is the distribution function of the standard normal distribution. At $t = 2$, this is $0.977 - 0.933 = 0.044$. The largest gap is only
+about 0.045.
+
+*The weight.* At $t = 2$, the share of all parts is $H = (0.977 + 0.933)/2 = 0.955$, and the weight is
+$1/(0.955 \cdot 0.045) \approx 23$. In the center, it is $1/(0.5 \cdot 0.5) = 4$. So the same squared difference counts almost six times
+as much in this tail.
 
 ### Reproduction with Python and Axilentra
 
 ```python
-import math
 import random
 
 from axilentra.statistics import (
@@ -226,17 +234,18 @@ from axilentra.statistics import (
     kolmogorov_smirnov_distance,
 )
 
-generator = random.Random(5)
+generator = random.Random(15)
 
 
-def heavy_tails():
-    """Draw from the t distribution with 3 degrees of freedom, scaled to the variance 1."""
-    return generator.gauss(0, 1) / math.sqrt(generator.gammavariate(1.5, 2))
+def stretch(deviation):
+    """Double the part of a deviation beyond 1."""
+    excess = max(abs(deviation) - 1, 0)
+    return deviation + excess if deviation > 0 else deviation - excess
 
 
 # Deviations from the target size in hundredths of a millimeter.
-old = [generator.gauss(0, 1) for _ in range(400)]
-new = [heavy_tails() for _ in range(400)]
+old = [generator.gauss(0, 1) for _ in range(1000)]
+new = [stretch(generator.gauss(0, 1)) for _ in range(1000)]
 
 
 def test(measure, repeats=199):
@@ -244,7 +253,7 @@ def test(measure, repeats=199):
     observed, pooled, by_chance = measure(old, new), old + new, []
     for _ in range(repeats):
         generator.shuffle(pooled)
-        by_chance.append(measure(pooled[:400], pooled[400:]))
+        by_chance.append(measure(pooled[:1000], pooled[1000:]))
     share = (1 + sum(value >= observed for value in by_chance)) / (repeats + 1)
     return observed, by_chance, share
 
@@ -257,7 +266,6 @@ results = {
 for name, (observed, by_chance, share) in results.items():
     chance = sum(by_chance) / len(by_chance)
     print(f"{name:18}  {observed:.3f}, by chance {chance:.3f}, share {share:.3f}")
-print(f"beyond 3: {sum(abs(d) > 3 for d in old)} old, {sum(abs(d) > 3 for d in new)} new")
 ```
 
 ### Results and example visualizations
@@ -265,10 +273,9 @@ print(f"beyond 3: {sum(abs(d) > 3 for d in old)} old, {sum(abs(d) > 3 for d in n
 The program prints:
 
 ```text
-Kolmogorov–Smirnov  0.117, by chance 0.061, share 0.005
-Cramér–von Mises    0.871, by chance 0.171, share 0.015
-Anderson–Darling    5.786, by chance 0.973, share 0.005
-beyond 3: 2 old, 4 new
+Kolmogorov–Smirnov  0.058, by chance 0.038, share 0.090
+Cramér–von Mises    0.259, by chance 0.189, share 0.240
+Anderson–Darling    4.646, by chance 1.023, share 0.010
 ```
 
 The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
@@ -277,36 +284,42 @@ runs this code, so both use the same data.
 #### The data
 
 ```{figure} assets/anderson_darling_criterion_data.svg
-:alt: Left, histograms of the deviations of both machines: the new machine has a higher and narrower center. Right, the difference of the distribution functions against the share H: it is positive on one side of the center and negative on the other.
+:alt: Left, histograms of the deviations of both machines: they agree in the center, and the new machine has more parts far outside on both sides. Right, the difference of the distribution functions against the share H: it is negative near the left end, small in the middle, and positive near the right end.
 
 Left: deviations of both machines. Right: difference of the distribution functions, against the share of all parts.
 ```
 
-**How to read the figure.** On the left, the few parts far outside are easy to miss. On the right, the difference changes its sign in the center:
-the machines have the same center, but another spread around it.
+**How to read the figure.** On the left, the outlines agree in the center. On the right, the largest differences are close to
+both ends, where $H(1 - H)$ is small. The differences in the middle come from chance.
 
 #### The tests
 
 ```{figure} assets/anderson_darling_criterion_advanced.svg
-:alt: Three rows, one per measure. Gray points show each measure for random divisions, divided by their mean. The observed values lie to the right of almost all gray points in each row, farthest for the Anderson-Darling criterion.
+:alt: Three rows, one per measure. Gray points show each measure for random divisions, divided by their mean. The observed values of the first two measures lie among the gray points, that of the Anderson-Darling criterion lies to the right of almost all of them.
 
-Observed values and those of 199 random divisions. Each row is divided by its mean by chance, to share one axis.
+Observed values and those of 199 random divisions. Each row is divided by its mean by chance, to share one axis. Compare each
+diamond only with the points of its own row.
 ```
 
-**What this means for the decision.** All three measures show that the machines differ. Relative to chance, the
-Anderson–Darling criterion reacts most here. This is one simulated data set. It does not prove that the criterion
-always wins: if the center shifts, the others can be better.
+**What this means for the decision.** The Anderson–Darling criterion reports a change that chance hardly explains. With the other two
+measures, nobody would become suspicious. Their results are not wrong: the distributions are equal in the center, and there these
+measures look.
+
+One data set proves little, so the example was repeated with 60 different random numbers, and typical ones were chosen for this page. The share was at
+most 0.05 in 58 cases for the Anderson–Darling criterion, in 16 for the Kolmogorov–Smirnov distance, and in 9 for the Cramér–von Mises
+criterion. For a shift of the center, the order can be different.
 
 **Before you use this with your own data:**
 
 - Choose the measure before you look at the results. Reporting the best of three gives false alarms.
-- Check the extreme values first. One wrong unit gets a large weight.
+- The criterion sees only the order of the values. If a few of the largest values become ten times as large, it does not change. Compare high
+  [quantiles](quantile.md) or use the [Cramér distance](cramer_distance.md) for this.
 - The criterion says that the samples differ, not how. Plot the distributions, or compare the
   [kurtosis](kurtosis.md).
 
 ## Tutorials
 
-This tutorial uses the method in practice, with a simple and an advanced notebook:
+This tutorial compares the methods in practice, with a simple and an advanced notebook:
 
 - [Choosing how to compare two samples](../../tutorials/tutorial-11-comparing-distributions.md):
   when the weight of the tails changes the decision.

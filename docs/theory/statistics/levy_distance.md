@@ -234,7 +234,8 @@ $$
 The definition is met for $h = r/2$, so $L \le r/2$. For the steps 1, 0.1, and 0.01, the limits are 0.5, 0.05, and 0.005.
 
 *No such limit for the largest difference.* With the step 1, all values between 19.5 and 20.5 become 20. Just below
-20, $G$ does not contain any of them, while $F$ contains almost half of them.
+20, $G$ does not contain any of them, while $F$ contains about half of them. In the data below, these are 100 of the 300 values, which gives
+the largest difference $1/3$.
 
 ### Reproduction with Python and Axilentra
 
@@ -310,7 +311,7 @@ Kolmogorov–Smirnov distance in another one.
 
 ## Tutorials
 
-This tutorial uses the method in practice, with a simple and an advanced notebook:
+This tutorial compares the methods in practice, with a simple and an advanced notebook:
 
 - [Choosing how to compare two samples](../../tutorials/tutorial-11-comparing-distributions.md):
   which distances react to rounding.

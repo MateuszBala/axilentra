@@ -218,7 +218,8 @@ $$
 T \approx \tfrac{n}{2} \, \theta + \text{a part from chance that does not grow like } n .
 $$
 
-Without a difference, $\theta = 0$, and by {eq}`cvm-mean` the mean is about $1/6$ for every size.
+Numerical integration for a shift by 0.3 gives $\theta = 0.0082$. Without a difference, $\theta = 0$, and by {eq}`cvm-mean` the mean is
+about $1/6$ for every size.
 
 ### Reproduction with Python and Axilentra
 
@@ -273,14 +274,14 @@ the results comes from the sizes of the samples and from chance.
 #### The results
 
 ```{figure} assets/cramer_von_mises_criterion_advanced.svg
-:alt: Two plots against the sample size on logarithmic axes. Left, the criterion: points for different materials rise from about 0.3 to about 14, points for the same material stay around 0.17. Right, the criterion divided by n over 2: the points for different materials approach a constant near 0.01, those for the same material fall.
+:alt: Two plots against the sample size on logarithmic axes. Left, the criterion: points for different materials rise from about 0.3 to about 14, points for the same material stay around 0.17. Right, the criterion divided by n over 2: the points for different materials approach a constant near 0.008, those for the same material fall.
 
 Left: criterion of each study. Right: the same results divided by $n/2$. The lines connect the means.
 ```
 
 **What this means for the decision.** The criterion of the largest laboratory is many times that of the smallest one, but
-the materials are the same. The criterion measures the *evidence* for a difference, not its size. After the
-division by $n/2$, the large studies agree. For small samples, chance still adds to the result.
+all laboratories compare the same two materials. The criterion measures the *evidence* for a difference, not its size. After the
+division by $n/2$, the results approach $\theta = 0.0082$. For small samples, chance still adds to the result.
 
 **Before you use this with your own data:**
 
@@ -291,7 +292,7 @@ division by $n/2$, the large studies agree. For small samples, chance still adds
 
 ## Tutorials
 
-This tutorial uses the method in practice, with a simple and an advanced notebook:
+This tutorial compares the methods in practice, with a simple and an advanced notebook:
 
 - [Choosing how to compare two samples](../../tutorials/tutorial-11-comparing-distributions.md):
   the criterion in a test with random divisions.
