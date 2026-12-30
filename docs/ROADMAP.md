@@ -295,13 +295,14 @@ The release is published as
 
 - [ ] Audit and deliver the 25 assigned catalog entries: [C0014](IMPLEMENTATION_PROGRESS.md#c0014), [C0048](IMPLEMENTATION_PROGRESS.md#c0048), [C0096](IMPLEMENTATION_PROGRESS.md#c0096), [C0170](IMPLEMENTATION_PROGRESS.md#c0170), [C0230](IMPLEMENTATION_PROGRESS.md#c0230), [C0234](IMPLEMENTATION_PROGRESS.md#c0234), [C0263](IMPLEMENTATION_PROGRESS.md#c0263), [C0295](IMPLEMENTATION_PROGRESS.md#c0295), [C0380](IMPLEMENTATION_PROGRESS.md#c0380), [C0431](IMPLEMENTATION_PROGRESS.md#c0431), [C0485](IMPLEMENTATION_PROGRESS.md#c0485), [C0581](IMPLEMENTATION_PROGRESS.md#c0581), [C0616](IMPLEMENTATION_PROGRESS.md#c0616), [C0648](IMPLEMENTATION_PROGRESS.md#c0648), [C0710](IMPLEMENTATION_PROGRESS.md#c0710), [C0715](IMPLEMENTATION_PROGRESS.md#c0715), [E0142](IMPLEMENTATION_PROGRESS.md#e0142), [E0143](IMPLEMENTATION_PROGRESS.md#e0143), [C0049](IMPLEMENTATION_PROGRESS.md#c0049), [C0050](IMPLEMENTATION_PROGRESS.md#c0050), [C0117](IMPLEMENTATION_PROGRESS.md#c0117), [C0258](IMPLEMENTATION_PROGRESS.md#c0258), [C0282](IMPLEMENTATION_PROGRESS.md#c0282), [E0144](IMPLEMENTATION_PROGRESS.md#e0144), [E0145](IMPLEMENTATION_PROGRESS.md#e0145).
 - [ ] Add the Edgeworth and Gram–Charlier (type A) expansions of a density from cumulants to `axilentra.probability`, with extension IDs. Use the Hermite polynomials of NumPy (`numpy.polynomial.hermite_e`). Document that a truncated expansion can be negative and is suitable only near the normal distribution.
+- [ ] Add the Gauss–Hermite series of a density to `axilentra.probability`, with an extension ID. Its coefficients are averages over the data or integrals of a density, not functions of the cumulants. Document that it gives no estimate of its error.
 - [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
 - [ ] Expose canonical names and aliases through the registry; add documentation and examples.
 
 ### DoD
 
 - [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
-- [ ] The Edgeworth and Gram–Charlier expansions are delivered under their extension IDs, or explicitly dispositioned with rationale.
+- [ ] The Edgeworth, Gram–Charlier, and Gauss–Hermite expansions are delivered under their extension IDs, or explicitly dispositioned with rationale.
 - [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
 - [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [ ] Common Definition of Done satisfied.
