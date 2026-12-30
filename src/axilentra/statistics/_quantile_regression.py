@@ -96,8 +96,10 @@ def quantile_regression(
     >>> round(result.intercept, 6), result.coefficients.round(6).tolist()
     (1.0, [2.0])
     """
-    for values in (x, y):
-        check_declared_type(values)
+    for name, values in (("x", x), ("y", y)):
+        check_declared_type(values, name)
     level = check_number(level, "level", above=0, below=1)
-    run = resolve_backend("statistics.quantile_regression", backend, dimensions=count_dimensions(x))
+    run = resolve_backend(
+        "statistics.quantile_regression", backend, dimensions=count_dimensions(x, "x")
+    )
     return cast("QuantileRegression", run(x, y, level))

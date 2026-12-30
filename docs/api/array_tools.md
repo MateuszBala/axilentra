@@ -48,6 +48,8 @@ These functions raise an error for unsuitable input.
 
 .. autofunction:: axilentra.array_tools.check_single_variable
 
+.. autofunction:: axilentra.array_tools.check_table
+
 .. autofunction:: axilentra.array_tools.check_probabilities
 
 .. autofunction:: axilentra.array_tools.check_finite
@@ -92,6 +94,8 @@ These functions raise an error for unsuitable input.
 
 ```{eval-rst}
 .. autofunction:: axilentra.array_tools.scale_deviations
+
+.. autofunction:: axilentra.array_tools.normalize_deviations
 
 .. autofunction:: axilentra.array_tools.scale_to_unit
 ```

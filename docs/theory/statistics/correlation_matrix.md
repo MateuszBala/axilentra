@@ -142,6 +142,9 @@ Avoid it, or take care, when:
   by chance;
 - you want to draw conclusions about causes. Two variables can be correlated
   because a third one influences both;
+- one variable reacts later than another. Use the
+  [lagged correlation matrix](lagged_correlation_matrix.md). For two separate
+  tables, use the [cross-correlation matrix](cross_correlation_matrix.md);
 - you need the variance of a sum. Use the
   [covariance matrix](covariance_matrix.md).
 

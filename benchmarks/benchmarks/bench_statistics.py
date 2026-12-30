@@ -337,6 +337,37 @@ class CovarianceEstimates:
         self.method(self.table)
 
 
+class Dependence:
+    """Relate two tables, earlier and later rows, or a mean and given numbers."""
+
+    methods = {
+        "cross_correlation_matrix": lambda table: statistics.cross_correlation_matrix(
+            table, table[::-1]
+        ),
+        "lagged_correlation_matrix": lambda table: statistics.lagged_correlation_matrix(
+            table, range(-10, 11)
+        ),
+        "hotelling_t_squared": lambda table: statistics.hotelling_t_squared(
+            table, np.full(table.shape[1], 0.5)
+        ),
+    }
+    params = [list(methods), [(100, 3), (100_000, 3), (100_000, 30)]]
+    param_names = ["method", "shape"]
+
+    def setup(self, method, shape):
+        self.table = np.random.default_rng(SEED).random(shape)
+        self.method = self.methods[method]
+        # Load the backend now, so that the import is not measured.
+        self.method(self.table[:60, :2])
+
+    def time_method(self, method, shape):
+        self.method(self.table)
+
+    def peakmem_method(self, method, shape):
+        """Measure the peak of the whole process, including input and imports."""
+        self.method(self.table)
+
+
 class LatentStructure:
     """Fit two groups or separate the variables of a table with uniform values."""
 

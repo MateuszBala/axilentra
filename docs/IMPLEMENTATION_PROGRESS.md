@@ -147,7 +147,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0243)=
   <a name="c0243"></a>
-- [ ] **C0275** — Hotelling T² (O(nd²+d³) fit) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0275** — Hotelling T² (O(nd²+d³) fit) — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.hotelling_t_squared`; callable [`axilentra.statistics.hotelling_t_squared`](api/statistics.md); [theory](theory/statistics/hotelling_t_squared.md).
 
   (c0275)=
   <a name="c0275"></a>
@@ -187,7 +189,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0313)=
   <a name="c0313"></a>
-- [ ] **C0316** — Lagged Correlation Matrix — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0316** — Lagged Correlation Matrix — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.lagged_correlation_matrix`; callable [`axilentra.statistics.lagged_correlation_matrix`](api/statistics.md); [theory](theory/statistics/lagged_correlation_matrix.md).
 
   (c0316)=
   <a name="c0316"></a>
@@ -203,7 +207,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0344)=
   <a name="c0344"></a>
-- [ ] **C0345** — Cross-Correlation Matrix — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0345** — Cross-Correlation Matrix — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.cross_correlation_matrix`; callable [`axilentra.statistics.cross_correlation_matrix`](api/statistics.md); [theory](theory/statistics/cross_correlation_matrix.md).
 
   (c0345)=
   <a name="c0345"></a>
@@ -213,7 +219,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0348)=
   <a name="c0348"></a>
-- [ ] **C0349** — Lagged Correlation Matrix (single lag) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0349** — Lagged Correlation Matrix (single lag) — ALIAS — [C0316](#c0316), as `statistics.lagged_correlation_matrix` — `0.4.0`
+
+  One integer as `lag` gives one matrix.
 
   (c0349)=
   <a name="c0349"></a>

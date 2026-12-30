@@ -15,6 +15,9 @@ explains each method.
 | `zscore` | `statistics.zscore` | `"numpy"` | [Z-score](../theory/statistics/zscore.md) |
 | `covariance_matrix` | `statistics.covariance_matrix` | `"numpy"` | [Covariance matrix](../theory/statistics/covariance_matrix.md) |
 | `correlation_matrix` | `statistics.correlation_matrix` | `"numpy"` | [Correlation matrix](../theory/statistics/correlation_matrix.md) |
+| `cross_correlation_matrix` | `statistics.cross_correlation_matrix` | `"numpy"` | [Cross-correlation matrix](../theory/statistics/cross_correlation_matrix.md) |
+| `lagged_correlation_matrix` | `statistics.lagged_correlation_matrix` | `"numpy"` | [Lagged correlation matrix](../theory/statistics/lagged_correlation_matrix.md) |
+| `hotelling_t_squared` | `statistics.hotelling_t_squared` | `"numpy"` | [Hotelling's T-squared](../theory/statistics/hotelling_t_squared.md) |
 | `singular_value_decomposition` | `statistics.singular_value_decomposition` | `"numpy"` | [Singular value decomposition](../theory/statistics/singular_value_decomposition.md) |
 | `principal_component_analysis` | `statistics.principal_component_analysis` | `"numpy"` | [Principal component analysis](../theory/statistics/principal_component_analysis.md) |
 | `cumulant` | `statistics.cumulant` | `"numpy"` | [Cumulants](../theory/statistics/cumulant.md) |
@@ -75,6 +78,12 @@ These rules hold for every function:
 .. autofunction:: axilentra.statistics.covariance_matrix
 
 .. autofunction:: axilentra.statistics.correlation_matrix
+
+.. autofunction:: axilentra.statistics.cross_correlation_matrix
+
+.. autofunction:: axilentra.statistics.lagged_correlation_matrix
+
+.. autofunction:: axilentra.statistics.hotelling_t_squared
 
 .. autofunction:: axilentra.statistics.singular_value_decomposition
 

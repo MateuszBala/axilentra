@@ -49,13 +49,36 @@ series, the public API may change between releases.
 - `axilentra.array_tools.to_numbers` and `axilentra.array_tools.check_single_variable`: shared checks of
   points and samples. `axilentra.array_tools.check_number` accepts a smallest allowed value
   (#43).
+- `axilentra.statistics.cross_correlation_matrix`: the Pearson correlations between the columns of two
+  tables
+  (#44).
+- `axilentra.statistics.lagged_correlation_matrix`: correlations between the columns of a table with one or
+  several time lags. It also covers the catalog entry for a single lag (C0349)
+  (#44).
+- `axilentra.statistics.hotelling_t_squared`: a comparison of the mean of several variables with given
+  numbers. It returns the statistic, not a p-value
+  (#44).
+- `axilentra.array_tools.normalize_deviations` and `axilentra.array_tools.check_table`: shared parts of
+  these methods
+  (#44).
 - `axilentra.array_tools.compare_distribution_functions`,
   `axilentra.array_tools.integrate_squared_difference`, and
   `axilentra.array_tools.to_sample_and_points`: the shared calculations and checks of these methods
   (#42).
 
+### Changed
+
+- Errors about an unsupported type name the wrong argument, such as `mean` or `y`, instead of `values`, in the
+  methods with several inputs. `axilentra.array_tools.check_declared_type`,
+  `axilentra.array_tools.check_real_elements`, `axilentra.array_tools.count_dimensions`, and
+  `axilentra.array_tools.to_real_array` accept this name
+  (#44).
+
 ### Fixed
 
+- `axilentra.statistics.correlation_matrix` and `axilentra.statistics.covariance_matrix` no longer raise
+  `FloatingPointError` for numbers near the smallest double after `numpy.seterr(all="raise")`
+  (#44).
 - `axilentra.statistics.energy_distance` of one variable gave 0 or an inaccurate result if the samples
   differed only in values about 300 orders of magnitude smaller than the largest one.
   Other results change by at most a few units in the last digit
