@@ -60,7 +60,8 @@ def kernel_mean_embedding(
                 # Halves of all numbers would lose the last bit of the smallest ones.
                 ratios = np.where(large, (block / 2 - sample / 2) / bandwidth * 2, ratios)
             if kernel == "gaussian":
-                exponents = np.einsum("ijk,ijk->ij", ratios, ratios) / 2
+                # Unlike `einsum`, `sum` adds in pairs, which limits the rounding error.
+                exponents = np.square(ratios).sum(axis=2) / 2
             else:
                 exponents = np.abs(ratios).sum(axis=2)
             result[start : start + rows] = np.exp(-exponents).mean(axis=1)

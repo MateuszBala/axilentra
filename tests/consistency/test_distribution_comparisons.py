@@ -166,7 +166,54 @@ def test_small_random_samples_match_the_definition(method: Callable[..., Any]) -
         y = [unit * generator.randint(-4, 4) for _ in range(generator.randint(1, 6))]
 
         # Act & Assert
-        assert method(x, y) == pytest.approx(reference(identifier, x, y), rel=1e-14, abs=0)
+        rel = 0 if method in (kolmogorov_smirnov_distance, levy_distance) else 1e-14
+        assert method(x, y) == pytest.approx(reference(identifier, x, y), rel=rel, abs=0)
+
+
+@pytest.mark.parametrize(
+    ("function", "x", "y"),
+    [
+        (kolmogorov_smirnov_distance, [-2, 0, 2 / 3, 4 / 3, -5 / 3], [4 / 3, 5 / 3, -2 / 3]),
+        (levy_distance, [0.1 * 3, 0.1 * 6, 0.2, 0.1 * 3, 0.5], [0.1 * 3]),
+        (levy_distance, [-1.2e308, 0.0], [1.5e308, -1.2e308, -1.2e308]),
+    ],
+)
+def test_distances_are_correctly_rounded(
+    function: Callable[..., Any], x: list[float], y: list[float]
+) -> None:
+    # Arrange: a second rounding or a finite limit of the search changes these results.
+    identifier = next(key for key, value in METHODS.items() if value is function)
+
+    # Act & Assert
+    assert function(x, y) == reference(identifier, x, y)
+
+
+def test_counts_of_large_samples_do_not_overflow() -> None:
+    # Arrange: products of the sizes exceed 32 bits, and their squares exceed 64 bits.
+    n = 60_000
+    x, y = np.arange(n), np.arange(n, 2 * n)
+    # The k-th smallest value gives the difference k/n, up to n and then back to 0.
+    shares = [min(k, 2 * n - k) / n for k in range(1, 2 * n)]
+    mises = math.fsum(share**2 for share in shares) / 4
+    weights = [k / (2 * n) * (1 - k / (2 * n)) for k in range(1, 2 * n)]
+    darling = math.fsum(s**2 / w for s, w in zip(shares, weights, strict=True)) / 4
+
+    # Act & Assert
+    assert kolmogorov_smirnov_distance(x, y) == 1
+    assert levy_distance(x, y) == 1
+    assert cramer_von_mises_criterion(x, y) == pytest.approx(mises, rel=1e-13)
+    assert anderson_darling_criterion(x, y) == pytest.approx(darling, rel=1e-13)
+
+
+def test_settings_for_floating_point_errors_do_not_matter(method: Callable[..., Any]) -> None:
+    # Arrange: the smallest values underflow when the samples are scaled.
+    x, y = SAMPLES["mixed magnitudes"]
+    expected = method(x, y)
+
+    # Act & Assert
+    with np.errstate(all="raise"):
+        assert method(x, y) == expected
+        assert energy_distance(x, y) > 0
 
 
 def test_equal_shares_give_exactly_zero(method: Callable[..., Any]) -> None:

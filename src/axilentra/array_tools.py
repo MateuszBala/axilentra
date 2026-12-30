@@ -775,7 +775,9 @@ def scale_to_unit(
         ``numpy.ldexp(scaled, exponent)`` undoes the scaling.
     """
     _, exponent = np.frexp(np.abs(values).max(axis=axis, keepdims=True))
-    return np.ldexp(values, -exponent), exponent
+    # Values far below the largest one may underflow, whatever `numpy.seterr` says.
+    with np.errstate(under="ignore"):
+        return np.ldexp(values, -exponent), exponent
 
 
 def pairwise_distances(

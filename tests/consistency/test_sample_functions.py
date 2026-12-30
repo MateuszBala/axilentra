@@ -94,6 +94,19 @@ def test_error_for_large_phases_is_as_documented(size: float) -> None:
     assert np.abs(result - expected).max() <= 1e-15 + 2 * size * 2.0**-53
 
 
+def test_error_for_products_that_cancel_is_as_documented() -> None:
+    # Arrange: the phase is about -0.1, but its two products are about 1e14.
+    x, t = [1e15, 1e15 + 1], [0.1, -0.1]
+    products = [Fraction(a) * Fraction(b) for a, b in zip(x, t, strict=True)]
+    expected = cmath.exp(1j * float(sum(products)))
+
+    # Act
+    result = empirical_characteristic_function([x], [t])
+
+    # Assert: the sum of the magnitudes limits the error, not the phase itself.
+    assert abs(result[0] - expected) <= 2 * float(sum(map(abs, products))) * 2.0**-53
+
+
 def test_properties_of_the_characteristic_function() -> None:
     # Arrange
     generator = np.random.default_rng(2)
@@ -109,7 +122,7 @@ def test_properties_of_the_characteristic_function() -> None:
     np.testing.assert_allclose(
         abs(empirical_characteristic_function(values - 3, points)), abs(result), atol=1e-14
     )
-    assert abs(result).max() <= 1
+    assert abs(result).max() <= 1 + 1e-15
 
 
 @pytest.mark.parametrize(
@@ -173,6 +186,16 @@ def test_embedding_is_a_scaled_kernel_density() -> None:
     )
 
 
+def test_embedding_of_many_variables() -> None:
+    # Arrange: equal differences make the roundings of a plain sum add up.
+    variables = 10_000
+    values, points = np.full((1, variables), math.sqrt(2 / variables)), np.zeros((1, variables))
+
+    # Act & Assert
+    result = kernel_mean_embedding(values, points, 1.0)
+    assert result == pytest.approx(math.exp(-1), rel=1e-15, abs=0)
+
+
 def test_embedding_of_extreme_numbers(recwarn: pytest.WarningsRecorder) -> None:
     # Arrange
     smallest, largest = 5e-324, 1.7e308
@@ -183,6 +206,14 @@ def test_embedding_of_extreme_numbers(recwarn: pytest.WarningsRecorder) -> None:
     assert kernel_mean_embedding(
         [largest], [-largest], largest, kernel="laplacian"
     ) == pytest.approx(math.exp(-2))
+    # The first point needs all bits of the smallest number, the second one overflows.
+    np.testing.assert_allclose(
+        kernel_mean_embedding([smallest, -largest], [0.0, largest], smallest),
+        [math.exp(-0.5) / 2, 0],
+    )
+    assert kernel_mean_embedding([0.0], [10.0], 1.0) == pytest.approx(
+        math.exp(-50), rel=1e-13, abs=0
+    )
     np.testing.assert_array_equal(kernel_mean_embedding([1.0], [1.0, 2.0], smallest), [1, 0])
     np.testing.assert_array_equal(kernel_mean_embedding([1.0], [1.0, 2.0], largest), [1, 1])
     assert not recwarn
@@ -308,9 +339,12 @@ def test_blocks_do_not_change_the_results(
         np.testing.assert_allclose(method(values, points), before, rtol=1e-13)
 
 
-def test_memory_does_not_grow_with_the_number_of_pairs(method: Callable[..., Any]) -> None:
-    # Arrange: all pairs need 76 MiB.
-    values, points = np.random.default_rng(1).normal(size=(2, 10_000))
+@pytest.mark.parametrize("shape", [(10_000,), (500, 300)])
+def test_memory_does_not_grow_with_the_number_of_pairs(
+    method: Callable[..., Any], shape: tuple[int, ...]
+) -> None:
+    # Arrange: the differences of all pairs need at least 76 MiB.
+    values, points = np.random.default_rng(1).normal(size=(2, *shape))
     method(values[:5], points[:5])
 
     # Act

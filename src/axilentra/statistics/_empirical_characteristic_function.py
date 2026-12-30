@@ -62,10 +62,11 @@ def empirical_characteristic_function(
 
         c_n(t) = \frac{1}{n} \sum_{j=1}^{n} e^{i\, t \cdot x_j} .
 
-    Some sources use :math:`e^{-2 \pi i\, t \cdot x}` instead. The magnitude is at most 1, apart from rounding,
-    and the result for :math:`t = 0` is 1. For independent observations, the result
-    scatters around the characteristic function of the distribution by about
-    :math:`1/\sqrt{n}`, so smaller magnitudes carry little information.
+    Some sources use :math:`e^{-2 \pi i\, t \cdot x}` instead. The magnitude is at most 1,
+    apart from rounding, and the result for :math:`t = 0` is 1. For independent
+    observations, the result scatters around the characteristic function of the
+    distribution by about :math:`1/\sqrt{n}`, so smaller magnitudes carry little
+    information.
 
     If a value is ``NaN`` or infinite, all results are ``NaN``. If a point is, only its own
     result is.

@@ -565,3 +565,13 @@ def test_pandas_tables_are_accepted(method: Callable[..., Any], dtypes: tuple[st
 
     # Act & Assert
     np.testing.assert_array_equal(method(frame), method(table))
+
+
+def test_one_column_is_compared_as_accurately_as_one_dimension() -> None:
+    # Arrange: pairs of distances would lose most digits of this small difference.
+    x = 1e8 + np.arange(50.0)
+    y = x.copy()
+    y[20] += 1e-7
+
+    # Act & Assert
+    assert energy_distance(x[:, np.newaxis], y[:, np.newaxis]) == energy_distance(x, y) > 0

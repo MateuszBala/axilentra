@@ -38,6 +38,8 @@ series, the public API may change between releases.
 - `axilentra.statistics.energy_distance` of one variable gave 0 or an inaccurate result if the samples
   differed only in values about 300 orders of magnitude smaller than the largest one.
   Other results change by at most a few units in the last digit.
+- `axilentra.statistics.energy_distance` no longer raises `FloatingPointError` for valid samples after
+  `numpy.seterr(under="raise")`.
 
 ## [0.3.0] - 2026-12-30
 

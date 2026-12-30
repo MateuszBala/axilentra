@@ -53,6 +53,6 @@ def empirical_characteristic_function(
                 )
             result.real[block] = np.cos(phases).mean(axis=1)
             result.imag[block] = np.sin(phases).mean(axis=1)
-    # The product with an infinite coordinate can be NaN for some values only.
+    # The phases are NaN or infinite here. This does not rely on how BLAS treats them.
     result[~valid] = complex(np.nan, np.nan)
     return result
