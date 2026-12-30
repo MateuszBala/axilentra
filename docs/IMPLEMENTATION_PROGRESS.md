@@ -6,9 +6,9 @@ Canonical implementation backlog for the Axilentra Python package. Checked entri
 
 - [How to use this checklist](#how-to-use-this-checklist)
 - [Scope](#scope)
-- [axilentra.statistics (48)](#axilentrastatistics-48)
-- [axilentra.probability (40)](#axilentraprobability-40)
-- [axilentra.numerical (30)](#axilentranumerical-30)
+- [axilentra.statistics (60)](#axilentrastatistics-60)
+- [axilentra.probability (46)](#axilentraprobability-46)
+- [axilentra.numerical (31)](#axilentranumerical-31)
 - [axilentra.validation (64)](#axilentravalidation-64)
 - [axilentra.signal (51)](#axilentrasignal-51)
 - [axilentra.smoothing (89)](#axilentrasmoothing-89)
@@ -19,10 +19,10 @@ Canonical implementation backlog for the Axilentra Python package. Checked entri
 - [axilentra.spectral (18)](#axilentraspectral-18)
 - [axilentra.fractals (21)](#axilentrafractals-21)
 - [axilentra.rmt (17)](#axilentrarmt-17)
-- [axilentra.information (24)](#axilentrainformation-24)
+- [axilentra.information (29)](#axilentrainformation-29)
 - [axilentra.dynamics (39)](#axilentradynamics-39)
-- [axilentra.geometry (14)](#axilentrageometry-14)
-- [axilentra.transport (9)](#axilentratransport-9)
+- [axilentra.geometry (15)](#axilentrageometry-15)
+- [axilentra.transport (11)](#axilentratransport-11)
 - [axilentra.topology (18)](#axilentratopology-18)
 - [axilentra.networks (25)](#axilentranetworks-25)
 - [axilentra.tensors (9)](#axilentratensors-9)
@@ -40,6 +40,8 @@ Canonical implementation backlog for the Axilentra Python package. Checked entri
 - [axilentra.finance.execution (14)](#axilentrafinanceexecution-14)
 - [axilentra.finance (9)](#axilentrafinance-9)
 - [axilentra.ml (38)](#axilentraml-38)
+- [axilentra.complex (5)](#axilentracomplex-5)
+- [axilentra.information.quantum (38)](#axilentrainformationquantum-38)
 - [Source fragments — audit only (8)](#source-fragments--audit-only-8)
 - [Excluded source entries (1)](#excluded-source-entries-1)
 
@@ -58,7 +60,7 @@ For each entry, verify its definition and module, then select an implementation 
 
 Check an item only after implementation and tests, or after a documented non-implementation disposition (alias, duplicate, non-algorithm, rejected or deferred). For the latter, append the disposition and link to the canonical ID or decision; do not count it as implemented. For actual implementation completion require API registration, reference tests, edge cases, documented numerical tolerances, optional-dependency behavior and documentation.
 
-Source: the source workbook, sheets `Catalog 766` (C IDs preserve original source IDs) and `Extensions` (E IDs assigned in source order). Names and annotations are translated where needed. The old project prefix is replaced by `axilentra`.
+Source: the source workbook, sheets `Catalog 766` (C IDs preserve original source IDs) and `Extensions` (E IDs up to E0358 assigned in source order). The IDs E0359 to E0428 are later additions planned in the [roadmap](ROADMAP.md); they are not in the workbook. Names and annotations are translated where needed. The old project prefix is replaced by `axilentra`.
 
 ## Scope
 
@@ -66,11 +68,12 @@ Source: the source workbook, sheets `Catalog 766` (C IDs preserve original sourc
 |---|---:|
 | Original catalog | 766 |
 | Smoothing, extrapolation and other extensions | 358 |
-| Total | 1,124 |
+| Planned additions, not in the source workbook | 70 |
+| Total | 1,194 |
 
 Later comprehensive AI/DNN expansion is outside this baseline; it needs a separate audited backlog.
 
-## axilentra.statistics (48)
+## axilentra.statistics (60)
 
 - [ ] **C0088** — Conditional Empirical Distribution — NATIVE? — no candidate identified — `0.4.0`
 
@@ -299,7 +302,67 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   (e0284)=
   <a name="e0284"></a>
 
-## axilentra.probability (40)
+- [ ] **E0359** — Skewness — ADAPTER? `scipy` — `0.4.0`
+
+  (e0359)=
+  <a name="e0359"></a>
+
+- [ ] **E0360** — Kurtosis — ADAPTER? `scipy` — `0.4.0`
+
+  (e0360)=
+  <a name="e0360"></a>
+
+- [ ] **E0361** — Pentosis — NATIVE? — no candidate identified — `0.4.0`
+
+  (e0361)=
+  <a name="e0361"></a>
+
+- [ ] **E0362** — Hexosis — NATIVE? — no candidate identified — `0.4.0`
+
+  (e0362)=
+  <a name="e0362"></a>
+
+- [ ] **E0363** — Heptosis — NATIVE? — no candidate identified — `0.4.0`
+
+  (e0363)=
+  <a name="e0363"></a>
+
+- [ ] **E0364** — Octosis — NATIVE? — no candidate identified — `0.4.0`
+
+  (e0364)=
+  <a name="e0364"></a>
+
+- [ ] **E0365** — Moment–Cumulant Conversion — NATIVE? — no candidate identified — `0.4.0`
+
+  (e0365)=
+  <a name="e0365"></a>
+
+- [ ] **E0366** — Kolmogorov–Smirnov Distance — ADAPTER? `scipy` — `0.4.0`
+
+  (e0366)=
+  <a name="e0366"></a>
+
+- [ ] **E0367** — Cramér Distance — NATIVE? — no candidate identified — `0.4.0`
+
+  (e0367)=
+  <a name="e0367"></a>
+
+- [ ] **E0368** — Lévy Distance — NATIVE? — no candidate identified — `0.4.0`
+
+  (e0368)=
+  <a name="e0368"></a>
+
+- [ ] **E0369** — Cramér–von Mises Criterion — ADAPTER? `scipy` — `0.4.0`
+
+  (e0369)=
+  <a name="e0369"></a>
+
+- [ ] **E0370** — Anderson–Darling Criterion — ADAPTER? `scipy` — `0.4.0`
+
+  (e0370)=
+  <a name="e0370"></a>
+
+## axilentra.probability (46)
 
 - [ ] **C0014** — Alpha-Stable Distribution (additional density evaluation cost) — ADAPTER? `scipy` — `0.5.0`
 
@@ -462,7 +525,37 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   (e0148)=
   <a name="e0148"></a>
 
-## axilentra.numerical (30)
+- [ ] **E0371** — Edgeworth Expansion — NATIVE? — no candidate identified — `0.5.0`
+
+  (e0371)=
+  <a name="e0371"></a>
+
+- [ ] **E0372** — Gram–Charlier Expansion (type A) — NATIVE? — no candidate identified — `0.5.0`
+
+  (e0372)=
+  <a name="e0372"></a>
+
+- [ ] **E0373** — Gauss–Hermite Series — NATIVE? — no candidate identified — `0.5.0`
+
+  (e0373)=
+  <a name="e0373"></a>
+
+- [ ] **E0374** — Total Variation Distance — NATIVE? — no candidate identified — `0.6.0`
+
+  (e0374)=
+  <a name="e0374"></a>
+
+- [ ] **E0375** — Bhattacharyya Distance — NATIVE? — no candidate identified — `0.6.0`
+
+  (e0375)=
+  <a name="e0375"></a>
+
+- [ ] **E0376** — Minkowski Distance (Lr, between densities) — NATIVE? — no candidate identified — `0.6.0`
+
+  (e0376)=
+  <a name="e0376"></a>
+
+## axilentra.numerical (31)
 
 - [ ] **C0216** — Fractional Calculus (discrete convolution) — ADAPTER? `differint` — `0.7.0`
 
@@ -584,6 +677,11 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (e0138)=
   <a name="e0138"></a>
+
+- [ ] **E0377** — Hermite Approximation — ADAPTER? `numpy` — `0.8.0`
+
+  (e0377)=
+  <a name="e0377"></a>
 
 ## axilentra.validation (64)
 
@@ -2467,7 +2565,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   (c0689)=
   <a name="c0689"></a>
 
-## axilentra.information (24)
+## axilentra.information (29)
 
 - [ ] **C0091** — Conditional Mutual Information (histogram) — ADAPTER? `dit` — `0.35.0`
 
@@ -2565,6 +2663,31 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0765)=
   <a name="c0765"></a>
+
+- [ ] **E0378** — Csiszár f-Divergence — NATIVE? — no candidate identified — `0.35.0`
+
+  (e0378)=
+  <a name="e0378"></a>
+
+- [ ] **E0379** — Pearson Chi-Square Divergence — NATIVE? — no candidate identified — `0.35.0`
+
+  (e0379)=
+  <a name="e0379"></a>
+
+- [ ] **E0380** — Jeffreys Divergence — NATIVE? — no candidate identified — `0.35.0`
+
+  (e0380)=
+  <a name="e0380"></a>
+
+- [ ] **E0381** — Jensen–Shannon Distance — ADAPTER? `scipy` — `0.35.0`
+
+  (e0381)=
+  <a name="e0381"></a>
+
+- [ ] **E0382** — Integral Probability Metric (finite set of test functions) — NATIVE? — no candidate identified — `0.35.0`
+
+  (e0382)=
+  <a name="e0382"></a>
 
 ## axilentra.dynamics (39)
 
@@ -2725,7 +2848,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   (e0007)=
   <a name="e0007"></a>
 
-## axilentra.geometry (14)
+## axilentra.geometry (15)
 
 - [ ] **C0122** — Diffusion Maps — NATIVE? — variant to be specified — `0.38.0`
 
@@ -2784,7 +2907,12 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   (e0090)=
   <a name="e0090"></a>
 
-## axilentra.transport (9)
+- [ ] **E0383** — Fisher–Rao Distance (between probability distributions) — NATIVE? — no candidate identified — `0.38.0`
+
+  (e0383)=
+  <a name="e0383"></a>
+
+## axilentra.transport (11)
 
 - [ ] **C0144** — Dynamic Optimal Transport (per step) — NATIVE? — no candidate identified — `0.39.0`
 
@@ -2822,6 +2950,16 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0747)=
   <a name="c0747"></a>
+
+- [ ] **E0384** — Sinkhorn Divergence — ADAPTER? `pot` — `0.39.0`
+
+  (e0384)=
+  <a name="e0384"></a>
+
+- [ ] **E0385** — Prokhorov Distance — NATIVE? — no candidate identified — `0.39.0`
+
+  (e0385)=
+  <a name="e0385"></a>
 
 ## axilentra.topology (18)
 
@@ -4665,6 +4803,225 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0761)=
   <a name="c0761"></a>
+
+## axilentra.complex (5)
+
+- [ ] **E0386** — Conjugate Transpose — ADAPTER? `numpy` — `0.67.0`
+
+  (e0386)=
+  <a name="e0386"></a>
+
+- [ ] **E0387** — Kronecker Product — ADAPTER? `numpy` — `0.67.0`
+
+  (e0387)=
+  <a name="e0387"></a>
+
+- [ ] **E0388** — Commutator — NATIVE? — no candidate identified — `0.67.0`
+
+  (e0388)=
+  <a name="e0388"></a>
+
+- [ ] **E0389** — Schatten Norm — NATIVE? — no candidate identified — `0.67.0`
+
+  (e0389)=
+  <a name="e0389"></a>
+
+- [ ] **E0390** — Functions of Hermitian Matrices (square root, power, logarithm, exponential) — NATIVE? — no candidate identified — `0.67.0`
+
+  (e0390)=
+  <a name="e0390"></a>
+
+## axilentra.information.quantum (38)
+
+- [ ] **E0391** — Density Matrix of Pure States and Mixtures — ADAPTER? `qutip` — `0.68.0`
+
+  (e0391)=
+  <a name="e0391"></a>
+
+- [ ] **E0392** — Partial Trace — ADAPTER? `qutip` — `0.68.0`
+
+  (e0392)=
+  <a name="e0392"></a>
+
+- [ ] **E0393** — Purity — ADAPTER? `qutip` — `0.68.0`
+
+  (e0393)=
+  <a name="e0393"></a>
+
+- [ ] **E0394** — Von Neumann Entropy — ADAPTER? `qutip` — `0.68.0`
+
+  (e0394)=
+  <a name="e0394"></a>
+
+- [ ] **E0395** — Quantum Conditional Entropy — ADAPTER? `qutip` — `0.68.0`
+
+  (e0395)=
+  <a name="e0395"></a>
+
+- [ ] **E0396** — Quantum Mutual Information — ADAPTER? `qutip` — `0.68.0`
+
+  (e0396)=
+  <a name="e0396"></a>
+
+- [ ] **E0397** — Negativity — ADAPTER? `qutip` — `0.68.0`
+
+  (e0397)=
+  <a name="e0397"></a>
+
+- [ ] **E0398** — Concurrence (two qubits) — ADAPTER? `qutip` — `0.68.0`
+
+  (e0398)=
+  <a name="e0398"></a>
+
+- [ ] **E0399** — Trace Distance — ADAPTER? `qutip` — `0.69.0`
+
+  (e0399)=
+  <a name="e0399"></a>
+
+- [ ] **E0400** — Hilbert–Schmidt Distance — ADAPTER? `qutip` — `0.69.0`
+
+  (e0400)=
+  <a name="e0400"></a>
+
+- [ ] **E0401** — Schatten Distance — NATIVE? — no candidate identified — `0.69.0`
+
+  (e0401)=
+  <a name="e0401"></a>
+
+- [ ] **E0402** — Quantum Fidelity — ADAPTER? `qutip` — `0.69.0`
+
+  (e0402)=
+  <a name="e0402"></a>
+
+- [ ] **E0403** — Bures Distance — ADAPTER? `qutip` — `0.69.0`
+
+  (e0403)=
+  <a name="e0403"></a>
+
+- [ ] **E0404** — Bures Angle — ADAPTER? `qutip` — `0.69.0`
+
+  (e0404)=
+  <a name="e0404"></a>
+
+- [ ] **E0405** — Purified Distance — NATIVE? — no candidate identified — `0.69.0`
+
+  (e0405)=
+  <a name="e0405"></a>
+
+- [ ] **E0406** — Fubini–Study Distance — NATIVE? — no candidate identified — `0.69.0`
+
+  (e0406)=
+  <a name="e0406"></a>
+
+- [ ] **E0407** — Quantum Hellinger Distance — ADAPTER? `qutip` — `0.69.0`
+
+  (e0407)=
+  <a name="e0407"></a>
+
+- [ ] **E0408** — Quantum Observable Integral Probability Metric — NATIVE? — no candidate identified — `0.69.0`
+
+  (e0408)=
+  <a name="e0408"></a>
+
+- [ ] **E0409** — Umegaki Relative Entropy — ADAPTER? `qutip` — `0.70.0`
+
+  (e0409)=
+  <a name="e0409"></a>
+
+- [ ] **E0410** — Petz–Rényi Divergence — NATIVE? — no candidate identified — `0.70.0`
+
+  (e0410)=
+  <a name="e0410"></a>
+
+- [ ] **E0411** — Sandwiched Rényi Divergence — NATIVE? — no candidate identified — `0.70.0`
+
+  (e0411)=
+  <a name="e0411"></a>
+
+- [ ] **E0412** — Max-Relative Entropy — NATIVE? — no candidate identified — `0.70.0`
+
+  (e0412)=
+  <a name="e0412"></a>
+
+- [ ] **E0413** — Quantum Jensen–Shannon Divergence — NATIVE? — no candidate identified — `0.70.0`
+
+  (e0413)=
+  <a name="e0413"></a>
+
+- [ ] **E0414** — Quantum Jensen–Shannon Distance — NATIVE? — no candidate identified — `0.70.0`
+
+  (e0414)=
+  <a name="e0414"></a>
+
+- [ ] **E0415** — Quantum Chernoff Divergence — NATIVE? — no candidate identified — `0.70.0`
+
+  (e0415)=
+  <a name="e0415"></a>
+
+- [ ] **E0416** — Petz Monotone Metric Family — NATIVE? — no candidate identified — `0.71.0`
+
+  (e0416)=
+  <a name="e0416"></a>
+
+- [ ] **E0417** — SLD (Bures) Metric Tensor — NATIVE? — no candidate identified — `0.71.0`
+
+  (e0417)=
+  <a name="e0417"></a>
+
+- [ ] **E0418** — RLD Metric Tensor — NATIVE? — no candidate identified — `0.71.0`
+
+  (e0418)=
+  <a name="e0418"></a>
+
+- [ ] **E0419** — Bogoliubov–Kubo–Mori Metric Tensor — NATIVE? — no candidate identified — `0.71.0`
+
+  (e0419)=
+  <a name="e0419"></a>
+
+- [ ] **E0420** — Geometric Mean Metric Tensor — NATIVE? — no candidate identified — `0.71.0`
+
+  (e0420)=
+  <a name="e0420"></a>
+
+- [ ] **E0421** — Wigner–Yanase Distance — NATIVE? — no candidate identified — `0.71.0`
+
+  (e0421)=
+  <a name="e0421"></a>
+
+- [ ] **E0422** — Quantum-Kernel Maximum Mean Discrepancy — NATIVE? — no candidate identified — `0.71.0`
+
+  (e0422)=
+  <a name="e0422"></a>
+
+- [ ] **E0423** — Quantum Channel (Kraus and Choi representations) — ADAPTER? `qutip` — `0.72.0`
+
+  (e0423)=
+  <a name="e0423"></a>
+
+- [ ] **E0424** — Diamond Distance — ADAPTER? `qutip` — `0.72.0`
+
+  (e0424)=
+  <a name="e0424"></a>
+
+- [ ] **E0425** — Quantum Wasserstein Distance of Order 1 — NATIVE? — no candidate identified — `0.73.0`
+
+  (e0425)=
+  <a name="e0425"></a>
+
+- [ ] **E0426** — Quantum Transport Coupling Cost — NATIVE? — no candidate identified — `0.73.0`
+
+  (e0426)=
+  <a name="e0426"></a>
+
+- [ ] **E0427** — Channel-Based Quantum Transport Cost — NATIVE? — no candidate identified — `0.73.0`
+
+  (e0427)=
+  <a name="e0427"></a>
+
+- [ ] **E0428** — Carlen–Maas Quantum Transport Distance — NATIVE? — no candidate identified — `0.73.0`
+
+  (e0428)=
+  <a name="e0428"></a>
 
 ## Source fragments — audit only (8)
 

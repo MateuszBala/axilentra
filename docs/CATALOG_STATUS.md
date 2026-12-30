@@ -1,6 +1,7 @@
 # Catalog Status
 
-This report counts the 1,124 source catalog entries by delivery status. It
+This report counts the 1,194 catalog entries by delivery status: 1,124 from the
+source workbook and 70 planned additions. It
 covers release 0.2.2 and the changes planned for 0.3.0 so far. The [implementation backlog](IMPLEMENTATION_PROGRESS.md)
 holds the current state of each entry, and `axilentra.registry` lists the
 methods you can call.
@@ -25,7 +26,7 @@ Each entry has exactly one status:
 | Aliased | 2 | Accepted as another name of an implemented method: [C0301](IMPLEMENTATION_PROGRESS.md#c0301) KDE, of `statistics.kernel_density`; [C0174](IMPLEMENTATION_PROGRESS.md#c0174) Energy Distance (multivariate), of `statistics.energy_distance`. |
 | Family | 0 | A group of methods without a function of its own, closed with a reference to an implemented member. No family has been closed yet. |
 | Rejected | 1 | Outside the scope: [C0213](IMPLEMENTATION_PROGRESS.md#c0213) FPGA-based inference is a hardware technology. |
-| Deferred | 1,106 | Not delivered. 1,098 entries are assigned to later [roadmap](ROADMAP.md) releases, and 8 are source fragments without an identified method. |
+| Deferred | 1,176 | Not delivered. 1,168 entries are assigned to later [roadmap](ROADMAP.md) releases, and 8 are source fragments without an identified method. |
 
 A deferred entry is not an implemented method, even if a candidate package or a
 classification is recorded for it.
@@ -47,6 +48,7 @@ definitions before you implement, merge, or reject an entry.
 | Unresolved source | 9 | The source text is incomplete. |
 | Not an algorithm | 5 | A concept or convention. |
 | Excluded | 1 | Outside the scope. |
+| Planned addition | 70 | Added after the audit, so not classified: E0359 to E0428. |
 
 The following tables list the entries that need a decision about their relation or
 source. The release is the one planned for the entry. Retained candidates and
