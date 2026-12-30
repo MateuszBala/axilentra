@@ -13,7 +13,7 @@ See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A dispo
 - [0.2.0 (released, 2026-12-29)](#020-released-2026-12-29)
 - [0.2.1 (released, 2026-12-29)](#021-released-2026-12-29)
 - [0.2.2 (released, 2026-12-29)](#022-released-2026-12-29)
-- [0.3.0 (planned, —)](#030-planned-)
+- [0.3.0 (released, 2026-12-30)](#030-released-2026-12-30)
 - [0.4.0 (planned, —)](#040-planned-)
 - [0.5.0 (planned, —)](#050-planned-)
 - [0.6.0 (planned, —)](#060-planned-)
@@ -255,22 +255,31 @@ The release is published as
 - [x] Every function of `axilentra.array_tools` is documented and tested.
 - [x] Common Definition of Done satisfied.
 
-## 0.3.0 (planned, —)
+## 0.3.0 (released, 2026-12-30)
 
 **Scope:** axilentra.statistics — catalog and extensions — part 1.
 
 ### TODO
 
-- [ ] Audit and deliver the 24 assigned catalog entries: [C0126](IMPLEMENTATION_PROGRESS.md#c0126), [C0127](IMPLEMENTATION_PROGRESS.md#c0127), [C0172](IMPLEMENTATION_PROGRESS.md#c0172), [C0173](IMPLEMENTATION_PROGRESS.md#c0173), [C0174](IMPLEMENTATION_PROGRESS.md#c0174), [C0180](IMPLEMENTATION_PROGRESS.md#c0180), [C0191](IMPLEMENTATION_PROGRESS.md#c0191), [C0228](IMPLEMENTATION_PROGRESS.md#c0228), [C0243](IMPLEMENTATION_PROGRESS.md#c0243), [C0279](IMPLEMENTATION_PROGRESS.md#c0279), [C0292](IMPLEMENTATION_PROGRESS.md#c0292), [C0301](IMPLEMENTATION_PROGRESS.md#c0301), [C0303](IMPLEMENTATION_PROGRESS.md#c0303), [C0313](IMPLEMENTATION_PROGRESS.md#c0313), [C0319](IMPLEMENTATION_PROGRESS.md#c0319), [C0344](IMPLEMENTATION_PROGRESS.md#c0344), [C0348](IMPLEMENTATION_PROGRESS.md#c0348), [C0351](IMPLEMENTATION_PROGRESS.md#c0351), [C0391](IMPLEMENTATION_PROGRESS.md#c0391), [C0466](IMPLEMENTATION_PROGRESS.md#c0466), [C0536](IMPLEMENTATION_PROGRESS.md#c0536), [C0569](IMPLEMENTATION_PROGRESS.md#c0569), [C0659](IMPLEMENTATION_PROGRESS.md#c0659), [C0763](IMPLEMENTATION_PROGRESS.md#c0763).
-- [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
-- [ ] Expose canonical names and aliases through the registry; add documentation and examples.
+- [x] Audit and deliver the 24 assigned catalog entries: [C0126](IMPLEMENTATION_PROGRESS.md#c0126), [C0127](IMPLEMENTATION_PROGRESS.md#c0127), [C0172](IMPLEMENTATION_PROGRESS.md#c0172), [C0173](IMPLEMENTATION_PROGRESS.md#c0173), [C0174](IMPLEMENTATION_PROGRESS.md#c0174), [C0180](IMPLEMENTATION_PROGRESS.md#c0180), [C0191](IMPLEMENTATION_PROGRESS.md#c0191), [C0228](IMPLEMENTATION_PROGRESS.md#c0228), [C0243](IMPLEMENTATION_PROGRESS.md#c0243), [C0279](IMPLEMENTATION_PROGRESS.md#c0279), [C0292](IMPLEMENTATION_PROGRESS.md#c0292), [C0301](IMPLEMENTATION_PROGRESS.md#c0301), [C0303](IMPLEMENTATION_PROGRESS.md#c0303), [C0313](IMPLEMENTATION_PROGRESS.md#c0313), [C0319](IMPLEMENTATION_PROGRESS.md#c0319), [C0344](IMPLEMENTATION_PROGRESS.md#c0344), [C0348](IMPLEMENTATION_PROGRESS.md#c0348), [C0351](IMPLEMENTATION_PROGRESS.md#c0351), [C0391](IMPLEMENTATION_PROGRESS.md#c0391), [C0466](IMPLEMENTATION_PROGRESS.md#c0466), [C0536](IMPLEMENTATION_PROGRESS.md#c0536), [C0569](IMPLEMENTATION_PROGRESS.md#c0569), [C0659](IMPLEMENTATION_PROGRESS.md#c0659), [C0763](IMPLEMENTATION_PROGRESS.md#c0763).
+- [x] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
+- [x] Expose canonical names and aliases through the registry; add documentation and examples.
+
+The methods were delivered in [#26](https://github.com/MateuszBala/axilentra/pull/26), [#27](https://github.com/MateuszBala/axilentra/pull/27), [#28](https://github.com/MateuszBala/axilentra/pull/28), [#29](https://github.com/MateuszBala/axilentra/pull/29), [#30](https://github.com/MateuszBala/axilentra/pull/30), [#32](https://github.com/MateuszBala/axilentra/pull/32),
+[#33](https://github.com/MateuszBala/axilentra/pull/33), and [#36](https://github.com/MateuszBala/axilentra/pull/36). The corrections after the reviews are in
+[#37](https://github.com/MateuszBala/axilentra/pull/37). Of the 24 entries, 20 are implemented, 2 are aliases, and 2 are
+families of methods; see the [catalog status](CATALOG_STATUS.md).
+
+The release is published as
+[v0.3.0](https://github.com/MateuszBala/axilentra/releases/tag/v0.3.0) and on
+[PyPI](https://pypi.org/project/axilentra/0.3.0/).
 
 ### DoD
 
-- [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
-- [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
-- [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
-- [ ] Common Definition of Done satisfied.
+- [x] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
+- [x] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
+- [x] Registry metadata, user documentation and changelog updated; no unrecorded API break.
+- [x] Common Definition of Done satisfied.
 
 ## 0.4.0 (planned, —)
 

@@ -7,6 +7,12 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
+This release adds 20 statistical methods, from quantiles to independent component analysis.
+Some of them need the new optional extras `scipy`, `scikit-learn`, or `picard`. Existing
+functions are unchanged.
+
 ### Added
 
 - `axilentra.statistics.quantile`: quantiles with linear interpolation, for one or
