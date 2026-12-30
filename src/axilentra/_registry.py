@@ -1069,6 +1069,90 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="statistics.energy_distance",
+        catalog_ids=("C0173", "C0174"),
+        summary="Computes the energy distance between the distributions of two samples.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._energy_distance_numpy:energy_distance",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; otherwise NaN. Both samples have the same variables.",
+                ),
+                complexity=Complexity(
+                    time="O(n^2 d)",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of all observations and d the number of variables.",
+                    assumptions="O(n log n) time for one variable.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.distance_correlation",
+        catalog_ids=("C0126",),
+        summary="Computes the distance correlation of two data sets.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._distance_correlation_numpy:distance_correlation",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; otherwise NaN. Both have equally many observations.",
+                ),
+                complexity=Complexity(
+                    time="O(n^2 d)",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations and d the number of all variables.",
+                    assumptions="All pairs of observations are compared.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.distance_correlation_matrix",
+        catalog_ids=("C0127",),
+        summary="Computes the distance correlation matrix of the columns of a table.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._distance_correlation_matrix_numpy:distance_correlation_matrix",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; otherwise NaN for that variable.",
+                ),
+                complexity=Complexity(
+                    time="O(n^2 d^2)",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations and d the number of variables.",
+                    assumptions="Matrix products take cubic time. Excludes the output.",
+                ),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()

@@ -534,3 +534,56 @@ def test_check_number_rejects_other_types(value: Any) -> None:
     # Act & Assert
     with pytest.raises(TypeError, match="size must be a real number"):
         array_tools.check_number(value, "size", above=0)
+
+
+def test_to_sample_makes_a_column_of_one_dimension() -> None:
+    # Act & Assert
+    np.testing.assert_array_equal(array_tools.to_sample([1, 2]), [[1.0], [2.0]], strict=True)
+    np.testing.assert_array_equal(array_tools.to_sample([[1, 2]]), [[1.0, 2.0]], strict=True)
+
+
+@pytest.mark.parametrize("values", [[], 1.0, np.empty((2, 0)), np.ones((1, 1, 1))])
+def test_to_sample_rejects_other_shapes(values: Any) -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match=r"two dimensions|at least one"):
+        array_tools.to_sample(values)
+
+
+@pytest.mark.parametrize("axis", [None, 0])
+def test_scale_to_unit_can_be_undone(axis: int | None) -> None:
+    # Arrange
+    values = np.array([[1.7e308, 0.1, 0.0, 5e-324], [-3.0, 0.3, 0.0, 0.0]])
+
+    # Act
+    scaled, exponent = array_tools.scale_to_unit(values, axis)
+
+    # Assert
+    largest = np.abs(scaled).max(axis=axis)
+    assert np.all((largest == 0) | ((largest >= 0.5) & (largest < 1)))
+    if axis == 0:
+        np.testing.assert_array_equal(np.ldexp(scaled, exponent), values)
+
+
+def test_pairwise_distances_of_one_variable_do_not_underflow() -> None:
+    # Act & Assert: the square of the distance is below the smallest number.
+    result = array_tools.pairwise_distances(np.array([[1e-200]]), np.array([[0.0]]))
+    np.testing.assert_array_equal(result, [[1e-200]])
+
+
+def test_pairwise_distances_of_close_points_are_accurate() -> None:
+    # Arrange: matrix products would lose the small distance completely.
+    first = np.array([[1.0, 1.0], [0.0, 0.0]])
+    second = np.array([[1.0 + 2.0**-40, 1.0], [0.6, 0.8], [0.0, 0.0]])
+
+    # Act
+    result = array_tools.pairwise_distances(first, second)
+
+    # Assert
+    assert result.shape == (2, 3)
+    assert result[0, 0] == 2.0**-40
+    assert result[1, 2] == 0
+    np.testing.assert_allclose(result[1, 1], 1, rtol=1e-15)
+    np.testing.assert_array_equal(
+        array_tools.pairwise_distances(first[:, :1], second[:, :1]),
+        [[2.0**-40, 0.4, 1.0], [1.0 + 2.0**-40, 0.6, 0.0]],
+    )

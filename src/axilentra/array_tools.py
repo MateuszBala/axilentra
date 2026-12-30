@@ -37,11 +37,14 @@ __all__ = [
     "is_real_dtype",
     "is_real_scalar_array",
     "is_real_type",
+    "pairwise_distances",
     "scale_deviations",
+    "scale_to_unit",
     "sum_real_array",
     "sum_real_numbers",
     "to_observations",
     "to_real_array",
+    "to_sample",
 ]
 
 #: Largest number of dimensions of a NumPy array and of nested sequences.
@@ -654,6 +657,95 @@ def to_observations(values: ArrayLike) -> NDArray[np.float64]:
     if 0 in array.shape:
         raise ValueError("at least one observation and one variable are required")
     return array
+
+
+def to_sample(values: ArrayLike) -> NDArray[np.float64]:
+    """Convert a sample of one or several variables to a table.
+
+    Parameters
+    ----------
+    values : array_like
+        Real numbers. One dimension holds the values of one variable. Two
+        dimensions hold a table: rows are observations and columns are
+        variables.
+
+    Returns
+    -------
+    numpy.ndarray
+        Two-dimensional ``float64`` array with one observation per row. It can
+        share memory with the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are not supported real numbers.
+    ValueError
+        If the input does not have one or two dimensions, has no observations or
+        no variables, or nested sequences have unequal lengths.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    array = np.asarray(to_real_array(values), dtype=np.float64)
+    return to_observations(array[:, np.newaxis] if array.ndim == 1 else array)
+
+
+def scale_to_unit(
+    values: NDArray[np.float64], axis: int | None = None
+) -> tuple[NDArray[np.float64], NDArray[np.integer[Any]]]:
+    """Divide values by a power of two so that all magnitudes are below 1.
+
+    Sums, squares and differences of the result do not overflow. Unlike a
+    division by the largest magnitude, this does not round, unless values differ
+    so much that the smallest ones underflow.
+
+    Parameters
+    ----------
+    values : numpy.ndarray
+        Finite real numbers in double precision, with at least one value along
+        ``axis``.
+    axis : int or None, default None
+        Axis along which the values share one power; ``None`` uses the same
+        power for all values.
+
+    Returns
+    -------
+    scaled : numpy.ndarray
+        Scaled values with the shape of ``values``. The largest magnitude is at
+        least 0.5, or 0 if all values are 0.
+    exponent : numpy.ndarray
+        Exponents of the powers, with length 1 along ``axis``.
+        ``numpy.ldexp(scaled, exponent)`` undoes the scaling.
+    """
+    _, exponent = np.frexp(np.abs(values).max(axis=axis, keepdims=True))
+    return np.ldexp(values, -exponent), exponent
+
+
+def pairwise_distances(
+    first: NDArray[np.float64], second: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Compute the Euclidean distance between each pair of rows of two tables.
+
+    The differences are computed directly. Faster formulas with matrix products
+    lose accuracy for points that are close together.
+
+    Parameters
+    ----------
+    first, second : numpy.ndarray
+        Tables in double precision with the same number of columns. Magnitudes of
+        at most 1 exclude overflow; see `scale_to_unit`.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``float64`` array with one row per row of ``first`` and one column per row
+        of ``second``. The calculation needs memory for this array times the
+        number of columns of the tables.
+    """
+    differences = first[:, np.newaxis, :] - second[np.newaxis, :, :]
+    if differences.shape[2] == 1:
+        return np.abs(differences[:, :, 0])
+    squares: NDArray[np.float64] = np.einsum("ijk,ijk->ij", differences, differences)
+    return np.sqrt(squares)
 
 
 def scale_deviations(

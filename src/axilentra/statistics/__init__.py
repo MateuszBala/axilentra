@@ -3,6 +3,9 @@
 from axilentra.statistics._correlation_matrix import correlation_matrix
 from axilentra.statistics._covariance_matrix import covariance_matrix
 from axilentra.statistics._cumulant import cumulant
+from axilentra.statistics._distance_correlation import distance_correlation
+from axilentra.statistics._distance_correlation_matrix import distance_correlation_matrix
+from axilentra.statistics._energy_distance import energy_distance
 from axilentra.statistics._expectile import expectile
 from axilentra.statistics._interquartile_range import interquartile_range
 from axilentra.statistics._kernel_density import kernel_density
@@ -18,6 +21,9 @@ __all__ = [
     "covariance_matrix",
     "cumulant",
     "expectile",
+    "energy_distance",
+    "distance_correlation",
+    "distance_correlation_matrix",
     "interquartile_range",
     "kernel_density",
     "mean",
