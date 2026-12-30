@@ -21,6 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from axilentra.statistics import (
+    correlation_matrix,
     covariance_matrix,
     graphical_lasso,
     ledoit_wolf_covariance,
@@ -291,6 +292,75 @@ def draw_graphical_lasso_advanced() -> None:
     save(figure, "graphical_lasso_advanced.svg")
 
 
+def draw_correlations(figure: plt.Figure, axes: plt.Axes, table: np.ndarray, name: str) -> None:
+    """Draw the correlation matrix of a table."""
+    count = table.shape[1]
+    edges = (0.5, count + 0.5, count + 0.5, 0.5)
+    image = axes.imshow(correlation_matrix(table), cmap="RdBu_r", vmin=-1, vmax=1, extent=edges)
+    axes.grid(False)
+    axes.set(xlabel=name, ylabel=name, title="Correlations")
+    figure.colorbar(image, ax=axes, label="correlation")
+
+
+def draw_ledoit_wolf_data() -> None:
+    """Show the returns of the stocks and their correlations."""
+    known = run_advanced_example("ledoit_wolf_covariance.md")["known"]
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4), width_ratios=(1.4, 1))
+    months = np.arange(1, 49)
+    left.plot(months, known, color=GRAY, alpha=0.3, linewidth=0.8)
+    left.plot([], [], color=GRAY, alpha=0.6, label="single stocks")
+    left.plot(months, known.mean(axis=1), color=BLUE, linewidth=2, label="mean of the stocks")
+    left.set(xlabel="month", ylabel="return (%)", title="Returns of 30 stocks in 48 months")
+    left.legend(loc="upper right", fontsize="small")
+    draw_correlations(figure, right, known, "stock")
+    save(figure, "ledoit_wolf_data.svg")
+
+
+def draw_mcd_data() -> None:
+    """Show the four variables of the pump over time and their histograms."""
+    raw = run_advanced_example("minimum_covariance_determinant.md")["raw"]
+    names = ("temperature (°C)", "pressure (bar)", "flow (l/min)", "vibration (mm/s)")
+    figure, plots = plt.subplots(4, 2, figsize=(10, 8), sharey="row", width_ratios=(4, 1))
+    hours = np.arange(1, 301)
+    for (left, right), name, values in zip(plots, names, raw.T, strict=True):
+        left.plot(hours[:255], values[:255], "o", color=BLUE, markersize=3, label="correct")
+        left.plot(hours[255:], values[255:], "x", color=ORANGE, markersize=4, label="faulty")
+        left.set_ylabel(name)
+        bins = np.linspace(values.min(), values.max(), 25)
+        groups = [values[:255], values[255:]]
+        right.hist(groups, bins, orientation="horizontal", stacked=True, color=[BLUE, ORANGE])
+    plots[0, 0].legend(loc="lower right", bbox_to_anchor=(1, 1), ncols=2, fontsize="small")
+    plots[0, 0].set_title("Measurements")
+    plots[0, 1].set_title("Histogram")
+    plots[3, 0].set_xlabel("hour")
+    plots[3, 1].set_xlabel("hours")
+    save(figure, "mcd_data.svg")
+
+
+def draw_graphical_lasso_data() -> None:
+    """Show the temperatures of the sensors and their correlations."""
+    example = run_advanced_example("graphical_lasso.md")
+    table = example["table"]
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4.2), width_ratios=(1.4, 1))
+    generator = random.Random(0)
+    for unit, sensors, color in (("°C", range(5), BLUE), ("°F", range(5, 10), ORANGE)):
+        for sensor in sensors:
+            # A random shift to the side keeps equal values apart.
+            place = [sensor + 1 + generator.uniform(-0.25, 0.25) for _ in range(len(table))]
+            left.plot(place, table[:, sensor], ".", color=color, markersize=2.5)
+        left.plot([], [], "o", color=color, markersize=4, label=f"reported in {unit}")
+    left.set_xticks(range(1, 11))
+    left.set(xlabel="sensor", ylabel="reported value", title="300 measurements per sensor")
+    left.legend(loc="upper left")
+    draw_correlations(figure, right, table, "sensor")
+    right.set_xticks(range(1, 11))
+    right.set_yticks(range(1, 11))
+    for j, k in example["connected"]:
+        for x, y in ((j, k), (k, j)):
+            right.add_patch(plt.Rectangle((x + 0.5, y + 0.5), 1, 1, fill=False, linewidth=1.8))
+    save(figure, "graphical_lasso_data.svg")
+
+
 if __name__ == "__main__":
     draw_ledoit_wolf_definition()
     draw_ledoit_wolf_example()
@@ -301,3 +371,6 @@ if __name__ == "__main__":
     draw_ledoit_wolf_advanced()
     draw_mcd_advanced()
     draw_graphical_lasso_advanced()
+    draw_ledoit_wolf_data()
+    draw_mcd_data()
+    draw_graphical_lasso_data()

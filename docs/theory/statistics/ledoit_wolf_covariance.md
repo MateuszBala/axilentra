@@ -357,6 +357,26 @@ print(f"equal shares: later risk {(later @ portfolios['equal shares'][0]).std():
 
 ### Results and example visualizations
 
+#### The data
+
+```{figure} assets/ledoit_wolf_data.svg
+:alt: Two plots. Left, 30 thin gray lines show the monthly returns, mostly between minus 20 and 20 percent. A thick line shows their mean, which moves between about minus 15 and 10 percent. Right, the 30 by 30 correlation matrix of these returns. Almost all fields are light to medium red, with an irregular pattern.
+
+The 48 known months, from which both portfolios are calculated.
+```
+
+**How to read the figure.** On the left, each gray line is one stock. In many months, the gray lines
+move in the same direction as their mean: this is the common market movement. The wide band around
+the mean shows the movements of the single stocks. On the right, each field is the correlation of two
+stocks. Red means that they rise and fall together, and white that they are not related.
+
+Almost all correlations are positive, with a mean of 0.31, but they range from −0.08 to 0.68. The
+true correlations of the simulated stocks range only from 0.09 to 0.49. A large part of the irregular
+pattern is therefore chance: 48 months are few for 435 pairs. The usual matrix treats the pattern as
+real, and the calculation of the portfolio takes advantage of it.
+
+#### The portfolios
+
 The program prints:
 
 ```text

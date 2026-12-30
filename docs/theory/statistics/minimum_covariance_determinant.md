@@ -373,6 +373,30 @@ assert ((again.distances > threshold) == alarms["MCD, logarithm"]).all()
 
 ### Results and example visualizations
 
+#### The data
+
+```{figure} assets/mcd_data.svg
+:alt: Four rows of plots for temperature, pressure, flow, and vibration over 300 hours, each with a histogram. The faulty hours 256 to 300 are marked. Their temperature, pressure, and vibration look like those of the other hours. Their flow is lower on average, but overlaps with the others. The histogram of the vibration has most values below 3 and a few up to 14; the other histograms are roughly symmetric.
+
+All measurements that the example uses. In a real case, the marks of the faulty hours would be missing.
+```
+
+**How to read the figure.** Each row is one sensor. On the left, every point is one hour. On the right,
+the length of a bar shows how many hours had such a value.
+
+- *Temperature, pressure, and vibration:* the faulty hours look like all others.
+- *Flow:* the faulty hours are lower on average, 91 instead of 121 liters per minute. However, most
+  of them lie in the range of the correct hours, which starts at 78. A limit that catches most faulty
+  hours would also catch many correct ones.
+- *Vibration:* the histogram is not symmetric. Most values are below 3 mm/s, but correct hours reach
+  14 mm/s. This is the skewness that the logarithm removes.
+
+The plot of the flow also shows a lasting drop, because the faulty hours follow one another. The
+method does not use the order of the hours. It would find the same hours if they were scattered over
+the whole time, where this plot would not help.
+
+#### The alarms
+
 The program prints:
 
 ```text
@@ -391,8 +415,8 @@ the vibration.
 ```
 
 **How to read the figure.** On the left, look at the position relative to the band and not at the
-axes. Almost every faulty hour has a usual pressure and a usual flow, but it lies below the band: the
-flow is too small for this pressure. On the right, each point is one hour, and the dashed line is the
+axes. Most faulty hours have a flow that also occurs in correct hours, and all have a usual pressure. But
+they lie below the band: the flow is too small for this pressure. On the right, each point is one hour, and the dashed line is the
 threshold. Look for two things: single points above the line, and long runs of them. Single points are
 expected among correct hours. A run, as at the right end, is a sign of a lasting change.
 

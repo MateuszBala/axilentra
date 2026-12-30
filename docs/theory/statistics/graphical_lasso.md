@@ -371,6 +371,26 @@ assert set(order[:9]) == connected
 
 ### Results and example visualizations
 
+#### The data
+
+```{figure} assets/graphical_lasso_data.svg
+:alt: Two plots. Left, the reported values of the ten sensors as columns of points. Sensors 1 to 5 lie around 60 and sensors 6 to 10 around 140, with a larger spread. Right, the 10 by 10 correlation matrix. All fields are white to red. The nine connected pairs are outlined and are among the darkest, but several other fields are also clearly red.
+
+Left: all 300 measurements of each sensor. Right: their correlations. The outlined pairs are connected
+by a pipe; in a real case, the outlines would be unknown.
+```
+
+**How to read the figure.** On the left, each point is one reported value. The two groups differ only
+in the unit: 60 °C equals 140 °F. The values in °F also spread more, by the factor 1.8. Without
+standardization, the penalty would treat this as a difference between the sensors. On the right, a darker
+red means a stronger correlation.
+
+The colors fade step by step with the distance along the pipes. The connected pairs have correlations
+from 0.56 to 0.64, but sensors 2 and 7, which are not connected, still reach 0.46. If you did not see the
+outlines, it would be hard to say where the direct relations end.
+
+#### The estimated network
+
 The program prints:
 
 ```text
@@ -407,7 +427,8 @@ along the pipes to make the picture readable.
 **What this means for the network.**
 
 - Correlations do not answer the question. Many more pairs are clearly correlated than are
-  connected, because all sensors depend on sensor 1.
+  connected, because all sensors depend on sensor 1. The step from the weakest pipe (0.56) to the next
+  pair (0.46) is small.
 - The graphical lasso removes many pairs, but it keeps more than the nine pipes. "Not 0" does not
   mean "connected".
 - The sorted list has a clear gap: the nine pipes have partial correlations of at least 0.3, all others
