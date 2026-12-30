@@ -40,7 +40,8 @@ series, the public API may change between releases.
 - `axilentra.statistics.gaussian_mixture`, based on scikit-learn: groups with normal
   distributions, and the probability that an observation belongs to each (#36).
 - `axilentra.statistics.independent_component_analysis`: independent sources of mixed
-  quantities, with a NumPy backend and the Picard-O algorithm as an alternative (#36).
+  quantities, with a NumPy backend that
+  also uses the asymmetry of the sources, and the Picard-O algorithm as an alternative (#36).
 - The result types `GaussianMixture` and `IndependentComponentAnalysis` in
   `axilentra.results` (#36).
 - The result types `LedoitWolfCovariance`, `MinimumCovarianceDeterminant`, and

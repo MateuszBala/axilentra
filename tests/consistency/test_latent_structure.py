@@ -9,6 +9,7 @@ import math
 import random
 import subprocess
 import sys
+import warnings
 from collections.abc import Callable
 from dataclasses import fields
 from functools import partial
@@ -19,6 +20,7 @@ import pytest
 
 import axilentra.statistics._gaussian_mixture_sklearn as mixture_backend
 import axilentra.statistics._independent_component_analysis_numpy as component_backend
+import axilentra.statistics._independent_component_analysis_picard as picard_backend
 from axilentra.errors import (
     BackendUnavailableError,
     ConvergenceError,
@@ -283,15 +285,22 @@ def test_independent_components_reproduce_the_table() -> None:
     assert (relative[np.abs(relative).argmax(axis=0), range(3)] > 0).all()
 
 
-def contrast(sources: np.ndarray) -> np.ndarray:
-    return (np.log(np.cosh(sources)).mean(axis=0) - 0.3745672075) ** 2
+def negentropy(sources: np.ndarray) -> np.ndarray:
+    """Equation 9 of Hyvarinen (1998)."""
+    bells = np.exp(-(sources**2) / 2)
+    asymmetry = 36 / (8 * 3**0.5 - 9) * (sources * bells).mean(axis=0) ** 2
+    return asymmetry + 24 / (16 * 3**0.5 - 27) * (bells.mean(axis=0) - 0.5**0.5) ** 2
+
+
+def likelihood(sources: np.ndarray) -> np.ndarray:
+    return abs(np.log(np.cosh(sources)).mean(axis=0) - 0.3745672075)
 
 
 @pytest.mark.parametrize("kind", ["exponential", "laplace", "uniform", "normal"])
 @pytest.mark.parametrize("observations", [30, 100, 1000])
-@pytest.mark.parametrize(("backend", "power"), [("numpy", 1), ("picard", 0.5)])
+@pytest.mark.parametrize(("backend", "contrast"), [("numpy", negentropy), ("picard", likelihood)])
 def test_rotation_has_the_largest_contrast(
-    kind: str, observations: int, backend: str, power: float
+    kind: str, observations: int, backend: str, contrast: Callable[[np.ndarray], np.ndarray]
 ) -> None:
     # Arrange: try all rotations of two variables; a quarter turn swaps the sources.
     if (backend, kind) == ("picard", "normal"):
@@ -302,23 +311,55 @@ def test_rotation_has_the_largest_contrast(
         table = data @ np.array([[2.0, 1.0], [1.0, 1.0]])
         white = np.linalg.svd(table - table.mean(axis=0), full_matrices=False)[0]
         first, second = white.T[:, :, np.newaxis] * math.sqrt(observations)
-        sums = contrast(first * np.cos(angles) + second * np.sin(angles)) ** power
-        sums += contrast(second * np.cos(angles) - first * np.sin(angles)) ** power
+        sums = contrast(first * np.cos(angles) + second * np.sin(angles))
+        sums += contrast(second * np.cos(angles) - first * np.sin(angles))
 
         # Act
         result = independent_component_analysis(table, backend=backend)
 
         # Assert
         found = contrast(result.sources)
-        assert (found**power).sum() >= sums.max() * (1 - 1e-12)
+        assert found.sum() >= sums.max() * (1 - 1e-12)
         assert found[0] >= found[1]
+
+
+@pytest.mark.parametrize("kind", ["poisson", "rare event", "count"])
+def test_discrete_sources_are_separated(kind: str) -> None:
+    # Arrange: a contrast with log(cosh(x)) alone prefers a rotation by 45 degrees here.
+    generator = np.random.default_rng(0)
+    size = (20_000, 2)
+    sources = {
+        "poisson": lambda: generator.poisson(1, size),
+        "rare event": lambda: (generator.random(size) < 0.2).astype(float),
+        "count": lambda: generator.binomial(10, 0.1, size),
+    }[kind]()
+
+    # Act
+    result = independent_component_analysis(sources @ np.array([[2.0, 1.0], [1.0, 1.0]]))
+
+    # Assert
+    relations = np.abs(np.corrcoef(sources.T, result.sources.T)[:2, 2:])
+    np.testing.assert_allclose(relations.max(axis=1), 1, atol=1e-3)
+    np.testing.assert_allclose(relations.min(axis=1), 0, atol=0.05)
+
+
+def test_picard_without_convergence_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    monkeypatch.setattr(picard_backend, "_STEPS", 1)
+    table = np.random.default_rng(0).exponential(size=(100, 3))
+
+    # Act and assert: no warning of the package reaches the caller.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(ConvergenceError):
+            independent_component_analysis(table, backend="picard")
 
 
 def test_contrast_constant_belongs_to_the_normal_distribution() -> None:
     grid = np.linspace(-12, 12, 200_001)
     density = np.exp(-(grid**2) / 2) / math.sqrt(2 * math.pi)
     value = float((np.log(np.cosh(grid)) * density).sum() * (grid[1] - grid[0]))
-    assert component_backend._NORMAL_CONTRAST == pytest.approx(value, abs=1e-9)
+    assert picard_backend._NORMAL_CONTRAST == pytest.approx(value, abs=1e-9)
 
 
 @pytest.mark.parametrize("units", [(1, 1e8, 1e-8), (1e-200,) * 3, (1e200,) * 3])
@@ -512,10 +553,12 @@ def test_pandas_tables_are_accepted(method: Callable[..., Any], dtypes: tuple[st
 
 @pytest.mark.parametrize("case", BACKENDS)
 def test_backends_are_vectorized(case: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    # Arrange: the mixture stops after the first steps, because their number differs
+    # Arrange: each search stops after the first steps, because their number differs
     # between tables and hides the effect of the number of rows.
     monkeypatch.setattr(mixture_backend, "_SHORT_TOLERANCE", 1e9)
     monkeypatch.setattr(mixture_backend, "_LONG_TOLERANCE", 1e9)
+    monkeypatch.setattr(component_backend, "_SMALLEST_ANGLE", 1e9)
+    monkeypatch.setattr(picard_backend, "_TOLERANCE", 1e9)
     generator = np.random.default_rng(0)
     data = generator.exponential(size=(50_000, 2)) @ np.array([[2.0, 1.0], [1.0, 1.0]])
     data[::2] += [12, 3]

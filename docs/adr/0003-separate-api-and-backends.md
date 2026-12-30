@@ -29,7 +29,7 @@ equal numbers of observations, is part of the description of the domain and is
 checked by the implementation. The decision is unchanged.
 
 The review was repeated with the independent component analysis, whose backends
-search for slightly different maxima. Both satisfy the same contract, and the
+use different criteria. Both satisfy the same contract, and the
 documentation and the tests state the difference. The decision is unchanged. Record a
 changed decision in a new ADR.
 

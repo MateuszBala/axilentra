@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import warnings
 
 import numpy as np
@@ -9,14 +10,13 @@ import picard
 from numpy.typing import ArrayLike, NDArray
 
 from axilentra.results import IndependentComponentAnalysis
-from axilentra.statistics._independent_component_analysis_numpy import (
-    measure_differences,
-    separate_sources,
-)
+from axilentra.statistics._independent_component_analysis_numpy import separate_sources
 
 _STEPS = 1000
 # Largest element of the gradient. Rounding prevents much smaller values.
 _TOLERANCE = 1e-7
+# Mean of log(cosh(x)) for a normal variable with mean 0 and variance 1.
+_NORMAL_CONTRAST = 0.3745672075
 
 
 def independent_component_analysis(values: ArrayLike, seed: int) -> IndependentComponentAnalysis:
@@ -46,7 +46,7 @@ def independent_component_analysis(values: ArrayLike, seed: int) -> IndependentC
     ConvergenceError
         If no start reached a maximum.
     """
-    return separate_sources(values, seed, _climb, power=1)
+    return separate_sources(values, seed, _climb)
 
 
 def _climb(
@@ -64,25 +64,32 @@ def _climb(
     Returns
     -------
     tuple of numpy.ndarray or None
-        Orthogonal matrix and the differences from the normal contrast, or
-        ``None`` if the run did not converge.
+        Orthogonal matrix and the contrast of each source, or ``None`` if the
+        run did not converge.
     """
     with warnings.catch_warnings(), np.errstate(all="ignore"):
-        # The only sign of a run without convergence is a warning.
-        warnings.filterwarnings("error", message="Picard did not converge")
-        try:
-            _, found, sources = picard.picard(
-                white.T,
-                ortho=True,
-                extended=True,
-                whiten=False,
-                centering=False,
-                w_init=rotation,
-                max_iter=_STEPS,
-                tol=_TOLERANCE,
-            )
-        except UserWarning:
-            return None
+        warnings.filterwarnings("ignore", message="Picard did not converge")
+        _, found, sources = picard.picard(
+            white.T,
+            ortho=True,
+            extended=True,
+            whiten=False,
+            centering=False,
+            w_init=rotation,
+            max_iter=_STEPS,
+            tol=_TOLERANCE,
+        )
+    # Picard reports a missing convergence only as a warning, and catching warnings
+    # is not safe with several threads. Therefore check its stopping rule again.
+    slopes = np.tanh(sources)
+    products = slopes @ sources.T / len(white)
+    signs = np.sign((1 - np.square(slopes)).mean(axis=1) - np.diag(products))
+    gradient = signs[:, np.newaxis] * products
+    # The factor 2 allows for rounding.
+    if not np.abs(gradient - gradient.T).max() / 2 <= 2 * _TOLERANCE:
+        return None
     # Remove the rounding errors that add up over the steps.
     left, _, right = np.linalg.svd(found)
-    return left @ right, measure_differences(sources.T)
+    magnitudes = np.abs(sources)
+    means = (magnitudes + np.log1p(np.exp(-2 * magnitudes)) - math.log(2)).mean(axis=1)
+    return left @ right, np.abs(means - _NORMAL_CONTRAST)

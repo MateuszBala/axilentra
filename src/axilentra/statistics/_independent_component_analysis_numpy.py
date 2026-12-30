@@ -34,8 +34,12 @@ _SMALL_ANGLE = 1e-6
 _FLAT = 1e-12
 # Smallest singular value, relative to the largest one, of independent variables.
 _SMALLEST_SINGULAR_VALUE = 1e-10
-# Mean of log(cosh(x)) for a normal variable with mean 0 and variance 1.
-_NORMAL_CONTRAST = 0.3745672075
+# Weights of the asymmetry and of the shape in the approximation of the negentropy,
+# from equation 9 of Hyvarinen (1998), https://proceedings.neurips.cc/paper/1997.
+_ASYMMETRY_WEIGHT = 36 / (8 * math.sqrt(3) - 9)
+_SHAPE_WEIGHT = 24 / (16 * math.sqrt(3) - 27)
+# Mean of exp(-x^2 / 2) for a normal variable with mean 0 and variance 1.
+_NORMAL_SHAPE = 1 / math.sqrt(2)
 
 
 type _Climbed = tuple[NDArray[np.float64], NDArray[np.float64]] | None
@@ -43,7 +47,7 @@ type _Climb = Callable[[NDArray[np.float64], NDArray[np.float64]], _Climbed]
 
 
 def independent_component_analysis(values: ArrayLike, seed: int) -> IndependentComponentAnalysis:
-    """Find the sources with the largest sum of squared contrasts.
+    """Find the sources with the largest sum of contrasts.
 
     Parameters
     ----------
@@ -69,12 +73,10 @@ def independent_component_analysis(values: ArrayLike, seed: int) -> IndependentC
     ConvergenceError
         If no start reached a maximum.
     """
-    return separate_sources(values, seed, _climb, power=2)
+    return separate_sources(values, seed, _climb)
 
 
-def separate_sources(
-    values: ArrayLike, seed: int, climb: _Climb, power: int
-) -> IndependentComponentAnalysis:
+def separate_sources(values: ArrayLike, seed: int, climb: _Climb) -> IndependentComponentAnalysis:
     """Whiten the data and use the best rotation from several random starts.
 
     Parameters
@@ -85,11 +87,8 @@ def separate_sources(
         Seed of the random starts.
     climb : callable
         Search that takes the whitened data and an orthogonal matrix. It returns
-        a better matrix and the difference of each source from normal data, or
-        ``None`` if it does not converge.
-    power : int
-        The best rotation has the largest sum of the magnitudes of the
-        differences to this power.
+        a better matrix and the contrast of each source, or ``None`` if it does
+        not converge. The best rotation has the largest sum of contrasts.
 
     Returns
     -------
@@ -129,7 +128,7 @@ def separate_sources(
         raise dependent
     # The columns are uncorrelated and have variance 1. Only a rotation is unknown.
     white = parts.left_vectors * math.sqrt(count)
-    rotation = _find_rotation(white, np.random.default_rng(seed), climb, power)
+    rotation = _find_rotation(white, np.random.default_rng(seed), climb)
 
     lengths = singular_values / math.sqrt(count)
     mixing = parts.right_vectors * lengths @ rotation.T
@@ -148,7 +147,7 @@ def separate_sources(
 
 
 def _find_rotation(
-    white: NDArray[np.float64], generator: np.random.Generator, climb: _Climb, power: int
+    white: NDArray[np.float64], generator: np.random.Generator, climb: _Climb
 ) -> NDArray[np.float64]:
     """Return the best rotation, sorted by the contrast of the sources.
 
@@ -160,8 +159,6 @@ def _find_rotation(
         Source of random numbers.
     climb : callable
         Search from one start, as in `separate_sources`.
-    power : int
-        Power of the magnitudes in the sum, as in `separate_sources`.
 
     Returns
     -------
@@ -181,11 +178,10 @@ def _find_rotation(
         climbed = climb(white, start)
         if climbed is None:
             continue
-        rotation, differences = climbed
-        magnitudes = np.abs(differences)
-        total = float((magnitudes**power).sum())
+        rotation, contrasts = climbed
+        total = float(contrasts.sum())
         if total > largest:
-            best, largest = rotation[np.argsort(-magnitudes, kind="stable")], total
+            best, largest = rotation[np.argsort(-contrasts, kind="stable")], total
     if best is None:
         raise ConvergenceError(
             "no maximum was found; there may be too few observations for the number of "
@@ -213,24 +209,32 @@ def _climb(
     Returns
     -------
     tuple of numpy.ndarray or None
-        Orthogonal matrix and the differences from the normal contrast, or
-        ``None`` if the number of steps is not enough.
+        Orthogonal matrix and the contrast of each source, or ``None`` if the
+        number of steps is not enough.
     """
-    count = len(white)
     sources = white @ rotation.T
-    differences = measure_differences(sources)
-    total = np.square(differences).sum()
+    squares = np.square(sources)
+    bells = np.exp(-squares / 2)
+    asymmetries, shapes = _measure(sources, bells)
+    contrasts = _combine(asymmetries, shapes)
+    total = contrasts.sum()
     previous = math.inf
     for _ in range(_STEPS):
         # Derivatives of the sum for the angle between each pair of sources.
-        slopes = np.tanh(sources)
-        products = slopes.T @ sources / count
-        weights = 2 * differences[:, np.newaxis]
-        gradient = weights * products
+        gradient = np.zeros((len(rotation), len(rotation)))
+        curvature = np.zeros_like(gradient)
+        for weight, means, slopes, bends in (
+            (_ASYMMETRY_WEIGHT, asymmetries, 1 - squares, (squares - 3) * sources),
+            (_SHAPE_WEIGHT, shapes, -sources, squares - 1),
+        ):
+            products = (slopes * bells).T @ sources / len(white)
+            factors = 2 * weight * means[:, np.newaxis]
+            gradient += factors * products
+            curvature += factors * (
+                (bends * bells).T @ squares / len(white) - np.diag(products)[:, np.newaxis]
+            )
+            curvature += 2 * weight * np.square(products)
         gradient = gradient - gradient.T
-        bends = (1 - np.square(slopes)).T @ np.square(sources) / count
-        curvature = weights * (bends - np.diag(products)[:, np.newaxis])
-        curvature += 2 * np.square(products)
         curvature = np.abs(curvature + curvature.T)
         # The magnitude of the curvature gives a step upwards also near a minimum.
         angles = np.divide(
@@ -240,36 +244,60 @@ def _climb(
         largest = np.abs(angles).max()
         # Close to the maximum, the angles must shrink instead.
         if largest <= _SMALLEST_ANGLE or previous / 2 < largest <= _SMALL_ANGLE:
-            return rotation, differences
+            return rotation, contrasts
         while True:
             left, _, right = np.linalg.svd(np.eye(len(angles)) + angles)
             turn = left @ right
             candidate = sources @ turn.T
-            candidate_differences = measure_differences(candidate)
-            candidate_total = np.square(candidate_differences).sum()
-            if candidate_total > total or largest <= _SMALL_ANGLE:
+            squares = np.square(candidate)
+            bells = np.exp(-squares / 2)
+            asymmetries, shapes = _measure(candidate, bells)
+            contrasts = _combine(asymmetries, shapes)
+            if contrasts.sum() > total or largest <= _SMALL_ANGLE:
                 break
             angles, largest = angles / 2, largest / 2
         previous = largest
         rotation = turn @ rotation
-        sources, differences, total = candidate, candidate_differences, candidate_total
+        sources, total = candidate, contrasts.sum()
     return None
 
 
-def measure_differences(sources: NDArray[np.float64]) -> NDArray[np.float64]:
-    """Compare the mean of log(cosh(x)) of each source with a normal variable.
+def _measure(
+    sources: NDArray[np.float64], bells: NDArray[np.float64]
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Compare two means of each source with those of a normal variable.
 
     Parameters
     ----------
     sources : numpy.ndarray
         Table with one source per column.
+    bells : numpy.ndarray
+        Values of ``exp(-sources**2 / 2)``.
+
+    Returns
+    -------
+    tuple of numpy.ndarray
+        Differences of the asymmetry and of the shape, one per source.
+    """
+    return (sources * bells).mean(axis=0), bells.mean(axis=0) - _NORMAL_SHAPE
+
+
+def _combine(asymmetries: NDArray[np.float64], shapes: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Combine both differences into the contrast.
+
+    Parameters
+    ----------
+    asymmetries : numpy.ndarray
+        Differences of the asymmetry.
+    shapes : numpy.ndarray
+        Differences of the shape.
 
     Returns
     -------
     numpy.ndarray
-        One difference per source.
+        One contrast per source.
     """
-    magnitudes = np.abs(sources)
-    means = (magnitudes + np.log1p(np.exp(-2 * magnitudes)) - math.log(2)).mean(axis=0)
-    result: NDArray[np.float64] = means - _NORMAL_CONTRAST
+    result: NDArray[np.float64] = _ASYMMETRY_WEIGHT * np.square(
+        asymmetries
+    ) + _SHAPE_WEIGHT * np.square(shapes)
     return result

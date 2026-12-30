@@ -67,16 +67,17 @@ z_i = V (x_i - \mu)
 $$ (ica-whitening)
 
 uncorrelated, with the variance 1. Then a rotation $R$ gives the sources $s_i = R z_i$.
-It is
-chosen to maximize the sum over the sources of
+It is chosen to maximize the sum over the sources of
 
 $$
-J(s) = \Bigl( \frac{1}{n} \sum_i \log \cosh s_i - \gamma \Bigr)^2 , \qquad \gamma \approx 0.3746 ,
+J(s) = k_1 \Bigl( \frac{1}{n} \sum_i s_i e^{-s_i^2/2} \Bigr)^2
+     + k_2 \Bigl( \frac{1}{n} \sum_i e^{-s_i^2/2} - \frac{1}{\sqrt{2}} \Bigr)^2 ,
 $$ (ica-contrast)
 
-where $\gamma$ is the expected value of $\log \cosh$ for a standard normal variable. $J$
-measures how much the distribution of a source differs from a normal one
-{footcite:p}`hyvarinen-1999`.
+with $k_1 = 36/(8\sqrt{3} - 9) \approx 7.41$ and $k_2 = 24/(16\sqrt{3} - 27) \approx 33.7$. Both means are
+compared with their values for a standard normal variable, 0 and $1/\sqrt{2}$. $J$ approximates the
+*negentropy*, which measures how much a distribution differs from a normal one
+{footcite:p}`hyvarinen-1998`.
 
 ## Theory and mathematical reasoning
 
@@ -95,9 +96,22 @@ distribution than each of them. Every wrong rotation mixes the sources. So the r
 results are *least* normal is the one that undoes the mixture. This is the reason for
 {eq}`ica-contrast`.
 
-The function $\log \cosh s$ grows only like $\lvert s \rvert$ for large values. Extreme values
-therefore influence it less than a measure with fourth powers, such as the kurtosis
-{footcite:p}`hyvarinen-1999`.
+The first term of $J$ measures the asymmetry of a source. The second one measures its shape: whether many
+values lie near 0, as for rare pulses, or few, as for a switch with two states. Both functions stay bounded
+for large values. Extreme values therefore influence them less than third and fourth powers, which the skewness and the
+kurtosis use {footcite:p}`hyvarinen-1998`.
+
+### Why two terms
+
+Many programs use only one term, usually with the function $\log\cosh s$ {footcite:p}`hyvarinen-1999`. It is the
+same for $s$ and $-s$, so it does not see asymmetry. For some distributions, a mixture then looks *less* normal than
+the sources. For two independent counts with a Poisson distribution of mean 1, the largest contrast is at a
+rotation by 45°, exactly halfway between the sources. More observations do not help, because the criterion
+itself points there.
+
+We calculated the best rotation exactly for 3000 random distributions with two to six possible values, with two sources
+of the same distribution. It was wrong by more than 3° for 377 of them with $\log\cosh$ alone, and for 21 with
+{eq}`ica-contrast`. So the second term removes most of these errors, but there is no guarantee.
 
 ### Why normal sources cannot be separated
 
@@ -127,18 +141,10 @@ is repeated for 10 random starts, because there can be several maxima, and the r
 largest sum is returned. For two sources, all rotations can be tried, and the result agreed with
 the best of them in our tests. For many sources, it need not be the global maximum.
 
-This search is Axilentra's own combination of known steps and not a published algorithm. The
-contrast comes from the article on *FastICA* {footcite:p}`hyvarinen-1999`, the best-known algorithm for
-it. Some results of FastICA lie halfway between two correct solutions, and selecting
-among results by the contrast is a published remedy {footcite:p}`tichavsky-2006`. If the estimated
-sources are not quite independent, as in small samples, FastICA also stops near a maximum of the sum
-instead of at it.
-
-This matters most for few observations of skewed sources. We simulated 200 mixtures of two
-exponential sources with 50 observations each, and measured the error with the *Amari index*,
-which is 0 for a perfect separation. In 21 cases, none of 10 runs of FastICA converged. In the
-others, the best run had the mean error 0.28, and the maximum used here 0.21. For two or three
-sources with uniform or two-sided exponential distributions, the means differed by at most 0.02.
+The contrast {eq}`ica-contrast` is published, but this search is Axilentra's own combination of known steps and
+not a published algorithm. The best-known algorithm, *FastICA* {footcite:p}`hyvarinen-1999`, is usually applied to one
+function. Some of its results lie halfway between two correct solutions, and selecting among
+results by the contrast is a published remedy {footcite:p}`tichavsky-2006`.
 
 ### Picard-O, the alternative backend
 
@@ -150,61 +156,69 @@ $$
 \pm \frac{1}{n} \sum_i \log \cosh s_i .
 $$ (ica-likelihood)
 
-The sign is chosen for each source during the search: plus for sources with more extreme values
-than normal ones, and minus for flatter ones. The mean of $\log\cosh$ is usually below $\gamma$ for the first kind
-and above it for the second. Subtracting the constant $\pm\gamma$ then shows that Picard-O maximizes the sum of
-$\lvert \frac{1}{n} \sum_i \log\cosh s_i - \gamma \rvert = \sqrt{J}$. The default backend maximizes the sum of
-$J$ itself.
+The sign is chosen for each source during the search: usually plus for sources with more extreme values
+than normal ones, and minus for flatter ones. Let $\gamma \approx 0.3746$ be the mean of $\log\cosh$ for a normal variable.
+The mean for a source is usually below $\gamma$ with the sign plus, and above it with the sign minus. Then Picard-O
+maximizes the sum of
+
+$$
+D(s) = \Bigl\lvert \frac{1}{n} \sum_i \log\cosh s_i - \gamma \Bigr\rvert .
+$$ (ica-distance)
+
+This does not always hold. Picard-O takes the sign from other means, $1 - \tanh^2 s$ and $s \tanh s$. For
+sources that are nearly normal, the two can disagree, and then its result has a smaller sum of $D$ than possible.
 
 The steps differ as well. Picard-O turns all sources together. It approximates the second derivatives and corrects them
 with the changes seen in the last steps (the *L-BFGS* method). Axilentra uses the
 authors' package, starts it from the same 10 random rotations, and returns the result with the largest sum of
-$\sqrt{J}$.
+$D$.
 
 ### Comparison of the two backends
 
 | | `"numpy"` (default) | `"picard"` |
 | --- | --- | --- |
 | Algorithm | Axilentra's own search | Picard-O, published {footcite:p}`ablin-2018` |
-| Maximizes | sum of $J$ | likelihood, in practice the sum of $\sqrt{J}$ |
-| Emphasis | sources that differ strongly from normal data count more | all sources count more evenly |
+| Maximizes | approximate negentropy {eq}`ica-contrast` {footcite:p}`hyvarinen-1998` | likelihood {eq}`ica-likelihood` |
+| Sees the asymmetry of a source | yes | no |
 | Step | Newton step for each pair, exact second derivative | L-BFGS step for all pairs, approximate second derivatives |
 | Extra package | none | `picard` extra |
 
-For many observations of independent sources, both sums have their maximum near the true sources, so the results agree. For few
-observations they can differ. We simulated 200 mixtures for each row with up to 100 observations and 100
-for the others. The table shows the mean Amari index, and how often the indices of both backends differ by less than 0.005:
+We simulated 200 mixtures for each row with up to 100 observations, and 100 for the others. The table shows the mean
+*Amari index*. It is 0 for a perfect separation:
 
-| Sources | Number | Observations | `"numpy"` | `"picard"` | Nearly equal |
-| --- | --- | --- | --- | --- | --- |
-| exponential | 2 | 50 | 0.248 | 0.257 | 32% |
-| exponential | 3 | 100 | 0.154 | 0.151 | 29% |
-| exponential | 3 | 1000 | 0.035 | 0.035 | 92% |
-| two-sided exponential | 2 | 50 | 0.201 | 0.199 | 37% |
-| two-sided exponential | 3 | 100 | 0.125 | 0.116 | 37% |
-| two-sided exponential | 3 | 1000 | 0.031 | 0.030 | 98% |
-| uniform | 2 | 50 | 0.107 | 0.107 | 61% |
-| uniform | 3 | 100 | 0.067 | 0.067 | 84% |
-| uniform | 3 | 1000 | 0.019 | 0.019 | 100% |
-| one of each kind | 3 | 100 | 0.148 | 0.146 | 25% |
-| one of each kind | 3 | 1000 | 0.047 | 0.045 | 74% |
+| Sources | Number | Observations | `"numpy"` | `"picard"` |
+| --- | --- | --- | --- | --- |
+| exponential | 2 | 50 | 0.09 | 0.26 |
+| exponential | 3 | 100 | 0.07 | 0.15 |
+| exponential | 3 | 1000 | 0.020 | 0.035 |
+| Poisson, mean 1 | 3 | 100 | 0.12 | 0.38 |
+| Poisson, mean 1 | 3 | 1000 | 0.034 | 0.391 |
+| 0 or 1, with 20% ones | 3 | 100 | 0.04 | 0.33 |
+| 0 or 1, with 20% ones | 3 | 1000 | 0.013 | 0.351 |
+| two-sided exponential | 2 | 50 | 0.19 | 0.20 |
+| two-sided exponential | 3 | 100 | 0.13 | 0.12 |
+| two-sided exponential | 3 | 1000 | 0.029 | 0.030 |
+| uniform | 2 | 50 | 0.11 | 0.11 |
+| uniform | 3 | 100 | 0.070 | 0.067 |
+| uniform | 3 | 1000 | 0.020 | 0.019 |
+| exponential, two-sided exponential, uniform | 3 | 100 | 0.11 | 0.15 |
+| exponential, two-sided exponential, uniform | 3 | 1000 | 0.035 | 0.045 |
 
-The mean errors are close in every row, and neither backend is better throughout. The number of
-observations matters far more than the choice.
+- **Asymmetric sources:** `"numpy"` is clearly better. For the counts and the rare events, `"picard"` stays
+  wrong even with 1000 observations, for the reason in [Why two terms](#why-two-terms).
+- **Symmetric sources:** both are about equally good.
+- **Many symmetric sources and few observations:** with 1000 observations of 50 uniform or 100 two-sided
+  exponential sources, `"numpy"` did not reach a maximum within its 1000 steps and raised `ConvergenceError`. `"picard"`
+  returned a result. With 10,000 observations of 50 uniform sources, or 1000 of 50 exponential ones, both worked.
+- **Time:** it depends on the data, and neither is always faster. In one measurement, both needed
+  less than 1 second for 100,000 observations of 3 variables. The benchmarks of the project measure both.
 
-- Use `"numpy"` if you want no further package.
-- Use `"picard"` for about 50 variables or more, if you want a published algorithm, or as a check: if both backends give clearly different
-  sources, the data do not determine them well.
+Which one should you use?
 
-The time depends on the data. In one measurement, both needed about 2 seconds for 100,000 observations of 3 variables, and
-for 10,000 observations of 10 variables `"picard"` needed 0.4 and `"numpy"` 1.2 seconds. The benchmarks of the
-project measure both.
-
-The backends differ most for many variables and few observations. With 1000 observations of 50
-uniform or 100 two-sided exponential sources, `"numpy"` did not reach a maximum within its 1000
-steps and raised `ConvergenceError`, while `"picard"` returned a result after 12 and 50 seconds. With 10,000 observations
-of 50 uniform sources, both found the same maximum. A result for so few observations is still
-uncertain, so check it with two halves of the data.
+- Start with `"numpy"`.
+- Use `"picard"` if you want a published algorithm, or if `"numpy"` does not converge and the sources are symmetric.
+- Use both as a check. If they disagree, look at the histograms of the sources: for asymmetric or discrete ones,
+  trust `"numpy"` more. Otherwise the data may not determine the sources well.
 
 ## Properties, computational characteristics, and limitations
 
@@ -223,8 +237,8 @@ uncertain, so check it with two halves of the data.
 - **Noise:** the model contains none. Normal noise in several variables acts like several normal
   sources.
 - **Convergence:** if no start reaches a maximum, the function raises `ConvergenceError`. This is
-  rare for few variables. For 50 or more variables, the default backend can need too many steps; use
-  more observations, fewer variables, or `backend="picard"`. A result without an error can contain normal sources, which are arbitrary.
+  rare for few variables. With about 50 variables or more and few observations, the default backend can need too
+  many steps; use more observations, fewer variables, or `backend="picard"`. A result without an error can contain normal sources, which are arbitrary.
 - **Time:** the order of the rows does not matter. The method does not use that neighboring rows
   of a signal are similar.
 - **Units:** other units change only the rows of $A$ and not the sources.
@@ -249,6 +263,8 @@ Avoid it, or take care, when:
 - the sources depend on each other, for example because one machine controls the other;
 - sources reach the sensors with different delays or echoes. The model contains only
   simultaneous effects;
+- the sources are discrete with few values, such as counts. The contrast can then prefer a mixture, even with many
+  observations, and the check with two halves does not show it;
 - there are few observations, such as fewer than 1000. Some directions then look non-normal by chance, and
   the estimated sources can still be mixtures.
 
@@ -315,9 +331,10 @@ There are $n = 4$ observations and $d = 2$ variables, and the means are 0. White
    $$
 
    All four combinations occur once, so the coordinates are independent.
-4. Compare {eq}`ica-contrast`. Before the rotation, the mean of $\log\cosh$ is
-   $\frac{1}{2} \log\cosh\sqrt{2} \approx 0.3892$, so $J \approx (0.3892 - 0.3746)^2 \approx 0.0002$ for each
-   coordinate. After it, the mean is $\log\cosh 1 \approx 0.4338$ and $J \approx 0.0035$, much larger.
+4. Compare {eq}`ica-contrast`. The first term is 0 in both cases, because the values are symmetric. Before the
+   rotation, the mean of $e^{-s^2/2}$ is $\frac{1}{2}(e^{-1} + 1) \approx 0.6839$, so
+   $J \approx 33.7 \, (0.6839 - 0.7071)^2 \approx 0.018$ for each coordinate. After it, the mean is
+   $e^{-1/2} \approx 0.6065$ and $J \approx 0.341$, much larger.
 5. The sources are $s_1 = (1, 1, -1, -1)$ and $s_2 = (1, -1, 1, -1)$. The columns of $A$ are the means of the
    recorded values multiplied by a source: for $s_1$, $(3 + 1 + 1 + 3)/4 = 2$ and $(3 - 1 - 1 + 3)/4 = 1$. So
    machine 1 has the effects $(2, 1)$ and, in the same way, machine 2 the effects $(1, 2)$.
@@ -494,7 +511,7 @@ components motor 0.64 valve 0.78 shocks 0.83
 sources    motor 0.99 valve 0.99 shocks 0.99
 same in both halves: [1. 1. 1.]
 same with Picard-O: [1. 1. 1.]
-all six sensors:    [1.   1.   1.   0.95 0.91 0.89]
+all six sensors:    [1.   1.   1.   0.82 0.73 0.65]
 ```
 
 #### The data
@@ -532,8 +549,7 @@ gives 1.00 for all three. The second backend also finds the same sources.
 
 With all six sensors at once, the function also returns six "sources", without an error. Three of
 them agree completely between the halves. The other three are the normal "sources" from above and
-contain only noise. Their correlations of 0.89 to 0.95 look high, but each is the best of six
-matches. So only values very close to 1 confirm a source, and it is safer to remove the noise
+contain only noise. Their correlations of 0.65 to 0.82 look high for pure noise, but each is the best of six matches. So only values very close to 1 confirm a source, and it is safer to remove the noise
 first.
 
 **Before you use this with your own data:**
@@ -548,10 +564,10 @@ first.
 
 ## References and Further Reading
 
-The tutorial by Hyvärinen and Oja explains the method and its limits, and the article by
-Hyvärinen the function $\log\cosh$ and the algorithm. Both were read in the authors'
-versions. The article by Tichavský and others analyzes the accuracy of FastICA and its wrong results. The article
-by Ablin and others defines Picard-O; the form with $\sqrt{J}$ and the comparison are our own.
+The tutorial by Hyvärinen and Oja explains the method and its limits. The article by Hyvärinen
+from 1998 derives the contrast, and the one from 1999 FastICA. We read the tutorial, and in the two articles the sections that define the contrasts and the algorithm. The article by
+Tichavský and others analyzes the accuracy of FastICA and its wrong results. The article
+by Ablin and others defines Picard-O; the form {eq}`ica-distance` and the comparison are our own.
 
 ```{footbibliography}
 ```

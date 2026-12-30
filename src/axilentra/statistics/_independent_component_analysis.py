@@ -31,8 +31,8 @@ def independent_component_analysis(
         Non-negative seed of the random starts. Equal input and seeds give equal
         results with the same versions of the packages.
     backend : str or None, default None
-        ``"numpy"``, ``"picard"``, or ``None`` for ``"numpy"``. The two search for
-        slightly different maxima; see the notes. ``"picard"`` needs the ``picard``
+        ``"numpy"``, ``"picard"``, or ``None`` for ``"numpy"``. The two use
+        different criteria; see the notes. ``"picard"`` needs the ``picard``
         extra: ``pip install "axilentra[picard]"``.
 
     Returns
@@ -52,8 +52,8 @@ def independent_component_analysis(
     OverflowError
         If a Python integer or a result exceeds the range of double precision.
     axilentra.errors.ConvergenceError
-        If no start reached a maximum. This is rare for few variables. For 50 or
-        more variables, ``backend="picard"`` often succeeds.
+        If no start reached a maximum. This is rare for few variables. With about
+        50 variables or more and few observations, ``backend="picard"`` can succeed.
     axilentra.errors.UnknownBackendError
         If the backend does not exist.
     axilentra.errors.BackendUnavailableError
@@ -65,18 +65,19 @@ def independent_component_analysis(
     -----
     The model is :math:`x = \mu + A s` with independent sources :math:`s`. The
     data are first whitened: made uncorrelated with variance 1. The result is the
-    rotation whose sources differ most from normal data, measured with
-    :math:`d = \operatorname{E} \log \cosh s - \operatorname{E} \log \cosh z` for a
-    standard normal :math:`z`. The ``"numpy"`` backend maximizes the sum of
-    :math:`d^2`. The ``"picard"`` backend uses the Picard-O algorithm, which maximizes
-    a likelihood, in practice the sum of :math:`|d|`. For many observations, both give
-    nearly the same sources. Both use the best result of 10 random starts, which
-    need not be the global maximum for many variables.
+    rotation whose sources differ most from normal data. The ``"numpy"`` backend
+    measures this with an approximation of the negentropy that uses the means of
+    :math:`s e^{-s^2/2}` and :math:`e^{-s^2/2}`. The ``"picard"`` backend uses the
+    Picard-O algorithm, which maximizes a likelihood based on :math:`\log \cosh s`.
+    It does not see the asymmetry of a source. It is therefore less accurate for
+    asymmetric sources, and can be wrong for discrete ones with any number of
+    observations. This is rare with ``"numpy"``. Both use the best result
+    of 10 random starts, which need not be the global maximum for many variables.
 
-    The sources can be found only if at most one of them is normally
-    distributed. Otherwise the result is arbitrary, and there is usually no
-    error. The same can happen for few observations. Compare the sources of two halves of the data
-    to notice this; equal results for several seeds do not prove it.
+    The sources can be found only if at most one of them is normally distributed.
+    Otherwise the result is arbitrary, and there is usually no error. The same can
+    happen for few observations. Compare the sources of two halves of the data to
+    notice this; equal results for several seeds do not prove it.
 
     The data determine neither the scale of a source, nor its sign, nor the
     order. Here, each source has the variance 1, and the first of the largest
