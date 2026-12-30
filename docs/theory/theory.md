@@ -23,6 +23,8 @@ statistics/quantile_regression.md
 statistics/ledoit_wolf_covariance.md
 statistics/minimum_covariance_determinant.md
 statistics/graphical_lasso.md
+statistics/gaussian_mixture.md
+statistics/independent_component_analysis.md
 statistics/energy_distance.md
 statistics/distance_correlation.md
 statistics/distance_correlation_matrix.md

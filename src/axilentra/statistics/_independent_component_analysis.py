@@ -90,12 +90,12 @@ def independent_component_analysis(
     Examples
     --------
     >>> from axilentra.statistics import independent_component_analysis
-    >>> table = [[3, 1], [1, 3], [-1, -3], [-3, -1]]
+    >>> table = [[3, 3], [1, -1], [-1, 1], [-3, -3]]
     >>> result = independent_component_analysis(table)
     >>> abs(result.sources).round(6).tolist()
     [[1.0, 1.0], [1.0, 1.0], [1.0, 1.0], [1.0, 1.0]]
     >>> sorted(result.mixing.round(6).T.tolist())
-    [[1.0, -1.0], [2.0, 2.0]]
+    [[1.0, 2.0], [2.0, 1.0]]
     """
     check_declared_type(values)
     seed = check_integer(seed, "seed", minimum=0)

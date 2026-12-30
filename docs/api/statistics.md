@@ -22,6 +22,8 @@ explains each method.
 | `ledoit_wolf_covariance` | `statistics.ledoit_wolf_covariance` | `"sklearn"` | [Ledoit–Wolf covariance estimate](../theory/statistics/ledoit_wolf_covariance.md) |
 | `minimum_covariance_determinant` | `statistics.minimum_covariance_determinant` | `"scipy"` | [Minimum covariance determinant](../theory/statistics/minimum_covariance_determinant.md) |
 | `graphical_lasso` | `statistics.graphical_lasso` | `"sklearn"` | [Graphical lasso](../theory/statistics/graphical_lasso.md) |
+| `gaussian_mixture` | `statistics.gaussian_mixture` | `"sklearn"` | [Gaussian mixture model](../theory/statistics/gaussian_mixture.md) |
+| `independent_component_analysis` | `statistics.independent_component_analysis` | `"sklearn"` | [Independent component analysis](../theory/statistics/independent_component_analysis.md) |
 | `energy_distance` | `statistics.energy_distance` | `"numpy"` | [Energy distance](../theory/statistics/energy_distance.md) |
 | `distance_correlation` | `statistics.distance_correlation` | `"numpy"` | [Distance correlation](../theory/statistics/distance_correlation.md) |
 | `distance_correlation_matrix` | `statistics.distance_correlation_matrix` | `"numpy"` | [Distance correlation matrix](../theory/statistics/distance_correlation_matrix.md) |
@@ -63,6 +65,10 @@ Without it, the function raises `BackendUnavailableError`.
 
 .. autofunction:: axilentra.statistics.graphical_lasso
 
+.. autofunction:: axilentra.statistics.gaussian_mixture
+
+.. autofunction:: axilentra.statistics.independent_component_analysis
+
 .. autofunction:: axilentra.statistics.energy_distance
 
 .. autofunction:: axilentra.statistics.distance_correlation
@@ -86,4 +92,8 @@ Methods with several results return one of these objects from `axilentra.results
 .. autoclass:: axilentra.results.MinimumCovarianceDeterminant
 
 .. autoclass:: axilentra.results.GraphicalLasso
+
+.. autoclass:: axilentra.results.GaussianMixture
+
+.. autoclass:: axilentra.results.IndependentComponentAnalysis
 ```

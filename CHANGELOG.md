@@ -37,6 +37,12 @@ series, the public API may change between releases.
   few observations, and with zeros in their inverse (#33).
 - `axilentra.statistics.minimum_covariance_determinant`, which uses SciPy: a center and a
   covariance matrix that resist outliers, and the distance of each observation (#33).
+- `axilentra.statistics.gaussian_mixture`, based on scikit-learn: groups with normal
+  distributions, and the probability that an observation belongs to each.
+- `axilentra.statistics.independent_component_analysis`, based on scikit-learn: independent
+  sources of mixed quantities.
+- The result types `GaussianMixture` and `IndependentComponentAnalysis` in
+  `axilentra.results`.
 - The result types `LedoitWolfCovariance`, `MinimumCovarianceDeterminant`, and
   `GraphicalLasso` in `axilentra.results` (#33).
 - The `scikit-learn` extra, which installs scikit-learn 1.8.0 or newer for the methods that
