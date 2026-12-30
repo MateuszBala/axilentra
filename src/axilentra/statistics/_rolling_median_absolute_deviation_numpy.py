@@ -43,7 +43,9 @@ def rolling_median_absolute_deviation(
     if len(array) == 0:
         raise ValueError("at least one value is required")
     if window > len(array):
-        raise ValueError(f"window must be at most the number of values, {len(array)}, not {window}")
+        raise ValueError(
+            f"window must be at most the length of axis {axis}, {len(array)}, not {window}"
+        )
     windows = sliding_window_view(array, window, axis=0)
     result = np.empty(windows.shape[:-1])
     rows = max(_BLOCK_SIZE // max(windows[0].size, 1), 1)
