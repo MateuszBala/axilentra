@@ -400,6 +400,13 @@ temperature dominates the distances.
 - Many unimportant variables hide a change in a few of them. Choose the variables before you
   look at the result.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Comparing samples with distances](../../tutorials/tutorial-06-distances-between-observations.md):
+  the comparison of two samples, with a permutation test.
+
 ## References and Further Reading
 
 The article by Rizzo and Székely supports the definition for several variables and the

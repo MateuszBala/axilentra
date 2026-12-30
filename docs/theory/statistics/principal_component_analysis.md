@@ -451,6 +451,15 @@ most of them stay above the limit.
   the distance if the sensors react differently.
 - Standardize the variables first if their units differ.
 
+## Tutorials
+
+These tutorials use the method in practice, each with a simple and an advanced notebook:
+
+- [Summarizing many sensors](../../tutorials/tutorial-04-principal-components.md): the components of
+  the sensors, their number, and noise reduction.
+- [Hidden groups and sources](../../tutorials/tutorial-09-hidden-groups-and-sources.md): the number
+  of sources in noisy sensors (advanced notebook).
+
 ## References and Further Reading
 
 The NIST handbook supports the definition by maximal variance, for standardized

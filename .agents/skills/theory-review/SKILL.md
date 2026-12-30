@@ -37,7 +37,7 @@ the third question.
    and stopping criteria. A similarly named third-party function may implement
    another definition.
 6. **Claims and sources.** Follow the source verification protocol in section
-   4.10. For each citation, assess separately:
+   4.11. For each citation, assess separately:
    - whether the entry in `docs/theory/theory.bib` is accurate,
    - whether the source exists,
    - whether the source supports this specific claim.

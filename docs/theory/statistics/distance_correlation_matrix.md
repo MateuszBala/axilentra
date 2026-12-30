@@ -349,6 +349,13 @@ fields. The others can come from chance, even if they are darker than their neig
 - The time grows with the square of the number of observations. For many rows, test with a
   random part of them.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Comparing samples with distances](../../tutorials/tutorial-06-distances-between-observations.md):
+  a table of all relations, next to the ordinary correlations.
+
 ## References and Further Reading
 
 The article by Székely, Rizzo, and Bakirov supports the definition for each pair of variables.

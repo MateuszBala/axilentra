@@ -384,6 +384,13 @@ cheaper plan.
 - The trend used the known temperature. In reality, the plant has a forecast, whose errors
   require a larger reserve.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Describing a distribution](../../tutorials/tutorial-05-shape-of-a-distribution.md): a plan for
+  errors that are worse in one direction.
+
 ## References and Further Reading
 
 The SciPy documentation supports the definition and the connection with unequal

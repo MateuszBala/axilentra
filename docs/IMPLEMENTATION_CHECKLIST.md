@@ -63,8 +63,9 @@ standards give the details. In the PR, explain why any item does not apply.
   sources in `docs/theory/theory.bib` for theory citations. Complete the
   [theory documentation review](AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md).
 - [ ] For a user-facing feature, include a simple and an advanced tutorial in the same
-  PR. Follow the [tutorial conventions](TUTORIALS_CONVENTIONS.md), index both, and
-  run `make -C tutorials/notebooks verify` from the repository root. Cite
+  PR. Follow the [tutorial conventions](TUTORIALS_CONVENTIONS.md), index both, add their page in
+  `docs/tutorials/`, link it with the theory page, and run
+  `make -C tutorials/notebooks verify` from the repository root. Cite
   external datasets and fetch them at runtime instead of committing them.
   A tutorial does not replace the worked examples on the theory page.
 

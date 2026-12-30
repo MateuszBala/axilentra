@@ -443,6 +443,13 @@ expected among correct hours. A run, as at the right end, is a sign of a lasting
   would describe the blocked state as normal.
 - An alarm tells you which rows to check. It does not tell you the cause.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Covariance for difficult data](../../tutorials/tutorial-08-covariance-estimates.md): faulty rows
+  that are found by their distance.
+
 ## References and Further Reading
 
 The review by Hubert, Debruyne, and Rousseeuw defines the estimate and describes the search;

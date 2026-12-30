@@ -418,6 +418,15 @@ steadiest single farm, north 2 would be right: the answer depends on what it alr
 - With many candidates and few observations, the best one looks better than it is; see the
   [Ledoit–Wolf estimate](ledoit_wolf_covariance.md).
 
+## Tutorials
+
+These tutorials use the method in practice, each with a simple and an advanced notebook:
+
+- [Relating measurements](../../tutorials/tutorial-03-related-measurements.md): the variance of a
+  sum of related quantities.
+- [Covariance for difficult data](../../tutorials/tutorial-08-covariance-estimates.md): the usual
+  estimate, and where it fails.
+
 ## References and Further Reading
 
 The NIST handbook supports the definition with $d = 1$.

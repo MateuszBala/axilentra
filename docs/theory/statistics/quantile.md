@@ -429,6 +429,13 @@ of the day probably lies. The dashed line is above the band, so the difference i
 - Report the quantile of important groups as well: the overall number is dominated by the busy
   hours.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Finding unusual readings](../../tutorials/tutorial-02-unusual-readings.md): a summary of the
+  readings, column by column.
+
 ## References and Further Reading
 
 The NIST handbook supports the definition of percentiles and the statement that

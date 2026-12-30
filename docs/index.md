@@ -32,7 +32,7 @@ mathematical, scientific, and numerical computing.
 [matrix](theory/statistics/distance_correlation_matrix.md).
 Other methods are planned. Start
 with the [user guide](guide/guide.md), work through the
-[notebook tutorials](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/README.md),
+[tutorials](tutorials/tutorials.md),
 or see the [roadmap](ROADMAP.md) for planned work.
 
 
@@ -44,6 +44,13 @@ or see the [roadmap](ROADMAP.md) for planned work.
 :maxdepth: 2
 
 guide/guide.md
+```
+
+```{toctree}
+:caption: Tutorials
+:maxdepth: 2
+
+tutorials/tutorials.md
 ```
 
 ```{toctree}
@@ -69,12 +76,7 @@ Support <https://github.com/MateuszBala/axilentra/blob/main/SUPPORT.md>
 theory/theory.md
 ```
 
-```{toctree}
-:caption: Usecase
-:maxdepth: 2
 
-usecase/usecase.md
-```
 
 ```{toctree}
 :caption: Project conventions

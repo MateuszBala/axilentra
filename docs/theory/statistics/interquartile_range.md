@@ -374,6 +374,13 @@ errors. That no correct record was marked is partly luck: three or four are expe
 - The rule finds errors by a factor of 100. An error by a factor of 2 would hide in the normal
   variation.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Finding unusual readings](../../tutorials/tutorial-02-unusual-readings.md): the limits of a rule
+  for faulty readings.
+
 ## References and Further Reading
 
 The NIST handbook supports the definition and the fences. The relation to the

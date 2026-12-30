@@ -512,6 +512,13 @@ of drivers, not for judging the schedule.
   show it.
 - The standard errors assume independent values. Deliveries during the same traffic jam are not.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Averaging measurements](../../tutorials/tutorial-01-arithmetic-mean.md): the mean along an axis,
+  with weights, and with both backends.
+
 ## References and Further Reading
 
 The NIST handbook supports the definition and the statistical guidance. Higham's
