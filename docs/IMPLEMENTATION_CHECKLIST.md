@@ -57,15 +57,16 @@ standards give the details. In the PR, explain why any item does not apply.
   results, errors, and a small executable usage example for the public method.
 - [ ] Add or update the canonical theory page. Link it to the API reference
   and include the mathematical definition, assumptions, limitations, verified
-  sources, and a worked problem reproduced with Axilentra. Describe time and
+  sources, and a simple and an advanced problem reproduced with Axilentra,
+  each with a plot of its data. Describe time and
   memory complexity with its assumptions when known. Reuse or add verified
   sources in `docs/theory/theory.bib` for theory citations. Complete the
   [theory documentation review](AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md).
-- [ ] For a user-facing feature, include a tutorial in the same PR. Follow the
-  [tutorial conventions](TUTORIALS_CONVENTIONS.md), index the notebook, and
+- [ ] For a user-facing feature, include a simple and an advanced tutorial in the same
+  PR. Follow the [tutorial conventions](TUTORIALS_CONVENTIONS.md), index both, and
   run `make -C tutorials/notebooks verify` from the repository root. Cite
   external datasets and fetch them at runtime instead of committing them.
-  A tutorial does not replace the worked example on the theory page.
+  A tutorial does not replace the worked examples on the theory page.
 
 ## Benchmarks
 
