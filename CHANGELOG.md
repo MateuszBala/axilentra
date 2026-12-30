@@ -49,6 +49,14 @@ series, the public API may change between releases.
 - `axilentra.array_tools.to_numbers` and `axilentra.array_tools.check_single_variable`: shared checks of
   points and samples. `axilentra.array_tools.check_number` accepts a smallest allowed value
   (#43).
+- `axilentra.statistics.cross_correlation_matrix`: the Pearson correlations between the columns of two
+  tables.
+- `axilentra.statistics.lagged_correlation_matrix`: correlations between the columns of a table with one or
+  several time lags. It also covers the catalog entry for a single lag (C0349).
+- `axilentra.statistics.hotelling_t_squared`: a comparison of the mean of several variables with given
+  numbers. It returns the statistic, not a p-value.
+- `axilentra.array_tools.normalize_deviations` and `axilentra.array_tools.check_table`: shared parts of
+  these methods.
 - `axilentra.array_tools.compare_distribution_functions`,
   `axilentra.array_tools.integrate_squared_difference`, and
   `axilentra.array_tools.to_sample_and_points`: the shared calculations and checks of these methods

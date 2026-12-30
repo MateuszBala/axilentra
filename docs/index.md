@@ -20,7 +20,10 @@ conditional [distributions](theory/statistics/conditional_distribution.md) and
 [quantiles](theory/statistics/conditional_quantile.md),
 [z-scores](theory/statistics/zscore.md), the
 [covariance](theory/statistics/covariance_matrix.md) and
-[correlation](theory/statistics/correlation_matrix.md) matrices, the
+[correlation](theory/statistics/correlation_matrix.md) matrices,
+correlations [between two tables](theory/statistics/cross_correlation_matrix.md) and
+[with a delay](theory/statistics/lagged_correlation_matrix.md),
+[Hotelling's T-squared](theory/statistics/hotelling_t_squared.md), the
 [singular value decomposition](theory/statistics/singular_value_decomposition.md),
 [principal component analysis](theory/statistics/principal_component_analysis.md),
 [cumulants](theory/statistics/cumulant.md), [skewness](theory/statistics/skewness.md),

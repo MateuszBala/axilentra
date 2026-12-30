@@ -17,6 +17,9 @@ statistics/rolling_median_absolute_deviation.md
 statistics/zscore.md
 statistics/covariance_matrix.md
 statistics/correlation_matrix.md
+statistics/cross_correlation_matrix.md
+statistics/lagged_correlation_matrix.md
+statistics/hotelling_t_squared.md
 statistics/singular_value_decomposition.md
 statistics/principal_component_analysis.md
 statistics/cumulant.md

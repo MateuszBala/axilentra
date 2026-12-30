@@ -27,6 +27,7 @@ from axilentra.statistics import (
     conditional_distribution,
     conditional_quantile,
     correlation_matrix,
+    covariance_matrix,
     cumulant,
     kernel_mean_embedding,
     kurtosis,
@@ -952,6 +953,82 @@ def draw_conditional_quantile(example: Example) -> None:
     save(figure, "conditional_quantile_advanced")
 
 
+def draw_cross_correlation(example: Example) -> None:
+    """Show the matrix, a relation on a line, and one on a curve."""
+    figure, axes = plt.subplots(figsize=(5, 3.6))
+    correlations = example["correlations"]
+    image = axes.imshow(correlations, cmap="RdBu_r", vmin=-1, vmax=1, aspect="auto")
+    for (row, column), value in np.ndenumerate(correlations):
+        color = "white" if abs(value) > 0.6 else "black"
+        axes.text(column, row, f"{value:.2f}", ha="center", va="center", color=color)
+    axes.set_xticks([0, 1], ["thickness", "defects"])
+    axes.set_yticks([0, 1, 2], example["names"])
+    axes.grid(False)
+    figure.colorbar(image, label="correlation")
+    save(figure, "cross_correlation_matrix_advanced")
+
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 3.8))
+    settings = example["settings"]
+    left.plot(settings[:, 0], example["thickness"], ".", color=BLUE)
+    left.set(xlabel="temperature", ylabel="thickness", title="Correlation 0.91")
+    right.plot(settings[:, 1], example["defects"], ".", color=ORANGE)
+    right.set(xlabel="pressure", ylabel="defects", title="Correlation 0.01")
+    save(figure, "cross_correlation_matrix_data")
+
+
+def draw_lagged_correlation(example: Example) -> None:
+    """Show two independent series and their correlations before and after preparation."""
+    figure, axes = plt.subplots(figsize=(9, 3.4))
+    for values, color, name in zip(
+        example["sensors"].T, (BLUE, ORANGE), ("sensor 1", "sensor 2"), strict=True
+    ):
+        axes.plot(values, color=color, linewidth=0.9, label=name)
+    axes.set(xlabel="time", ylabel="value")
+    axes.legend(loc="upper right")
+    save(figure, "lagged_correlation_matrix_data")
+
+    figure, plots = plt.subplots(1, 2, figsize=(9, 3.6), sharey=True)
+    results = (("Sensors", example["before"]), ("Residuals", example["after"]))
+    for axes, (title, values) in zip(plots, results, strict=True):
+        beyond = np.abs(values) > example["limit"]
+        colors = np.where(beyond, ORANGE, BLUE)
+        axes.bar(list(example["lags"]), values, 0.7, color=colors)
+        for limit in (-example["limit"], example["limit"]):
+            axes.axhline(limit, color=GRAY, linestyle="--")
+        axes.set(xlabel="lag", title=title)
+    plots[0].set_ylabel("correlation")
+    save(figure, "lagged_correlation_matrix_advanced")
+
+
+def draw_hotelling(example: Example) -> None:
+    """Show the sample with all accepted targets, and the share of alarms."""
+    figure, axes = plt.subplots(figsize=(7, 4.4))
+    parts = example["parts"]
+    count = len(parts)
+    limit = 2 * (count - 1) / (count - 2) * example["f"].isf(0.05, 2, count - 2)
+    angles = np.linspace(0, 2 * math.pi, 200)
+    root = np.linalg.cholesky(covariance_matrix(parts)) * (limit / count) ** 0.5
+    mean = parts.mean(axis=0)
+    ellipse = mean[:, np.newaxis] + root @ [np.cos(angles), np.sin(angles)]
+    axes.plot(*parts.T, "o", color=BLUE, alpha=0.6, label="parts")
+    axes.plot(*mean, "+", color="black", markersize=12, label="mean")
+    axes.plot(*ellipse, color=GRAY, label="p-value 5%")
+    axes.plot(*example["target"], "X", color=ORANGE, markersize=10, label="target")
+    axes.set(xlabel="length (mm)", ylabel="weight (kg)")
+    axes.legend()
+    save(figure, "hotelling_t_squared_data")
+
+    figure, axes = plt.subplots(figsize=(7, 3.8))
+    rates = np.array(list(example["rates"].values()))
+    places = np.arange(len(rates))
+    axes.bar(places - 0.2, rates[:, 0], 0.4, color=ORANGE, label="T-squared")
+    axes.bar(places + 0.2, rates[:, 1], 0.4, color=BLUE, hatch="//", label="each quantity alone")
+    axes.set_xticks(places, list(example["rates"]))
+    axes.set(ylabel="share of samples with an alarm", ylim=(0, 1))
+    axes.legend()
+    save(figure, "hotelling_t_squared_advanced")
+
+
 FIGURES: dict[str, Callable[[Example], None]] = {
     "arithmetic_mean": draw_mean,
     "quantile": draw_quantile,
@@ -984,6 +1061,9 @@ FIGURES: dict[str, Callable[[Example], None]] = {
     "quantile_regression": draw_quantile_regression,
     "conditional_distribution": draw_conditional_distribution,
     "conditional_quantile": draw_conditional_quantile,
+    "cross_correlation_matrix": draw_cross_correlation,
+    "lagged_correlation_matrix": draw_lagged_correlation,
+    "hotelling_t_squared": draw_hotelling,
 }
 
 
