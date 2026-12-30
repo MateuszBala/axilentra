@@ -160,7 +160,7 @@ def test_cross_correlation_is_a_block_of_the_correlation_matrix() -> None:
 
 
 def test_rounding_does_not_leave_the_interval() -> None:
-    # Arrange: without a limit, about one of ten products is above 1.
+    # Arrange: without a limit, some products are above 1.
     generator = np.random.default_rng(12)
     beyond = 0
 
