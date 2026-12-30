@@ -121,7 +121,7 @@ def _count(
     numpy.ndarray
         One count per range.
     """
-    totals = np.concatenate(([0], np.cumsum(condition, dtype=np.intp)))
+    totals: NDArray[np.intp] = np.concatenate(([0], np.cumsum(condition, dtype=np.intp)))
     return totals[stop] - totals[first]
 
 
