@@ -9,8 +9,10 @@ the [arithmetic mean](theory/statistics/arithmetic_mean.md), [quantiles](theory/
 [z-scores](theory/statistics/zscore.md), the
 [covariance](theory/statistics/covariance_matrix.md) and
 [correlation](theory/statistics/correlation_matrix.md) matrices, the
-[singular value decomposition](theory/statistics/singular_value_decomposition.md), and
-[principal component analysis](theory/statistics/principal_component_analysis.md).
+[singular value decomposition](theory/statistics/singular_value_decomposition.md),
+[principal component analysis](theory/statistics/principal_component_analysis.md),
+[cumulants](theory/statistics/cumulant.md), [expectiles](theory/statistics/expectile.md), and
+[kernel density estimation](theory/statistics/kernel_density.md).
 The package is pre-alpha, and these are its only numerical methods. See the [API reference](api/api.md) for what is available.
 
 ## How is Axilentra different from SciPy?

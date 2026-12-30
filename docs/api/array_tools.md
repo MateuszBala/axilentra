@@ -38,6 +38,8 @@ These functions raise an error for unsuitable input.
 
 .. autofunction:: axilentra.array_tools.check_integer
 
+.. autofunction:: axilentra.array_tools.check_number
+
 .. autofunction:: axilentra.array_tools.check_probabilities
 
 .. autofunction:: axilentra.array_tools.check_finite

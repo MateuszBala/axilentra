@@ -16,6 +16,9 @@ statistics/covariance_matrix.md
 statistics/correlation_matrix.md
 statistics/singular_value_decomposition.md
 statistics/principal_component_analysis.md
+statistics/cumulant.md
+statistics/expectile.md
+statistics/kernel_density.md
 ```
 
 Theory pages cite verified sources from the shared BibTeX database at

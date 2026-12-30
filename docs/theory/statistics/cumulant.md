@@ -1,0 +1,249 @@
+# Cumulants
+
+## Overview
+
+Cumulants are numbers that describe the shape of a distribution. The first one is
+the mean and the second one the variance. The third measures asymmetry, and the
+fourth how heavy the tails are compared with a normal distribution. Their special
+property is that they add up: the cumulants of a sum of independent quantities are
+the sums of their cumulants.
+
+The input is a collection of real numbers and the *order* of the cumulant. The
+result is one number.
+
+You need the [arithmetic mean](arithmetic_mean.md) and powers. The derivation also
+uses power series.
+
+In Axilentra, the method identifier is `statistics.cumulant` and the source catalog
+entry is [C0313](../../IMPLEMENTATION_PROGRESS.md#c0313).
+
+## Axilentra usage
+
+```python
+from axilentra.statistics import cumulant
+
+assert cumulant([0, 0, 0, 4], 2) == 3.0
+assert cumulant([0, 0, 0, 4], 3) == 6.0
+```
+
+The full signature is `cumulant(values, order, *, axis=None, backend=None)`. See the
+[API reference](../../api/statistics.md) for accepted types and errors. The function
+is available from version 0.3.0 and is part of every installation.
+
+## API arguments and mathematical notation
+
+| Python argument or output | Mathematical symbol | Meaning | Domain, shape, or units | Default / effect |
+| --- | --- | --- | --- | --- |
+| `values` | $x_1, \dots, x_N$ | The data | $N \ge 1$ real numbers in the same units; any shape from one dimension | Required |
+| `order` | $n$ | Order of the cumulant | Integer, $n \ge 1$ | Required |
+| `axis` | Not applicable | Array axis along which the index $i$ runs | An existing axis; negative numbers count from the last | `None`: all values form one sample |
+| `backend` | Not applicable | Implementation that performs the calculation | `"numpy"` | `None`: `"numpy"` |
+| Return value | $\kappa_n$ | Cumulant | Units of the data to the power $n$; a number, or an array without `axis` | — |
+
+## Mathematical formulation
+
+Let $\operatorname{E}$ denote the average over the $N$ values, $m'_n = \operatorname{E}[x^n]$ the
+moments, and $m_n = \operatorname{E}[(x - \bar{x})^n]$ the central moments. The
+cumulants are the coefficients in the series of the logarithm
+
+$$
+\log \operatorname{E}\!\left[e^{t x}\right] = \sum_{n=1}^{\infty} \kappa_n \frac{t^n}{n!} .
+$$ (cumulant-definition)
+
+The Encyclopedia of Mathematics uses $e^{i t x}$ instead, which gives the same
+numbers and also works for distributions without all moments
+{footcite:p}`eom-cumulant`. For a finite set of values, both series exist.
+
+The first cumulants are
+
+$$
+\kappa_1 = \bar{x}, \qquad \kappa_2 = m_2, \qquad \kappa_3 = m_3, \qquad
+\kappa_4 = m_4 - 3 m_2^2 .
+$$ (cumulant-first)
+
+## Theory and mathematical reasoning
+
+### Calculation from moments
+
+Write $M(t) = \operatorname{E}[e^{tx}] = \sum_n m'_n t^n / n!$ and $K(t) = \log M(t)$.
+Then $M' = K' M$. Comparing the coefficients of $t^{n-1}/(n-1)!$ on both sides gives
+
+$$
+m'_n = \sum_{k=1}^{n} \binom{n-1}{k-1} \kappa_k\, m'_{n-k} .
+$$
+
+Shifting all values by a constant $c$ multiplies $M$ by $e^{ct}$ and adds $c\,t$ to
+$K$. Only $\kappa_1$ changes. For $n \ge 2$, the central moments can thus replace
+the moments. Then $\kappa_1$ becomes 0 and $m_1 = 0$, so
+
+$$
+\kappa_n = m_n - \sum_{k=2}^{n-2} \binom{n-1}{k-1} \kappa_k\, m_{n-k} \qquad (n \ge 2).
+$$ (cumulant-recursion)
+
+Axilentra uses this recursion.
+
+### Additivity
+
+Let $x$ and $y$ be independent. Then
+$\operatorname{E}[e^{t(x+y)}] = \operatorname{E}[e^{tx}]\operatorname{E}[e^{ty}]$. The
+logarithm turns the product into a sum, so
+
+$$
+\kappa_n(x + y) = \kappa_n(x) + \kappa_n(y) .
+$$ (cumulant-additivity)
+
+Moments of order 4 and higher do not have this property.
+
+### Scaling and the normal distribution
+
+Multiplying the values by $b$ multiplies $\kappa_n$ by $b^n$. Numbers without units
+are the *skewness* $\kappa_3 / \kappa_2^{3/2}$ and the *excess kurtosis*
+$\kappa_4 / \kappa_2^2$.
+
+For a normal distribution with mean $\mu$ and variance $\sigma^2$, the logarithm in
+{eq}`cumulant-definition` is $\mu t + \sigma^2 t^2 / 2$. All cumulants from order 3
+are 0. For the sum of $q$ independent quantities with the same distribution,
+{eq}`cumulant-additivity` gives the skewness
+$q \kappa_3 / (q \kappa_2)^{3/2}$, which shrinks like $1/\sqrt{q}$: sums become more
+similar to a normal distribution.
+
+### Values or population
+
+The result describes the given values. As an estimate for the population from which
+they were drawn, it is *biased*: on average, order 2 is too small by the factor
+$(N-1)/N$. The *k-statistics* correct this bias, but have simple formulas only for low
+orders; SciPy provides them up to order 4 {footcite:p}`scipy-kstat`. The difference
+is small for large $N$.
+
+### Rounding
+
+The deviations are divided by the largest of them before the powers are taken. The
+result is multiplied by the same number $n$ times. This avoids powers that are too
+large or too small. A cumulant of high order is a small difference of large terms, so
+its *relative* error can be large. The absolute error stays small compared with
+$n!\,\max_i |x_i - \bar{x}|^n$.
+
+## Properties, computational characteristics, and limitations
+
+| Property | Value |
+| --- | --- |
+| Time for $N$ values | $O(N n + n^2)$ |
+| Auxiliary memory | $O(N)$, for the deviations and their powers |
+| Input dimensions | Any number from 1 |
+| Processes arrays in bulk | Yes |
+
+- **Missing values and infinities:** one `NaN` makes the result of its sample `NaN`.
+  For orders from 2, an infinity does the same.
+- **Constant values:** all cumulants from order 2 are 0.
+- **Overflow:** if a cumulant or an intermediate sum of finite values exceeds about
+  $1.8 \cdot 10^{308}$, the function raises `OverflowError`.
+- **Extreme values:** high orders are dominated by a few extreme values and vary
+  strongly between samples. Orders above 4 need a lot of data.
+- **Execution:** the calculation runs on the CPU and needs all data in memory. There
+  is no streaming interface.
+
+## When, where, and why to use the method
+
+Use cumulants when:
+
+- you add independent quantities and need the spread or the asymmetry of the sum;
+- you want to measure how far data are from a normal distribution;
+- a model is described by its cumulants.
+
+Avoid them, or take care, when:
+
+- the sample is small or contains errors. Compare with
+  [quantiles](quantile.md), which resist extreme values;
+- the quantities depend on each other. Equation {eq}`cumulant-additivity` then fails;
+- you need the usual estimate of a variance with the divisor $N - 1$. Use the
+  [covariance matrix](covariance_matrix.md).
+
+## Illustrations of the theory
+
+```{figure} assets/cumulant_definition.svg
+:alt: Bars of three distributions with mean 0 and variance 1. The symmetric two-point one has third cumulant 0 and fourth minus 2. The one with a long right tail has third cumulant 1.15 and fourth minus 0.67. The one with rare large values on both sides has third cumulant 0 and fourth 1.
+
+Three distributions with the same mean and variance. The third cumulant shows the
+asymmetry, and the fourth the rare large values.
+```
+
+The figures on this page are calculated from constructed values, with the
+[script that draws them](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/distribution_methods.py).
+
+## Worked practical example
+
+### Problem statement
+
+A machine failed 0, 0, 0, and 4 times in four typical weeks. A factory has five such
+machines that fail independently of one another. What are the mean, the variance,
+and the skewness of the total number of failures per week? The data are constructed
+for this example.
+
+### Mathematical setup
+
+The four values describe the distribution of one machine. The cumulants of the total
+of $q = 5$ machines are five times those of one, by {eq}`cumulant-additivity`.
+
+### Step-by-step mathematical solution
+
+The mean is $\kappa_1 = 1$. The deviations are $-1, -1, -1, 3$, so
+
+$$
+\kappa_2 = \frac{1 + 1 + 1 + 9}{4} = 3, \qquad
+\kappa_3 = \frac{-1 - 1 - 1 + 27}{4} = 6 .
+$$
+
+The total has the mean 5, the variance 15, and the third cumulant 30. Its skewness is
+$30 / 15^{3/2} \approx 0.516$. The skewness of one machine is
+$6 / 3^{3/2} \approx 1.155$, larger by the factor $\sqrt 5$.
+
+The factory should expect 5 failures per week with a standard deviation of
+$\sqrt{15} \approx 3.9$. Weeks far above the mean are more likely than weeks equally
+far below, but the asymmetry is weaker than for one machine.
+
+### Reproduction with Python and Axilentra
+
+```python
+import math
+
+from axilentra.statistics import cumulant
+
+failures = [0, 0, 0, 4]
+machines = 5
+
+mean, variance, third = (machines * cumulant(failures, order) for order in (1, 2, 3))
+skewness = third / variance**1.5
+print(f"mean {mean:.1f}, variance {variance:.1f}, skewness {skewness:.3f}")
+
+# Compare with the solution above; allow a few roundings in double precision.
+assert math.isclose(mean, 5, rel_tol=1e-14)
+assert math.isclose(variance, 15, rel_tol=1e-14)
+assert math.isclose(skewness, 30 / 15**1.5, rel_tol=1e-14)
+```
+
+The example needs only Axilentra. The project's tests run it.
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+mean 5.0, variance 15.0, skewness 0.516
+```
+
+The numbers agree with the solution above.
+
+```{figure} assets/cumulant_example.svg
+:alt: Two bar charts of probabilities. Left, one machine: 0 failures with probability 0.75 and 4 with 0.25. Right, the total of five machines: 0, 4, 8, 12, 16 and 20 failures, most likely 4, with a tail to the right.
+
+Distribution for one machine and for the total of five. The total is less asymmetric.
+```
+
+## References and Further Reading
+
+The Encyclopedia of Mathematics supports the definition, the additivity, and the
+formulas for low orders. The SciPy documentation supports the statement on
+k-statistics.
+
+```{footbibliography}
+```

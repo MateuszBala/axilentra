@@ -15,6 +15,12 @@ explains each method.
 | `correlation_matrix` | `statistics.correlation_matrix` | `"numpy"` | [Correlation matrix](../theory/statistics/correlation_matrix.md) |
 | `singular_value_decomposition` | `statistics.singular_value_decomposition` | `"numpy"` | [Singular value decomposition](../theory/statistics/singular_value_decomposition.md) |
 | `principal_component_analysis` | `statistics.principal_component_analysis` | `"numpy"` | [Principal component analysis](../theory/statistics/principal_component_analysis.md) |
+| `cumulant` | `statistics.cumulant` | `"numpy"` | [Cumulants](../theory/statistics/cumulant.md) |
+| `expectile` | `statistics.expectile` | `"scipy"` | [Expectiles](../theory/statistics/expectile.md) |
+| `kernel_density` | `statistics.kernel_density` | `"scipy"` | [Kernel density estimation](../theory/statistics/kernel_density.md) |
+
+The `"scipy"` backend needs the `scipy` extra: `pip install "axilentra[scipy]"`.
+Without it, the function raises `BackendUnavailableError`.
 
 ```{eval-rst}
 .. autofunction:: axilentra.statistics.mean
@@ -34,6 +40,12 @@ explains each method.
 .. autofunction:: axilentra.statistics.singular_value_decomposition
 
 .. autofunction:: axilentra.statistics.principal_component_analysis
+
+.. autofunction:: axilentra.statistics.cumulant
+
+.. autofunction:: axilentra.statistics.expectile
+
+.. autofunction:: axilentra.statistics.kernel_density
 ```
 
 ## Result types
