@@ -79,7 +79,14 @@ See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A dispo
 - [0.66.0 (planned, —)](#0660-planned-)
 - [0.67.0 (planned, —)](#0670-planned-)
 - [0.68.0 (planned, —)](#0680-planned-)
+- [0.69.0 (planned, —)](#0690-planned-)
+- [0.70.0 (planned, —)](#0700-planned-)
 - [0.71.0 (planned, —)](#0710-planned-)
+- [0.72.0 (planned, —)](#0720-planned-)
+- [0.73.0 (planned, —)](#0730-planned-)
+- [0.74.0 (planned, —)](#0740-planned-)
+- [0.75.0 (planned, —)](#0750-planned-)
+- [0.78.0 (planned, —)](#0780-planned-)
 - [1.0.0 (planned, —)](#100-planned-)
 
 ## Common Definition of Done
@@ -275,6 +282,7 @@ The release is published as
 - [ ] Add `skewness` and `kurtosis` to `axilentra.statistics`. They are not in the catalog yet: assign extension IDs first. Define the result for constant data, the bias correction, and whether the kurtosis of a normal distribution is 0 or 3.
 - [ ] Add the normalized cumulants of orders 5 to 8 to `axilentra.statistics` as `pentosis`, `hexosis`, `heptosis`, and `octosis`, also with extension IDs. The names come from Ladrem et al., Eur. Phys. J. C 75, 431 (2015), [doi:10.1140/epjc/s10052-015-3658-4](https://doi.org/10.1140/epjc/s10052-015-3658-4), which gives several definitions for each. Proposed definition: the cumulant of order n divided by the variance to the power n/2, as for `skewness` and `kurtosis`. Document that the names are uncommon and that the values need a lot of data.
 - [ ] Add the conversion between moments and cumulants, in both directions, to `axilentra.statistics`, with an extension ID. Explain its relation to the Bell polynomials on the theory page.
+- [ ] Add the comparisons of distribution functions to `axilentra.statistics`, with extension IDs: the Kolmogorov–Smirnov, Cramér, and Lévy distances, and the Cramér–von Mises and Anderson–Darling criteria. They take samples of one variable, like `energy_distance`. Document that the energy distance is the Cramér distance times the square root of 2, and that the two criteria depend on the reference distribution. Significance tests are not part of this item. References: [Gibbs and Su, 2002](https://doi.org/10.1111/j.1751-5823.2002.tb00178.x); [Anderson and Darling, 1952](https://doi.org/10.1214/aoms/1177729437).
 - [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
 - [ ] Expose canonical names and aliases through the registry; add documentation and examples.
 
@@ -283,6 +291,7 @@ The release is published as
 - [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
 - [ ] `skewness`, `kurtosis`, `pentosis`, `hexosis`, `heptosis`, and `octosis` are delivered under their extension IDs, or explicitly dispositioned with rationale.
 - [ ] The conversion between moments and cumulants is delivered under its extension ID, or explicitly dispositioned with rationale.
+- [ ] The five comparisons of distribution functions are delivered under their extension IDs, or explicitly dispositioned with rationale.
 - [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
 - [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [ ] Common Definition of Done satisfied.
@@ -314,12 +323,14 @@ The release is published as
 ### TODO
 
 - [ ] Audit and deliver the 15 assigned catalog entries: [E0146](IMPLEMENTATION_PROGRESS.md#e0146), [C0401](IMPLEMENTATION_PROGRESS.md#c0401), [C0455](IMPLEMENTATION_PROGRESS.md#c0455), [C0468](IMPLEMENTATION_PROGRESS.md#c0468), [C0486](IMPLEMENTATION_PROGRESS.md#c0486), [C0489](IMPLEMENTATION_PROGRESS.md#c0489), [E0147](IMPLEMENTATION_PROGRESS.md#e0147), [C0491](IMPLEMENTATION_PROGRESS.md#c0491), [E0148](IMPLEMENTATION_PROGRESS.md#e0148), [C0593](IMPLEMENTATION_PROGRESS.md#c0593), [C0594](IMPLEMENTATION_PROGRESS.md#c0594), [C0650](IMPLEMENTATION_PROGRESS.md#c0650), [C0668](IMPLEMENTATION_PROGRESS.md#c0668), [C0701](IMPLEMENTATION_PROGRESS.md#c0701), [C0708](IMPLEMENTATION_PROGRESS.md#c0708).
+- [ ] Add the total variation, Bhattacharyya, and Minkowski (Lr) distances to `axilentra.probability`, with extension IDs. They compare probabilities or densities given on a common grid, like the Hellinger distance of 0.5.0. Document that the Bhattacharyya distance is not a metric, and that the Minkowski distance depends on the grid measure. References: [Gibbs and Su, 2002](https://doi.org/10.1111/j.1751-5823.2002.tb00178.x); [Kailath, 1967](https://doi.org/10.1109/TCOM.1967.1089532).
 - [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
 - [ ] Expose canonical names and aliases through the registry; add documentation and examples.
 
 ### DoD
 
 - [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
+- [ ] The total variation, Bhattacharyya, and Minkowski distances are delivered under their extension IDs, or explicitly dispositioned with rationale.
 - [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
 - [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [ ] Common Definition of Done satisfied.
@@ -809,12 +820,15 @@ The release is published as
 ### TODO
 
 - [ ] Audit and deliver the 24 assigned catalog entries: [C0091](IMPLEMENTATION_PROGRESS.md#c0091), [C0176](IMPLEMENTATION_PROGRESS.md#c0176), [C0177](IMPLEMENTATION_PROGRESS.md#c0177), [C0178](IMPLEMENTATION_PROGRESS.md#c0178), [C0283](IMPLEMENTATION_PROGRESS.md#c0283), [C0294](IMPLEMENTATION_PROGRESS.md#c0294), [C0306](IMPLEMENTATION_PROGRESS.md#c0306), [C0419](IMPLEMENTATION_PROGRESS.md#c0419), [C0452](IMPLEMENTATION_PROGRESS.md#c0452), [C0462](IMPLEMENTATION_PROGRESS.md#c0462), [C0472](IMPLEMENTATION_PROGRESS.md#c0472), [C0539](IMPLEMENTATION_PROGRESS.md#c0539), [C0596](IMPLEMENTATION_PROGRESS.md#c0596), [C0624](IMPLEMENTATION_PROGRESS.md#c0624), [C0692](IMPLEMENTATION_PROGRESS.md#c0692), [C0124](IMPLEMENTATION_PROGRESS.md#c0124), [C0205](IMPLEMENTATION_PROGRESS.md#c0205), [C0206](IMPLEMENTATION_PROGRESS.md#c0206), [C0379](IMPLEMENTATION_PROGRESS.md#c0379), [C0415](IMPLEMENTATION_PROGRESS.md#c0415), [C0433](IMPLEMENTATION_PROGRESS.md#c0433), [C0588](IMPLEMENTATION_PROGRESS.md#c0588), [C0693](IMPLEMENTATION_PROGRESS.md#c0693), [C0765](IMPLEMENTATION_PROGRESS.md#c0765).
+- [ ] Add the general Csiszár f-divergence, the Pearson chi-square and Jeffreys divergences, and the Jensen–Shannon distance (the square root of the divergence) to `axilentra.information`, with extension IDs. Test the general function against the special cases, including the Kullback–Leibler divergence and the total variation of 0.6.0. References: [Sason and Verdú, 2016](https://doi.org/10.1109/TIT.2016.2603151); [Endres and Schindelin, 2003](https://doi.org/10.1109/TIT.2003.813506).
+- [ ] Add the integral probability metric for a finite set of test functions to `axilentra.information`, with an extension ID. For an infinite class, refer to the methods with a direct solution: total variation, Wasserstein-1, Kolmogorov–Smirnov, and maximum mean discrepancy. Reference: [Sriperumbudur et al., 2012](https://doi.org/10.1214/12-EJS722).
 - [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
 - [ ] Expose canonical names and aliases through the registry; add documentation and examples.
 
 ### DoD
 
 - [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
+- [ ] The f-divergence family, the Jensen–Shannon distance, and the integral probability metric are delivered under their extension IDs, or explicitly dispositioned with rationale.
 - [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
 - [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [ ] Common Definition of Done satisfied.
@@ -860,12 +874,15 @@ The release is published as
 ### TODO
 
 - [ ] Audit and deliver the 14 assigned catalog entries: [C0284](IMPLEMENTATION_PROGRESS.md#c0284), [C0356](IMPLEMENTATION_PROGRESS.md#c0356), [C0438](IMPLEMENTATION_PROGRESS.md#c0438), [C0439](IMPLEMENTATION_PROGRESS.md#c0439), [E0087](IMPLEMENTATION_PROGRESS.md#e0087), [C0122](IMPLEMENTATION_PROGRESS.md#c0122), [E0088](IMPLEMENTATION_PROGRESS.md#e0088), [C0207](IMPLEMENTATION_PROGRESS.md#c0207), [C0222](IMPLEMENTATION_PROGRESS.md#c0222), [E0089](IMPLEMENTATION_PROGRESS.md#e0089), [C0429](IMPLEMENTATION_PROGRESS.md#c0429), [C0548](IMPLEMENTATION_PROGRESS.md#c0548), [E0090](IMPLEMENTATION_PROGRESS.md#e0090), [C0700](IMPLEMENTATION_PROGRESS.md#c0700).
+- [ ] Add the Fisher–Rao distance between probability distributions to `axilentra.geometry`, with an extension ID. It is separate from the cataloged variant for positive definite matrices. Reference: [Rao, 2009](https://doi.org/10.4249/scholarpedia.7085).
+- [ ] Deliver the Bures–Wasserstein distance between real positive semidefinite matrices as part of the Bures–Wasserstein entry above. 0.69.0 extends it to complex matrices. Reference: [Bhatia, Jain and Lim, 2019](https://doi.org/10.1016/j.exmath.2018.01.002).
 - [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
 - [ ] Expose canonical names and aliases through the registry; add documentation and examples.
 
 ### DoD
 
 - [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
+- [ ] The Fisher–Rao distance between distributions is delivered under its extension ID, and the Bures–Wasserstein distance under its catalog ID, or explicitly dispositioned with rationale.
 - [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
 - [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [ ] Common Definition of Done satisfied.
@@ -877,12 +894,14 @@ The release is published as
 ### TODO
 
 - [ ] Audit and deliver the 9 assigned catalog entries: [C0244](IMPLEMENTATION_PROGRESS.md#c0244), [C0445](IMPLEMENTATION_PROGRESS.md#c0445), [C0617](IMPLEMENTATION_PROGRESS.md#c0617), [C0703](IMPLEMENTATION_PROGRESS.md#c0703), [C0742](IMPLEMENTATION_PROGRESS.md#c0742), [C0743](IMPLEMENTATION_PROGRESS.md#c0743), [C0144](IMPLEMENTATION_PROGRESS.md#c0144), [C0602](IMPLEMENTATION_PROGRESS.md#c0602), [C0747](IMPLEMENTATION_PROGRESS.md#c0747).
+- [ ] Add the Sinkhorn divergence and the Prokhorov distance to `axilentra.transport`, with extension IDs. The Prokhorov distance is here because, for finite samples, it can be found from a coupling. Reference for the Sinkhorn divergence: [Feydy et al., 2019](https://doi.org/10.48550/arXiv.1810.08278); for the Prokhorov distance: [Gibbs and Su, 2002](https://doi.org/10.1111/j.1751-5823.2002.tb00178.x).
 - [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
 - [ ] Expose canonical names and aliases through the registry; add documentation and examples.
 
 ### DoD
 
 - [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
+- [ ] The Sinkhorn divergence and the Prokhorov distance are delivered under their extension IDs, or explicitly dispositioned with rationale.
 - [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
 - [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [ ] Common Definition of Done satisfied.
@@ -1348,6 +1367,164 @@ The release is published as
 
 ## 0.67.0 (planned, —)
 
+**Scope:** axilentra.complex — complex numbers and matrices.
+
+### TODO
+
+- [ ] Assign extension IDs to the methods of this release and add them to `IMPLEMENTATION_PROGRESS.md` before the implementation.
+- [ ] Decide in an ADR how complex data enter the library: accepted types, precision, and the behavior of the methods that take only real numbers. Those methods must keep rejecting complex input instead of dropping the imaginary part.
+- [ ] Add shared input checks for complex vectors and matrices: Hermitian, positive semidefinite, and unitary, with a documented tolerance.
+- [ ] Add the basic operations: conjugate transpose, tensor (Kronecker) product, commutator, and Schatten norms.
+- [ ] Add functions of Hermitian matrices through their eigenvalues: square root, power, logarithm, and exponential. Define the result for eigenvalues equal to 0.
+- [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
+- [ ] Expose canonical names and aliases through the registry; add documentation and examples.
+
+### DoD
+
+- [ ] Every method of this release is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale.
+- [ ] The ADR is accepted, and tests confirm that methods for real numbers reject complex input.
+- [ ] Results for real matrices agree with the existing real methods.
+- [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
+- [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
+- [ ] Common Definition of Done satisfied.
+
+## 0.68.0 (planned, —)
+
+**Scope:** axilentra.information.quantum — quantum states and entropies — part 1.
+
+### TODO
+
+- [ ] Assign extension IDs to the methods of this release and add them to `IMPLEMENTATION_PROGRESS.md` before the implementation.
+- [ ] Add quantum states: validation of density matrices, pure states from vectors, partial trace, and purity.
+- [ ] Add the von Neumann entropy, the quantum conditional entropy, and the quantum mutual information.
+- [ ] Add the entanglement measures negativity and, for two qubits, concurrence.
+- [ ] Record the conventions for all quantum releases: natural logarithms with a choice of the base, the order of subsystems, and finite dimensions only.
+- [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
+- [ ] Expose canonical names and aliases through the registry; add documentation and examples.
+
+### DoD
+
+- [ ] Every method of this release is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale.
+- [ ] For diagonal density matrices, the entropies agree with the classical entropies of 0.35.0.
+- [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
+- [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
+- [ ] Common Definition of Done satisfied.
+
+## 0.69.0 (planned, —)
+
+**Scope:** axilentra.information.quantum — distances between quantum states — part 2.
+
+### TODO
+
+- [ ] Assign extension IDs to the methods of this release and add them to `IMPLEMENTATION_PROGRESS.md` before the implementation.
+- [ ] Add the distances based on a norm: trace, Hilbert–Schmidt, and the general Schatten distance. Reference: [Watrous, 2018](https://doi.org/10.1017/9781316848142).
+- [ ] Add the quantum fidelity and the distances based on it: Bures distance, Bures angle, and purified distance, and the Fubini–Study distance for pure states. Use the squared fidelity and say so, because sources differ. References: [Jozsa, 1994](https://doi.org/10.1080/09500349414552171); [Tomamichel, 2016](https://doi.org/10.1007/978-3-319-21891-5).
+- [ ] Add the quantum Hellinger distance, and document that it differs from the Bures distance. Reference: [Gibilisco and Isola, 2003](https://doi.org/10.1063/1.1598279).
+- [ ] Add the comparison by a finite set of observables (quantum observable integral probability metric).
+- [ ] Extend the Bures–Wasserstein distance of 0.38.0 to complex positive semidefinite matrices.
+- [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
+- [ ] Expose canonical names and aliases through the registry; add documentation and examples.
+
+### DoD
+
+- [ ] Every method of this release is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale.
+- [ ] For states that commute, the distances agree with their classical counterparts: total variation, Hellinger, and Fisher–Rao.
+- [ ] Tests check the Fuchs–van de Graaf inequalities between the fidelity and the trace distance ([Fuchs and van de Graaf, 1999](https://doi.org/10.1109/18.761271)).
+- [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
+- [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
+- [ ] Common Definition of Done satisfied.
+
+## 0.70.0 (planned, —)
+
+**Scope:** axilentra.information.quantum — quantum divergences — part 3.
+
+### TODO
+
+- [ ] Assign extension IDs to the methods of this release and add them to `IMPLEMENTATION_PROGRESS.md` before the implementation.
+- [ ] Add the Umegaki relative entropy, the Petz–Rényi and sandwiched Rényi divergences, and the max-relative entropy. References: [Watrous, 2018](https://doi.org/10.1017/9781316848142); [Müller-Lennert et al., 2013](https://doi.org/10.1063/1.4838856); [Datta, 2009](https://doi.org/10.1109/TIT.2009.2018325).
+- [ ] Add the quantum Jensen–Shannon divergence and distance. Reference: [Virosztek, 2021](https://doi.org/10.1016/j.aim.2021.107595).
+- [ ] Add the quantum Chernoff divergence. Reference: [Audenaert et al., 2007](https://doi.org/10.1103/PhysRevLett.98.160501).
+- [ ] Define the results for states without full rank, including when a divergence is infinite.
+- [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
+- [ ] Expose canonical names and aliases through the registry; add documentation and examples.
+
+### DoD
+
+- [ ] Every method of this release is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale.
+- [ ] For states that commute, the divergences agree with the classical ones of 0.35.0.
+- [ ] Tests check the limits of the Rényi families at the orders 1, 1/2, and infinity.
+- [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
+- [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
+- [ ] Common Definition of Done satisfied.
+
+## 0.71.0 (planned, —)
+
+**Scope:** axilentra.information.quantum — geometry of quantum states and embeddings — part 4.
+
+### TODO
+
+- [ ] Assign extension IDs to the methods of this release and add them to `IMPLEMENTATION_PROGRESS.md` before the implementation.
+- [ ] Add the Petz family of monotone metrics and its members: the symmetric logarithmic derivative (SLD, Bures), right logarithmic derivative (RLD), Bogoliubov–Kubo–Mori, and geometric mean metrics. They are metric tensors at a state of full rank, not distances between two states. Reference: [Petz, 1996](https://doi.org/10.1016/0024-3795%2894%2900211-8).
+- [ ] Add the Wigner–Yanase distance. Reference: [Gibilisco and Isola, 2003](https://doi.org/10.1063/1.1598279).
+- [ ] Add the maximum mean discrepancy with a quantum kernel, computed classically from state vectors given by the user. Document that it is a metric only if the embedding separates the distributions, and that it implies no quantum advantage. Reference for the kernel: [Schuld and Killoran, 2019](https://doi.org/10.1103/PhysRevLett.122.040504).
+- [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
+- [ ] Expose canonical names and aliases through the registry; add documentation and examples.
+
+### DoD
+
+- [ ] Every method of this release is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale.
+- [ ] Along commuting directions, every metric agrees with the classical Fisher information.
+- [ ] The discrepancy with a quantum kernel equals the Hilbert–Schmidt distance between the mean states.
+- [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
+- [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
+- [ ] Common Definition of Done satisfied.
+
+## 0.72.0 (planned, —)
+
+**Scope:** axilentra.information.quantum — quantum channels — part 5.
+
+### TODO
+
+- [ ] Assign extension IDs to the methods of this release and add them to `IMPLEMENTATION_PROGRESS.md` before the implementation.
+- [ ] Add quantum channels: the Kraus and Choi representations, the conversion between them, validation, and application to a state.
+- [ ] Select a solver for semidefinite programs and add it as an optional dependency, after an audit of its license and supported platforms.
+- [ ] Add the diamond distance between channels. Reference: [Watrous, 2018](https://doi.org/10.1017/9781316848142).
+- [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
+- [ ] Expose canonical names and aliases through the registry; add documentation and examples.
+
+### DoD
+
+- [ ] Every method of this release is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale.
+- [ ] The diamond distance agrees with cases that have a known solution, and the accuracy of the solver is documented.
+- [ ] Tests check that channels do not increase the trace distance between states.
+- [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
+- [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
+- [ ] Common Definition of Done satisfied.
+
+## 0.73.0 (planned, —)
+
+**Scope:** axilentra.information.quantum — quantum optimal transport — part 6.
+
+### TODO
+
+- [ ] Assign extension IDs to the methods of this release and add them to `IMPLEMENTATION_PROGRESS.md` before the implementation.
+- [ ] Add the quantum Wasserstein distance of order 1 for systems of several parts. Reference: [De Palma et al., 2021](https://doi.org/10.1109/TIT.2021.3076442).
+- [ ] Add the quantum transport cost over couplings and the cost based on channels. Document that they are costs, not always distances. References: [Cole et al., 2023](https://doi.org/10.1007/s11040-023-09456-7); [De Palma and Trevisan, 2021](https://doi.org/10.1007/s00023-021-01042-3).
+- [ ] Assess the Carlen–Maas transport distance first, because it needs an optimization over paths of states. Implement it, or defer it with a recorded reason. Reference: [Carlen and Maas, 2017](https://doi.org/10.1016/j.jfa.2017.05.003).
+- [ ] Measure how the time and memory grow with the number of subsystems, and document the practical limits.
+- [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
+- [ ] Expose canonical names and aliases through the registry; add documentation and examples.
+
+### DoD
+
+- [ ] Every method of this release is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale.
+- [ ] For diagonal states, the quantum Wasserstein distance of order 1 agrees with the classical one for the Hamming distance.
+- [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
+- [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
+- [ ] Common Definition of Done satisfied.
+
+## 0.74.0 (planned, —)
+
 **Scope:** Streaming and incremental execution.
 
 ### TODO
@@ -1360,7 +1537,7 @@ The release is published as
 - [ ] Published support matrix and measured latency/throughput; batch equivalence within documented tolerance.
 - [ ] Common Definition of Done satisfied.
 
-## 0.68.0 (planned, —)
+## 0.75.0 (planned, —)
 
 **Scope:** CPU acceleration.
 
@@ -1374,7 +1551,7 @@ The release is published as
 - [ ] Reference agreement and measured performance/memory reports; no unsupported speed claims.
 - [ ] Common Definition of Done satisfied.
 
-## 0.71.0 (planned, —)
+## 0.78.0 (planned, —)
 
 **Scope:** Catalog closure and integration.
 

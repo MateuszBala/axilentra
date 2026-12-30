@@ -10,8 +10,9 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 | M04 — Geometry and optimization | 0.43.0 | planned | — |
 | M05 — Specialist analysis and simulation | 0.54.0 | planned | — |
 | M06 — Financial and optional ML modules | 0.66.0 | planned | — |
-| M07 — Execution backends and catalog closure | 0.71.0 | planned | — |
-| M08 — Stable public release | 1.0.0 | planned | — |
+| M07 — Quantum information | 0.73.0 | planned | — |
+| M08 — Execution backends and catalog closure | 0.78.0 | planned | — |
+| M09 — Stable public release | 1.0.0 | planned | — |
 
 ## Table Of Contents
 
@@ -21,8 +22,9 @@ Milestones are acceptance gates, not calendar deadlines. All are initially plann
 - [M04 — Geometry and optimization](#m04--geometry-and-optimization)
 - [M05 — Specialist analysis and simulation](#m05--specialist-analysis-and-simulation)
 - [M06 — Financial and optional ML modules](#m06--financial-and-optional-ml-modules)
-- [M07 — Execution backends and catalog closure](#m07--execution-backends-and-catalog-closure)
-- [M08 — Stable public release](#m08--stable-public-release)
+- [M07 — Quantum information](#m07--quantum-information)
+- [M08 — Execution backends and catalog closure](#m08--execution-backends-and-catalog-closure)
+- [M09 — Stable public release](#m09--stable-public-release)
 - [Project-wide completion criteria](#project-wide-completion-criteria)
 
 ## M01 — Foundation and backend contracts
@@ -110,7 +112,20 @@ deferred entries. It is part of
 - [ ] Implemented, aliased, rejected and deferred entries are separately reported; no deferred item is counted as implemented.
 - [ ] Evidence links (release tags, CI runs, test reports and relevant decisions) recorded.
 
-## M07 — Execution backends and catalog closure
+## M07 — Quantum information
+
+**Status:** planned  
+**Completed:** —  
+**Evidence:** —
+
+### Acceptance checklist
+
+- [ ] Complex numbers, quantum states, entropies, distances, divergences, state geometry, channels, and quantum transport integrated.
+- [ ] All roadmap versions through this gate satisfy their DoD.
+- [ ] Implemented, aliased, rejected and deferred entries are separately reported; no deferred item is counted as implemented.
+- [ ] Evidence links (release tags, CI runs, test reports and relevant decisions) recorded.
+
+## M08 — Execution backends and catalog closure
 
 **Status:** planned  
 **Completed:** —  
@@ -123,7 +138,7 @@ deferred entries. It is part of
 - [ ] Implemented, aliased, rejected and deferred entries are separately reported; no deferred item is counted as implemented.
 - [ ] Evidence links (release tags, CI runs, test reports and relevant decisions) recorded.
 
-## M08 — Stable public release
+## M09 — Stable public release
 
 **Status:** planned  
 **Completed:** —  
