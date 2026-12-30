@@ -21,6 +21,21 @@ divisions.
 A new sensor measured other days than the old one. You find its resolution, separate rounding from a real fault, test the
 high levels, and use a second variable to find out whether the sensor or the river changed.
 
+## Which method answers my question?
+
+| Question | Method |
+| --- | --- |
+| What is the largest difference of a share? | Kolmogorov–Smirnov distance |
+| Which sample is further away, even if they do not overlap? | Cramér distance |
+| Is the difference small if small shifts are harmless? | Lévy distance |
+| Do the samples come from the same distribution? | Cramér–von Mises criterion with random divisions |
+| The same, but the shares in the tails matter most? | Anderson–Darling criterion with random divisions |
+| Were the values rounded? | Empirical characteristic function |
+| Do samples of several variables differ? | Energy distance, or kernel mean embedding if you know which distance matters |
+
+The [tutorial on distances between observations](tutorial-06-distances-between-observations.md) uses the energy
+distance.
+
 ## Theory
 
 The theory pages explain the methods, their limits, and further examples:

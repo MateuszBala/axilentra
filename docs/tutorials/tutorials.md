@@ -15,7 +15,7 @@ Axilentra can do. Choose a question:
 | Which sensors influence each other directly? | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
 | In which state was a machine that nobody watched? | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
 | Do two data sets with the same mean and spread really behave alike? | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
-| Can a new sensor replace the old one? | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| How do I measure the difference between two samples? | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
 
 ```{toctree}
 :hidden:
