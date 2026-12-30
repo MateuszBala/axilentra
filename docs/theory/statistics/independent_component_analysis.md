@@ -105,13 +105,14 @@ kurtosis use {footcite:p}`hyvarinen-1998`.
 
 Many programs use only one term, usually with the function $\log\cosh s$ {footcite:p}`hyvarinen-1999`. It is the
 same for $s$ and $-s$, so it does not see asymmetry. For some distributions, a mixture then looks *less* normal than
-the sources. For two independent counts with a Poisson distribution of mean 1, the largest contrast is at a
-rotation by 45°, exactly halfway between the sources. More observations do not help, because the criterion
+the sources. For two independent counts with a Poisson distribution of mean 1, the sum of the squared
+differences of $\log\cosh$ from the normal value is largest at a rotation by 45°, exactly halfway between the sources. More observations do not help, because the criterion
 itself points there.
 
 We calculated the best rotation exactly for 3000 random distributions with two to six possible values, with two sources
 of the same distribution. It was wrong by more than 3° for 377 of them with $\log\cosh$ alone, and for 21 with
-{eq}`ica-contrast`. So the second term removes most of these errors, but there is no guarantee.
+{eq}`ica-contrast`. So the term for the asymmetry removes most of these errors, but there is no
+guarantee.
 
 ### Why normal sources cannot be separated
 
@@ -204,8 +205,9 @@ We simulated 200 mixtures for each row with up to 100 observations, and 100 for 
 | exponential, two-sided exponential, uniform | 3 | 100 | 0.11 | 0.15 |
 | exponential, two-sided exponential, uniform | 3 | 1000 | 0.035 | 0.045 |
 
-- **Asymmetric sources:** `"numpy"` is clearly better. For the counts and the rare events, `"picard"` stays
-  wrong even with 1000 observations, for the reason in [Why two terms](#why-two-terms).
+- **Asymmetric sources:** `"numpy"` is clearly better. For the rare events, `"picard"` stays wrong with
+  any number of observations: its criterion points to a mixture, as described in [Why two terms](#why-two-terms). For
+  the Poisson counts, its criterion points to the sources, but only weakly, so it needs far more than 1000 observations.
 - **Symmetric sources:** both are about equally good.
 - **Many symmetric sources and few observations:** with 1000 observations of 50 uniform or 100 two-sided
   exponential sources, `"numpy"` did not reach a maximum within its 1000 steps and raised `ConvergenceError`. `"picard"`
