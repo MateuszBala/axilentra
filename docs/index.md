@@ -22,6 +22,9 @@ mathematical, scientific, and numerical computing.
 [cumulants](theory/statistics/cumulant.md), [expectiles](theory/statistics/expectile.md),
 [kernel density estimation](theory/statistics/kernel_density.md),
 [quantile regression](theory/statistics/quantile_regression.md),
+[Ledoit–Wolf](theory/statistics/ledoit_wolf_covariance.md),
+[robust](theory/statistics/minimum_covariance_determinant.md) and
+[sparse](theory/statistics/graphical_lasso.md) covariance estimates,
 [energy distance](theory/statistics/energy_distance.md), and
 [distance correlation](theory/statistics/distance_correlation.md) with its
 [matrix](theory/statistics/distance_correlation_matrix.md).

@@ -117,7 +117,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0174)=
   <a name="c0174"></a>
-- [ ] **C0180** — Shrinkage Estimators — ADAPTER? `scikit-learn` — `0.3.0`
+- [x] **C0180** — Shrinkage Estimators — FAMILY — `0.3.0`
+
+  A group of methods without a function of its own. Delivered member: [C0319](#c0319) Ledoit–Wolf Shrinkage.
 
   (c0180)=
   <a name="c0180"></a>
@@ -131,7 +133,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0228)=
   <a name="c0228"></a>
-- [ ] **C0243** — Graphical LASSO (O(I d³), d = dimension) — ADAPTER? `scikit-learn` — `0.3.0`
+- [x] **C0243** — Graphical LASSO (O(I d³), d = dimension) — IMPLEMENTED — `scikit-learn` — `0.3.0`
+
+  Identifier `statistics.graphical_lasso`; callable [`axilentra.statistics.graphical_lasso`](api/statistics.md); [theory](theory/statistics/graphical_lasso.md).
 
   (c0243)=
   <a name="c0243"></a>
@@ -175,7 +179,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0316)=
   <a name="c0316"></a>
-- [ ] **C0319** — Ledoit–Wolf Shrinkage — ADAPTER? `scikit-learn` — `0.3.0`
+- [x] **C0319** — Ledoit–Wolf Shrinkage — IMPLEMENTED — `scikit-learn` — `0.3.0`
+
+  Identifier `statistics.ledoit_wolf_covariance`; callable [`axilentra.statistics.ledoit_wolf_covariance`](api/statistics.md); [theory](theory/statistics/ledoit_wolf_covariance.md).
 
   (c0319)=
   <a name="c0319"></a>
@@ -205,7 +211,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0351)=
   <a name="c0351"></a>
-- [ ] **C0391** — Minimum Covariance Determinant (O(I(nd²+d³)) for I trials) — ADAPTER? `scikit-learn` — `0.3.0`
+- [x] **C0391** — Minimum Covariance Determinant (O(I(nd²+d³)) for I trials) — IMPLEMENTED — `scipy` — `0.3.0`
+
+  Identifier `statistics.minimum_covariance_determinant`; callable [`axilentra.statistics.minimum_covariance_determinant`](api/statistics.md); [theory](theory/statistics/minimum_covariance_determinant.md).
 
   (c0391)=
   <a name="c0391"></a>
@@ -229,7 +237,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0536)=
   <a name="c0536"></a>
-- [ ] **C0569** — Robust Covariance (standard baseline estimation) — ADAPTER? `scikit-learn` — `0.3.0`
+- [x] **C0569** — Robust Covariance (standard baseline estimation) — FAMILY — `0.3.0`
+
+  A group of methods without a function of its own. Delivered member: [C0391](#c0391) Minimum Covariance Determinant.
 
   (c0569)=
   <a name="c0569"></a>

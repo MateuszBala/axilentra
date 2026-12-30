@@ -1,0 +1,250 @@
+# Ledoit–Wolf covariance estimate
+
+## Overview
+
+A covariance matrix calculated from few observations is unreliable: it makes some
+combinations of variables look much less variable than they are. The estimate of Ledoit
+and Wolf moves the matrix towards a simple one, in which all variables have the same
+variance and no relation. The data determine how far.
+
+The input is a table with one observation per row. The result is a covariance matrix and
+the weight of the simple matrix, a number between 0 and 1.
+
+You need the [covariance matrix](covariance_matrix.md).
+
+In Axilentra, the method identifier is `statistics.ledoit_wolf_covariance` and the source
+catalog entry is [C0319](../../IMPLEMENTATION_PROGRESS.md#c0319).
+
+## Axilentra usage
+
+The function needs scikit-learn, which the `scikit-learn` extra installs:
+
+```bash
+python -m pip install "axilentra[scikit-learn]"
+```
+
+```python
+from axilentra.statistics import ledoit_wolf_covariance
+
+result = ledoit_wolf_covariance([[2, 0], [-2, 0], [0, 1], [0, -1]])
+assert round(result.shrinkage, 3) == 0.944
+```
+
+The full signature is `ledoit_wolf_covariance(values, *, backend=None)`. See the
+[API reference](../../api/statistics.md) for accepted types and errors. The function is
+available from version 0.3.0.
+
+## API arguments and mathematical notation
+
+| Python argument or output | Mathematical symbol | Meaning | Domain, shape, or units | Default / effect |
+| --- | --- | --- | --- | --- |
+| `values` | $x_{ij}$ | Variable $j$ of observation $i$ | $n \ge 2$ rows and $p \ge 1$ columns of finite numbers | Required |
+| `backend` | Not applicable | Implementation that performs the calculation | `"sklearn"` | `None`: `"sklearn"` |
+| `result.covariance` | $\Sigma^*$ | Estimated covariance matrix | $p \times p$; product of the units of two variables | — |
+| `result.shrinkage` | $\delta$ | Weight of the simple matrix | $0 \le \delta \le 1$ | — |
+
+## Mathematical formulation
+
+Let $x_i$ be row $i$ minus the mean of all rows, written as a column. The covariance
+matrix of the sample is $S = \frac{1}{n} \sum_i x_i x_i^\top$. Write
+$\lVert A \rVert^2 = \sum_{jk} A_{jk}^2$ and calculate
+
+$$
+m = \frac{1}{p} \sum_{j} S_{jj}, \qquad
+d^2 = \lVert S - m I \rVert^2, \qquad
+b^2 = \min\Bigl( \frac{1}{n^2} \sum_{i} \lVert x_i x_i^\top - S \rVert^2,\ d^2 \Bigr) .
+$$ (ledoit-wolf-terms)
+
+The estimate is {footcite:p}`ledoit-2004`
+
+$$
+\Sigma^* = \delta\, m I + (1 - \delta)\, S, \qquad \delta = \frac{b^2}{d^2} .
+$$ (ledoit-wolf-estimate)
+
+In the article, the norms are also divided by $p$, which does not change $\delta$.
+
+## Theory and mathematical reasoning
+
+### Two kinds of errors
+
+$S$ is correct on average, but it varies from sample to sample. The matrix $m I$ hardly
+varies, but it is wrong unless all variables have the same variance and no relation. A
+mixture can have a smaller expected error than either.
+
+Suppose for a moment that the true covariance matrix $\Sigma$ is known, and let $\mu$ be
+the mean of its diagonal. Let
+$\alpha^2 = \lVert \Sigma - \mu I \rVert^2$ be the squared error of the simple matrix, and
+$\beta^2$ the expected value of $\lVert S - \Sigma \rVert^2$. Since the error of $S$ is 0 on
+average, the expected squared error of $\delta \mu I + (1 - \delta) S$ is
+
+$$
+\delta^2 \alpha^2 + (1 - \delta)^2 \beta^2 .
+$$
+
+It is smallest for $\delta = \beta^2 / (\alpha^2 + \beta^2)$: the less reliable $S$ is, the
+larger the weight of the simple matrix. The denominator equals the expected value of
+$\lVert S - \mu I \rVert^2$.
+
+### Values that are known
+
+The formulas {eq}`ledoit-wolf-terms` replace the unknown quantities with estimates: $m$ for
+$\mu$, $d^2$ for the denominator, and $b^2$ for $\beta^2$. The last one measures how much
+the matrices $x_i x_i^\top$ of single observations scatter around their mean $S$. The
+article shows that the estimate is asymptotically as good as the best mixture, also if the
+number of variables grows with the number of observations.
+
+### The matrix becomes invertible
+
+An eigenvalue $\lambda$ of $S$ becomes $\delta m + (1 - \delta) \lambda$. All eigenvalues move
+towards their mean $m$, by the same share. If $\delta > 0$ and $m > 0$, none remains 0, so the
+matrix has an inverse. $S$ itself has none if there are at least as many variables as
+observations.
+
+## Properties, computational characteristics, and limitations
+
+| Property | Value |
+| --- | --- |
+| Time for $n$ observations and $p$ variables | $O(np^2)$ |
+| Auxiliary memory | $O(np + p^2)$ |
+| Input dimensions | 2 |
+| Processes arrays in bulk | Yes |
+
+- **Missing values and infinities:** they raise `ValueError`, and so does a single
+  observation.
+- **Divisor:** $S$ is divided by $n$. [`covariance_matrix`](covariance_matrix.md) divides by
+  $n - 1$ by default.
+- **Units:** a common unit only scales the result. A different unit for one variable
+  changes $\delta$ and the estimate. If the units are not comparable, standardize the
+  variables first, for example with [`zscore`](zscore.md).
+- **One variable or constant data:** $S$ equals the simple matrix, so every weight gives
+  the same estimate. The reported weight is 0.
+- **Accuracy:** Axilentra scales the data before scikit-learn processes them. Without this,
+  very small values give a wrong weight and very large ones fail.
+- **Execution:** the calculation runs on the CPU and needs all data in memory. There is no
+  streaming interface.
+
+## When, where, and why to use the method
+
+Use the estimate when:
+
+- there are many variables compared with the number of observations;
+- the next step needs the inverse of the covariance matrix, such as a portfolio with
+  minimum variance, Mahalanobis distances, or discriminant analysis.
+
+Avoid it, or take care, when:
+
+- the data contain outliers. The estimate is not robust; use the
+  [minimum covariance determinant](minimum_covariance_determinant.md);
+- you want to see which variables are related. No element becomes 0; use the
+  [graphical lasso](graphical_lasso.md);
+- there are many observations per variable. The result then hardly differs from the usual
+  covariance matrix.
+
+## Illustrations of the theory
+
+```{figure} assets/ledoit_wolf_definition.svg
+:alt: Two plots. Left, sorted eigenvalues of 30 variables. The true ones rise evenly from 0.5 to 2. Those of the sample range from almost 0 to about 4. Those of the Ledoit-Wolf estimate lie much closer to the true ones. Right, the error against the number of observations. The Ledoit-Wolf error is always below the error of the sample, and the two approach each other.
+
+Simulated normal data with 30 variables. Left: 40 observations. The sample exaggerates the
+largest eigenvalues and underestimates the smallest. Right: the error
+$\lVert \cdot - \Sigma \rVert$ for more and more observations, as the average of 20
+simulations.
+```
+
+The figures on this page are calculated with the
+[script that draws them](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/covariance_estimates.py).
+
+## Worked practical example
+
+### Problem statement
+
+Two funds had these returns in four months, as deviations from their means in percent:
+
+| Month | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| Fund A | 2 | −2 | 0 | 0 |
+| Fund B | 0 | 0 | 1 | −1 |
+
+Fund B looks four times less variable, measured by the variance. Is this reliable after
+four months? The data are constructed for this example.
+
+### Mathematical setup
+
+There are $n = 4$ observations and $p = 2$ variables. Calculate {eq}`ledoit-wolf-terms` and
+{eq}`ledoit-wolf-estimate`.
+
+### Step-by-step mathematical solution
+
+The covariance matrix is diagonal with $S_{11} = 8/4 = 2$ and $S_{22} = 2/4 = 0.5$. So
+$m = 1.25$ and
+
+$$
+d^2 = 0.75^2 + 0.75^2 = 1.125 .
+$$
+
+In months 1 and 2, $x_i x_i^\top$ has the diagonal $(4, 0)$ and differs from $S$ by
+$(2, -0.5)$. In months 3 and 4, it has the diagonal $(0, 1)$ and differs by $(-2, 0.5)$. Each
+month contributes $4 + 0.25 = 4.25$, so
+
+$$
+b^2 = \min\left( \frac{4 \cdot 4.25}{4^2},\ 1.125 \right) = 1.0625, \qquad
+\delta = \frac{1.0625}{1.125} = \frac{17}{18} \approx 0.944 .
+$$
+
+The estimated variances are
+
+$$
+\tfrac{17}{18} \cdot 1.25 + \tfrac{1}{18} \cdot 2 \approx 1.292, \qquad
+\tfrac{17}{18} \cdot 1.25 + \tfrac{1}{18} \cdot 0.5 \approx 1.208 .
+$$
+
+Four months are not enough evidence: the estimate treats the funds as almost equally
+variable.
+
+### Reproduction with Python and Axilentra
+
+```python
+import math
+
+import numpy as np
+
+from axilentra.statistics import ledoit_wolf_covariance
+
+returns = [[2, 0], [-2, 0], [0, 1], [0, -1]]
+
+result = ledoit_wolf_covariance(returns)
+print(f"weight of the simple matrix: {result.shrinkage:.3f}")
+print("variances:", result.covariance.diagonal().round(3))
+
+# Compare with the solution above; allow a few roundings in double precision.
+assert math.isclose(result.shrinkage, 17 / 18, rel_tol=1e-14)
+np.testing.assert_allclose(result.covariance, [[31 / 24, 0], [0, 29 / 24]], rtol=1e-14)
+```
+
+The example needs the `scikit-learn` extra. The project's tests run it.
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+weight of the simple matrix: 0.944
+variances: [1.292 1.208]
+```
+
+The numbers agree with the solution above.
+
+```{figure} assets/ledoit_wolf_example.svg
+:alt: Two lines over the weight from 0 to 1. The variance of fund A falls from 2 to 1.25 and that of fund B rises from 0.5 to 1.25. A dashed vertical line marks the calculated weight 0.944, where the variances are 1.29 and 1.21.
+
+The estimated variances for every possible weight. The dashed line marks the weight that
+the data determine.
+```
+
+## References and Further Reading
+
+The article defines the estimate and proves its properties. The statements above were
+checked in the authors' manuscript of 2001.
+
+```{footbibliography}
+```
