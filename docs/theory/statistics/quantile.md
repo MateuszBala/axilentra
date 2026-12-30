@@ -17,7 +17,8 @@ that place lies between two values, the method interpolates between them. You
 need only sorting and linear interpolation.
 
 In Axilentra, the method identifier is `statistics.quantile` and the source
-catalog entry is [C0172](../../IMPLEMENTATION_PROGRESS.md#c0172).
+catalog entry is [C0172](../../IMPLEMENTATION_PROGRESS.md#c0172). The function also covers the entry
+[E0279](../../IMPLEMENTATION_PROGRESS.md#e0279), the [median ensemble](#combining-forecasts-with-the-median).
 
 ## Axilentra usage
 
@@ -109,6 +110,23 @@ one or two say anything about $p = 0.99$. The rules of Hyndman and Fan differ
 mainly in how they estimate the population from small samples; they recommended
 type 8 for this purpose {footcite:p}`r-quantile`. For large samples of
 continuous data, neighboring order statistics are close, and so are the rules.
+
+### Combining forecasts with the median
+
+A *median ensemble* combines the forecasts of several models: for each time, it takes the median of
+their forecasts. For quantile forecasts, it takes the median of the forecast quantiles separately for each
+probability {footcite:p}`bracher-2022`. No other calculation is needed. Store one model per row and use `axis=0`:
+
+```python
+forecasts = [[10, 12, 15], [11, 13, 14], [9, 40, 16], [12, 11, 13]]
+assert quantile(forecasts, 0.5, axis=0).tolist() == [10.5, 12.5, 14.5]
+```
+
+The wrong forecast of 40 hardly matters; the mean would be 19. A missing forecast is not skipped: `NaN` gives
+`NaN` for its time. Some other programs skip it. Without `axis=0`, the result would be one number for all times.
+
+If the quantiles of each model grow with the probability, their medians do too: when no number of a set decreases, no ordered
+value of the set decreases.
 
 ## Properties, computational characteristics, and limitations
 

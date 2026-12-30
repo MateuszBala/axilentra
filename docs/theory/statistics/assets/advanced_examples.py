@@ -24,11 +24,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from axilentra.statistics import (
+    conditional_distribution,
+    conditional_quantile,
     correlation_matrix,
     cumulant,
     kernel_mean_embedding,
     kurtosis,
     skewness,
+    trimmed_mean,
 )
 
 ASSETS = Path(__file__).resolve().parent
@@ -843,11 +846,117 @@ def draw_embedding(example: Example) -> None:
     save(figure, "kernel_mean_embedding_advanced")
 
 
+def draw_trimmed_mean(example: Example) -> None:
+    """Show both samples and the effect of the proportion."""
+    readings, costs = example["readings"], example["costs"]
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.8))
+    left.hist(readings, np.arange(0, 211, 5), color=BLUE)
+    left.set(xlabel="temperature (°C)", ylabel="readings", title="Readings")
+    right.hist(costs, np.arange(0, 10.1, 0.25), color=LIGHT)
+    right.axvline(np.mean(costs), color=GRAY, linestyle="--", label="mean")
+    right.axvline(trimmed_mean(costs, 0.1), color=ORANGE, label="trimmed mean, 0.1")
+    right.set(xlabel="cost (up to 10 shown)", ylabel="repairs", title="Costs")
+    right.legend()
+    save(figure, "trimmed_mean_data")
+
+    figure, axes = plt.subplots(figsize=(7, 3.8))
+    proportions = np.arange(0, 0.5, 0.005)
+    axes.plot(proportions, [trimmed_mean(readings, float(p)) for p in proportions], color=BLUE)
+    axes.plot(example["proportions"], example["results"], "o", color=ORANGE, label="table")
+    axes.axvline(0.05, color=GRAY, linestyle="--", label="share of the errors")
+    axes.set(xlabel="proportion", ylabel="trimmed mean (°C)")
+    axes.legend()
+    save(figure, "trimmed_mean_advanced")
+
+
+def draw_rolling_deviation(example: Example) -> None:
+    """Show the series, its spikes, and the estimated noise level."""
+    series, spikes = example["series"], example["spikes"]
+    figure, axes = plt.subplots(figsize=(9, 3.6))
+    axes.plot(series, color=BLUE, linewidth=0.7)
+    axes.plot(spikes, series[spikes], "o", color=ORANGE, label="spikes")
+    axes.set(xlabel="time", ylabel="vibration")
+    axes.legend(loc="upper left")
+    save(figure, "rolling_median_absolute_deviation_data")
+
+    figure, axes = plt.subplots(figsize=(9, 3.8))
+    for window, color, width in ((5, LIGHT, 0.8), (51, ORANGE, 2), (301, BLUE, 2)):
+        scale = example["scales"][window]
+        times = np.arange(len(scale)) + (window - 1) // 2
+        axes.plot(times, scale, color=color, linewidth=width, label=f"window {window}")
+    axes.plot(example["noise"], "--", color="black", label="true level")
+    axes.set(xlabel="time", ylabel="noise level")
+    axes.legend(loc="upper left")
+    save(figure, "rolling_median_absolute_deviation_advanced")
+
+
+def draw_trips(axes: plt.Axes, example: Example) -> None:
+    """Draw the simulated trips."""
+    axes.plot(example["traffic"], example["delay"], ".", color=LIGHT, markersize=3)
+    axes.set(xlabel="traffic", ylabel="delay (minutes)")
+
+
+def draw_conditional_distribution(example: Example) -> None:
+    """Show two neighborhoods and the estimates for many radii."""
+    figure, axes = plt.subplots(figsize=(8, 4))
+    draw_trips(axes, example)
+    for place, limit in ((0.5, 1), (1, 2)):
+        axes.axvspan(place - 0.05, place + 0.05, color=GRAY, alpha=0.2)
+        axes.hlines(limit, place - 0.05, place + 0.05, color=ORANGE, linewidth=2)
+    save(figure, "conditional_distribution_data")
+
+    x, y = np.array(example["traffic"]), np.array(example["delay"])
+    radii = np.geomspace(0.005, 1, 80)
+    figure, plots = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+    cases = (("Middle of the data", 0.5, 1, 0.894), ("End of the data", 1, 2, 0.350))
+    for axes, (title, place, limit, true) in zip(plots, cases, strict=True):
+        shares = np.array(
+            [conditional_distribution(x, y, place, limit, radius=float(r)) for r in radii]
+        )
+        counts = np.array([np.sum(np.abs(x - place) <= r) for r in radii])
+        noise = np.sqrt(shares * (1 - shares) / counts)
+        axes.fill_between(radii, shares - noise, shares + noise, color=GRAY, alpha=0.2)
+        axes.plot(radii, shares, color=BLUE)
+        axes.axhline(true, color=ORANGE, linestyle="--", label="true value")
+        axes.set(xscale="log", xlabel="radius", title=title)
+    plots[0].set_ylabel("estimated share")
+    plots[1].legend(loc="upper left")
+    save(figure, "conditional_distribution_advanced")
+
+
+def draw_conditional_quantile(example: Example) -> None:
+    """Compare the local quantile with a line, and show the error of each radius."""
+    figure, axes = plt.subplots(figsize=(8, 4.2))
+    draw_trips(axes, example)
+    places = np.linspace(0, 1, 201)
+    local = conditional_quantile(example["traffic"], example["delay"], places, 0.9, radius=0.05)
+    line = example["line"]
+    true = 10 * (places - 0.5) ** 2 + (0.3 + places) * 1.2816
+    axes.plot(places, local, color=ORANGE, label="radius 0.05")
+    axes.plot(places, true, "--", color="black", label="true quantile")
+    axes.plot(places, line.intercept + line.coefficients[0] * places, color=BLUE, label="line")
+    axes.legend(loc="upper center")
+    save(figure, "conditional_quantile_data")
+
+    figure, axes = plt.subplots(figsize=(7, 4))
+    errors = np.array(list(example["errors"].values()))
+    axes.plot(example["radii"], errors[:, 0], "o-", color=BLUE, label="middle of the data")
+    axes.plot(example["radii"], errors[:, 1], "s--", color=ORANGE, label="end of the data")
+    axes.set(xscale="log", yscale="log", xlabel="radius", ylabel="typical error (minutes)")
+    axes.set_xticks(example["radii"], [str(r) for r in example["radii"]])
+    axes.set_yticks([0.1, 0.2, 0.5, 1], ["0.1", "0.2", "0.5", "1"])
+    axes.minorticks_off()
+    axes.legend()
+    save(figure, "conditional_quantile_advanced")
+
+
 FIGURES: dict[str, Callable[[Example], None]] = {
     "arithmetic_mean": draw_mean,
     "quantile": draw_quantile,
     "interquartile_range": draw_interquartile_range,
     "median_absolute_deviation": draw_median_absolute_deviation,
+    "trimmed_mean": draw_trimmed_mean,
+    "rolling_median_absolute_deviation": draw_rolling_deviation,
     "zscore": draw_zscore,
     "covariance_matrix": draw_covariance,
     "correlation_matrix": draw_correlation,
@@ -871,6 +980,8 @@ FIGURES: dict[str, Callable[[Example], None]] = {
     "distance_correlation": draw_distance_correlation,
     "distance_correlation_matrix": draw_distance_correlation_matrix,
     "quantile_regression": draw_quantile_regression,
+    "conditional_distribution": draw_conditional_distribution,
+    "conditional_quantile": draw_conditional_quantile,
 }
 
 

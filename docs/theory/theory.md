@@ -12,6 +12,8 @@ statistics/arithmetic_mean.md
 statistics/quantile.md
 statistics/interquartile_range.md
 statistics/median_absolute_deviation.md
+statistics/trimmed_mean.md
+statistics/rolling_median_absolute_deviation.md
 statistics/zscore.md
 statistics/covariance_matrix.md
 statistics/correlation_matrix.md
@@ -25,6 +27,8 @@ statistics/moment_cumulant_conversion.md
 statistics/expectile.md
 statistics/kernel_density.md
 statistics/quantile_regression.md
+statistics/conditional_distribution.md
+statistics/conditional_quantile.md
 statistics/ledoit_wolf_covariance.md
 statistics/minimum_covariance_determinant.md
 statistics/graphical_lasso.md

@@ -10,6 +10,8 @@ explains each method.
 | `quantile` | `statistics.quantile` | `"numpy"` | [Empirical quantiles](../theory/statistics/quantile.md) |
 | `interquartile_range` | `statistics.interquartile_range` | `"numpy"` | [Interquartile range](../theory/statistics/interquartile_range.md) |
 | `median_absolute_deviation` | `statistics.median_absolute_deviation` | `"numpy"` | [Median absolute deviation](../theory/statistics/median_absolute_deviation.md) |
+| `trimmed_mean` | `statistics.trimmed_mean` | `"numpy"` | [Trimmed mean](../theory/statistics/trimmed_mean.md) |
+| `rolling_median_absolute_deviation` | `statistics.rolling_median_absolute_deviation` | `"numpy"` | [Rolling median absolute deviation](../theory/statistics/rolling_median_absolute_deviation.md) |
 | `zscore` | `statistics.zscore` | `"numpy"` | [Z-score](../theory/statistics/zscore.md) |
 | `covariance_matrix` | `statistics.covariance_matrix` | `"numpy"` | [Covariance matrix](../theory/statistics/covariance_matrix.md) |
 | `correlation_matrix` | `statistics.correlation_matrix` | `"numpy"` | [Correlation matrix](../theory/statistics/correlation_matrix.md) |
@@ -26,6 +28,8 @@ explains each method.
 | `expectile` | `statistics.expectile` | `"scipy"` | [Expectiles](../theory/statistics/expectile.md) |
 | `kernel_density` | `statistics.kernel_density` | `"scipy"` | [Kernel density estimation](../theory/statistics/kernel_density.md) |
 | `quantile_regression` | `statistics.quantile_regression` | `"scipy"` | [Quantile regression](../theory/statistics/quantile_regression.md) |
+| `conditional_distribution` | `statistics.conditional_distribution` | `"numpy"` | [Conditional empirical distribution](../theory/statistics/conditional_distribution.md) |
+| `conditional_quantile` | `statistics.conditional_quantile` | `"numpy"` | [Conditional empirical quantile](../theory/statistics/conditional_quantile.md) |
 | `ledoit_wolf_covariance` | `statistics.ledoit_wolf_covariance` | `"sklearn"` | [Ledoit–Wolf covariance estimate](../theory/statistics/ledoit_wolf_covariance.md) |
 | `minimum_covariance_determinant` | `statistics.minimum_covariance_determinant` | `"scipy"` | [Minimum covariance determinant](../theory/statistics/minimum_covariance_determinant.md) |
 | `graphical_lasso` | `statistics.graphical_lasso` | `"sklearn"` | [Graphical lasso](../theory/statistics/graphical_lasso.md) |
@@ -62,6 +66,10 @@ These rules hold for every function:
 
 .. autofunction:: axilentra.statistics.median_absolute_deviation
 
+.. autofunction:: axilentra.statistics.trimmed_mean
+
+.. autofunction:: axilentra.statistics.rolling_median_absolute_deviation
+
 .. autofunction:: axilentra.statistics.zscore
 
 .. autofunction:: axilentra.statistics.covariance_matrix
@@ -93,6 +101,10 @@ These rules hold for every function:
 .. autofunction:: axilentra.statistics.kernel_density
 
 .. autofunction:: axilentra.statistics.quantile_regression
+
+.. autofunction:: axilentra.statistics.conditional_distribution
+
+.. autofunction:: axilentra.statistics.conditional_quantile
 
 .. autofunction:: axilentra.statistics.ledoit_wolf_covariance
 

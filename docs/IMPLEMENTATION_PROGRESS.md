@@ -75,11 +75,15 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.statistics (60)
 
-- [ ] **C0088** — Conditional Empirical Distribution — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0088** — Conditional Empirical Distribution — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.conditional_distribution`; callable [`axilentra.statistics.conditional_distribution`](api/statistics.md); [theory](theory/statistics/conditional_distribution.md).
 
   (c0088)=
   <a name="c0088"></a>
-- [ ] **C0092** — Conditional Quantiles (empirical) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0092** — Conditional Quantiles (empirical) — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.conditional_quantile`; callable [`axilentra.statistics.conditional_quantile`](api/statistics.md); [theory](theory/statistics/conditional_quantile.md).
 
   (c0092)=
   <a name="c0092"></a>
@@ -235,7 +239,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0466)=
   <a name="c0466"></a>
-- [ ] **C0502** — Quantile Regression (1D uproszczona) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0502** — Quantile Regression (1D uproszczona) — ALIAS — [C0536](#c0536), as `statistics.quantile_regression` — `0.4.0`
+
+  The function accepts one variable as a one-dimensional sequence; the model and the loss are the same.
 
   (c0502)=
   <a name="c0502"></a>
@@ -255,7 +261,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0573)=
   <a name="c0573"></a>
-- [ ] **C0575** — Rolling MAD — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0575** — Rolling MAD — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.rolling_median_absolute_deviation`; callable [`axilentra.statistics.rolling_median_absolute_deviation`](api/statistics.md); [theory](theory/statistics/rolling_median_absolute_deviation.md).
 
   (c0575)=
   <a name="c0575"></a>
@@ -297,7 +305,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (e0278)=
   <a name="e0278"></a>
-- [ ] **E0279** — Median Ensemble — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0279** — Median Ensemble — ALIAS — [C0172](#c0172), as `statistics.quantile` — `0.4.0`
+
+  The median of the forecasts of several models is the quantile at 0.5 along the axis of the models.
 
   (e0279)=
   <a name="e0279"></a>
@@ -313,7 +323,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (e0282)=
   <a name="e0282"></a>
-- [ ] **E0283** — Trimmed Mean — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0283** — Trimmed Mean — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.trimmed_mean`; callable [`axilentra.statistics.trimmed_mean`](api/statistics.md); [theory](theory/statistics/trimmed_mean.md).
 
   (e0283)=
   <a name="e0283"></a>
