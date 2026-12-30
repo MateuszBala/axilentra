@@ -32,6 +32,12 @@ The `"scipy"` backend needs the `scipy` extra: `pip install "axilentra[scipy]"`.
 `"sklearn"` backend needs the `scikit-learn` extra: `pip install "axilentra[scikit-learn]"`.
 Without it, the function raises `BackendUnavailableError`.
 
+These rules hold for every function:
+
+- The input is not modified.
+- A pandas `DataFrame` with `pandas.NA` in one of several columns raises `TypeError`. In a
+  `Series`, `pandas.NA` counts as `NaN`; the exceptions of `mean` are described below.
+
 ```{eval-rst}
 .. autofunction:: axilentra.statistics.mean
 

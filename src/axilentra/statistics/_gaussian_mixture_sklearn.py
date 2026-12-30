@@ -149,7 +149,17 @@ def gaussian_mixture(values: ArrayLike, components: int, seed: int) -> GaussianM
 def _add_solution(
     solutions: list[tuple[float, Estimator]], model: Estimator, data: NDArray[np.float64]
 ) -> None:
-    """Fit a model and keep it unless one of its components collapsed."""
+    """Fit a model and keep it unless one of its components collapsed.
+
+    Parameters
+    ----------
+    solutions : list of tuple
+        Mean log-likelihoods and fitted models. A new solution is appended.
+    model : sklearn.mixture.GaussianMixture
+        Model to fit.
+    data : numpy.ndarray
+        Finite table with one observation per row.
+    """
     try:
         model.fit(data)
     except ValueError:

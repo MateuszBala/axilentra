@@ -58,11 +58,11 @@ def quantile_regression(x: ArrayLike, y: ArrayLike, level: float) -> QuantileReg
     """
     if np.ndim(y) != 1:
         raise ValueError("y must have one dimension")
-    table, response = to_sample(x), to_sample(y)
+    table, response = to_sample(x, "x"), to_sample(y, "y")
     if len(table) != len(response):
         raise ValueError("x and y must have the same number of observations")
-    check_finite(table)
-    check_finite(response)
+    check_finite(table, "x")
+    check_finite(response, "y")
 
     # Use medians, because a huge value would make a mean too inaccurate for the
     # other values.

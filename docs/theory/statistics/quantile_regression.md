@@ -148,6 +148,8 @@ distance does not matter. Then it compares the loss of the complete data with th
   parallel, they cross somewhere, and beyond this point the order of the quantiles is
   wrong.
 - **Not included:** confidence intervals, weights, and penalties for large coefficients.
+- **Vectorization:** the backend is not vectorized. SciPy copies the solution of the solver in a
+  Python loop, which adds time in proportion to $n + p$. The solver itself is compiled code.
 - **Execution:** the calculation runs on the CPU and needs all data in memory. There is no
   streaming interface.
 

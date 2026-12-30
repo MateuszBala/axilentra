@@ -96,7 +96,27 @@ def minimum_covariance_determinant(values: ArrayLike, seed: int) -> MinimumCovar
 def _search(
     data: NDArray[np.float64], size: int, generator: np.random.Generator
 ) -> NDArray[np.intp]:
-    """Return the indices of the subset with the smallest determinant found."""
+    """Return the indices of the subset with the smallest determinant found.
+
+    Parameters
+    ----------
+    data : numpy.ndarray
+        Finite table with one observation per row.
+    size : int
+        Number of observations in the subset.
+    generator : numpy.random.Generator
+        Source of random numbers.
+
+    Returns
+    -------
+    numpy.ndarray
+        Indices of the observations in the subset.
+
+    Raises
+    ------
+    ValueError
+        If the smallest determinant is 0.
+    """
     searched, searched_size = data, size
     if len(data) > _SEARCHED_ROWS:
         searched = data[generator.permutation(len(data))[:_SEARCHED_ROWS]]
@@ -131,7 +151,20 @@ def _search(
 
 
 def _start(data: NDArray[np.float64], generator: np.random.Generator) -> _Estimate | None:
-    """Estimate from a random subset, enlarged until it varies in every direction."""
+    """Estimate from a random subset, enlarged until it varies in every direction.
+
+    Parameters
+    ----------
+    data : numpy.ndarray
+        Finite table with one observation per row.
+    generator : numpy.random.Generator
+        Source of random numbers.
+
+    Returns
+    -------
+    tuple of numpy.ndarray or None
+        Center and Cholesky factor, or ``None`` if all data together have none.
+    """
     order = generator.permutation(len(data))
     count = data.shape[1] + 1
     while True:
@@ -142,7 +175,18 @@ def _start(data: NDArray[np.float64], generator: np.random.Generator) -> _Estima
 
 
 def _factorize(rows: NDArray[np.float64]) -> _Estimate | None:
-    """Return the mean and the Cholesky factor of the covariance, if it is regular."""
+    """Return the mean and the Cholesky factor of the covariance, if it is regular.
+
+    Parameters
+    ----------
+    rows : numpy.ndarray
+        Observations of the subset, one per row.
+
+    Returns
+    -------
+    tuple of numpy.ndarray or None
+        Center and Cholesky factor, or ``None`` if the covariance is almost singular.
+    """
     location = rows.mean(axis=0)
     centered = rows - location
     covariance = centered.T @ centered / len(rows)
@@ -160,6 +204,23 @@ def _estimate(rows: NDArray[np.float64], size: int) -> _Estimate | None:
     Next to the variance of distant outliers, the variance of the other values
     is lost to rounding. Such a subset does not have the smallest determinant.
     Without them, a subset with no estimate has the determinant 0.
+
+    Parameters
+    ----------
+    rows : numpy.ndarray
+        Observations of the subset, one per row.
+    size : int
+        Size of the smallest majority, for the error message.
+
+    Returns
+    -------
+    tuple of numpy.ndarray or None
+        Center and Cholesky factor, or ``None`` because of distant outliers.
+
+    Raises
+    ------
+    ValueError
+        If the covariance matrix has the determinant 0.
     """
     estimate = _factorize(rows)
     if estimate is None and rows.var(axis=0).max() < _OUTLIER_VARIANCE:
@@ -168,7 +229,25 @@ def _estimate(rows: NDArray[np.float64], size: int) -> _Estimate | None:
 
 
 def _final_estimate(rows: NDArray[np.float64], size: int) -> _Estimate:
-    """Return the estimate of a subset that must have one."""
+    """Return the estimate of a subset that must have one.
+
+    Parameters
+    ----------
+    rows : numpy.ndarray
+        Observations of the subset, one per row.
+    size : int
+        Size of the smallest majority, for the error message.
+
+    Returns
+    -------
+    tuple of numpy.ndarray
+        Center and Cholesky factor.
+
+    Raises
+    ------
+    ValueError
+        If the covariance matrix has the determinant 0.
+    """
     estimate = _factorize(rows)
     if estimate is None:
         raise _degenerate(size)
@@ -176,6 +255,18 @@ def _final_estimate(rows: NDArray[np.float64], size: int) -> _Estimate:
 
 
 def _degenerate(size: int) -> ValueError:
+    """Create the error for data whose smallest determinant is 0.
+
+    Parameters
+    ----------
+    size : int
+        Size of the smallest majority.
+
+    Returns
+    -------
+    ValueError
+        Error for the caller to raise.
+    """
     return ValueError(
         f"at least {size} observations, about half of them, have the same value of a "
         "variable or depend linearly on one another; the smallest determinant is 0"
@@ -183,19 +274,60 @@ def _degenerate(size: int) -> ValueError:
 
 
 def _log_determinant(estimate: _Estimate) -> float:
-    """Return half the logarithm of the determinant of the covariance."""
+    """Return half the logarithm of the determinant of the covariance.
+
+    Parameters
+    ----------
+    estimate : tuple of numpy.ndarray
+        Center and Cholesky factor of a covariance matrix.
+
+    Returns
+    -------
+    float
+        Sum of the logarithms of the diagonal of the factor.
+    """
     return float(np.log(estimate[1].diagonal()).sum())
 
 
 def _closest(data: NDArray[np.float64], estimate: _Estimate, size: int) -> NDArray[np.intp]:
-    """Return the indices of the observations with the smallest distances."""
+    """Return the indices of the observations with the smallest distances.
+
+    Parameters
+    ----------
+    data : numpy.ndarray
+        Finite table with one observation per row.
+    estimate : tuple of numpy.ndarray
+        Center and Cholesky factor of a covariance matrix.
+    size : int
+        Number of observations to select.
+
+    Returns
+    -------
+    numpy.ndarray
+        Indices in no particular order.
+    """
     return np.argpartition(_distances(data, *estimate), size - 1)[:size]
 
 
 def _distances(
     data: NDArray[np.float64], location: NDArray[np.float64], factor: NDArray[np.float64]
 ) -> NDArray[np.float64]:
-    """Compute the Mahalanobis distance of each row."""
+    """Compute the Mahalanobis distance of each row.
+
+    Parameters
+    ----------
+    data : numpy.ndarray
+        Finite table with one observation per row.
+    location : numpy.ndarray
+        Center.
+    factor : numpy.ndarray
+        Lower triangular Cholesky factor of the covariance matrix.
+
+    Returns
+    -------
+    numpy.ndarray
+        One distance per row.
+    """
     whitened = np.abs(np.linalg.solve(factor, (data - location).T))
     largest = whitened.max(axis=0)
     largest[largest == 0] = 1
@@ -204,7 +336,20 @@ def _distances(
 
 
 def _consistency_factor(share: float, variables: int) -> float:
-    """Correct the covariance of the share of normal data closest to the center."""
+    """Correct the covariance of the share of normal data closest to the center.
+
+    Parameters
+    ----------
+    share : float
+        Share of the observations, above 0.
+    variables : int
+        Number of variables.
+
+    Returns
+    -------
+    float
+        Factor for the covariance matrix; 1 if all observations are used.
+    """
     if share >= 1:
         return 1.0
     quantile = scipy.stats.chi2.ppf(share, variables)

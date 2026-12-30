@@ -102,7 +102,25 @@ def independent_component_analysis(values: ArrayLike, seed: int) -> IndependentC
 def _find_rotation(
     white: NDArray[np.float64], generator: np.random.Generator
 ) -> NDArray[np.float64]:
-    """Return the rotation with the largest contrast, sorted by it."""
+    """Return the rotation with the largest contrast, sorted by it.
+
+    Parameters
+    ----------
+    white : numpy.ndarray
+        Table with uncorrelated columns of variance 1.
+    generator : numpy.random.Generator
+        Source of random numbers.
+
+    Returns
+    -------
+    numpy.ndarray
+        Orthogonal matrix with one source per row.
+
+    Raises
+    ------
+    ConvergenceError
+        If no run converged.
+    """
     variables = white.shape[1]
     best: NDArray[np.float64] | None = None
     largest = -math.inf

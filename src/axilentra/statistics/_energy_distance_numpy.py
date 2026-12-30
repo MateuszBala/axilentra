@@ -34,7 +34,7 @@ def energy_distance(x: ArrayLike, y: ArrayLike) -> float:
     ValueError
         If a sample is empty or the samples do not have the same variables.
     """
-    first, second = to_sample(x), to_sample(y)
+    first, second = to_sample(x, "x"), to_sample(y, "y")
     if np.ndim(x) != np.ndim(y) or first.shape[1] != second.shape[1]:
         raise ValueError("both samples must have the same number of dimensions and columns")
     pooled = np.concatenate((first, second))
@@ -57,6 +57,16 @@ def _integrate_squared_difference(first: NDArray[np.float64], second: NDArray[np
     """Integrate the squared difference of both distribution functions.
 
     All terms are positive, so nothing cancels.
+
+    Parameters
+    ----------
+    first, second : numpy.ndarray
+        Finite one-dimensional samples.
+
+    Returns
+    -------
+    float
+        Half of the squared energy distance.
     """
     pooled = np.concatenate((first, second))
     steps = np.concatenate((np.full(len(first), len(second)), np.full(len(second), -len(first))))
@@ -67,7 +77,18 @@ def _integrate_squared_difference(first: NDArray[np.float64], second: NDArray[np
 
 
 def _average_distance(first: NDArray[np.float64], second: NDArray[np.float64]) -> float:
-    """Average the distances of all pairs in blocks of rows."""
+    """Average the distances of all pairs in blocks of rows.
+
+    Parameters
+    ----------
+    first, second : numpy.ndarray
+        Finite tables with one observation per row and the same columns.
+
+    Returns
+    -------
+    float
+        Mean Euclidean distance between a row of each table.
+    """
     rows = max(_BLOCK_SIZE // second.size, 1)
     total = sum(
         float(pairwise_distances(first[start : start + rows], second).sum())

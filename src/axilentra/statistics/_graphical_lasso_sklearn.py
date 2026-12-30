@@ -85,7 +85,27 @@ def graphical_lasso(values: ArrayLike, penalty: float) -> GraphicalLasso:
 def _solve(
     sample: NDArray[np.float64], penalty: float
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
-    """Return a covariance and its inverse that satisfy the optimality conditions."""
+    """Return a covariance and its inverse that satisfy the optimality conditions.
+
+    Parameters
+    ----------
+    sample : numpy.ndarray
+        Covariance matrix of the data with positive variances.
+    penalty : float
+        Positive penalty in the units of ``sample``.
+
+    Returns
+    -------
+    covariance : numpy.ndarray
+        Estimated covariance matrix.
+    precision : numpy.ndarray
+        Its inverse, with zeros.
+
+    Raises
+    ------
+    ConvergenceError
+        If the solution is not accurate enough.
+    """
     message = (
         "the graphical lasso did not reach the required accuracy; "
         "increase the penalty or standardize the variables"

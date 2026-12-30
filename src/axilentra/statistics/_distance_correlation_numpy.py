@@ -32,7 +32,7 @@ def distance_correlation(x: ArrayLike, y: ArrayLike) -> float:
     ValueError
         If the data sets are empty or have different numbers of observations.
     """
-    samples = [to_sample(x), to_sample(y)]
+    samples = [to_sample(x, "x"), to_sample(y, "y")]
     count = len(samples[0])
     if len(samples[1]) != count:
         raise ValueError(
@@ -44,6 +44,18 @@ def distance_correlation(x: ArrayLike, y: ArrayLike) -> float:
     scaled = [scale_to_unit(sample)[0] for sample in samples]
 
     def measure(rows: slice) -> NDArray[np.float64]:
+        """Compute the distances from some observations to all of them.
+
+        Parameters
+        ----------
+        rows : slice
+            Observations to start from.
+
+        Returns
+        -------
+        numpy.ndarray
+            Distances with the shape ``(variables, rows, observations)``.
+        """
         return np.stack([pairwise_distances(sample[rows], sample) for sample in scaled])
 
     return float(correlate_distances(measure, count, len(scaled))[0, 1])

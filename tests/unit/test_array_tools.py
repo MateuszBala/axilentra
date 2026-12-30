@@ -587,3 +587,34 @@ def test_pairwise_distances_of_close_points_are_accurate() -> None:
         array_tools.pairwise_distances(first[:, :1], second[:, :1]),
         [[2.0**-40, 0.4, 1.0], [1.0 + 2.0**-40, 0.6, 0.0]],
     )
+
+
+@pytest.mark.parametrize("probabilities", [True, [False, True]])
+def test_check_probabilities_rejects_booleans(probabilities: Any) -> None:
+    """A boolean is probably a mistake and not a probability."""
+    # Arrange: a boolean and a list of booleans.
+    # Act and Assert: the error names the reason.
+    with pytest.raises(TypeError, match="not booleans"):
+        array_tools.check_probabilities(probabilities)
+
+
+def test_check_probabilities_reports_huge_integers() -> None:
+    """An integer beyond double precision raises the documented error."""
+    # Arrange: no floating-point number is this large.
+    huge = 10**400
+
+    # Act and Assert: the conversion fails with OverflowError.
+    with pytest.raises(OverflowError):
+        array_tools.check_probabilities(huge)
+
+
+def test_error_messages_name_the_given_parameter() -> None:
+    """The caller's name of a parameter appears in the error."""
+    # Arrange: a name other than the default.
+    # Act and Assert: each function uses it.
+    with pytest.raises(ValueError, match="^y must be finite"):
+        array_tools.check_finite(np.array([np.nan]), "y")
+    with pytest.raises(ValueError, match="^y must have two dimensions"):
+        array_tools.to_observations([1.0], "y")
+    with pytest.raises(ValueError, match="^y must contain at least one"):
+        array_tools.to_sample([], "y")

@@ -61,7 +61,7 @@ def kernel_density(
     if targets.shape[1] != sample.shape[1]:
         raise ValueError(f"points must have {sample.shape[1]} columns, like the values")
     check_finite(sample)
-    check_finite(targets)
+    check_finite(targets, "points")
 
     deviations, scale = scale_deviations(sample, axis=0)
     if np.linalg.matrix_rank(deviations) < sample.shape[1]:

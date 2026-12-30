@@ -18,7 +18,12 @@ from typing import Any
 import numpy as np
 import pytest
 
-from axilentra.errors import BackendUnavailableError, ConvergenceError, UnknownBackendError
+from axilentra.errors import (
+    BackendUnavailableError,
+    ConvergenceError,
+    UnknownBackendError,
+    UnsupportedCapabilityError,
+)
 from axilentra.registry import get_method
 from axilentra.results import QuantileRegression
 from axilentra.statistics import quantile, quantile_regression
@@ -298,6 +303,16 @@ def test_unsupported_types_are_rejected(bad: Any) -> None:
         quantile_regression(bad, [1, 2, 3], 0.5)
     with pytest.raises((TypeError, ValueError)):
         quantile_regression([1, 2, 3], bad, 0.5)
+
+
+def test_more_than_two_dimensions_are_rejected() -> None:
+    """The variables form a sample or a table, and nothing else."""
+    # Arrange: three dimensions.
+    x = np.ones((2, 2, 2))
+
+    # Act and Assert: the error names the limit.
+    with pytest.raises(UnsupportedCapabilityError, match="3 dimension"):
+        quantile_regression(x, [1, 2], 0.5)
 
 
 @pytest.mark.parametrize("level", [0, 1, -0.1, 1.5, math.nan])

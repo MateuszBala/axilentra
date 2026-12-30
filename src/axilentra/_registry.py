@@ -1219,7 +1219,10 @@ _METHODS: tuple[MethodInfo, ...] = (
                     parameters=("bandwidth_factor",),
                     devices=("cpu",),
                     streaming=False,
-                    domain="Finite values that vary in every direction.",
+                    domain=(
+                        "Finite values that vary in every direction, "
+                        "and finite points with the same variables."
+                    ),
                 ),
                 complexity=Complexity(
                     time="O(n m d + n d^2)",
@@ -1248,7 +1251,10 @@ _METHODS: tuple[MethodInfo, ...] = (
                     parameters=(),
                     devices=("cpu",),
                     streaming=False,
-                    domain="Finite values; the variables vary in every direction.",
+                    domain=(
+                        "Finite values; the variables vary in every direction. "
+                        "The response has one dimension."
+                    ),
                 ),
                 complexity=Complexity(
                     time="O(n p^2 + s n p)",

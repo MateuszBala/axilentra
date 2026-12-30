@@ -333,12 +333,17 @@ def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
     Raises
     ------
     TypeError
-        If the elements are not supported real numbers.
+        If the elements are booleans or not supported real numbers.
     ValueError
         If there is more than one dimension, or a number is ``NaN`` or outside
         0 to 1.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
     """
-    array = np.asarray(to_real_array(probabilities), dtype=np.float64)
+    numbers = to_real_array(probabilities)
+    if numbers.dtype == np.bool_:
+        raise TypeError("probabilities must be real numbers, not booleans")
+    array = np.asarray(numbers, dtype=np.float64)
     if array.ndim > 1:
         raise ValueError("probabilities must be one number or a one-dimensional sequence")
     if not np.all((array >= 0) & (array <= 1)):
@@ -346,13 +351,15 @@ def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
     return array
 
 
-def check_finite(values: NDArray[Any]) -> None:
+def check_finite(values: NDArray[Any], name: str = "values") -> None:
     """Require that an array contains neither ``NaN`` nor infinities.
 
     Parameters
     ----------
     values : numpy.ndarray
         Real numbers.
+    name : str, default "values"
+        Name of the parameter for error messages.
 
     Raises
     ------
@@ -360,7 +367,7 @@ def check_finite(values: NDArray[Any]) -> None:
         If a value is ``NaN`` or infinite.
     """
     if not np.isfinite(values).all():
-        raise ValueError("values must be finite, without NaN and infinities")
+        raise ValueError(f"{name} must be finite, without NaN and infinities")
 
 
 def check_overflow(results: ArrayLike, values: NDArray[Any], axis: int | None = None) -> None:
@@ -627,7 +634,7 @@ def sum_real_array(values: ArrayLike, axis: int | None = None) -> Any:
     return np.where(undefined, special, result)[()]
 
 
-def to_observations(values: ArrayLike) -> NDArray[np.float64]:
+def to_observations(values: ArrayLike, name: str = "values") -> NDArray[np.float64]:
     """Convert a table to a NumPy array with one observation per row.
 
     Parameters
@@ -635,6 +642,8 @@ def to_observations(values: ArrayLike) -> NDArray[np.float64]:
     values : array_like
         Real numbers with two dimensions: rows are observations and columns are
         variables.
+    name : str, default "values"
+        Name of the parameter for error messages.
 
     Returns
     -------
@@ -653,13 +662,13 @@ def to_observations(values: ArrayLike) -> NDArray[np.float64]:
     """
     array = np.asarray(to_real_array(values), dtype=np.float64)
     if array.ndim != 2:
-        raise ValueError(f"values must have two dimensions, not {array.ndim}")
+        raise ValueError(f"{name} must have two dimensions, not {array.ndim}")
     if 0 in array.shape:
-        raise ValueError("at least one observation and one variable are required")
+        raise ValueError(f"{name} must contain at least one observation and one variable")
     return array
 
 
-def to_sample(values: ArrayLike) -> NDArray[np.float64]:
+def to_sample(values: ArrayLike, name: str = "values") -> NDArray[np.float64]:
     """Convert a sample of one or several variables to a table.
 
     Parameters
@@ -668,6 +677,8 @@ def to_sample(values: ArrayLike) -> NDArray[np.float64]:
         Real numbers. One dimension holds the values of one variable. Two
         dimensions hold a table: rows are observations and columns are
         variables.
+    name : str, default "values"
+        Name of the parameter for error messages.
 
     Returns
     -------
@@ -686,7 +697,7 @@ def to_sample(values: ArrayLike) -> NDArray[np.float64]:
         If a Python integer exceeds the range of double precision.
     """
     array = np.asarray(to_real_array(values), dtype=np.float64)
-    return to_observations(array[:, np.newaxis] if array.ndim == 1 else array)
+    return to_observations(array[:, np.newaxis] if array.ndim == 1 else array, name)
 
 
 def scale_to_unit(
