@@ -26,10 +26,6 @@
 
 # Axilentra
 
-**Mathematics without boundaries.**
-
-*One API. Hundreds of methods. Endless possibilities.*
-
 ## Overview
 
 Axilentra is an extensible mathematical and scientific computing framework designed to unify hundreds of mathematical, statistical, and numerical methods within a single, consistent Python API.
