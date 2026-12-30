@@ -5,6 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
+import numpy as np
+from numpy.typing import NDArray
+
 
 @dataclass(frozen=True, slots=True)
 class OptimizationResult[T]:
@@ -58,3 +61,68 @@ class OptimizationResult[T]:
             raise TypeError("message must be a string")
         if not self.message.strip():
             raise ValueError("message must not be blank")
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class SingularValueDecomposition:
+    """Hold the singular value decomposition of a matrix.
+
+    For a matrix with ``m`` rows and ``n`` columns, there are ``k = min(m, n)``
+    singular values. The matrix equals
+    ``(left_vectors * singular_values) @ right_vectors.T``, up to rounding.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    left_vectors : numpy.ndarray
+        Left singular vectors as the columns of an array with shape ``(m, k)``.
+    singular_values : numpy.ndarray
+        The ``k`` singular values, from the largest to the smallest.
+    right_vectors : numpy.ndarray
+        Right singular vectors as the columns of an array with shape ``(n, k)``.
+        `numpy.linalg.svd` returns them as rows instead.
+    """
+
+    left_vectors: NDArray[np.float64]
+    singular_values: NDArray[np.float64]
+    right_vectors: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class PrincipalComponentAnalysis:
+    """Hold the principal components of a table.
+
+    For ``n`` observations of ``p`` variables, there are ``k = min(n, p)``
+    components, ordered from the largest variance to the smallest. The table
+    equals ``mean + scores @ components.T``, up to rounding. To keep only the
+    first components, select the first columns of ``components`` and ``scores``.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    mean : numpy.ndarray
+        Mean of each variable, with shape ``(p,)``.
+    components : numpy.ndarray
+        Directions of the components as the columns of an array with shape
+        ``(p, k)``. They have length 1 and are perpendicular to one another.
+    variances : numpy.ndarray
+        Variance of the data along each component, with shape ``(k,)``.
+    variance_shares : numpy.ndarray
+        Each variance divided by the sum of all variances, with shape ``(k,)``.
+        ``NaN`` if all variables are constant.
+    scores : numpy.ndarray
+        Coordinates of the observations along the components, with shape
+        ``(n, k)``.
+    """
+
+    mean: NDArray[np.float64]
+    components: NDArray[np.float64]
+    variances: NDArray[np.float64]
+    variance_shares: NDArray[np.float64]
+    scores: NDArray[np.float64]

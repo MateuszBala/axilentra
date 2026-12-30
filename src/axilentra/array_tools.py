@@ -23,6 +23,7 @@ __all__ = [
     "REAL_TYPES",
     "check_axis",
     "check_declared_type",
+    "check_finite",
     "check_integer",
     "check_overflow",
     "check_probabilities",
@@ -302,6 +303,23 @@ def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
     if not np.all((array >= 0) & (array <= 1)):
         raise ValueError("probabilities must be between 0 and 1")
     return array
+
+
+def check_finite(values: NDArray[Any]) -> None:
+    """Require that an array contains neither ``NaN`` nor infinities.
+
+    Parameters
+    ----------
+    values : numpy.ndarray
+        Real numbers.
+
+    Raises
+    ------
+    ValueError
+        If a value is ``NaN`` or infinite.
+    """
+    if not np.isfinite(values).all():
+        raise ValueError("values must be finite, without NaN and infinities")
 
 
 def check_overflow(results: ArrayLike, values: NDArray[Any], axis: int | None = None) -> None:
