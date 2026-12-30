@@ -14,6 +14,8 @@ statistics/median_absolute_deviation.md
 statistics/zscore.md
 statistics/covariance_matrix.md
 statistics/correlation_matrix.md
+statistics/singular_value_decomposition.md
+statistics/principal_component_analysis.md
 ```
 
 Theory pages cite verified sources from the shared BibTeX database at

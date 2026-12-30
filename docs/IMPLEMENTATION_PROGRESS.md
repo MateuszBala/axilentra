@@ -194,7 +194,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0427)=
   <a name="c0427"></a>
-- [ ] **C0466** — PCA — ADAPTER? `scikit-learn` — `0.3.0`
+- [x] **C0466** — PCA — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.principal_component_analysis`; callable [`axilentra.statistics.principal_component_analysis`](api/statistics.md); [theory](theory/statistics/principal_component_analysis.md).
 
   (c0466)=
   <a name="c0466"></a>
@@ -218,7 +220,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0575)=
   <a name="c0575"></a>
-- [ ] **C0659** — SVD — ADAPTER? `numpy` — `0.3.0`
+- [x] **C0659** — SVD — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.singular_value_decomposition`; callable [`axilentra.statistics.singular_value_decomposition`](api/statistics.md); [theory](theory/statistics/singular_value_decomposition.md).
 
   (c0659)=
   <a name="c0659"></a>

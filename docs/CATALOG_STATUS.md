@@ -21,10 +21,10 @@ Each entry has exactly one status:
 
 | Status | Entries | Meaning |
 | --- | ---: | --- |
-| Implemented | 7 | Registered, tested, and documented: [E0273](IMPLEMENTATION_PROGRESS.md#e0273) Arithmetic Mean, as `statistics.mean`; [C0172](IMPLEMENTATION_PROGRESS.md#c0172) Empirical Quantiles, as `statistics.quantile`; [C0292](IMPLEMENTATION_PROGRESS.md#c0292) IQR, as `statistics.interquartile_range`; [C0351](IMPLEMENTATION_PROGRESS.md#c0351) MAD, as `statistics.median_absolute_deviation`; [C0763](IMPLEMENTATION_PROGRESS.md#c0763) Z-score, as `statistics.zscore`; [C0348](IMPLEMENTATION_PROGRESS.md#c0348) Covariance Matrix, as `statistics.covariance_matrix`; [C0344](IMPLEMENTATION_PROGRESS.md#c0344) Correlation Matrix, as `statistics.correlation_matrix`. |
+| Implemented | 9 | Registered, tested, and documented: [E0273](IMPLEMENTATION_PROGRESS.md#e0273) Arithmetic Mean, as `statistics.mean`; [C0172](IMPLEMENTATION_PROGRESS.md#c0172) Empirical Quantiles, as `statistics.quantile`; [C0292](IMPLEMENTATION_PROGRESS.md#c0292) IQR, as `statistics.interquartile_range`; [C0351](IMPLEMENTATION_PROGRESS.md#c0351) MAD, as `statistics.median_absolute_deviation`; [C0763](IMPLEMENTATION_PROGRESS.md#c0763) Z-score, as `statistics.zscore`; [C0348](IMPLEMENTATION_PROGRESS.md#c0348) Covariance Matrix, as `statistics.covariance_matrix`; [C0344](IMPLEMENTATION_PROGRESS.md#c0344) Correlation Matrix, as `statistics.correlation_matrix`; [C0659](IMPLEMENTATION_PROGRESS.md#c0659) SVD, as `statistics.singular_value_decomposition`; [C0466](IMPLEMENTATION_PROGRESS.md#c0466) PCA, as `statistics.principal_component_analysis`. |
 | Aliased | 0 | Accepted as another name of an implemented method. No alias has been accepted yet. |
 | Rejected | 1 | Outside the scope: [C0213](IMPLEMENTATION_PROGRESS.md#c0213) FPGA-based inference is a hardware technology. |
-| Deferred | 1,116 | Not delivered. 1,108 entries are assigned to later [roadmap](ROADMAP.md) releases, and 8 are source fragments without an identified method. |
+| Deferred | 1,114 | Not delivered. 1,106 entries are assigned to later [roadmap](ROADMAP.md) releases, and 8 are source fragments without an identified method. |
 
 A deferred entry is not an implemented method, even if a candidate package or a
 classification is recorded for it.
