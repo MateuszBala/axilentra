@@ -16,6 +16,7 @@ Axilentra can do. Choose a question:
 | In which state was a machine that nobody watched? | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
 | Do two data sets with the same mean and spread really behave alike? | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | How do I measure the difference between two samples? | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| Which time can I promise under these conditions? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 
 ```{toctree}
 :hidden:
@@ -32,6 +33,7 @@ tutorial-08-covariance-estimates.md
 tutorial-09-hidden-groups-and-sources.md
 tutorial-10-measuring-shape.md
 tutorial-11-comparing-distributions.md
+tutorial-12-robust-and-local-summaries.md
 ```
 
 ## Simple and advanced notebooks
@@ -50,6 +52,8 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Quantiles](../theory/statistics/quantile.md) | [Finding unusual readings](tutorial-02-unusual-readings.md) |
 | [Interquartile range](../theory/statistics/interquartile_range.md) | [Finding unusual readings](tutorial-02-unusual-readings.md) |
 | [Median absolute deviation](../theory/statistics/median_absolute_deviation.md) | [Finding unusual readings](tutorial-02-unusual-readings.md) |
+| [Trimmed mean](../theory/statistics/trimmed_mean.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
+| [Rolling median absolute deviation](../theory/statistics/rolling_median_absolute_deviation.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 | [Z-score](../theory/statistics/zscore.md) | [Finding unusual readings](tutorial-02-unusual-readings.md), [Summarizing many sensors](tutorial-04-principal-components.md) |
 | [Covariance matrix](../theory/statistics/covariance_matrix.md) | [Relating measurements](tutorial-03-related-measurements.md), [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
 | [Correlation matrix](../theory/statistics/correlation_matrix.md) | [Relating measurements](tutorial-03-related-measurements.md) |
@@ -63,6 +67,8 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Expectiles](../theory/statistics/expectile.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
 | [Kernel density estimation](../theory/statistics/kernel_density.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
 | [Quantile regression](../theory/statistics/quantile_regression.md) | [Predicting limits](tutorial-07-quantile-regression.md) |
+| [Conditional empirical distribution](../theory/statistics/conditional_distribution.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
+| [Conditional empirical quantile](../theory/statistics/conditional_quantile.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 | [Ledoit–Wolf covariance](../theory/statistics/ledoit_wolf_covariance.md) | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
 | [Minimum covariance determinant](../theory/statistics/minimum_covariance_determinant.md) | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
 | [Graphical LASSO](../theory/statistics/graphical_lasso.md) | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
