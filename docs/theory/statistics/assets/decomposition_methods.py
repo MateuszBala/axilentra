@@ -72,7 +72,12 @@ def draw_svd_example() -> None:
     result = singular_value_decomposition(MACHINE)
     degrees = np.linspace(0, 180, 181)
     speeds = np.linalg.norm(MACHINE @ directions(degrees), axis=0)
-    figure, axes = plt.subplots(figsize=(7, 3.8))
+    figure, (data, axes) = plt.subplots(1, 2, figsize=(10, 4), width_ratios=(1, 1.6))
+    for column, color in enumerate((BLUE, ORANGE)):
+        name = f"motor {column + 1}"
+        draw_arrow(data, np.zeros(2), MACHINE[:, column].astype(float), color, name)
+    data.set(xlabel="first direction (mm/s)", ylabel="second direction (mm/s)")
+    data.set(title="Velocity from one motor", xlim=(-1, 6), ylim=(-1, 6), aspect="equal")
     axes.plot(degrees, speeds, color=GRAY)
     for angle, speed, color, name in zip(
         (45, 135), result.singular_values, (BLUE, ORANGE), ("s1", "s2"), strict=True

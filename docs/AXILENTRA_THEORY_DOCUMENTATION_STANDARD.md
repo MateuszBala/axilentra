@@ -215,7 +215,7 @@ Every theory page MUST contain two fully worked, self-contained problems, in thi
 
 The advanced example MUST NOT merely repeat the simple one with more rows. State what makes it harder, and end it with what readers should check before they use the method with their own data. Simulated data are suitable if the known answer helps to judge the result; use a fixed seed and say that they are simulated.
 
-This requirement applies to every page written from 2026-12-30. Earlier pages without an advanced example are listed in `tests/documentation/test_theory_pages.py`. Do not add a page to that list; remove a page when its advanced example is added.
+The tests in `tests/documentation/test_theory_pages.py` check that both examples exist and are complete. They cannot judge whether the advanced one is really more demanding; that is part of the review.
 
 Both examples use the following internal order.
 

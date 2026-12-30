@@ -220,11 +220,162 @@ correlation 0.000, distance correlation 0.562
 The numbers agree with the solution above.
 
 ```{figure} assets/distance_correlation_example.svg
-:alt: Heat maps of the matrices A and B from the example with their numbers. Both have negative values on the diagonal. They differ in the corners, where A is positive and B is negative.
+:alt: Three plots. Left, the three observations: 1 correction at minus 1 and at 1 degree, and 0 at 0 degrees. Right, heat maps of the matrices A and B from the example with their numbers. Both have negative values on the diagonal. They differ in the corners, where A is positive and B is negative.
 
-The matrices $A$ and $B$. They agree in sign except in two corners: the first and the last
+The observations, and the matrices $A$ and $B$. They agree in sign except in two corners: the first and the last
 observation are far apart in temperature but have the same number of corrections.
 ```
+
+The left plot shows the data: the points form a V, which no rising or falling line describes. In the
+matrices, compare fields at the same place. Equal colors increase the sum of the products, and
+opposite colors reduce it. Most fields agree, so the dependence is positive.
+
+## Advanced example: fertilizer and harvest on 150 fields
+
+### Problem statement
+
+An agricultural institute compares the amount of fertilizer (kg per hectare) with the harvest
+(tonnes per hectare) on 150 fields. The correlation is 0.06. Does fertilizer have no influence?
+
+The data are simulated. The harvest is highest at 100 kg and falls in both directions. In
+addition, it varies by 1 tonne between fields for other reasons.
+
+The simple example had three observations and no randomness. Here, the reader has to decide
+whether a value is more than chance and what it says about the shape of the relation.
+
+### Mathematical setup
+
+Let $x$ be the dose and $y$ the harvest, with $n = 150$. The distance correlation $R$ is
+positive even for independent data, so compare it with results for data without a relation: put
+the harvests in a random order and compute $R$ again. Repeat this 199 times. The share of
+results, including the observed one, that are at least as large as the observed $R$ tells how
+unusual it is.
+
+To learn more about the shape, compute both correlations also for the fields below and from 100
+kg, and for the first ten fields only.
+
+### Step-by-step mathematical solution
+
+*Why the correlation is almost 0.* In the simulation, the harvest is $8 - u^2 + e$ with
+$u = (x - 100)/50$, and $u$ is spread evenly between −2 and 2. The covariance of $u$ and $u^2$
+is the mean of $u^3$, because the mean of $u$ is 0. For each positive $u$, there is an equally
+likely negative one, so the mean of $u^3$ is 0.
+
+*Why each half shows a correlation.* For $u$ between 0 and 2, the means of $u$, $u^2$, $u^3$,
+and $u^4$ are 1, $\tfrac43$, 2, and $\tfrac{16}{5}$. So $u$ and $u^2$ have the covariance
+$2 - \tfrac43 = \tfrac23$, and the variances $\tfrac43 - 1 = \tfrac13$ and
+$\tfrac{16}{5} - \tfrac{16}{9} = \tfrac{64}{45}$. With the variance 1 of $e$, the correlation of
+dose and harvest is
+
+$$
+r = \frac{-2/3}{\sqrt{\tfrac13 \left(\tfrac{64}{45} + 1\right)}} = -0.74 ,
+$$
+
+and $+0.74$ for the other half.
+
+### Reproduction with Python and Axilentra
+
+```python
+import random
+
+import numpy as np
+
+from axilentra.statistics import correlation_matrix, distance_correlation
+
+generator = random.Random(20)
+fields = 150
+dose = np.array([generator.uniform(0, 200) for _ in range(fields)])
+harvest = 8 - ((dose - 100) / 50) ** 2 + [generator.gauss(0, 1) for _ in range(fields)]
+
+
+def test(x, y, repeats=199):
+    """Compare the result with those for randomly ordered values."""
+    observed, y, by_chance = distance_correlation(x, y), list(y), []
+    for _ in range(repeats):
+        generator.shuffle(y)
+        by_chance.append(distance_correlation(x, y))
+    share = (1 + sum(value >= observed for value in by_chance)) / (repeats + 1)
+    return observed, by_chance, share
+
+
+low, few = dose < 100, slice(0, 10)
+cases = {
+    "all fields": (dose, harvest),
+    "dose below 100": (dose[low], harvest[low]),
+    "dose from 100": (dose[~low], harvest[~low]),
+    "first 10 fields": (dose[few], harvest[few]),
+}
+results = {}
+for name, (x, y) in cases.items():
+    linear = correlation_matrix(np.column_stack([x, y]))[0, 1]
+    results[name] = test(x, y)
+    observed, by_chance, share = results[name]
+    print(
+        f"{name:16} r = {linear:5.2f}, distance correlation {observed:.2f}, "
+        f"by chance {np.mean(by_chance):.2f}, share {share:.3f}"
+    )
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+all fields       r =  0.06, distance correlation 0.39, by chance 0.13, share 0.005
+dose below 100   r =  0.79, distance correlation 0.79, by chance 0.18, share 0.005
+dose from 100    r = -0.78, distance correlation 0.75, by chance 0.19, share 0.005
+first 10 fields  r = -0.16, distance correlation 0.49, by chance 0.48, share 0.385
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/distance_correlation_data.svg
+:alt: Harvest against dose for 150 fields. The points form an arch with its top at 8 tonnes near 100 kg and fall to about 3 or 4 tonnes at 0 and 200 kg. The first ten fields are marked and show no clear shape.
+
+The 150 fields. The marked points are the first ten.
+```
+
+**How to read the figure.** Each point is one field. The arch is the relation: too little and
+too much fertilizer both reduce the harvest. A straight line through all points would be almost
+horizontal, which is what the correlation of 0.06 describes. The ten marked points alone would
+not reveal the arch.
+
+#### The tests
+
+```{figure} assets/distance_correlation_advanced.svg
+:alt: Four rows, one per selection of fields. Gray points show the results for 199 random orders. For all fields they lie around 0.13 and the observed 0.39 is far to the right. The two halves have 0.79 and 0.75, also far to the right. For the first ten fields, the random results lie around 0.48 and the observed 0.49 is in their middle.
+
+Observed distance correlations and those for 199 random orders of the harvests.
+```
+
+**How to read the figure.** The gray points show the values that occur without any relation. A
+diamond to the right of all of them means a dependence. Compare the first and the last row: the
+last diamond lies further to the right, but its gray points do as well.
+
+**What this means for the institute.**
+
+- Fertilizer and harvest are clearly dependent, although the correlation is almost 0.
+- The value 0.39 for all fields is smaller than those of the two halves, 0.79 and 0.75. A
+  distance correlation does not measure how useful a relation is. A bend, and noise, reduce it.
+- For ten fields, the value is 0.49, larger than for all 150. It means nothing: random orders
+  give 0.48 on average.
+- The method shows *that* there is a relation. The plot and the two halves show the shape, and
+  so the advice: about 100 kg.
+
+**Before you use this with your own data:**
+
+- Report the number of observations and a comparison with random orders together with each
+  value. Do not compare values from data sets of different sizes.
+- Plot the data after a clear result. The distance correlation has no sign and no direction.
+- Dependence is not a cause. If farmers gave more fertilizer to poor soils, the harvest would
+  depend on the dose for another reason.
+- Random orders assume independent observations. Neighboring fields, or values over time, are
+  often similar.
+- If you try several groups, as here, some are unusual by chance. Decide on the groups first, or
+  be stricter.
 
 ## References and Further Reading
 

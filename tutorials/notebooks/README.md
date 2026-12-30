@@ -73,9 +73,8 @@ changes. It uses the notebook environment and does not require `make kernel`.
 The template is not a worked notebook and is not run by this command.
 Verification does not run in CI.
 
-The target fails if it finds no notebook at all. An empty `advanced/` folder is
-not an error. The target also removes existing `notebooks/.tmp/tutorial-*` output directories
-before execution.
+The target fails if it finds no notebook at all. It also removes existing
+`notebooks/.tmp/tutorial-*` output directories before execution.
 
 ## The Tutorials
 

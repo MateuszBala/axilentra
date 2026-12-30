@@ -238,6 +238,158 @@ The seven readings. The shaded band covers modified z-scores up to 3.5, which is
 about 0.52 V on each side of the median. Only the last reading lies outside.
 ```
 
+**How to read the figure.** Each point is one reading. The band around the median is narrow, because its
+width comes from the typical distance and not from the largest one. Compare the distance of each point
+from the band with the width of the band: six readings are close to it, and the seventh is many
+widths away. This is what makes it suspicious, not its value of 15 volts.
+
+## Advanced example: faulty readings in a daily cycle
+
+### Problem statement
+
+A weather station stores the temperature every hour for 30 days. Eight of the 720 readings are
+faulty: 6 °C too high during the night or early morning, or 6 °C too low during the day. Which
+rule finds them?
+
+The data are simulated. The temperature follows a daily cycle between 7 and 23 °C, with random
+deviations of 0.8 °C.
+
+In the simple example, all readings measured the same voltage. Here, the usual value depends on
+the hour, and every faulty reading is a value that is normal at another time of the day.
+
+### Mathematical setup
+
+The score of a reading $x$ is its distance from the median in robust standard deviations,
+$|x - \operatorname{median}| / (1.4826 \cdot \mathrm{MAD})$. Readings with a score above 3.5 are
+marked. The question is which readings the median and the MAD should describe:
+
+1. all 720 readings together;
+2. the 30 readings of the same hour, one median and one MAD per column of the table;
+3. a mixture: one median per hour, but one MAD of all 720 differences from these medians. This
+   is suitable if the random deviations are equally large at every hour.
+
+### Step-by-step mathematical solution
+
+*One reading.* At 3 o'clock, the usual temperature is 7 °C. A faulty reading there shows 13 °C.
+
+- For all readings, the median is about 15 °C, and the robust deviation is 8 °C because it
+  contains the whole daily cycle. The score is $2 / 8 = 0.25$: the faulty reading looks
+  completely normal.
+- For the hour, the median is about 7 °C and the deviation 0.8 °C. The score is $6 / 0.8 = 7.5$.
+
+*False alarms.* A normal value exceeds 3.5 standard deviations with a probability of 0.05%. For
+712 correct readings, this is 0.3 false alarms on average. But 30 readings per hour determine
+the MAD only roughly: in this example, it corresponds to a deviation between 0.4 and 1.3 °C
+instead of 0.8. Where it is too small, correct readings are marked. With one spread from all 720
+differences, this problem disappears.
+
+### Reproduction with Python and Axilentra
+
+```python
+import math
+import random
+
+import numpy as np
+
+from axilentra.statistics import median_absolute_deviation, quantile
+
+generator = random.Random(4)
+hours = np.arange(24)
+cycle = 15 - 8 * np.cos(2 * math.pi * (hours - 3) / 24)
+readings = np.array([[value + generator.gauss(0, 0.8) for value in cycle] for _ in range(30)])
+faults = [(2, 14), (5, 3), (9, 20), (13, 15), (17, 4), (21, 9), (24, 13), (28, 2)]
+for number, (day, hour) in enumerate(faults):
+    readings[day, hour] += 6 if hour < 12 else -6
+wrong = np.zeros(readings.shape, dtype=bool)
+wrong[tuple(zip(*faults))] = True
+
+
+def score(values, axis=None):
+    """Return the distance from the median in robust standard deviations."""
+    center = quantile(values, 0.5, axis=axis)
+    return np.abs(values - center) / (1.4826 * median_absolute_deviation(values, axis=axis))
+
+
+whole, by_hour = score(readings), score(readings, axis=0)
+for name, scores in [("one median for all", whole), ("one median per hour", by_hour)]:
+    marked = scores > 3.5
+    print(
+        f"{name:20} found {marked[wrong].sum()} of 8, marked {marked[~wrong].sum()} of 712 correct"
+    )
+print("robust deviation, all hours:", round(1.4826 * median_absolute_deviation(readings), 1))
+per_hour = 1.4826 * median_absolute_deviation(readings, axis=0)
+print(f"robust deviation per hour:   {per_hour.min():.1f} to {per_hour.max():.1f}")
+
+# Pool the hours: the noise is the same, so 720 residuals give a more stable spread.
+residuals = readings - quantile(readings, 0.5, axis=0)
+pooled = np.abs(residuals) / (1.4826 * median_absolute_deviation(residuals)) > 3.5
+print(
+    f"{'one spread for all':20} found {pooled[wrong].sum()} of 8, "
+    f"marked {pooled[~wrong].sum()} of 712 correct"
+)
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+one median for all   found 0 of 8, marked 0 of 712 correct
+one median per hour  found 8 of 8, marked 3 of 712 correct
+robust deviation, all hours: 8.0
+robust deviation per hour:   0.4 to 1.3
+one spread for all   found 8 of 8, marked 1 of 712 correct
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/median_absolute_deviation_data.svg
+:alt: Temperature against time for 30 days. A regular daily cycle between about 6 and 25 degrees. Eight crosses mark faulty readings. All of them lie between the lowest and the highest temperature of the cycle.
+
+All 720 readings. The crosses mark the faulty ones; in a real case, they are unknown.
+```
+
+**How to read the figure.** Every wave is one day. Look at the height of the crosses: none of
+them is unusually high or low for the whole month. They are unusual only for their time of the
+day.
+
+#### The scores
+
+```{figure} assets/median_absolute_deviation_advanced.svg
+:alt: Two plots of the scores of all readings against the hour of the day. Left, with one median for all readings, all scores lie below 1.3 and most of the faulty ones are among the smallest. Right, with one median per hour, the faulty readings have scores of about 6 to 10 and almost all others lie below the limit 3.5.
+
+Scores for one median of all readings (left), and for one median per hour with one spread
+(right).
+```
+
+**How to read the figure.** Each point is one reading, and the dashed line is the limit. On the
+left, the scores follow the daily cycle: the rule measures how far the hour is from the average
+temperature. The crosses lie in the middle of the others. On the right, the cycle is gone, and
+the crosses are far above the limit.
+
+**What this means for the station.**
+
+- One rule for all readings finds nothing. The MAD is not to blame: it resists the faults, but
+  it correctly reports the large variation of a day.
+- One median per hour finds all eight faults. With a separate MAD per hour, three correct
+  readings are marked as well; with a common one, only one.
+- The method did not change between the attempts. What changed is the group to which a reading
+  is compared.
+
+**Before you use this with your own data:**
+
+- Compare each value with values that should be similar. Remove a known cycle or trend first.
+- Make sure that each group has enough values. The MAD of 30 values is uncertain, that of 5 is
+  hardly usable.
+- Use one spread for all groups only if a plot shows that they vary equally.
+- Over 30 days, the season hardly matters. For a year, one median per hour would no longer
+  describe the usual value.
+- If the clock of the station is wrong, many readings at the wrong hour are marked. Look for
+  patterns before you blame single readings.
+
 ## References and Further Reading
 
 The NIST handbook supports the definition and the modified z-score, and reports

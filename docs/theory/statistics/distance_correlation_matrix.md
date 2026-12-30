@@ -183,11 +183,171 @@ The program prints:
 The numbers agree with the solution above.
 
 ```{figure} assets/distance_correlation_matrix_example.svg
-:alt: Two heat maps for temperature, corrections and pressure. In the correlation matrix, the corrections have 0 with the other variables. In the distance correlation matrix, these elements are 0.56. Temperature and pressure have 1 in both.
+:alt: Three plots. Left, corrections and pressure against the temperature: the corrections form a V, and the pressure rises along a line. Right, two heat maps for temperature, corrections and pressure. In the correlation matrix, the corrections have 0 with the other variables. In the distance correlation matrix, these elements are 0.56. Temperature and pressure have 1 in both.
 
-Correlation matrix (left) and distance correlation matrix (right) of the example. They differ where a
-relation is not linear.
+The observations, their correlation matrix (middle), and their distance correlation matrix (right). The
+matrices differ where a relation is not linear.
 ```
+
+The left plot shows the data. The crosses of the pressure lie on a rising line, and both matrices contain
+1 for this pair. The points of the corrections form a V. For them, the middle matrix contains 0, while the
+right one shows that they depend on the temperature.
+
+## Advanced example: which of eight machine variables belong together?
+
+### Problem statement
+
+A machine reports eight variables: speed, pressure, load, vibration, noise, heat, humidity, and
+the number of the shift. For 200 hours, all of them are known, as deviations from their usual
+values. Which of the 28 pairs are related?
+
+The data are simulated: the load follows the pressure, the vibration grows with the *square* of
+the speed, the noise follows the vibration, and the heat follows the *product* of load and
+speed. Humidity and shift have nothing to do with the rest.
+
+In the simple example, three variables could be compared by eye. With 28 pairs, some look
+related by chance, and the limit has to take this into account.
+
+### Mathematical setup
+
+There are $n = 200$ observations and $d = 8$ variables. To find out which values occur by
+chance, put every column in its own random order, which removes all relations, and compute the
+matrix. Repeat this 200 times.
+
+- *Limit for one pair:* the value that a given pair exceeds in 5% of the repetitions.
+- *Limit for all pairs:* take the *largest* of the 28 values in each repetition. The limit is
+  the value that this maximum exceeds in 5% of the repetitions.
+
+Do the same with the absolute values of the ordinary correlation matrix.
+
+### Step-by-step mathematical solution
+
+*Why the limit for one pair is not enough.* If no variables were related, each pair would exceed
+its limit with the probability 5%. For 28 pairs, this gives $28 \cdot 0.05 = 1.4$ false
+relations on average. If the pairs were independent of one another, at least one would appear
+with the probability $1 - 0.95^{28} = 76\%$. With the limit for all pairs, this probability is
+5%.
+
+*Which relations a correlation can see.* The covariance of the speed $v$ and its square is the
+mean of $v^3$, which is 0 for a symmetric distribution. So the ordinary correlation cannot show
+the relation between speed and vibration. The distance correlation can.
+
+*What a pair cannot show.* The heat is $l \cdot v$ plus noise. If only the speed is known, the
+heat is still 0 on average, because the load is positive as often as negative. Only the *spread*
+of the heat depends on the speed. This is a weak dependence of the pair, although both variables
+together determine the heat almost completely.
+
+### Reproduction with Python and Axilentra
+
+```python
+import random
+
+import numpy as np
+
+from axilentra.statistics import correlation_matrix, distance_correlation_matrix
+
+generator = random.Random(22)
+names = ["speed", "pressure", "load", "vibration", "noise", "heat", "humidity", "shift"]
+rows = []
+for _ in range(200):
+    speed, pressure, humidity, shift = (generator.gauss(0, 1) for _ in range(4))
+    load = 0.8 * pressure + generator.gauss(0, 0.6)
+    vibration = speed**2 + generator.gauss(0, 0.7)
+    noise = 0.7 * vibration + generator.gauss(0, 0.7)
+    heat = load * speed + generator.gauss(0, 0.5)
+    rows.append([speed, pressure, load, vibration, noise, heat, humidity, shift])
+table = np.array(rows)
+pairs = [(j, k) for j in range(8) for k in range(j + 1, 8)]
+
+
+def shuffle_columns(values):
+    """Put each column in its own random order, which removes every relation."""
+    columns = [values[:, j].tolist() for j in range(values.shape[1])]
+    for column in columns:
+        generator.shuffle(column)
+    return np.array(columns).T
+
+
+found = {}
+for name, matrix in [
+    ("correlation", lambda values: np.abs(correlation_matrix(values))),
+    ("distance correlation", distance_correlation_matrix),
+]:
+    random_results = np.array([matrix(shuffle_columns(table)) for _ in range(200)])
+    upper = np.array([[result[pair] for pair in pairs] for result in random_results])
+    single = np.sort(upper[:, 0])[190]
+    largest = np.sort(upper.max(axis=1))[190]
+    result = matrix(table)
+    found[name] = result, largest
+    selected = [f"{names[j]}-{names[k]}" for j, k in pairs if result[j, k] > largest]
+    print(f"{name}: limit for one pair {single:.2f}, for all 28 pairs {largest:.2f}")
+    print("  above the limit:", ", ".join(selected))
+    print("  pairs above the limit for one pair:", sum(result[pair] > single for pair in pairs))
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+correlation: limit for one pair 0.14, for all 28 pairs 0.22
+  above the limit: pressure-load, vibration-noise
+  pairs above the limit for one pair: 3
+distance correlation: limit for one pair 0.16, for all 28 pairs 0.23
+  above the limit: speed-vibration, speed-noise, pressure-load, vibration-noise
+  pairs above the limit for one pair: 9
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/distance_correlation_matrix_data.svg
+:alt: Six scatter plots of pairs. Speed and vibration form a parabola. Pressure and load form a rising band. Vibration and noise rise together. Speed and heat form a shape like a bow tie, narrow in the middle. Load and heat look the same. Humidity and shift form a round cloud.
+
+Six of the 28 pairs. Each point is one hour.
+```
+
+**How to read the figure.** A round cloud, as for humidity and shift, means no relation. A band
+means a linear relation, and the parabola a relation that is not linear. In the two plots of the
+heat, the center of the points stays at 0, but their spread grows to both sides. This is a
+relation too, but one that is hard to see in pairs.
+
+#### The matrices
+
+```{figure} assets/distance_correlation_matrix_advanced.svg
+:alt: Two 8 by 8 matrices. In the ordinary correlation matrix, only pressure with load and vibration with noise are outlined as above the limit. In the distance correlation matrix, speed with vibration and speed with noise are outlined as well. The pairs with heat are slightly darker than the rest but not outlined.
+
+Absolute correlations (left) and distance correlations (right). The outlined pairs exceed the
+limit for all 28 pairs.
+```
+
+**How to read the figure.** Each field is one pair, and a darker field means a stronger
+relation. The matrices are symmetric, so every pair appears twice. Look only at the outlined
+fields. The others can come from chance, even if they are darker than their neighbors.
+
+**What this means for the machine.**
+
+- The distance correlation finds four relations, two more than the ordinary one. Speed and noise
+  are related only through the vibration: the matrix does not separate direct from indirect
+  relations.
+- With the limit for one pair, nine pairs would be selected. Some of them are true, such as
+  those with the heat, but nobody could tell them from chance.
+- Neither matrix finds the origin of the heat. It depends on two variables *together*. The
+  distance correlation of the heat with a table of both, using
+  [`distance_correlation`](distance_correlation.md), would be the next step.
+
+**Before you use this with your own data:**
+
+- Count the pairs that you test, and use a limit for all of them.
+- A pair below the limit is not proven to be unrelated. It can be weak, or it can depend on a
+  third variable.
+- Plot every pair that exceeds the limit. The matrix does not show the shape of the relation.
+- Random orders assume independent rows. If the values change slowly over time, as temperatures
+  do, the limits are too low.
+- The time grows with the square of the number of observations. For many rows, test with a
+  random part of them.
 
 ## References and Further Reading
 

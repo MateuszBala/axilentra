@@ -50,8 +50,7 @@ Every notebook tutorial comes in two variants, for the same reason as the two ex
 - Both have the same number and topic. The name of the advanced one ends in `-advanced`:
   `simple/tutorial-09-example.ipynb` and `advanced/tutorial-09-example-advanced.ipynb`. The different
   names keep their output directories apart. Each links to the other.
-- `advanced/` is still empty. Tutorials 01 to 08 were written before this rule, and their advanced
-  variants are not written yet. From tutorial 09 on, both variants arrive in the same pull request.
+- Both variants arrive in the same pull request.
 
 ## What A Notebook Contains
 
