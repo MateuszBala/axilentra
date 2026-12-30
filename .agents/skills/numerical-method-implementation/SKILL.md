@@ -26,8 +26,8 @@ or catalog entries as implemented behavior.
    Follow the [vectorization verification guide](../../../docs/VECTORIZATION_TESTING.md),
    including its checklist and reporting requirements for coding assistants.
 5. Update public docstrings and theory documentation. Reuse or add verified
-   sources in `docs/theory/theory.bib` for theory citations. Add a user
-   tutorial and benchmark when required by the checklist.
+   sources in `docs/theory/theory.bib` for theory citations. Add a
+   simple and an advanced user tutorial and a benchmark when required by the checklist.
 6. Run `make check`, `make docs-check`, and
    `make -C tutorials/notebooks verify` when applicable. Record evidence,
    limitations, and skipped checks.

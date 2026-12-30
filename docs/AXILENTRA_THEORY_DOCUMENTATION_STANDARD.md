@@ -202,17 +202,28 @@ Generate plots from actual reproducible data or clearly identified synthetic exa
 
 Do not add figures purely as decoration. Where a figure would not improve understanding, state a short reason; use a table or diagram if it is more appropriate. A missing required illustration cannot be replaced by an empty placeholder.
 
-### 4.9 Worked practical example
+### 4.9 Worked practical examples: simple and advanced
 
-Every theory page MUST contain at least one fully worked, self-contained problem. A code snippet alone is not a worked example.
+Every theory page MUST contain two fully worked, self-contained problems, in this order. A code snippet alone is not a worked example.
 
-Use the following internal order.
+| | Simple example | Advanced example |
+| --- | --- | --- |
+| Purpose | Give the basic intuition and understanding of the method. | Let readers check that they understand the theory, and consolidate it in a situation closer to real use. |
+| Data | A few values, so that every step can be followed by hand. | Clearly more data, usually too many to calculate by hand: more observations, more variables, or both. |
+| Interpretation | Follows directly from the result. | Is not obvious. The reader has to make a decision or avoid a mistake that the simple example does not show, such as a transformation, a parameter that must be chosen, a violated assumption, or a result that looks better than it is. |
+| Heading | `## Worked practical example` | `## Advanced example: <problem>` |
+
+The advanced example MUST NOT merely repeat the simple one with more rows. State what makes it harder, and end it with what readers should check before they use the method with their own data. Simulated data are suitable if the known answer helps to judge the result; use a fixed seed and say that they are simulated.
+
+This requirement applies to every page written from 2026-12-30. Earlier pages without an advanced example are listed in `tests/documentation/test_theory_pages.py`. Do not add a page to that list; remove a page when its advanced example is added.
+
+Both examples use the following internal order.
 
 #### A. Problem statement
 
 Define an actual problem, its context, the question to be answered, the known inputs, any assumptions, and the desired result. Supply concrete numerical data, a reproducible synthetic dataset, or a properly referenced accessible dataset.
 
-The example should be realistic enough to explain the method's usefulness and small enough that the key mathematical steps can be followed. Explain why this method is an appropriate choice for this particular problem.
+The example should be realistic enough to explain the method's usefulness. The simple example is small enough that all key mathematical steps can be followed. Explain why this method is an appropriate choice for this particular problem.
 
 #### B. Mathematical setup
 
@@ -225,7 +236,7 @@ Solve the problem mathematically before presenting the Python solution.
 - Show the intermediate calculations, not only the initial formula and final result.
 - Explain why each calculation is performed and how it relates to the method.
 - Retain sufficient precision in intermediate steps and state any rounding convention.
-- For iterative or high-dimensional methods, use a small illustrative instance, show representative iterations and the stopping criterion, and explain how the procedure generalizes.
+- For the advanced example, and for iterative or high-dimensional methods, use a small illustrative instance, show representative iterations and the stopping criterion, and explain how the procedure generalizes.
 - For stochastic methods, distinguish a realization from theoretical quantities; use fixed seeds where exact reproduction is possible and tolerances or statistical checks where it is not.
 
 Present the final numerical or analytical result and interpret it in the context of the original problem. Identify uncertainty, units, or limitations where appropriate.
@@ -252,13 +263,17 @@ Execute the complete example against the actual implemented package version. Whe
 
 #### E. Results and example visualizations
 
-At the end of the worked example, present the program output and relevant figures: plots, diagrams, histograms, tables, or other representations.
+At the end of each example, simple or advanced, present the program output and relevant figures: plots, diagrams, histograms, tables, or other representations.
+
+This section MUST contain a plot of the data on which the example is based, so that readers see what the method received before they judge its result. For the simple example, one figure may show the data together with the result. For the advanced example, show the data first, in a figure of their own under the heading `#### The data`. If there are too many values or variables to draw all of them, show a representative part or a summary and say so.
+
+For every figure, explain how to read it and what it means for the problem.
 
 Explain how each output answers the original problem and how it corresponds to the mathematical solution. Figures must be generated from the same data and parameters as the example, unless a difference is explicitly explained.
 
-If graphical representation is genuinely unsuitable, provide a numerical table or another meaningful representation and document the reason for omitting a plot.
+If a graphical representation of the *result* is genuinely unsuitable, provide a numerical table or another meaningful representation and document the reason for omitting a plot.
 
-Add further examples only when they demonstrate genuinely different use cases, assumptions, or limitations. Each additional worked example follows the same mathematical-first, code-last structure.
+Add further examples, beyond these two, only when they demonstrate genuinely different use cases, assumptions, or limitations. Each additional worked example follows the same mathematical-first, code-last structure.
 
 ### 4.10 References and Further Reading
 
@@ -343,18 +358,25 @@ Use this outline as a starting point for each method. Replace all editorial plac
 ### Step-by-step mathematical solution
 ### Reproduction with Python and Axilentra
 ### Results and example visualizations
+## Advanced example: <problem>
+### Problem statement
+### Mathematical setup
+### Step-by-step mathematical solution
+### Reproduction with Python and Axilentra
+### Results and example visualizations
+#### The data
 ## References and Further Reading
 ```
 
-For multiple examples, use a distinct numbered or titled example and repeat its five subsections. Preserve the final references section.
+Give further examples a distinct title and repeat the five subsections. Preserve the final references section.
 
 ## 6. Authoring and review workflow
 
 1. Inspect the actual method, registry entry, tests, and generated API reference (or the source metadata used to generate it).
 2. Identify the mathematical variant, prerequisites, and authoritative sources. Verify sources before writing unsupported claims.
 3. Draft the overview, notation map, formulation, theory, properties, application guidance, and limitations.
-4. Design and solve a concrete problem independently of Axilentra. Verify the mathematics.
-5. Reproduce the problem with Axilentra using the real API. Execute the example and compare the results.
+4. Design and solve the simple and the advanced problem independently of Axilentra. Verify the mathematics.
+5. Reproduce both problems with Axilentra using the real API. Execute the examples and compare the results.
 6. Produce appropriate visualizations and verify they correspond to the same calculations and data.
 7. Render the documentation using the repository's existing toolchain. Check headings, navigation, API links, mathematical rendering, code blocks, assets, and references.
 8. Complete the negative-prompt review checklist below. Record the evidence and any justified non-applicable requirements.
@@ -393,8 +415,10 @@ This checklist is a **review tool**, not part of an individual published theory 
 - [ ] Do not make claims of guaranteed accuracy, profit, or causal understanding.
 - [ ] Do not pad the article with generic filler, repeated text, or irrelevant mathematical background.
 
-### D. Worked problem and executable example
+### D. Worked problems and executable examples
 
+- [ ] Do not deliver a page with only a simple or only an advanced example.
+- [ ] Do not present an advanced example that only repeats the simple one with more data, or whose interpretation is obvious.
 - [ ] Do not provide Python code as a substitute for the worked mathematical solution.
 - [ ] Do not omit the problem statement, concrete data, objective, mathematical setup, intermediate steps, or interpretation.
 - [ ] Do not use different inputs, parameter values, or mathematical conventions in the hand calculation and Python code without explicitly explaining why.
@@ -406,6 +430,8 @@ This checklist is a **review tool**, not part of an individual published theory 
 
 ### E. Visualizations
 
+- [ ] Do not omit the plot of the data on which an example is based.
+- [ ] Do not leave a figure without an explanation of how to read it and what it means for the problem.
 - [ ] Do not include decorative, fabricated, misleading, or mathematically inconsistent figures.
 - [ ] Do not show results unrelated to the actual example data, parameters, or algorithm unless clearly identified as a separate illustration.
 - [ ] Do not omit essential axis labels, units, captions, legends, or accessible descriptions.
@@ -437,7 +463,8 @@ A theory page is accepted only when the following conditions are satisfied:
 - [ ] The implemented method has a discoverable canonical theory page and registry/API mapping.
 - [ ] All required sections are complete and the public API mapping is accurate.
 - [ ] Mathematical notation, formulation, reasoning, assumptions, properties, and limitations have been reviewed.
-- [ ] At least one concrete problem has been solved step by step mathematically and reproduced using the actual Axilentra package.
+- [ ] A simple and an advanced problem have been solved step by step mathematically and reproduced using the actual Axilentra package. For the advanced one, a small instance may show the steps.
+- [ ] The results of both examples include a plot of their data.
 - [ ] Example code has executed successfully and agreed with the independent mathematical reference within justified tolerance.
 - [ ] Relevant visualizations or justified alternative representations are included, reproducible, and correctly described.
 - [ ] All cited sources are real, independently verified, traceable, and support the relevant claims.

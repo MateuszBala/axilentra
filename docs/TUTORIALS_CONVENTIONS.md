@@ -7,6 +7,7 @@ running is a bug report about the package, the data, or itself.
 ## Table Of Contents
 
 - [Where Tutorials Live](#where-tutorials-live)
+- [Simple And Advanced Tutorials](#simple-and-advanced-tutorials)
 - [What A Notebook Contains](#what-a-notebook-contains)
 - [Tutorial Data](#tutorial-data)
 - [When To Add One](#when-to-add-one)
@@ -30,6 +31,27 @@ What each part is for:
 - **`notebooks/`** contains the notebook template, shared tools, and the index
   for Jupyter tutorials; its README explains how to run and write them.
 - **`scripts/`** contains standalone Python tutorials and their index.
+
+## Simple And Advanced Tutorials
+
+Every notebook tutorial comes in two variants, for the same reason as the two examples of a
+[theory page](AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md):
+
+| | `notebooks/simple/` | `notebooks/advanced/` |
+| --- | --- | --- |
+| Purpose | Basic intuition: what the methods do and how to call them | Check and consolidate the understanding in a situation closer to real use |
+| Data | Few, or easy to survey | More observations, more variables, or both |
+| Interpretation | Follows directly from the result | Is not obvious: the reader has to prepare the data, choose a parameter, notice a violated assumption, or compare alternatives |
+
+- An advanced tutorial does not merely repeat the simple one with more data. It says what makes the
+  problem harder, and ends with what to check before using the methods with other data.
+- Both variants plot the data they are based on before they show a result, and explain how to read
+  each plot.
+- Both have the same number and topic. The name of the advanced one ends in `-advanced`:
+  `simple/tutorial-09-example.ipynb` and `advanced/tutorial-09-example-advanced.ipynb`. The different
+  names keep their output directories apart. Each links to the other.
+- `advanced/` is still empty. Tutorials 01 to 08 were written before this rule, and their advanced
+  variants are not written yet. From tutorial 09 on, both variants arrive in the same pull request.
 
 ## What A Notebook Contains
 
@@ -65,8 +87,9 @@ mathematics rather than as prose.
 
 ## Tutorial
 
-A line of text, then the code that does what the line says, then a word about
-the answer where the answer needs one. Repeated until the subject is covered.
+A plot of the data, early on. Then a line of text, the code that does what the
+line says, and a word about the answer where the answer needs one. Repeated
+until the subject is covered.
 
 ## Summary
 
@@ -97,8 +120,8 @@ notebook's bibliography and keep any downloaded files under `.tmp/`.
 
 ## When To Add One
 
-A pull request that adds a feature a user will reach for carries the tutorial
-that shows it. The tutorial is part of the change, not a follow-up: it is what
+A pull request that adds a feature a user will reach for carries the simple and
+the advanced tutorial that show it. The tutorial is part of the change, not a follow-up: it is what
 proves the feature is usable, and it is written while the reasoning behind the
 feature is still fresh.
 
@@ -115,7 +138,7 @@ pushed:
 2. finish the last stage before the review;
 3. have the branch reviewed;
 4. apply what the review warrants;
-5. write the tutorial;
+5. write the simple and the advanced tutorial;
 6. if the tutorial finds a defect or a surprise, fix it and run the notebook
    again — without committing in between, so the two stay one change;
 7. commit what writing the tutorial uncovered;
@@ -131,11 +154,7 @@ before every push when worked notebooks exist. It never runs in continuous
 integration: executing a notebook needs data that CI does not have, and a green
 build that skipped the notebooks would claim more than it knows.
 
-When there are no `notebooks/tutorial-*.ipynb` files, no worked notebooks can be
-verified. Record the check as not run rather than passed. The current target
-does not handle an empty match: after checking for its environment, it passes
-the unmatched pattern to `nbconvert`. Once a worked notebook exists, run the
-check as described in the notebook guide.
+The target runs the notebooks of both variants and fails if it finds none.
 
 ## Rules Of Thumb
 
@@ -146,7 +165,8 @@ check as described in the notebook guide.
 - **Write only under `.tmp/`.** Call
   `tools.paths.output_dir("tutorial-01-example.ipynb")` with the notebook's
   filename or stem; it creates the tutorial's directory on first use.
-- **Add a row to the index** in `tutorials/notebooks/notebooks/README.md`. A tutorial
+- **Add a row to the index** in `tutorials/notebooks/notebooks/README.md`, in the table of its
+  variant. A tutorial
   nobody can find is a tutorial nobody reads.
 - **Document each simulation** in its own README.
 - **Run every notebook after a change to the package**, even one that needed no
