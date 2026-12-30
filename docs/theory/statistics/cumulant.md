@@ -174,11 +174,42 @@ He_3 = z^3 - 3z, \qquad He_4 = z^4 - 6z^2 + 3, \qquad He_6 = z^6 - 15z^4 + 45z^2
 $$
 
 The second correction contains $\lambda_4$ and also $\lambda_3^2$, because both are of the
-order $q^{-1}$. The *Gram–Charlier series* has the same terms but sorts them by the degree of
-the polynomials {footcite:p}`eom-gram-charlier`. It often converges poorly
-{footcite:p}`blinnikov-1998`.
+order $q^{-1}$.
 
-The hierarchy has limits:
+### Related expansions
+
+Two other expansions also correct the normal density with Hermite polynomials.
+
+The *Gram–Charlier series* has the same terms as the Edgeworth series but sorts them by the
+degree of the polynomials {footcite:p}`eom-gram-charlier`. It converges only if the density falls
+faster than $e^{-z^2/4}$ for large $|z|$, which excludes, for example, all distributions with
+exponential tails {footcite:p}`blinnikov-1998`.
+
+The *Gauss–Hermite series* uses the other common form of the polynomials,
+$H_n(z) = 2^{n/2} He_n(\sqrt{2}\,z)$:
+
+$$
+f(z) = \varphi(z) \sum_{n=0}^{\infty} a_n H_n(z), \qquad
+a_n = \frac{\sqrt{\pi}}{2^{n-1}\, n!} \int_{-\infty}^{\infty} \varphi(z)\, f(z)\, H_n(z)\, dz .
+$$ (cumulant-gauss-hermite)
+
+The factor $\varphi(z)$ in the integral suppresses the tails. The series therefore converges for many
+more densities. In exchange, the coefficients $a_n$ are no longer simple combinations of
+moments or cumulants, so `cumulant` does not provide them.
+The series is used, for example, to describe the spectral lines of galaxies {footcite:p}`blinnikov-1998`.
+
+| Expansion | Coefficients | Order of the terms | Behavior |
+| --- | --- | --- | --- |
+| Edgeworth | Cumulants | Powers of $q^{-1/2}$ | Can diverge, but the size of the last term shows the size of the error |
+| Gram–Charlier | Cumulants or moments | Degree of the polynomial | Often diverges |
+| Gauss–Hermite | Integrals with the weight $\varphi$ | Degree of the polynomial | Converges for many densities, but gives no estimate of the error |
+
+Blinnikov and Moessner compare the three expansions and recommend the Edgeworth series to
+estimate how far a distribution is from a normal one {footcite:p}`blinnikov-1998`.
+
+### Limits of the interpretation
+
+The hierarchy of corrections has limits:
 
 - It is useful near the normal distribution. For strongly different distributions,
   later terms need not be smaller than earlier ones.
@@ -190,7 +221,9 @@ The hierarchy has limits:
 - A finite sample from a normal distribution has higher cumulants close to 0, not equal
   to 0.
 
-This view is used in many fields. In statistical physics and quantum field theory,
+### Uses in other fields
+
+The view of cumulants as corrections is used in many fields. In statistical physics and quantum field theory,
 cumulants appear as *connected correlation functions* {footcite:p}`tong-sft`. Normalized
 cumulants up to order 6 help to locate phase transitions {footcite:p}`ladrem-2015`. In
 cosmology, the Edgeworth series describes how the distribution of matter departs from a
@@ -342,8 +375,9 @@ Distribution for one machine and for the total of five. The total is less asymme
 ## References and Further Reading
 
 The Encyclopedia of Mathematics supports the definition, the additivity, and the
-formulas for low orders. Its articles on both series and the article by Blinnikov and
-Moessner support the corrections to the normal distribution. The introduction of the
+formulas for low orders. Its articles on the Edgeworth and Gram–Charlier series and
+the article by Blinnikov and Moessner support the corrections to the normal distribution. The
+latter is also the source for the Gauss–Hermite series and the comparison. The introduction of the
 article by Chevyrev and others states the theorem of Marcinkiewicz. The lecture notes and the articles
 by Ladrem, Juszkiewicz, and others are examples of applications. Of Mendel's tutorial, only the
 bibliographic record was consulted. The SciPy documentation supports the statement on
