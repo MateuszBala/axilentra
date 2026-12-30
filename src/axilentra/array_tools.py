@@ -21,6 +21,7 @@ from numpy.typing import ArrayLike, NDArray
 __all__ = [
     "MAX_DIMENSIONS",
     "REAL_TYPES",
+    "central_moments",
     "check_axis",
     "check_declared_type",
     "check_finite",
@@ -30,6 +31,7 @@ __all__ = [
     "check_probabilities",
     "check_real_elements",
     "count_dimensions",
+    "cumulants_to_moments",
     "declares_objects",
     "find_nested_arrays",
     "is_masked_array",
@@ -37,6 +39,7 @@ __all__ = [
     "is_real_dtype",
     "is_real_scalar_array",
     "is_real_type",
+    "moments_to_cumulants",
     "pairwise_distances",
     "scale_deviations",
     "scale_to_unit",
@@ -802,3 +805,86 @@ def scale_deviations(
         # now equal to 0, 1 or -1, so they become exactly 0.
         deviations -= deviations.mean(axis=axis, keepdims=True)
     return deviations, scale
+
+
+def central_moments(
+    deviations: NDArray[np.float64], order: int, axis: int
+) -> list[NDArray[np.float64]]:
+    """Average the powers of deviations from the mean.
+
+    Parameters
+    ----------
+    deviations : numpy.ndarray
+        Deviations from the mean in double precision, with at least one value
+        along ``axis``. Magnitudes of at most 1 exclude overflow; see
+        `scale_deviations`.
+    order : int
+        Largest exponent, at least 2.
+    axis : int
+        Axis along which the values form one sample.
+
+    Returns
+    -------
+    list of numpy.ndarray
+        Central moments without ``axis``; the index is the exponent, from 0 to
+        ``order``. Moment 0 is 1 and moment 1 is 0. The others are ``NaN`` for a
+        sample with ``NaN``.
+    """
+    ones = np.ones_like(deviations.sum(axis=axis))
+    moments = [ones, 0 * ones]
+    power = deviations
+    for _ in range(2, order + 1):
+        power = power * deviations
+        moments.append(np.asarray(power.mean(axis=axis)))
+    return moments
+
+
+def moments_to_cumulants(moments: Sequence[NDArray[np.float64]]) -> list[NDArray[np.float64]]:
+    """Compute cumulants from moments with a recursion.
+
+    Parameters
+    ----------
+    moments : sequence of numpy.ndarray
+        Moments of one distribution, or arrays with those of several. The index
+        is the order, starting with moment 0, which is 1. For central moments,
+        moment 1 is 0.
+
+    Returns
+    -------
+    list of numpy.ndarray
+        Cumulants; the index is the order. Item 0 is 0.
+    """
+    cumulants = [0 * moments[0]]
+    for n in range(1, len(moments)):
+        lower = sum(
+            float(math.comb(n - 1, k - 1)) * cumulants[k] * moments[n - k] for k in range(1, n)
+        )
+        cumulants.append(moments[n] - lower)
+    return cumulants
+
+
+def cumulants_to_moments(cumulants: Sequence[NDArray[np.float64]]) -> list[NDArray[np.float64]]:
+    """Compute moments from cumulants with a recursion.
+
+    Parameters
+    ----------
+    cumulants : sequence of numpy.ndarray
+        Cumulants of one distribution, or arrays with those of several. The index
+        is the order, starting with item 0, which is 0.
+
+    Returns
+    -------
+    list of numpy.ndarray
+        Moments; the index is the order. Moment 0 is 1.
+    """
+    moments = [1 + 0 * cumulants[0]]
+    for n in range(1, len(cumulants)):
+        moments.append(
+            np.asarray(
+                sum(
+                    float(math.comb(n - 1, k - 1)) * cumulants[k] * moments[n - k]
+                    for k in range(1, n + 1)
+                )
+            )
+        )
+    return moments

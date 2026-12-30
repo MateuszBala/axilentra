@@ -618,3 +618,26 @@ def test_error_messages_name_the_given_parameter() -> None:
         array_tools.to_observations([1.0], "y")
     with pytest.raises(ValueError, match="^y must contain at least one"):
         array_tools.to_sample([], "y")
+
+
+def test_central_moments_of_each_sample() -> None:
+    # Arrange
+    deviations = np.array([[-1.0, 1.0], [-0.5, math.nan], [0.0, 0.0]])
+
+    # Act
+    moments = array_tools.central_moments(deviations, 3, axis=1)
+
+    # Assert
+    np.testing.assert_array_equal(
+        moments, [[1, 1, 1], [0, 0, 0], [1, math.nan, 0], [0, math.nan, 0]]
+    )
+
+
+def test_moments_and_cumulants_of_several_distributions() -> None:
+    # Arrange: a Poisson distribution with mean 1, and a standard normal one.
+    moments = [np.array(row, dtype=float) for row in ([1, 1], [1, 0], [2, 1], [5, 0], [15, 3])]
+    cumulants = [np.array(row, dtype=float) for row in ([0, 0], [1, 0], [1, 1], [1, 0], [1, 0])]
+
+    # Act & Assert
+    np.testing.assert_array_equal(array_tools.moments_to_cumulants(moments), cumulants)
+    np.testing.assert_array_equal(array_tools.cumulants_to_moments(cumulants), moments)

@@ -9,25 +9,39 @@ from axilentra.statistics._energy_distance import energy_distance
 from axilentra.statistics._expectile import expectile
 from axilentra.statistics._gaussian_mixture import gaussian_mixture
 from axilentra.statistics._graphical_lasso import graphical_lasso
+from axilentra.statistics._heptosis import heptosis
+from axilentra.statistics._hexosis import hexosis
 from axilentra.statistics._independent_component_analysis import (
     independent_component_analysis,
 )
 from axilentra.statistics._interquartile_range import interquartile_range
 from axilentra.statistics._kernel_density import kernel_density
+from axilentra.statistics._kurtosis import kurtosis
 from axilentra.statistics._ledoit_wolf_covariance import ledoit_wolf_covariance
 from axilentra.statistics._mean import mean
 from axilentra.statistics._median_absolute_deviation import median_absolute_deviation
 from axilentra.statistics._minimum_covariance_determinant import minimum_covariance_determinant
+from axilentra.statistics._moment_cumulant_conversion import moment_cumulant_conversion
+from axilentra.statistics._octosis import octosis
+from axilentra.statistics._pentosis import pentosis
 from axilentra.statistics._principal_component_analysis import principal_component_analysis
 from axilentra.statistics._quantile import quantile
 from axilentra.statistics._quantile_regression import quantile_regression
 from axilentra.statistics._singular_value_decomposition import singular_value_decomposition
+from axilentra.statistics._skewness import skewness
 from axilentra.statistics._zscore import zscore
 
 __all__ = [
     "correlation_matrix",
     "covariance_matrix",
     "cumulant",
+    "skewness",
+    "kurtosis",
+    "pentosis",
+    "hexosis",
+    "heptosis",
+    "octosis",
+    "moment_cumulant_conversion",
     "expectile",
     "energy_distance",
     "distance_correlation",
