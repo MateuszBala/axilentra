@@ -30,6 +30,7 @@ Start here. These notebooks give the basic intuition for each topic.
 | [Covariance Matrices For Faulty, Few, And Many Measurements](simple/tutorial-08-covariance-estimates.ipynb) | Find faulty rows, estimate from few rows, and separate direct from indirect relations (needs the `scipy` and `scikit-learn` extras) |
 | [Finding Hidden Groups And Separating Mixed Signals](simple/tutorial-09-hidden-groups-and-sources.ipynb) | Find groups without labels, choose their number, and separate two mixed signals (needs the `scikit-learn` extra) |
 | [Measuring The Shape Of Data With Skewness And Kurtosis](simple/tutorial-10-measuring-shape.ipynb) | Measure asymmetry and heavy tails, make skewed data symmetric, and use the moments in a report |
+| [Choosing How To Compare Two Samples](simple/tutorial-11-comparing-distributions.ipynb) | Compare five measures of the difference between two samples, and test a small slowdown with random divisions |
 
 ### Advanced
 
@@ -48,6 +49,7 @@ problems whose interpretation is less obvious.
 | [From Faulty Readings To A Monitoring Rule](advanced/tutorial-08-covariance-estimates-advanced.ipynb) | Combine three estimates in the right order: clean, find connections, and monitor with few readings (needs the `scipy` and `scikit-learn` extras) |
 | [Finding The States Of A Machine Behind Mixed Sensors](advanced/tutorial-09-hidden-groups-and-sources-advanced.ipynb) | Separate the sources of five sensors before looking for groups, and apply the model to new readings (needs the `scikit-learn` extra) |
 | [Judging The Filling Of Bottles From Several Nozzles](advanced/tutorial-10-measuring-shape-advanced.ipynb) | Recognize that a mixture hides the shape of its groups, state uncertainties, and correct a limit for the skewness |
+| [Checking A Replacement For A River Sensor](advanced/tutorial-11-comparing-distributions-advanced.ipynb) | Find hidden rounding, test the tails, and use a second variable to tell a faulty sensor from a changed river |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a
