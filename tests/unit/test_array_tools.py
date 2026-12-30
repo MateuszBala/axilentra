@@ -543,6 +543,8 @@ def test_check_number_can_include_the_lower_limit() -> None:
     for value in (-5e-324, math.nan, math.inf):
         with pytest.raises(ValueError, match="radius must be finite and at least 0, not"):
             array_tools.check_number(value, "radius", minimum=0)
+    with pytest.raises(ValueError, match="finite"):
+        array_tools.check_number(-math.inf, "radius", minimum=-math.inf)
     with pytest.raises(ValueError, match=r"at least 0 and below 0\.5"):
         array_tools.check_number(0.5, "proportion", minimum=0, below=0.5)
 

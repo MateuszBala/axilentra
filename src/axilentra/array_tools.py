@@ -329,7 +329,8 @@ def check_number(
     if isinstance(value, bool | np.bool_) or not is_real_type(type(value)):
         raise TypeError(f"{name} must be a real number")
     number = float(cast(Any, value))
-    if not ((above < number if minimum is None else minimum <= number) and number < below):
+    inside = (above < number if minimum is None else minimum <= number) and number < below
+    if not (inside and math.isfinite(number)):
         limits = [f"above {above:g}" if minimum is None else f"at least {minimum:g}"]
         limits += [] if below == math.inf else [f"below {below:g}"]
         raise ValueError(f"{name} must be finite and {' and '.join(limits)}, not {number}")

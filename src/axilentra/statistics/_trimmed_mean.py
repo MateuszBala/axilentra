@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import SupportsIndex, cast, overload
+from typing import Any, SupportsIndex, cast, overload
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -18,19 +18,27 @@ from axilentra.array_tools import (
 
 @overload
 def trimmed_mean(
-    values: ArrayLike, proportion: float, *, axis: None = None, backend: str | None = None
+    values: ArrayLike,
+    proportion: float | np.floating[Any],
+    *,
+    axis: None = None,
+    backend: str | None = None,
 ) -> float: ...
 
 
 @overload
 def trimmed_mean(
-    values: ArrayLike, proportion: float, *, axis: SupportsIndex, backend: str | None = None
+    values: ArrayLike,
+    proportion: float | np.floating[Any],
+    *,
+    axis: SupportsIndex,
+    backend: str | None = None,
 ) -> float | NDArray[np.float64]: ...
 
 
 def trimmed_mean(
     values: ArrayLike,
-    proportion: float,
+    proportion: float | np.floating[Any],
     *,
     axis: SupportsIndex | None = None,
     backend: str | None = None,
@@ -99,7 +107,8 @@ def trimmed_mean(
     Missing values are not skipped: if a value of a sample is ``NaN``, the result
     is ``NaN``, even if the value would be removed. ``pandas.NA`` gives ``NaN`` or
     raises `TypeError`, depending on how pandas converts it. Infinities are ordered
-    like other values and matter only if they remain.
+    like other values and matter only if they remain. If both infinities remain, the
+    result is ``NaN``.
 
     The calculation takes :math:`O(n)` time and memory for :math:`n` values.
 

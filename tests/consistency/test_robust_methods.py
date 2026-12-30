@@ -181,6 +181,9 @@ def test_trimmed_mean_of_infinite_and_large_values(recwarn: pytest.WarningsRecor
         assert trimmed_mean([1, 2, 3, inf], 0) == inf
         assert trimmed_mean([-inf, 2, 3, 4], 0) == -inf
         assert math.isnan(trimmed_mean([-inf, 2, 3, inf], 0))
+        assert trimmed_mean([inf, -large, -large], 0) == inf
+        assert trimmed_mean([-inf, large, large], 0) == -inf
+        assert trimmed_mean([inf] * 3, 0) == inf
         assert trimmed_mean([large] * 5, 0.2) == large
         assert trimmed_mean([-large, large], 0) == 0
         assert math.isnan(trimmed_mean([1, 2, 3, math.nan], 0.25))

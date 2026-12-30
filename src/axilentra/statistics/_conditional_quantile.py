@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import cast, overload
+from typing import Any, cast, overload
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -23,7 +23,7 @@ def conditional_quantile(
     points: float,
     probabilities: float,
     *,
-    radius: float,
+    radius: float | np.floating[Any],
     backend: str | None = None,
 ) -> float: ...
 
@@ -35,7 +35,7 @@ def conditional_quantile(
     points: ArrayLike,
     probabilities: ArrayLike,
     *,
-    radius: float,
+    radius: float | np.floating[Any],
     backend: str | None = None,
 ) -> float | NDArray[np.float64]: ...
 
@@ -46,7 +46,7 @@ def conditional_quantile(
     points: ArrayLike,
     probabilities: ArrayLike,
     *,
-    radius: float,
+    radius: float | np.floating[Any],
     backend: str | None = None,
 ) -> float | NDArray[np.float64]:
     r"""Compute quantiles of ``y`` among observations with a similar ``x``.
@@ -82,7 +82,8 @@ def conditional_quantile(
         If an argument has an unsupported type.
     ValueError
         If the samples are empty or have different lengths, ``x`` or ``points`` are
-        not finite, ``probabilities`` are outside 0 to 1, ``radius`` is
+        not finite, ``probabilities`` are outside 0 to 1, one of them has more than one
+        dimension, ``radius`` is
         negative or not finite, or a point has no observation within the radius.
     OverflowError
         If a Python integer exceeds the range of double precision.
@@ -109,7 +110,8 @@ def conditional_quantile(
 
     A ``NaN`` in ``y`` gives ``NaN`` for the points that have it within the radius and
     does not affect the others. ``pandas.NA`` gives ``NaN`` or raises `TypeError`,
-    depending on how pandas converts it. Infinities in ``y`` are ordered like other values.
+    depending on how pandas converts it. Infinities in ``y`` are ordered like other values;
+    the result is ``NaN`` if it lies strictly between both infinities.
 
     The calculation takes :math:`O(n \log n + S)` time for :math:`n` observations and a
     fixed number of probabilities, where :math:`S` is the number of observations of all

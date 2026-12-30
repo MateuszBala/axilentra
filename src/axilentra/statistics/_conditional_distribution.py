@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import cast, overload
+from typing import Any, cast, overload
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -18,7 +18,7 @@ def conditional_distribution(
     points: float,
     thresholds: float,
     *,
-    radius: float,
+    radius: float | np.floating[Any],
     backend: str | None = None,
 ) -> float: ...
 
@@ -30,7 +30,7 @@ def conditional_distribution(
     points: ArrayLike,
     thresholds: ArrayLike,
     *,
-    radius: float,
+    radius: float | np.floating[Any],
     backend: str | None = None,
 ) -> float | NDArray[np.float64]: ...
 
@@ -41,7 +41,7 @@ def conditional_distribution(
     points: ArrayLike,
     thresholds: ArrayLike,
     *,
-    radius: float,
+    radius: float | np.floating[Any],
     backend: str | None = None,
 ) -> float | NDArray[np.float64]:
     r"""Compute the share of small ``y`` values among observations with a similar ``x``.
@@ -77,7 +77,8 @@ def conditional_distribution(
         If an argument has an unsupported type.
     ValueError
         If the samples are empty or have different lengths, ``x`` or ``points`` are
-        not finite, ``thresholds`` contain ``NaN``, ``radius`` is
+        not finite, ``thresholds`` contain ``NaN``, one of them has more than one
+        dimension, ``radius`` is
         negative or not finite, or a point has no observation within the radius.
     OverflowError
         If a Python integer exceeds the range of double precision.

@@ -73,10 +73,13 @@ def trimmed_mean(
     kept, low, high = ordered[..., first : last + 1], ordered[..., first], ordered[..., last]
     with np.errstate(all="ignore"):
         largest = np.maximum(np.abs(low), np.abs(high))
-        # Magnitudes below 1 exclude an overflow of the sum. Infinities stay as they are.
-        exponent = np.where(np.isfinite(largest), np.frexp(largest)[1], 0)
+        # Magnitudes below 1 exclude an overflow of the sum.
+        finite = np.isfinite(largest)
+        exponent = np.where(finite, np.frexp(largest)[1], 0)
         scaled = np.ldexp(kept, -exponent[..., np.newaxis])
         result = np.ldexp(scaled.sum(axis=-1) / kept.shape[-1], exponent)
+        # An infinity decides alone, also next to finite values whose sum overflows.
+        result = np.where(finite, result, low + high)
     # The exact mean lies between these values, but rounding can leave the range.
     result = np.where(np.isnan(ordered[..., -1]), np.nan, np.clip(result, low, high))
     return result if result.ndim else float(result)

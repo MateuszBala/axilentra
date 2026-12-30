@@ -40,6 +40,8 @@ series, the public API may change between releases.
   of a series.
 - `axilentra.statistics.conditional_distribution` and `axilentra.statistics.conditional_quantile`: the
   distribution and the quantiles of `y` among observations with a similar `x`.
+- The catalog entries Median Ensemble (E0279) and one-variable quantile regression (C0502) are covered by
+  `axilentra.statistics.quantile` and `axilentra.statistics.quantile_regression`.
 - `axilentra.array_tools.to_numbers` and `axilentra.array_tools.check_single_variable`: shared checks of
   points and samples. `axilentra.array_tools.check_number` accepts a smallest allowed value.
 - `axilentra.array_tools.compare_distribution_functions`,
