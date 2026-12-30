@@ -1,13 +1,11 @@
-"""Independent component analysis based on scikit-learn."""
+"""Independent component analysis based on NumPy."""
 
 from __future__ import annotations
 
 import math
-import warnings
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from sklearn.decomposition import fastica
 
 from axilentra.array_tools import (
     check_finite,
@@ -23,10 +21,16 @@ from axilentra.statistics._singular_value_decomposition_numpy import (
     singular_value_decomposition,
 )
 
-# FastICA can end in different solutions, so the best of several runs is used.
+# There can be several local maxima, so the best of several runs is used.
 _STARTS = 10
 _STEPS = 1000
-_TOLERANCE = 1e-12
+# Angles in radians.
+_LARGEST_ANGLE = 0.5
+_SMALLEST_ANGLE = 1e-12
+# For smaller angles, rounding hides the change of the sum.
+_SMALL_ANGLE = 1e-6
+# Smaller second derivatives are rounding errors.
+_FLAT = 1e-12
 # Smallest singular value, relative to the largest one, of independent variables.
 _SMALLEST_SINGULAR_VALUE = 1e-10
 # Mean of log(cosh(x)) for a normal variable with mean 0 and variance 1.
@@ -34,7 +38,7 @@ _NORMAL_CONTRAST = 0.3745672075
 
 
 def independent_component_analysis(values: ArrayLike, seed: int) -> IndependentComponentAnalysis:
-    """Whiten the data and rotate them with FastICA from several starts.
+    """Whiten the data and find the best rotation from several random starts.
 
     Parameters
     ----------
@@ -58,7 +62,7 @@ def independent_component_analysis(values: ArrayLike, seed: int) -> IndependentC
     OverflowError
         If a result exceeds the range of double precision.
     ConvergenceError
-        If no run converged.
+        If no start reached a maximum.
     """
     table = to_observations(values)
     check_finite(table)
@@ -119,37 +123,105 @@ def _find_rotation(
     Raises
     ------
     ConvergenceError
-        If no run converged.
+        If no start reached a maximum.
     """
     variables = white.shape[1]
     best: NDArray[np.float64] | None = None
     largest = -math.inf
     for _ in range(_STARTS if variables > 1 else 1):
-        with warnings.catch_warnings(), np.errstate(all="ignore"):
-            # The number of steps tells whether the run converged.
-            warnings.simplefilter("ignore")
-            _, rotation, sources, steps = fastica(
-                white,
-                whiten=False,
-                fun="logcosh",
-                max_iter=_STEPS,
-                tol=_TOLERANCE,
-                w_init=generator.normal(size=(variables, variables)),
-                return_n_iter=True,
-            )
-        if steps >= _STEPS:
+        start, _ = np.linalg.qr(generator.normal(size=(variables, variables)))
+        climbed = _climb(white, start)
+        if climbed is None:
             continue
-        # Stable form of the mean of log(cosh(x)).
-        magnitudes = np.abs(sources)
-        means = (magnitudes + np.log1p(np.exp(-2 * magnitudes)) - math.log(2)).mean(axis=0)
-        contrasts = np.square(means - _NORMAL_CONTRAST)
+        rotation, differences = climbed
+        contrasts = np.square(differences)
         total = float(contrasts.sum())
         if total > largest:
             best, largest = rotation[np.argsort(-contrasts, kind="stable")], total
     if best is None:
         raise ConvergenceError(
-            "FastICA did not converge; there may be too few observations or several normal "
+            "no maximum was found; there may be too few observations or several normal "
             "sources, such as noise; pass only the largest scores of "
             "principal_component_analysis"
         )
     return best
+
+
+def _climb(
+    white: NDArray[np.float64], rotation: NDArray[np.float64]
+) -> tuple[NDArray[np.float64], NDArray[np.float64]] | None:
+    """Increase the sum of the contrasts until it has a maximum.
+
+    Each step turns all pairs of sources by the angles that a Newton step for
+    each pair gives. A step that does not increase the sum is halved.
+
+    Parameters
+    ----------
+    white : numpy.ndarray
+        Table with uncorrelated columns of variance 1.
+    rotation : numpy.ndarray
+        Orthogonal matrix to start from.
+
+    Returns
+    -------
+    tuple of numpy.ndarray or None
+        Orthogonal matrix and the differences from the normal contrast, or
+        ``None`` if the number of steps is not enough.
+    """
+    count = len(white)
+    sources = white @ rotation.T
+    differences = _differences(sources)
+    total = np.square(differences).sum()
+    previous = math.inf
+    for _ in range(_STEPS):
+        # Derivatives of the sum for the angle between each pair of sources.
+        slopes = np.tanh(sources)
+        products = slopes.T @ sources / count
+        weights = 2 * differences[:, np.newaxis]
+        gradient = weights * products
+        gradient = gradient - gradient.T
+        bends = (1 - np.square(slopes)).T @ np.square(sources) / count
+        curvature = weights * (bends - np.diag(products)[:, np.newaxis])
+        curvature += 2 * np.square(products)
+        curvature = np.abs(curvature + curvature.T)
+        # The magnitude of the curvature gives a step upwards also near a minimum.
+        angles = np.divide(
+            gradient, curvature, out=np.zeros_like(gradient), where=curvature > _FLAT
+        )
+        angles = np.clip(angles, -_LARGEST_ANGLE, _LARGEST_ANGLE)
+        largest = np.abs(angles).max()
+        # Close to the maximum, the angles must shrink instead.
+        if largest <= _SMALLEST_ANGLE or previous / 2 < largest <= _SMALL_ANGLE:
+            return rotation, differences
+        while True:
+            left, _, right = np.linalg.svd(np.eye(len(angles)) + angles)
+            turn = left @ right
+            candidate = sources @ turn.T
+            candidate_differences = _differences(candidate)
+            candidate_total = np.square(candidate_differences).sum()
+            if candidate_total > total or largest <= _SMALL_ANGLE:
+                break
+            angles, largest = angles / 2, largest / 2
+        previous = largest
+        rotation = turn @ rotation
+        sources, differences, total = candidate, candidate_differences, candidate_total
+    return None
+
+
+def _differences(sources: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Compare the mean of log(cosh(x)) of each source with a normal variable.
+
+    Parameters
+    ----------
+    sources : numpy.ndarray
+        Table with one source per column.
+
+    Returns
+    -------
+    numpy.ndarray
+        One difference per source.
+    """
+    magnitudes = np.abs(sources)
+    means = (magnitudes + np.log1p(np.exp(-2 * magnitudes)) - math.log(2)).mean(axis=0)
+    result: NDArray[np.float64] = means - _NORMAL_CONTRAST
+    return result

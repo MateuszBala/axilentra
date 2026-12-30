@@ -461,3 +461,40 @@ def test_one_column_per_category_is_rejected(categories: int) -> None:
     with pytest.raises(ValueError, match="depends linearly"):
         quantile_regression(x, y, 0.5)
     assert np.isfinite(quantile_regression(x[:, 1:], y, 0.5).coefficients).all()
+
+
+@pytest.mark.parametrize("difference", [1e-3, 1e-5, 1e-6])
+def test_strongly_related_variables_give_the_smallest_loss(difference: float) -> None:
+    for seed in range(20):
+        # Arrange: both tables describe the same models.
+        first, second, y = np.random.default_rng(seed).normal(size=(3, 60))
+        simple = np.column_stack([first, second])
+        related = np.column_stack([first, first + difference * second])
+
+        # Act
+        results = [quantile_regression(x, y, 0.3) for x in (simple, related)]
+
+        # Assert
+        losses = []
+        for x, result in zip((simple, related), results, strict=True):
+            residuals = y - result.intercept - x @ result.coefficients
+            losses.append(np.maximum(0.3 * residuals, -0.7 * residuals).sum())
+        assert losses[1] == pytest.approx(losses[0], rel=1e-9)
+
+
+@pytest.mark.parametrize("difference", [1e-8, 1e-9, 1e-11, 1e-13])
+def test_almost_dependent_variables_are_rejected(difference: float) -> None:
+    for seed in range(20):
+        first, second, y = np.random.default_rng(seed).normal(size=(3, 60))
+        with pytest.raises(ValueError, match="depends linearly"):
+            quantile_regression(np.column_stack([first, first + difference * second]), y, 0.3)
+
+
+def test_variable_and_the_mean_of_others_are_rejected() -> None:
+    # Arrange: rounding hides the exact dependence.
+    for seed in range(50):
+        generator = np.random.default_rng(seed)
+        pressures = generator.normal(1013, 5, size=(8, 3))
+        x = np.column_stack([pressures, pressures.mean(axis=1)])
+        with pytest.raises(ValueError, match="depends linearly"):
+            quantile_regression(x, generator.normal(size=8), 0.5)

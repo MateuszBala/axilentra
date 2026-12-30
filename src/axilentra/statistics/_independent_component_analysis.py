@@ -31,8 +31,7 @@ def independent_component_analysis(
         Non-negative seed of the random starts. Equal input and seeds give equal
         results with the same versions of the packages.
     backend : str or None, default None
-        ``"sklearn"``, or ``None`` for the same. It needs the
-        ``scikit-learn`` extra: ``pip install "axilentra[scikit-learn]"``.
+        ``"numpy"``, or ``None`` for the same.
 
     Returns
     -------
@@ -51,27 +50,25 @@ def independent_component_analysis(
     OverflowError
         If a Python integer or a result exceeds the range of double precision.
     axilentra.errors.ConvergenceError
-        If the calculation did not converge. This can happen if several sources
-        are normally distributed.
+        If no start reached a maximum. This is rare.
     axilentra.errors.UnknownBackendError
         If the backend does not exist.
-    axilentra.errors.BackendUnavailableError
-        If the backend needs a package that is not installed.
     axilentra.errors.UnsupportedCapabilityError
         If the input does not have two dimensions.
 
     Notes
     -----
     The model is :math:`x = \mu + A s` with independent sources :math:`s`. The
-    data are first whitened: made uncorrelated with variance 1. FastICA then
-    looks for a rotation whose sources differ much from normal data. Of 10 random
-    starts, the function uses the result with the largest sum of
+    data are first whitened: made uncorrelated with variance 1. The
+    result is the rotation whose sources differ most from normal data: the one
+    with the largest sum of
     :math:`(\operatorname{E} \log \cosh s - \operatorname{E} \log \cosh z)^2`
-    for a standard normal :math:`z`. This is not always the largest possible sum,
-    especially for fewer than about 1000 observations.
+    for a standard normal :math:`z`. The function climbs
+    from 10 random starts and uses the best result, which need not be the global
+    maximum for many variables.
 
     The sources can be found only if at most one of them is normally
-    distributed. Otherwise the result is arbitrary, and there need not be an error. The same
+    distributed. Otherwise the result is arbitrary, and there is usually no error. The same
     can happen for few observations. Compare the sources of two halves of the data
     to notice this; equal results for several seeds do not prove it.
 

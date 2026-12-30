@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 
 import axilentra.statistics._gaussian_mixture_sklearn as mixture_backend
-import axilentra.statistics._independent_component_analysis_sklearn as component_backend
+import axilentra.statistics._independent_component_analysis_numpy as component_backend
 from axilentra.errors import (
     BackendUnavailableError,
     ConvergenceError,
@@ -278,22 +278,26 @@ def contrast(sources: np.ndarray) -> np.ndarray:
     return (np.log(np.cosh(sources)).mean(axis=0) - 0.3745672075) ** 2
 
 
-def test_rotation_has_the_largest_contrast() -> None:
-    # Arrange: for two variables, all rotations can be tried.
-    table = independent_sources(400)[:, :2] @ MIXING[:2, :2].T
+@pytest.mark.parametrize("kind", ["exponential", "laplace", "uniform", "normal"])
+@pytest.mark.parametrize("observations", [30, 100, 1000])
+def test_rotation_has_the_largest_contrast(kind: str, observations: int) -> None:
+    # Arrange: try all rotations of two variables; a quarter turn swaps the sources.
+    angles = np.arange(1000) / 1000 * np.pi / 2
+    for seed in range(10):
+        data = getattr(np.random.default_rng(seed), kind)(size=(observations, 2))
+        table = data @ np.array([[2.0, 1.0], [1.0, 1.0]])
+        white = np.linalg.svd(table - table.mean(axis=0), full_matrices=False)[0]
+        first, second = white.T[:, :, np.newaxis] * math.sqrt(observations)
+        sums = contrast(first * np.cos(angles) + second * np.sin(angles))
+        sums += contrast(second * np.cos(angles) - first * np.sin(angles))
 
-    # Act
-    result = independent_component_analysis(table)
+        # Act
+        result = independent_component_analysis(table)
 
-    # Assert
-    found = contrast(result.sources)
-    angles = np.linspace(0, math.pi / 2, 2001)
-    rotated = [
-        contrast(result.sources @ [[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]).sum()
-        for a in angles
-    ]
-    assert found.sum() >= max(rotated) * (1 - 1e-3)
-    assert found[0] >= found[1]
+        # Assert
+        found = contrast(result.sources)
+        assert found.sum() >= sums.max() * (1 - 1e-12)
+        assert found[0] >= found[1]
 
 
 def test_contrast_constant_belongs_to_the_normal_distribution() -> None:
@@ -339,7 +343,7 @@ def test_one_variable_is_its_own_source() -> None:
 
 
 def test_components_without_convergence_raise(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(component_backend, "_STEPS", 1)
+    monkeypatch.setattr(component_backend, "_STEPS", 0)
     with pytest.raises(ConvergenceError, match="normal sources"):
         independent_component_analysis(independent_sources(100))
 
@@ -439,7 +443,7 @@ def test_backend_is_selected_by_name(name: str) -> None:
     table, function = three_groups()[0], METHODS[name]
 
     # Act
-    expected, result = function(table), function(table, backend="sklearn")
+    expected, result = function(table), function(table, backend=get_method(name).default_backend)
 
     # Assert
     for field in fields(expected):
@@ -448,18 +452,15 @@ def test_backend_is_selected_by_name(name: str) -> None:
         function(table, backend="other")
 
 
-@pytest.mark.parametrize("name", METHODS)
-def test_missing_package_gives_an_actionable_error(
-    name: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_missing_package_gives_an_actionable_error(monkeypatch: pytest.MonkeyPatch) -> None:
     # Arrange
-    backend = get_method(name).backends[0]
+    backend = get_method("statistics.gaussian_mixture").backends[0]
     monkeypatch.setitem(sys.modules, "sklearn", None)
     monkeypatch.delitem(sys.modules, backend.implementation.partition(":")[0], raising=False)
 
     # Act and assert
     with pytest.raises(BackendUnavailableError) as caught:
-        METHODS[name](three_groups()[0])
+        gaussian_mixture(three_groups()[0], 2)
     assert 'pip install "axilentra[scikit-learn]"' in str(caught.value)
 
 

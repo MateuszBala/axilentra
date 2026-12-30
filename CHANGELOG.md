@@ -39,8 +39,8 @@ series, the public API may change between releases.
   covariance matrix that resist outliers, and the distance of each observation (#33).
 - `axilentra.statistics.gaussian_mixture`, based on scikit-learn: groups with normal
   distributions, and the probability that an observation belongs to each (#36).
-- `axilentra.statistics.independent_component_analysis`, based on scikit-learn: independent
-  sources of mixed quantities (#36).
+- `axilentra.statistics.independent_component_analysis`: independent sources of mixed
+  quantities (#36).
 - The result types `GaussianMixture` and `IndependentComponentAnalysis` in
   `axilentra.results` (#36).
 - The result types `LedoitWolfCovariance`, `MinimumCovarianceDeterminant`, and

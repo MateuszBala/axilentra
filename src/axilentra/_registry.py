@@ -1032,12 +1032,12 @@ _METHODS: tuple[MethodInfo, ...] = (
         id="statistics.independent_component_analysis",
         catalog_ids=("C0279",),
         summary="Separates a table into sources that are as independent as possible.",
-        default_backend="sklearn",
+        default_backend="numpy",
         backends=(
             BackendInfo(
-                name="sklearn",
+                name="numpy",
                 implementation=(
-                    "axilentra.statistics._independent_component_analysis_sklearn:independent_component_analysis"
+                    "axilentra.statistics._independent_component_analysis_numpy:independent_component_analysis"
                 ),
                 supports_vectorization=True,
                 capabilities=Capabilities(
@@ -1054,9 +1054,6 @@ _METHODS: tuple[MethodInfo, ...] = (
                     auxiliary_space="O(n d)",
                     variables="n is the number of observations, d of variables and s of steps.",
                     assumptions="The number of steps depends on the data.",
-                ),
-                dependency=OptionalDependency(
-                    package="scikit-learn", import_name="sklearn", extra="scikit-learn"
                 ),
             ),
         ),

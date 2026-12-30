@@ -18,12 +18,6 @@ source catalog entry is [C0279](../../IMPLEMENTATION_PROGRESS.md#c0279).
 
 ## Axilentra usage
 
-The function needs scikit-learn, which the `scikit-learn` extra installs:
-
-```bash
-python -m pip install "axilentra[scikit-learn]"
-```
-
 ```python
 from axilentra.statistics import independent_component_analysis
 
@@ -41,7 +35,7 @@ available from version 0.3.0.
 | --- | --- | --- | --- | --- |
 | `values` | $x_i$ | Observation $i$, with one mixture per element | $n > d$ rows and $d \ge 1$ columns of finite numbers | Required |
 | `seed` | Not applicable | Seed of the random starts | Non-negative integer | 0 |
-| `backend` | Not applicable | Implementation that performs the calculation | `"sklearn"` | `None`: `"sklearn"` |
+| `backend` | Not applicable | Implementation that performs the calculation | `"numpy"` | `None`: `"numpy"` |
 | `result.mean` | $\mu$ | Mean of each variable | $d$ numbers | — |
 | `result.mixing` | $A$ | Effect of each source on each variable | $d \times d$; one column per source | — |
 | `result.unmixing` | $A^{-1}$ | Inverse of `mixing` | $d \times d$ | — |
@@ -63,8 +57,8 @@ z_i = V (x_i - \mu)
 $$ (ica-whitening)
 
 uncorrelated, with the variance 1. Then a rotation $R$ gives the sources $s_i = R z_i$.
-FastICA looks for rotations whose sources differ much from normal data. Of several results, Axilentra
-uses the one with the largest sum over the sources of
+It is
+chosen to maximize the sum over the sources of
 
 $$
 J(s) = \Bigl( \frac{1}{n} \sum_i \log \cosh s_i - \gamma \Bigr)^2 , \qquad \gamma \approx 0.3746 ,
@@ -116,17 +110,22 @@ found from the data {footcite:p}`hyvarinen-2000`. Axilentra fixes them by conven
 
 ### The algorithm
 
-FastICA {footcite:p}`hyvarinen-1999` improves the rotation in steps until it no longer changes.
-Different starts can end in different rotations, and some of them are wrong: they lie halfway between two
-correct solutions {footcite:p}`tichavsky-2006`. Axilentra runs 10 random starts, ignores
-those that do not converge, and returns the result with the largest sum of $J$.
+Axilentra starts with a random rotation. Each step turns every pair of sources by a small angle,
+calculated from the first and second derivatives of the sum of $J$. A step that does not increase
+the sum is halved. The steps end at a maximum. This is repeated for 10 random starts, because there can be
+several maxima, and the result with the largest sum is returned. For two sources, all rotations can be tried,
+and the result agreed with the best of them in our tests. For many sources, it need not be the global maximum.
 
-The result is a fixed point of the steps and not always the rotation with the largest possible sum of $J$. We
-compared both for two sources, by trying all rotations. With 1000 observations, they agreed within 1%. With 30 or
-100 observations of skewed sources, the largest sum was often higher. It was not clearly more accurate, though. We simulated 120 to 400
-mixtures for each of eight settings, with two, three, or five sources and 50 to 1000 observations. The mean error compared with the
-true sources was between 0.04 and 0.23, on a scale where 0 is perfect, and changed by less than
-0.01 with the largest sum, in either direction. Mixtures without a result were left out. The uncertainty from few observations matters more than the choice between the two rotations.
+*FastICA* {footcite:p}`hyvarinen-1999` is the best-known algorithm for the same contrast. It often
+needs fewer steps, but some of its results lie halfway between two correct solutions
+{footcite:p}`tichavsky-2006`. If the estimated sources are not quite independent, as in small
+samples, it also stops near a maximum of the sum instead of at it.
+
+This matters most for few observations of skewed sources. We simulated 200 mixtures of
+two exponential sources with 50 observations each, and measured the error with the *Amari index*,
+which is 0 for a perfect separation. In 21 cases, none of 10 runs of FastICA converged. In the
+others, the best run had the mean error 0.28, and the maximum used here 0.21. For two or three
+sources with uniform or two-sided exponential distributions, the means differed by at most 0.02.
 
 ## Properties, computational characteristics, and limitations
 
@@ -144,10 +143,8 @@ true sources was between 0.04 and 0.23, on a scale where 0 is perfect, and chang
   sources than variables, the model cannot recover them.
 - **Noise:** the model contains none. Normal noise in several variables acts like several normal
   sources.
-- **Convergence:** if no start converges, the function raises `ConvergenceError`. Several normal
-  sources or few observations are the usual reasons. In real data, sources that are
-  not quite independent can also slow FastICA down {footcite:p}`ablin-2018`. The opposite is not true: a result without an error can still
-  contain normal sources.
+- **Convergence:** if no start reaches a maximum, the function raises `ConvergenceError`. This is
+  rare. A result without an error can contain normal sources, which are arbitrary.
 - **Time:** the order of the rows does not matter. The method does not use that neighboring rows
   of a signal are similar.
 - **Units:** other units change only the rows of $A$ and not the sources.
@@ -347,7 +344,6 @@ import random
 
 import numpy as np
 
-from axilentra.errors import ConvergenceError
 from axilentra.statistics import (
     correlation_matrix,
     independent_component_analysis,
@@ -403,10 +399,7 @@ def stability(table):
 
 
 print("same in both halves:", np.sort(stability(reduced))[::-1].round(2))
-try:
-    independent_component_analysis(sensors)
-except ConvergenceError as error:
-    print("all six sensors:", str(error).partition(";")[0])
+print("all six sensors:   ", np.sort(stability(sensors))[::-1].round(2))
 ```
 
 ### Results and example visualizations
@@ -418,7 +411,7 @@ standard deviations of the components: [2.97 0.82 0.69 0.1  0.1  0.1 ]
 components motor 0.64 valve 0.78 shocks 0.83
 sources    motor 0.99 valve 0.99 shocks 0.99
 same in both halves: [1. 1. 1.]
-all six sensors: FastICA did not converge
+all six sensors:    [1.   1.   1.   0.95 0.91 0.89]
 ```
 
 #### The data
@@ -454,9 +447,11 @@ between 0.64 and 0.83 for the principal components, and 0.99 for the independent
 data, you cannot calculate these numbers. The check with two halves works there too, and it
 gives 1.00 for all three.
 
-With all six sensors at once, the function raises an error instead of a result. This is the case
-of the three normal "sources" from above. The error is helpful, but do not rely on it: with
-other data, the calculation can converge and return noise that looks like a source.
+With all six sensors at once, the function also returns six "sources", without an error. Three of
+them agree completely between the halves. The other three are the normal "sources" from above and
+contain only noise. Their correlations of 0.89 to 0.95 look high, but each is the best of six
+matches. So only values very close to 1 confirm a source, and it is safer to remove the noise
+first.
 
 **Before you use this with your own data:**
 
@@ -472,8 +467,7 @@ other data, the calculation can converge and return noise that looks like a sour
 
 The tutorial by Hyvärinen and Oja explains the method and its limits, and the article by
 Hyvärinen the function $\log\cosh$ and the algorithm. Both were read in the authors'
-versions. The article by Tichavský and others analyzes the accuracy of FastICA and its wrong results, and the
-article by Ablin and others its speed on real data.
+versions. The article by Tichavský and others analyzes the accuracy of FastICA and its wrong results.
 
 ```{footbibliography}
 ```
