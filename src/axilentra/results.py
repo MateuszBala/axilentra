@@ -150,3 +150,73 @@ class QuantileRegression:
 
     intercept: float
     coefficients: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class LedoitWolfCovariance:
+    """Hold a covariance matrix that was moved towards a multiple of the identity.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    covariance : numpy.ndarray
+        Estimated covariance matrix with one row and column per variable.
+    shrinkage : float
+        Weight of the multiple of the identity, between 0 and 1. The weight of
+        the covariance matrix of the sample is ``1 - shrinkage``.
+    """
+
+    covariance: NDArray[np.float64]
+    shrinkage: float
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class MinimumCovarianceDeterminant:
+    """Hold a location and a covariance matrix that outliers hardly affect.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    location : numpy.ndarray
+        Center of the data, with one element per variable.
+    covariance : numpy.ndarray
+        Covariance matrix with one row and column per variable.
+    distances : numpy.ndarray
+        Distance of each observation from the center, measured with the
+        covariance matrix. Large values indicate outliers.
+    support : numpy.ndarray
+        For each observation, whether it was used for ``location`` and
+        ``covariance``.
+    """
+
+    location: NDArray[np.float64]
+    covariance: NDArray[np.float64]
+    distances: NDArray[np.float64]
+    support: NDArray[np.bool_]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class GraphicalLasso:
+    """Hold a covariance matrix whose inverse contains zeros.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    covariance : numpy.ndarray
+        Covariance matrix, the inverse of ``precision``.
+    precision : numpy.ndarray
+        Inverse covariance matrix. A 0 means that two variables have no linear
+        relation once the other variables are known, according to the estimate.
+    """
+
+    covariance: NDArray[np.float64]
+    precision: NDArray[np.float64]

@@ -12,10 +12,13 @@ from axilentra.statistics import (
     distance_correlation_matrix,
     energy_distance,
     expectile,
+    graphical_lasso,
     interquartile_range,
     kernel_density,
+    ledoit_wolf_covariance,
     mean,
     median_absolute_deviation,
+    minimum_covariance_determinant,
     principal_component_analysis,
     quantile,
     quantile_regression,
@@ -212,3 +215,30 @@ class QuantileRegressions:
     def peakmem_fit(self, shape):
         """Measure the peak of the whole process, including input and imports."""
         quantile_regression(self.x, self.y, 0.9)
+
+
+class CovarianceEstimates:
+    """Estimate covariance matrices of normal data with special methods."""
+
+    methods = {
+        "ledoit_wolf_covariance": ledoit_wolf_covariance,
+        "minimum_covariance_determinant": minimum_covariance_determinant,
+        "graphical_lasso": lambda table: graphical_lasso(table, 0.1),
+    }
+    params = [list(methods), [(100, 3), (1000, 3), (100_000, 3), (1000, 50)]]
+    param_names = ["method", "shape"]
+
+    def setup(self, method, shape):
+        generator = random.Random(SEED)
+        values = [generator.gauss(0, 1) for _ in range(int(np.prod(shape)))]
+        self.table = np.array(values).reshape(shape)
+        self.method = self.methods[method]
+        # Load the backend now, so that the import is not measured.
+        self.method(self.table[:60, :2])
+
+    def time_method(self, method, shape):
+        self.method(self.table)
+
+    def peakmem_method(self, method, shape):
+        """Measure the peak of the whole process, including input and imports."""
+        self.method(self.table)
