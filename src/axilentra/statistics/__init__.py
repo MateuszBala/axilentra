@@ -7,6 +7,7 @@ from axilentra.statistics._correlation_matrix import correlation_matrix
 from axilentra.statistics._covariance_matrix import covariance_matrix
 from axilentra.statistics._cramer_distance import cramer_distance
 from axilentra.statistics._cramer_von_mises_criterion import cramer_von_mises_criterion
+from axilentra.statistics._cross_correlation_matrix import cross_correlation_matrix
 from axilentra.statistics._cumulant import cumulant
 from axilentra.statistics._distance_correlation import distance_correlation
 from axilentra.statistics._distance_correlation_matrix import distance_correlation_matrix
@@ -19,6 +20,7 @@ from axilentra.statistics._gaussian_mixture import gaussian_mixture
 from axilentra.statistics._graphical_lasso import graphical_lasso
 from axilentra.statistics._heptosis import heptosis
 from axilentra.statistics._hexosis import hexosis
+from axilentra.statistics._hotelling_t_squared import hotelling_t_squared
 from axilentra.statistics._independent_component_analysis import (
     independent_component_analysis,
 )
@@ -27,6 +29,7 @@ from axilentra.statistics._kernel_density import kernel_density
 from axilentra.statistics._kernel_mean_embedding import kernel_mean_embedding
 from axilentra.statistics._kolmogorov_smirnov_distance import kolmogorov_smirnov_distance
 from axilentra.statistics._kurtosis import kurtosis
+from axilentra.statistics._lagged_correlation_matrix import lagged_correlation_matrix
 from axilentra.statistics._ledoit_wolf_covariance import ledoit_wolf_covariance
 from axilentra.statistics._levy_distance import levy_distance
 from axilentra.statistics._mean import mean
@@ -51,6 +54,9 @@ __all__ = [
     "conditional_quantile",
     "correlation_matrix",
     "covariance_matrix",
+    "cross_correlation_matrix",
+    "lagged_correlation_matrix",
+    "hotelling_t_squared",
     "cumulant",
     "skewness",
     "kurtosis",

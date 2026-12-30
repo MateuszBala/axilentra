@@ -504,6 +504,28 @@ def test_scale_deviations_of_undefined_samples() -> None:
         array_tools.scale_deviations(np.array([[-1.6e308, -1.6e308, 1.6e308], [1, 2, math.inf]]), 1)
 
 
+def test_normalize_deviations_have_unit_length() -> None:
+    # Arrange
+    table = np.array([[1e200, 0.1, 1.0, math.nan], [3e200, 0.1, 5.0, 1.0], [2e200, 0.1, 0.0, 2.0]])
+
+    # Act
+    deviations = array_tools.normalize_deviations(table)
+
+    # Assert
+    root = math.sqrt(0.5)
+    np.testing.assert_allclose(deviations[:, 0], [-root, root, 0], rtol=1e-15, atol=1e-16)
+    np.testing.assert_allclose(deviations[:, 2], np.array([-1, 3, -2]) / math.sqrt(14), rtol=1e-15)
+    assert np.isnan(deviations[:, [1, 3]]).all()
+
+
+@pytest.mark.parametrize("value", [1.0, [1.0, 2.0], np.zeros((1, 1, 1))])
+def test_check_table_names_the_argument(value: Any) -> None:
+    # Act & Assert
+    array_tools.check_table([[1.0]])
+    with pytest.raises((TypeError, UnsupportedCapabilityError), match="x must have two|sequence"):
+        array_tools.check_table(value, "x")
+
+
 def test_check_finite() -> None:
     # Act & Assert
     array_tools.check_finite(np.array([[1.0, -1.7e308]]))

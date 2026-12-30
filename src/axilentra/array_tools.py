@@ -32,6 +32,7 @@ __all__ = [
     "check_probabilities",
     "check_real_elements",
     "check_single_variable",
+    "check_table",
     "compare_distribution_functions",
     "count_dimensions",
     "cumulants_to_moments",
@@ -45,6 +46,7 @@ __all__ = [
     "is_real_type",
     "moments_of_deviations",
     "moments_to_cumulants",
+    "normalize_deviations",
     "pairwise_distances",
     "scale_deviations",
     "scale_to_unit",
@@ -515,6 +517,32 @@ def check_single_variable(values: object, name: str) -> None:
         )
 
 
+def check_table(values: object, name: str = "values") -> None:
+    """Require a table without converting it.
+
+    Parameters
+    ----------
+    values : object
+        Table given by the caller.
+    name : str, default "values"
+        Name of the parameter for error messages.
+
+    Raises
+    ------
+    TypeError
+        If the type of the table is not supported.
+    axilentra.errors.UnsupportedCapabilityError
+        If the table does not have exactly two dimensions.
+    """
+    check_declared_type(values)
+    dimensions = count_dimensions(values)
+    if dimensions != 2:
+        raise UnsupportedCapabilityError(
+            f"{name} must have two dimensions, not {dimensions}: give a table with one "
+            "observation per row, also for one variable"
+        )
+
+
 def find_nested_arrays(values: object, depth: int) -> list[Any]:
     """Find the arrays and array-like objects inside nested sequences.
 
@@ -919,6 +947,35 @@ def scale_deviations(
         # now equal to 0, 1 or -1, so they become exactly 0.
         deviations -= deviations.mean(axis=axis, keepdims=True)
     return deviations, scale
+
+
+def normalize_deviations(table: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Compute deviations from the mean of each column, with unit length.
+
+    The product of two columns of the results is their Pearson correlation.
+
+    Parameters
+    ----------
+    table : numpy.ndarray
+        Table in double precision with one observation per row, and at least one row.
+
+    Returns
+    -------
+    numpy.ndarray
+        Deviations with the shape of ``table``. The squares of each column add up to
+        1. A column is ``NaN`` if its values are equal, or one of them is ``NaN`` or
+        infinite.
+
+    Raises
+    ------
+    OverflowError
+        If a sum or a deviation of finite values exceeds the range of double
+        precision.
+    """
+    deviations, _ = scale_deviations(table, axis=0)
+    with np.errstate(all="ignore"):
+        deviations /= np.sqrt(np.square(deviations).sum(axis=0))
+    return deviations
 
 
 def moments_of_deviations(

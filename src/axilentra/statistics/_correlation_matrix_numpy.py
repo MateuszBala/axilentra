@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from axilentra.array_tools import scale_deviations, to_observations
+from axilentra.array_tools import normalize_deviations, to_observations
 
 
 def correlation_matrix(values: ArrayLike) -> NDArray[np.float64]:
@@ -33,9 +33,8 @@ def correlation_matrix(values: ArrayLike) -> NDArray[np.float64]:
     OverflowError
         If a sum or a deviation of finite values exceeds double precision.
     """
-    deviations, _ = scale_deviations(to_observations(values), axis=0)
+    deviations = normalize_deviations(to_observations(values))
     with np.errstate(all="ignore"):
-        deviations /= np.sqrt(np.square(deviations).sum(axis=0))
         # Rounding can move a result slightly outside the interval.
         result: NDArray[np.float64] = np.clip(deviations.T @ deviations, -1.0, 1.0)
     diagonal = np.diagonal(result)
