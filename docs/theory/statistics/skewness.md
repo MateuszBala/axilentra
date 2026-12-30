@@ -3,8 +3,8 @@
 ## Overview
 
 The skewness measures how asymmetric data are around their mean. It is 0 for symmetric
-data, positive if the tail with large values is longer, and negative if the tail with small
-values is longer. It has no unit, so you can compare quantities that are measured in
+data, usually positive if the tail with large values is longer, and usually negative if the tail
+with small values is longer. It has no unit, so you can compare quantities that are measured in
 different units.
 
 The idea: deviations from the mean always add up to 0, but their third powers do not. A few
@@ -60,7 +60,7 @@ This is the coefficient of Fisher and Pearson, which many sources call $g_1$
 
 ### Why the third power
 
-$m_1$ is always 0, and $m_2$ has only positive terms, so neither can show a direction. The
+$m_1$ is always 0, and $m_2$ has no negative terms, so neither can show a direction. The
 third power is the first one that keeps the sign and does not cancel. If the data are
 symmetric around $\bar{x}$, each term $(x_i - \bar{x})^3$ has a partner with the opposite
 sign, so $m_3 = 0$.
@@ -99,6 +99,23 @@ close to the mean of the Hermite polynomial $z^3 - 3z$ over the standardized val
 this polynomial has the variance $3! = 6$. A value within $\pm 2\sqrt{6/N}$ is thus no
 evidence of asymmetry. This is a rule of thumb, not an exact test.
 
+### The largest possible value
+
+For standardized values $z_i$, the sums of $z_i$ and $z_i^2$ are fixed: 0 and $N$. Where the sum of $z_i^3$
+is largest under these two conditions, the method of Lagrange multipliers gives a quadratic
+equation, the same for every $z_i$. So the values take only two levels. If the upper level contains
+the share $p$ of the values, the skewness is
+
+$$
+\frac{1 - 2p}{\sqrt{p\,(1 - p)}} .
+$$
+
+It grows as $p$ falls. The smallest possible share is one value, $p = 1/N$, which gives
+
+$$
+\lambda_3 \le \frac{N - 2}{\sqrt{N - 1}} .
+$$ (skewness-bound)
+
 ## Properties, computational characteristics, and limitations
 
 | Property | Value |
@@ -108,7 +125,7 @@ evidence of asymmetry. This is a rule of thumb, not an exact test.
 | Input dimensions | Any number from 1 |
 
 - **Extreme values:** one wrong value can determine the result. In a sample of $N$ values, the
-  largest possible skewness is $(N-2)/\sqrt{N-1}$. A single value far from all others
+  largest possible skewness is given by {eq}`skewness-bound`. A single value far from all others
   comes close to it.
 - **Rounding:** the deviations are divided by the largest of them before the powers are
   taken, so very large or small units cause no overflow.
@@ -296,7 +313,7 @@ runs this code, so both use the same data.
 #### The data
 
 ```{figure} assets/skewness_data.svg
-:alt: Two histograms of the 400 samples. Left, the concentrations up to 25 milligrams per liter with a long tail to the right, and a note that one value at 1637 lies outside. Right, the logarithms, which form a symmetric hill around 1, and one separate value at 7.4.
+:alt: Two histograms of the 400 samples. Left, the concentrations up to 26 milligrams per liter with a long tail to the right, and a note that one value at 1637 lies outside. Right, the logarithms, which form a symmetric hill around 1, and one separate value at 7.4.
 
 The 400 results. Left: concentrations; the wrong value lies far outside the plot. Right: their
 logarithms.
@@ -309,10 +326,10 @@ far to the right.
 #### The skewness with and without the wrong value
 
 ```{figure} assets/skewness_advanced.svg
-:alt: Four bars. With the wrong value, the skewness is 19.87 for the concentrations and 1.15 for the logarithms. Without it, it is 2.74 and 0.12. Only the last bar lies in the shaded range from minus 0.24 to 0.24.
+:alt: Four bars. With the wrong value, the skewness is 19.87 for the concentrations and 1.15 for the logarithms. Without it, it is 2.74 and 0.12. Only the last bar lies in the shaded area, which ends at 0.24.
 
 Skewness of the concentrations and of their logarithms. The vertical axis is logarithmic. The
-shaded area marks the usual range for normal data.
+shaded area marks the positive part of the usual range for normal data.
 ```
 
 **How to read the figure.** Compare each bar with the shaded area. Only the logarithms without the
@@ -341,8 +358,8 @@ This tutorial uses the method in practice, with a simple and an advanced noteboo
 ## References and Further Reading
 
 The NIST handbook supports the definition, the adjusted version, and its factors. The value for
-the scatter of normal samples and the bound of the skewness follow from the short arguments on
-this page.
+the scatter of normal samples and the bound of the skewness follow from the arguments on this
+page.
 
 ```{footbibliography}
 ```

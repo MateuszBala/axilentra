@@ -19,7 +19,7 @@ a logarithm, and find the skewness of a sum from the moments in a report.
 **Notebook:** [Judging The Filling Of Bottles From Several Nozzles](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/advanced/tutorial-10-measuring-shape-advanced.ipynb)
 
 A quality report looks harmless because it mixes eight nozzles. You find the tail of each nozzle, state
-the uncertainty of the results, set a limit that keeps its promise, and combine groups from their
+the uncertainty of the results, set a limit that comes close to the intended share, and combine groups from their
 moments.
 
 ## Theory

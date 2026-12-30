@@ -96,8 +96,20 @@ unusual. The advanced example shows such a case.
 ### Values or population
 
 The result describes the given values. As an estimate for a population, it is biased. For $N$
-values from a normal distribution, its mean is $-6/(N+1)$ instead of 0. Its standard deviation is
-about $\sqrt{24/N}$ for large $N$, because the estimate is then close to the mean of the Hermite
+values from a normal distribution, its mean is $-6/(N+1)$ instead of 0. This has a short proof. For
+normal data, the standardized values are independent of $m_2$, so the mean of a product is the product
+of the means:
+
+$$
+\operatorname{E}\left[ \frac{m_4}{m_2^2} \right]
+= \frac{\operatorname{E}[m_4]}{\operatorname{E}[m_2^2]}
+= \frac{3\,(N-1)^2 / N^2}{(N-1)(N+1) / N^2} = 3 - \frac{6}{N+1} .
+$$
+
+The numerator holds for $\sigma = 1$, because each $x_i - \bar{x}$ is normal with the variance $(N-1)/N$.
+The denominator holds because $N m_2$ has a chi-squared distribution with $N - 1$ degrees of freedom.
+
+The standard deviation is about $\sqrt{24/N}$ for large $N$, because the estimate is then close to the mean of the Hermite
 polynomial $z^4 - 6z^2 + 3$, whose variance is $4! = 24$.
 
 ## Properties, computational characteristics, and limitations
@@ -211,7 +223,7 @@ it is 4.
 
 ### Problem statement
 
-A sensor was read 50 times a day for 60 days. The errors of the readings have a high kurtosis.
+A temperature sensor was read 50 times a day for 60 days. The errors of the readings, in °C, have a high kurtosis.
 Does the sensor produce single faulty readings, which a filter could remove, or is something else
 wrong?
 
@@ -344,8 +356,8 @@ This tutorial uses the method in practice, with a simple and an advanced noteboo
 
 The NIST handbook supports the definition, both conventions, and the relation to the tails. The
 SciPy documentation describes the same two conventions {footcite:p}`scipy-kurtosis`. The
-bound, the mixture formula, and the scatter follow from the arguments on this page. The mean
-$-6/(N+1)$ for normal samples was also checked with the simulation of the advanced example.
+bound, the mixture formula, the mean for normal samples, and the scatter follow from the arguments
+on this page.
 
 ```{footbibliography}
 ```

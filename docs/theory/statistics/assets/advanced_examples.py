@@ -558,7 +558,7 @@ def draw_skewness(example: Example) -> None:
     """Show the samples, and the skewness with and without the wrong value."""
     samples, logs = example["samples"], example["logs"]
     figure, (left, right) = plt.subplots(1, 2, figsize=(11, 3.6))
-    left.hist(samples[samples < 25], 50, color=BLUE)
+    left.hist(samples[samples < 30], 50, color=BLUE)
     left.text(
         0.95,
         0.85,
@@ -594,7 +594,7 @@ def draw_kurtosis(example: Example) -> None:
     figure, axes = plt.subplots(figsize=(10, 3.6))
     axes.plot(place[~noisy].ravel(), errors[~noisy].ravel(), ".", color=BLUE, markersize=3)
     axes.plot(place[noisy].ravel(), errors[noisy].ravel(), ".", color=ORANGE, markersize=3)
-    axes.set(xlabel="day", ylabel="error", title="All readings")
+    axes.set(xlabel="day", ylabel="error (°C)", title="All readings")
     save(figure, "kurtosis_data")
 
     figure, (left, right) = plt.subplots(1, 2, figsize=(11, 3.8))
@@ -603,7 +603,7 @@ def draw_kurtosis(example: Example) -> None:
     curve = np.exp(-((grid / spread) ** 2) / 2) / (spread * math.sqrt(2 * math.pi))
     left.plot(grid, curve, color=GRAY, label="normal, same variance")
     left.set_yscale("log")
-    left.set(xlabel="error", ylabel="density", title="All errors", ylim=(1e-4, 1.5))
+    left.set(xlabel="error (°C)", ylabel="density", title="All errors", ylim=(1e-4, 1.5))
     left.legend(fontsize="small")
     days = np.arange(len(noisy))
     for chosen, color, name in ((~noisy, BLUE, "quiet day"), (noisy, ORANGE, "noisy day")):

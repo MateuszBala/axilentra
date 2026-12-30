@@ -378,7 +378,7 @@ powers of ten with each order. With the moments around 293, it stays below 0.1 f
 - From the moments around 293, the cumulants agree with the exact ones up to the random scatter of 4000
   values.
 - The last line uses the added values directly. It differs slightly, because the two simulated
-  samples are not perfectly uncorrelated. The reports do not contain this information.
+  samples are not perfectly independent. The reports do not contain this information.
 
 **Before you use this with your own data:**
 

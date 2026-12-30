@@ -60,6 +60,6 @@ numerical tolerance
     tolerances scale with their magnitude.
 
 skewness
-    A measure of asymmetry. It is 0 for symmetric distributions and positive if
-    the longer tail is on the right. See [skewness](theory/statistics/skewness.md).
+    A measure of asymmetry. It is 0 for symmetric distributions and usually
+    positive if the longer tail is on the right. See [skewness](theory/statistics/skewness.md).
 ```

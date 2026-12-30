@@ -108,9 +108,9 @@ $$ (higher-noise)
 | $n!$ | 6 | 24 | 120 | 720 | 5040 | 40,320 |
 | Noise for 1000 normal values | 0.08 | 0.15 | 0.35 | 0.85 | 2.2 | 6.3 |
 
-These numbers are only a lower limit in practice: for distributions with heavier tails than the
-normal one, the scatter is far larger, as the advanced example shows. In addition, the
-estimate is biased.
+These numbers hold only for normal data. For distributions with heavier tails, the scatter is
+usually far larger, as the advanced example shows. For lighter tails, such as those of a uniform
+distribution, it can be smaller. In addition, the estimate is biased.
 
 ## Properties, computational characteristics, and limitations
 
@@ -138,7 +138,7 @@ estimate is biased.
 Use these numbers when:
 
 - a theory predicts them, and you have a simulation or an experiment with very many values. The
-  source uses such ratios to locate phase transitions {footcite:p}`ladrem-2015`;
+  source uses such ratios up to the order 6 to locate phase transitions {footcite:p}`ladrem-2015`;
 - the distribution is known exactly, for example a list of outcomes with equal probabilities;
 - you need further terms of an expansion around the normal distribution.
 
@@ -374,9 +374,9 @@ This tutorial uses the method in practice, with a simple and an advanced noteboo
 
 ## References and Further Reading
 
-The article by Ladrem and others introduces the names in this form, lists the definitions, and
-gives the formulas with central moments for one definition of each order. The tests of Axilentra
-compare the functions with these formulas. The formula for the noise follows from the argument on
+The article by Ladrem and others uses the names, lists the definitions, and gives their formulas with
+central moments. It takes the names heptosis and octosis from an earlier master's thesis, which we did
+not check. The tests of Axilentra compare the functions with one formula of each order. The formula for the noise follows from the argument on
 this page.
 
 ```{footbibliography}
