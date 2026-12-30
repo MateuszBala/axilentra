@@ -302,8 +302,9 @@ $$
 $$ (svd-noise-limit)
 
 More precisely, the expected largest singular value is at most this number, and the probability that
-the largest one exceeds it by more than $\sigma t$ is at most $2 e^{-t^2/2}$, for example 2.3% for
-$t = 3$. The program checks the limit for the noise of this example. Singular values clearly above it cannot come from noise alone. By {eq}`svd-definition`,
+the largest one exceeds it by more than $\sigma t$ is at most
+$2 e^{-t^2/2}$, for example 2.2% for $t = 3$. The program checks the limit for the noise of this
+example. Singular values clearly above it are very unlikely to come from noise alone. By {eq}`svd-definition`,
 keeping only the first $r$ parts of the sum gives a matrix of the rank $r$.
 
 ### Step-by-step mathematical solution

@@ -86,7 +86,14 @@ def kernel_density(
     transform = directions.T / lengths
     with np.errstate(all="ignore"):
         distances = np.clip((targets - mean) / scale - shift, -_FARTHEST, _FARTHEST)
-        estimate = scipy.stats.gaussian_kde((deviations @ transform).T, bw_method=bandwidth_factor)
+        try:
+            estimate = scipy.stats.gaussian_kde(
+                (deviations @ transform).T, bw_method=bandwidth_factor
+            )
+        except OverflowError:
+            raise OverflowError(
+                "bandwidth_factor is too large: its square exceeds double precision"
+            ) from None
         # Divide by the volume of the transformation. Separate exponents avoid an
         # overflow of the product.
         mantissas, exponents = np.frexp(np.concatenate((scale.ravel(), lengths)))

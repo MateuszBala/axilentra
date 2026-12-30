@@ -71,14 +71,17 @@ def quantile_regression(x: ArrayLike, y: ArrayLike, level: float) -> QuantileReg
     variables = variables - x_center
     x_scale = np.abs(variables).max(axis=0)
     variables /= np.where(x_scale == 0, 1.0, x_scale)
-    if np.linalg.matrix_rank(variables) < table.shape[1]:
+    # The intercept is a parameter, too: columns that add up to a constant, such as
+    # one column per category, do not determine the model.
+    design = np.column_stack((np.ones(len(variables)), variables))
+    if np.linalg.matrix_rank(design) < design.shape[1]:
         raise ValueError(
             "x must vary in every direction: a variable is constant or depends "
-            "linearly on others, or there are too few observations"
+            "linearly on others or on a constant, or there are too few observations"
         )
     target, y_exponent = scale_to_unit(response[:, 0])
     y_center = np.median(target)
-    fitted = _fit(np.column_stack((np.ones(len(target)), variables)), target - y_center, level)
+    fitted = _fit(design, target - y_center, level)
 
     slopes = fitted[1:] / x_scale
     with np.errstate(all="ignore"):

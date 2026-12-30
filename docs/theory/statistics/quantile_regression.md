@@ -137,7 +137,8 @@ distance does not matter. Then it compares the loss of the complete data with th
 
 - **Missing values and infinities:** they raise `ValueError`.
 - **Unsuitable variables:** a constant variable, a variable that depends linearly on the
-  others, or fewer than $p + 1$ observations raise `ValueError`.
+  others, or fewer than $p + 1$ observations raise `ValueError`. So do variables that add up to a
+  constant, such as one column with 0 and 1 for each category. Leave out one of these columns.
 - **Units:** multiplying $y$ by a positive number multiplies the result by it. Multiplying
   a variable divides its coefficient.
 - **Accuracy:** the loss exceeds the smallest one by at most about $10^{-9}$ of it, apart

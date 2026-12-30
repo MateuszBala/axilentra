@@ -381,6 +381,19 @@ def test_unsuitable_bandwidth_raises(factor: float) -> None:
         kernel_density([1, 2], [1], bandwidth_factor=factor)
 
 
+@pytest.mark.parametrize("factor", [1e155, 1e300])
+def test_huge_bandwidth_raises_a_helpful_error(factor: float) -> None:
+    with pytest.raises(OverflowError, match="bandwidth_factor"):
+        kernel_density([1, 2, 4], [2], bandwidth_factor=factor)
+
+
+def test_tiny_bandwidth_gives_the_peak_of_one_kernel() -> None:
+    # The value at an observation is 1/3 of the peak of its normal density.
+    result = kernel_density([1, 2, 4], [2], bandwidth_factor=1e-170)
+    peak = 1 / (1e-170 * math.sqrt(7 / 3) * math.sqrt(2 * math.pi))
+    np.testing.assert_allclose(result, peak / 3, rtol=1e-14)
+
+
 def test_density_overflow_raises() -> None:
     # Act & Assert
     with pytest.raises(OverflowError, match="density"):

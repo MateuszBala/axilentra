@@ -301,6 +301,16 @@ def test_large_table_with_a_degenerate_majority_is_rejected() -> None:
             minimum_covariance_determinant(table, seed=seed)
 
 
+def test_exactly_half_equal_values_give_a_true_message() -> None:
+    # Arrange: 100 of 200 values are equal, one less than the smallest majority.
+    table = np.random.default_rng(0).normal(3, 1, size=(200, 1))
+    table[:100] = 0
+
+    # Act and assert
+    with pytest.raises(ValueError, match="the 100 observations closest to the center"):
+        minimum_covariance_determinant(table)
+
+
 def test_rounded_linear_relations_are_rejected() -> None:
     # The rounding errors give the subsets a tiny, meaningless volume.
     for seed in range(20):

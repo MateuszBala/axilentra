@@ -73,11 +73,11 @@ def minimum_covariance_determinant(values: ArrayLike, seed: int) -> MinimumCovar
     data = np.clip(deviations, -_LARGEST, _LARGEST)
 
     subset = _search(data, size, np.random.default_rng(seed))
-    location, factor = _final_estimate(data[subset], size)
+    location, factor = _final_estimate(data[subset])
     factor = factor * np.sqrt(_consistency_factor(size / observations, variables))
     squares = _distances(data, location, factor) ** 2
     support = squares <= scipy.stats.chi2.ppf(_CUTOFF_PROBABILITY, variables)
-    location, factor = _final_estimate(data[support], size)
+    location, factor = _final_estimate(data[support])
     factor = factor * np.sqrt(_consistency_factor(_CUTOFF_PROBABILITY, variables))
 
     with np.errstate(over="ignore", invalid="ignore"):
@@ -309,15 +309,13 @@ def _estimate(rows: NDArray[np.float64]) -> _Estimate | None:
     return estimate
 
 
-def _final_estimate(rows: NDArray[np.float64], size: int) -> _Estimate:
+def _final_estimate(rows: NDArray[np.float64]) -> _Estimate:
     """Return the estimate of a subset that must have one.
 
     Parameters
     ----------
     rows : numpy.ndarray
         Observations of the subset, one per row.
-    size : int
-        Size of the smallest majority, for the error message.
 
     Returns
     -------
@@ -331,7 +329,12 @@ def _final_estimate(rows: NDArray[np.float64], size: int) -> _Estimate:
     """
     estimate = _factorize(rows)
     if estimate is None:
-        raise _degenerate(size)
+        # The best subset has a volume, but the others can lose it when the
+        # observations far from the center are left out.
+        raise ValueError(
+            f"the {len(rows)} observations closest to the center, almost half of all or "
+            "more, have the same value of a variable or depend linearly on one another"
+        )
     return estimate
 
 

@@ -52,8 +52,8 @@ def quantile_regression(
     ValueError
         If the shapes do not match, a value is ``NaN`` or infinite, ``level`` is
         not between 0 and 1, or a variable is constant or depends linearly on
-        the others. The last also happens if there are not more observations
-        than variables.
+        the others, also together with a constant. The last also happens if there
+        are not more observations than variables.
     OverflowError
         If a Python integer or a result exceeds the range of double precision.
     axilentra.errors.ConvergenceError

@@ -117,14 +117,16 @@ found from the data {footcite:p}`hyvarinen-2000`. Axilentra fixes them by conven
 ### The algorithm
 
 FastICA {footcite:p}`hyvarinen-1999` improves the rotation in steps until it no longer changes.
-Different starts can end in different rotations. Axilentra runs 10 random starts, ignores
+Different starts can end in different rotations, and some of them are wrong: they lie halfway between two
+correct solutions {footcite:p}`tichavsky-2006`. Axilentra runs 10 random starts, ignores
 those that do not converge, and returns the result with the largest sum of $J$.
 
 The result is a fixed point of the steps and not always the rotation with the largest possible sum of $J$. We
 compared both for two sources, by trying all rotations. With 1000 observations, they agreed within 1%. With 30 or
-100 observations of skewed sources, the largest sum was often higher. It was not more accurate, though: in further
-simulations with three and five sources, both had similar errors compared with the true sources. The
-uncertainty from few observations matters more than the choice between them.
+100 observations of skewed sources, the largest sum was often higher. It was not clearly more accurate, though. We simulated 120 to 400
+mixtures for each of eight settings, with two, three, or five sources and 50 to 1000 observations. The mean error compared with the
+true sources was between 0.04 and 0.23, on a scale where 0 is perfect, and changed by less than
+0.01 with the largest sum, in either direction. Mixtures without a result were left out. The uncertainty from few observations matters more than the choice between the two rotations.
 
 ## Properties, computational characteristics, and limitations
 
@@ -143,7 +145,8 @@ uncertainty from few observations matters more than the choice between them.
 - **Noise:** the model contains none. Normal noise in several variables acts like several normal
   sources.
 - **Convergence:** if no start converges, the function raises `ConvergenceError`. Several normal
-  sources or few observations are the usual reasons. The opposite is not true: a result without an error can still
+  sources or few observations are the usual reasons. In real data, sources that are
+  not quite independent can also slow FastICA down {footcite:p}`ablin-2018`. The opposite is not true: a result without an error can still
   contain normal sources.
 - **Time:** the order of the rows does not matter. The method does not use that neighboring rows
   of a signal are similar.
@@ -468,7 +471,9 @@ other data, the calculation can converge and return noise that looks like a sour
 ## References and Further Reading
 
 The tutorial by Hyvärinen and Oja explains the method and its limits, and the article by
-Hyvärinen the function $\log\cosh$ and the algorithm. Both were read in the authors' versions.
+Hyvärinen the function $\log\cosh$ and the algorithm. Both were read in the authors'
+versions. The article by Tichavský and others analyzes the accuracy of FastICA and its wrong results, and the
+article by Ablin and others its speed on real data.
 
 ```{footbibliography}
 ```

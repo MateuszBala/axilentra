@@ -438,3 +438,26 @@ def test_pandas_data_are_accepted(dtype: str) -> None:
     # Assert: the order of the rows counts, not the index.
     expected = quantile_regression([[0, 1], [1, 0], [5, 2], [2, 7]], [1, 4, 2, 8], 0.5)
     assert parameters(result) == parameters(expected)
+
+
+@pytest.mark.parametrize("variables", range(1, 8))
+def test_as_many_observations_as_variables_are_rejected(variables: int) -> None:
+    # Arrange: the intercept is one more parameter than there are variables.
+    for seed in range(20):
+        x = np.random.default_rng(seed).normal(size=(variables, variables))
+
+        # Act and assert
+        with pytest.raises(ValueError, match="too few observations"):
+            quantile_regression(x, np.arange(variables), 0.5)
+
+
+@pytest.mark.parametrize("categories", [2, 3, 4, 7])
+def test_one_column_per_category_is_rejected(categories: int) -> None:
+    # Arrange: the columns add up to 1, so they contain the intercept.
+    x = np.eye(categories)[np.arange(100) % categories]
+    y = np.random.default_rng(0).normal(size=100)
+
+    # Act and assert: without one of the columns, the model is determined.
+    with pytest.raises(ValueError, match="depends linearly"):
+        quantile_regression(x, y, 0.5)
+    assert np.isfinite(quantile_regression(x[:, 1:], y, 0.5).coefficients).all()
