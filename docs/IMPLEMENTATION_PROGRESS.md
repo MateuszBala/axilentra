@@ -129,7 +129,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0191)=
   <a name="c0191"></a>
-- [ ] **C0228** — Gaussian Mixture Models (for diagonal covariance: O(Inkd)) — ADAPTER? `scikit-learn` — `0.3.0`
+- [x] **C0228** — Gaussian Mixture Models (for diagonal covariance: O(Inkd)) — IMPLEMENTED — `scikit-learn` — `0.3.0`
+
+  Identifier `statistics.gaussian_mixture`; callable [`axilentra.statistics.gaussian_mixture`](api/statistics.md); [theory](theory/statistics/gaussian_mixture.md).
 
   (c0228)=
   <a name="c0228"></a>
@@ -143,7 +145,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0275)=
   <a name="c0275"></a>
-- [ ] **C0279** — ICA (after whitening) — ADAPTER? `scikit-learn` — `0.3.0`
+- [x] **C0279** — ICA (after whitening) — IMPLEMENTED — `scikit-learn` — `0.3.0`
+
+  Identifier `statistics.independent_component_analysis`; callable [`axilentra.statistics.independent_component_analysis`](api/statistics.md); [theory](theory/statistics/independent_component_analysis.md).
 
   (c0279)=
   <a name="c0279"></a>

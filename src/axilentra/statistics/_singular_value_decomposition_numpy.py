@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
-from numpy.typing import ArrayLike
+from numpy.typing import ArrayLike, NDArray
 
 from axilentra.array_tools import check_finite, to_observations
 from axilentra.errors import ConvergenceError
@@ -48,9 +48,26 @@ def singular_value_decomposition(values: ArrayLike) -> SingularValueDecompositio
     if not np.isfinite(singular_values).all():
         raise OverflowError("a singular value exceeds the range of double precision")
     right = rows.T
-    magnitudes = np.abs(right)
-    first = np.argmax(magnitudes >= magnitudes.max(axis=0) * (1 - _SIGN_TOLERANCE), axis=0)
-    signs = np.copysign(1.0, right[first, np.arange(len(first))])
+    signs = find_signs(right)
     return SingularValueDecomposition(
         left_vectors=left * signs, singular_values=singular_values, right_vectors=right * signs
     )
+
+
+def find_signs(vectors: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Return the sign of the first of the largest elements of each column.
+
+    Parameters
+    ----------
+    vectors : numpy.ndarray
+        Finite real numbers with two dimensions.
+
+    Returns
+    -------
+    numpy.ndarray
+        1 or -1 for each column. Multiplied by it, the element is positive.
+    """
+    magnitudes = np.abs(vectors)
+    first = np.argmax(magnitudes >= magnitudes.max(axis=0) * (1 - _SIGN_TOLERANCE), axis=0)
+    signs: NDArray[np.float64] = np.copysign(1.0, vectors[first, np.arange(len(first))])
+    return signs

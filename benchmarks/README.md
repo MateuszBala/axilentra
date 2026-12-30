@@ -6,7 +6,7 @@ configuration in [`asv.conf.json`](asv.conf.json) and the
 
 | File | What it measures |
 | --- | --- |
-| [`bench_statistics.py`](benchmarks/bench_statistics.py) | Time and peak memory of `axilentra.statistics.mean` for each backend, container and size; time and peak memory of the methods that work along an axis for each size, of the kernel density estimation, of the quantile regression, of the robust and regularized covariance estimates, of the methods based on distances, and of the covariance, correlation and decomposition methods for each table shape |
+| [`bench_statistics.py`](benchmarks/bench_statistics.py) | Time and peak memory of `axilentra.statistics.mean` for each backend, container and size; time and peak memory of the methods that work along an axis for each size, of the kernel density estimation, of the quantile regression, of the robust and regularized covariance estimates, of the methods based on distances, of the Gaussian mixtures and independent components, and of the covariance, correlation and decomposition methods for each table shape |
 
 ## Run the benchmarks
 

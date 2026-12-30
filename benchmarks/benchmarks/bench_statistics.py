@@ -12,7 +12,9 @@ from axilentra.statistics import (
     distance_correlation_matrix,
     energy_distance,
     expectile,
+    gaussian_mixture,
     graphical_lasso,
+    independent_component_analysis,
     interquartile_range,
     kernel_density,
     ledoit_wolf_covariance,
@@ -232,6 +234,34 @@ class CovarianceEstimates:
         generator = random.Random(SEED)
         values = [generator.gauss(0, 1) for _ in range(int(np.prod(shape)))]
         self.table = np.array(values).reshape(shape)
+        self.method = self.methods[method]
+        # Load the backend now, so that the import is not measured.
+        self.method(self.table[:60, :2])
+
+    def time_method(self, method, shape):
+        self.method(self.table)
+
+    def peakmem_method(self, method, shape):
+        """Measure the peak of the whole process, including input and imports."""
+        self.method(self.table)
+
+
+class LatentStructure:
+    """Fit two groups or separate the variables of a table with uniform values."""
+
+    methods = {
+        "gaussian_mixture": lambda table: gaussian_mixture(table, 2),
+        "independent_component_analysis": independent_component_analysis,
+    }
+    params = [list(methods), [(1000, 3), (100_000, 3), (10_000, 10)]]
+    param_names = ["method", "shape"]
+
+    def setup(self, method, shape):
+        generator = random.Random(SEED)
+        values = [generator.random() for _ in range(int(np.prod(shape)))]
+        self.table = np.array(values).reshape(shape)
+        # Move half of the rows, so that there are two groups.
+        self.table[::2] += 2
         self.method = self.methods[method]
         # Load the backend now, so that the import is not measured.
         self.method(self.table[:60, :2])

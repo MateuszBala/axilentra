@@ -17,6 +17,8 @@ the [arithmetic mean](theory/statistics/arithmetic_mean.md), [quantiles](theory/
 [Ledoit–Wolf](theory/statistics/ledoit_wolf_covariance.md),
 [robust](theory/statistics/minimum_covariance_determinant.md) and
 [sparse](theory/statistics/graphical_lasso.md) covariance estimates,
+[Gaussian mixtures](theory/statistics/gaussian_mixture.md),
+[independent components](theory/statistics/independent_component_analysis.md),
 [energy distance](theory/statistics/energy_distance.md), and
 [distance correlation](theory/statistics/distance_correlation.md) with its
 [matrix](theory/statistics/distance_correlation_matrix.md).
