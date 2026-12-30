@@ -25,6 +25,8 @@ descriptions say so.
 .. autofunction:: axilentra.array_tools.to_observations
 
 .. autofunction:: axilentra.array_tools.to_sample
+
+.. autofunction:: axilentra.array_tools.to_sample_and_points
 ```
 
 ## Check input

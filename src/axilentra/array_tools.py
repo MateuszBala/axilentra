@@ -50,6 +50,7 @@ __all__ = [
     "to_observations",
     "to_real_array",
     "to_sample",
+    "to_sample_and_points",
 ]
 
 #: Largest number of dimensions of a NumPy array and of nested sequences.
@@ -703,6 +704,46 @@ def to_sample(values: ArrayLike, name: str = "values") -> NDArray[np.float64]:
     """
     array = np.asarray(to_real_array(values), dtype=np.float64)
     return to_observations(array[:, np.newaxis] if array.ndim == 1 else array, name)
+
+
+def to_sample_and_points(
+    values: ArrayLike, points: ArrayLike
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Convert a sample, and points at which a function of it is computed.
+
+    Parameters
+    ----------
+    values : array_like
+        Sample of one or several variables; see `to_sample`.
+    points : array_like
+        Points with the same number of dimensions as ``values`` and, for a table,
+        the same columns. There can be no points.
+
+    Returns
+    -------
+    sample, targets : numpy.ndarray
+        Two-dimensional ``float64`` arrays with one observation or point per row.
+
+    Raises
+    ------
+    TypeError
+        If the elements are not supported real numbers.
+    ValueError
+        If there are no observations or no variables, the shapes do not match, or
+        nested sequences have unequal lengths.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    array = np.asarray(to_real_array(values), dtype=np.float64)
+    targets = np.asarray(to_real_array(points), dtype=np.float64)
+    if targets.ndim != array.ndim:
+        raise ValueError(f"points must have {array.ndim} dimensions, like the values")
+    if array.ndim == 1:
+        array, targets = array[:, np.newaxis], targets[:, np.newaxis]
+    sample = to_observations(array)
+    if targets.shape[1] != sample.shape[1]:
+        raise ValueError(f"points must have {sample.shape[1]} columns, like the values")
+    return sample, targets
 
 
 def scale_to_unit(

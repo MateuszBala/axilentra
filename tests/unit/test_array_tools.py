@@ -700,3 +700,18 @@ def test_integral_of_the_squared_difference() -> None:
     assert integral == pytest.approx(1 / 4, rel=1e-15)
     assert zero == (0.0, 0)
     assert math.ldexp(fraction, exponent - 1) == pytest.approx(1.7e308, rel=1e-15)
+
+
+def test_sample_and_points_become_tables() -> None:
+    # Act
+    sample, targets = array_tools.to_sample_and_points([1, 2, 3], [])
+    table, points = array_tools.to_sample_and_points([[1, 2]], [[3, 4], [5, 6]])
+
+    # Assert
+    assert (sample.shape, targets.shape) == ((3, 1), (0, 1))
+    np.testing.assert_array_equal(table, [[1, 2]])
+    np.testing.assert_array_equal(points, [[3, 4], [5, 6]])
+    with pytest.raises(ValueError, match="1 dimensions"):
+        array_tools.to_sample_and_points([1, 2], [[1]])
+    with pytest.raises(ValueError, match="2 columns"):
+        array_tools.to_sample_and_points([[1, 2]], [[1]])
