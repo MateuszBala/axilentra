@@ -1,9 +1,13 @@
 # Tools
 
-What a tutorial would otherwise repeat in its first cell. Imported by name,
-since a notebook runs with its own directory on the path:
+What a tutorial would otherwise repeat in its first cell. A notebook runs in its
+own folder, `simple/` or `advanced/`, so it adds the folder above to the path first:
 
 ```python
+import sys
+
+sys.path.append("..")
+
 from tools import environment, paths, plotting
 ```
 

@@ -22,7 +22,8 @@ notebooks/
 ├── notebooks/
 │   ├── .tmp/              # what a notebook writes; not carried in the repository
 │   ├── tools/             # helpers the notebooks import instead of repeating
-│   ├── tutorial-*.ipynb   # worked notebooks, when available
+│   ├── simple/            # tutorial-*.ipynb: basic intuition, little data
+│   ├── advanced/          # tutorial-*.ipynb: more data, less obvious interpretation
 │   ├── template.ipynb     # starting point for new tutorials
 │   └── README.md          # the index of tutorials
 ├── .gitignore
@@ -64,7 +65,7 @@ Select **Python (axilentra tutorials)** when opening a notebook.
 | `make install` | install the requirements again, into an existing `.venv` |
 | `make kernel` | register the environment with Jupyter as `axilentra-tutorials` |
 | `make lab` | start JupyterLab in `notebooks/` |
-| `make verify` | execute `notebooks/tutorial-*.ipynb`, stopping on the first error; save executed copies under `notebooks/.tmp/verify/` |
+| `make verify` | execute `tutorial-*.ipynb` in `notebooks/simple/` and `notebooks/advanced/`, stopping on the first error; save executed copies under `notebooks/.tmp/verify/` |
 | `make clean` | remove `.venv`, the checkpoints and everything under `.tmp/` |
 
 Run `make verify` before pushing a worked notebook and after applying review
@@ -72,11 +73,8 @@ changes. It uses the notebook environment and does not require `make kernel`.
 The template is not a worked notebook and is not run by this command.
 Verification does not run in CI.
 
-When no files match `notebooks/tutorial-*.ipynb`, there are no worked notebooks
-to verify. Record the check as not run, not as passed. The current target does
-not special-case an empty match: if the environment exists, it passes the
-literal pattern to `nbconvert`, which cannot execute a notebook from it.
-The target also removes existing `notebooks/.tmp/tutorial-*` output directories
+The target fails if it finds no notebook at all. An empty `advanced/` folder is
+not an error. The target also removes existing `notebooks/.tmp/tutorial-*` output directories
 before execution.
 
 ## The Tutorials
@@ -85,15 +83,17 @@ See the [notebook index](notebooks/README.md) for available tutorials.
 
 ## Writing A Tutorial
 
-Copy `notebooks/template.ipynb` to `notebooks/tutorial-NN-<name>.ipynb`, where
-`NN` is the next number in order. The template carries every section a tutorial
+Every tutorial has a simple and an advanced variant. Copy `notebooks/template.ipynb`
+to `notebooks/simple/tutorial-NN-<name>.ipynb` and to
+`notebooks/advanced/tutorial-NN-<name>-advanced.ipynb`, where `NN` is the next number
+in order. The template carries every section a tutorial
 needs, in the order they belong in, and the conventions behind them are in
 [Tutorial conventions](../../docs/TUTORIALS_CONVENTIONS.md).
 
 Then:
 
-1. write it, in English;
-2. add a row to the index in `notebooks/README.md`;
+1. write both, in English;
+2. add a row for each to the index in `notebooks/README.md`;
 3. run `make verify`;
-4. leave the outputs in the notebook - somebody reading it on GitHub has no
+4. leave the outputs in the notebooks - somebody reading it on GitHub has no
    environment, and a notebook without outputs shows them nothing.

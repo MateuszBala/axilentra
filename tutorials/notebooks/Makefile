@@ -50,7 +50,10 @@ verify:
 	@test -d $(VENV) || { echo "no environment yet; run: make init"; exit 1; }
 	@rm -rf notebooks/.tmp/tutorial-*
 	@mkdir -p $(VERIFY_DIR)
-	@set -e; for notebook in notebooks/tutorial-*.ipynb; do \
+	@set -e; shopt -s nullglob; \
+	notebooks=(notebooks/simple/tutorial-*.ipynb notebooks/advanced/tutorial-*.ipynb); \
+	(( $${#notebooks[@]} )) || { echo "no notebooks found"; exit 1; }; \
+	for notebook in "$${notebooks[@]}"; do \
 		echo "running $$notebook"; \
 		$(JUPYTER) nbconvert --to notebook --execute \
 			--ExecutePreprocessor.kernel_name=python3 \

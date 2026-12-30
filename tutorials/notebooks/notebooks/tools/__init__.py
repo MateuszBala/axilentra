@@ -1,7 +1,11 @@
 """Helpers a tutorial would otherwise repeat in its first cell.
 
-The notebooks import these by name, because a notebook runs with its own
-directory on the path::
+A notebook runs in its own folder, ``simple/`` or ``advanced/``, so it adds the
+folder above to the path before it imports these by name::
+
+    import sys
+
+    sys.path.append("..")
 
     from tools import environment, paths, plotting
 
