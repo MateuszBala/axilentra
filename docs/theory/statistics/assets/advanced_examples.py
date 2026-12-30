@@ -11,6 +11,7 @@ import io
 import math
 import random
 import re
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -22,7 +23,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from axilentra.statistics import correlation_matrix, cumulant
+from axilentra.statistics import correlation_matrix, cumulant, kurtosis, skewness
 
 ASSETS = Path(__file__).resolve().parent
 BLUE = "#1f5f99"
@@ -553,6 +554,116 @@ def draw_quantile_regression(example: Example) -> None:
     save(figure, "quantile_regression_advanced")
 
 
+def draw_skewness(example: Example) -> None:
+    """Show the samples, and the skewness with and without the wrong value."""
+    samples, logs = example["samples"], example["logs"]
+    figure, (left, right) = plt.subplots(1, 2, figsize=(11, 3.6))
+    left.hist(samples[samples < 25], 50, color=BLUE)
+    left.text(
+        0.95,
+        0.85,
+        f"one value at {samples.max():.0f}\nis outside",
+        ha="right",
+        transform=left.transAxes,
+        color=ORANGE,
+    )
+    left.set(xlabel="concentration (mg/l)", ylabel="samples", title="Concentrations")
+    bins = np.linspace(logs.min(), logs.max() + 0.1, 60)
+    right.hist(logs[~example["suspicious"]], bins, color=BLUE)
+    right.hist(logs[example["suspicious"]], bins, color=ORANGE, label="wrong unit")
+    right.set(xlabel="logarithm of the concentration", title="Logarithms")
+    right.legend()
+    save(figure, "skewness_data")
+
+    figure, axes = plt.subplots(figsize=(8, 3.8))
+    heights = [skewness(v) for v in (samples, logs, example["kept"], np.log(example["kept"]))]
+    names = ["all values", "logarithms", "without the\nwrong value", "logarithms\nwithout it"]
+    bars = axes.bar(names, heights, color=[ORANGE, ORANGE, BLUE, BLUE])
+    axes.bar_label(bars, fmt="%.2f")
+    axes.axhspan(0.05, example["limit"], color=GRAY, alpha=0.25, label="usual for normal data")
+    axes.set_yscale("log")
+    axes.set(ylabel="skewness", title="One wrong value of 400", ylim=(0.05, 60))
+    axes.legend()
+    save(figure, "skewness_advanced")
+
+
+def draw_kurtosis(example: Example) -> None:
+    """Show the errors in time, and the kurtosis of all days and of single ones."""
+    errors, noisy = example["errors"], example["noisy"]
+    place = np.arange(errors.size).reshape(errors.shape) / errors.shape[1]
+    figure, axes = plt.subplots(figsize=(10, 3.6))
+    axes.plot(place[~noisy].ravel(), errors[~noisy].ravel(), ".", color=BLUE, markersize=3)
+    axes.plot(place[noisy].ravel(), errors[noisy].ravel(), ".", color=ORANGE, markersize=3)
+    axes.set(xlabel="day", ylabel="error", title="All readings")
+    save(figure, "kurtosis_data")
+
+    figure, (left, right) = plt.subplots(1, 2, figsize=(11, 3.8))
+    left.hist(errors.ravel(), 60, density=True, color=LIGHT, label="errors")
+    grid, spread = np.linspace(-7, 7, 300), errors.std()
+    curve = np.exp(-((grid / spread) ** 2) / 2) / (spread * math.sqrt(2 * math.pi))
+    left.plot(grid, curve, color=GRAY, label="normal, same variance")
+    left.set_yscale("log")
+    left.set(xlabel="error", ylabel="density", title="All errors", ylim=(1e-4, 1.5))
+    left.legend(fontsize="small")
+    days = np.arange(len(noisy))
+    for chosen, color, name in ((~noisy, BLUE, "quiet day"), (noisy, ORANGE, "noisy day")):
+        right.plot(days[chosen], example["by_day"][chosen], "o", color=color, label=name)
+    right.axhline(kurtosis(errors), color=GRAY, label="all errors")
+    right.axhline(-6 / 51, color=GRAY, linestyle="--", label="expected for normal days")
+    right.set(xlabel="day", ylabel="excess kurtosis", title="Each day alone")
+    right.legend(fontsize="small", loc="center right")
+    save(figure, "kurtosis_advanced")
+
+
+def draw_higher_cumulants(example: Example) -> None:
+    """Show the waiting times and the scatter of the estimates."""
+    figure, axes = plt.subplots(figsize=(8, 3.6))
+    axes.hist(example["waiting"][0], 50, color=BLUE)
+    axes.axvline(8, color=ORANGE, linestyle="--", label="matters most for order 8")
+    axes.set_yscale("log")
+    axes.set(xlabel="waiting time (mean = 1)", ylabel="values", title="First data set")
+    axes.legend()
+    save(figure, "higher_normalized_cumulants_data")
+
+    figure, axes = plt.subplots(figsize=(8, 4))
+    shifts = np.linspace(-0.25, 0.25, 200)
+    for order, ratios in example["spread"].items():
+        low, high = np.quantile(ratios, [0.1, 0.9])
+        axes.bar(order, high - low, bottom=low, width=0.6, color=LIGHT)
+        axes.plot(order + shifts, ratios, ".", color=BLUE, markersize=4)
+    axes.axhline(1, color=GRAY, linestyle="--", label="exact")
+    axes.set_yscale("symlog", linthresh=2)
+    axes.set_yticks([-2, -1, 0, 1, 2, 10], ["−2", "−1", "0", "1", "2", "10"])
+    axes.set(xlabel="order", ylabel="estimate / exact value", title="200 data sets")
+    axes.legend(loc="upper left")
+    save(figure, "higher_normalized_cumulants_advanced")
+
+
+def draw_conversion(example: Example) -> None:
+    """Show both temperatures and the errors of the two calculations."""
+    figure, (left, right) = plt.subplots(1, 2, figsize=(11, 3.6))
+    left.hist(example["room"], 60, color=BLUE)
+    left.set(xlabel="room temperature (K)", ylabel="values", title="First report")
+    left.ticklabel_format(useOffset=False)
+    right.hist(example["heating"], 60, color=BLUE)
+    right.set(xlabel="heating (K)", title="Second report")
+    save(figure, "moment_cumulant_conversion_data")
+
+    figure, axes = plt.subplots(figsize=(8, 3.8))
+    exact = np.array([4 * 0.25**n + 2 * 0.4**n for n in (2, 3, 4)]) * [1, 2, 6]
+    places = np.arange(2, 5)
+    for shift, name, label, color in (
+        (-0.2, "from_raw", "from raw moments", ORANGE),
+        (0.2, "from_shifted", "from moments around 293 K", BLUE),
+    ):
+        axes.bar(places + shift, np.abs(example[name][1:] - exact), 0.4, color=color, label=label)
+    axes.set_yscale("log")
+    axes.set_xticks(places)
+    axes.set(xlabel="order", ylabel="error of the cumulant", title="Moments with six digits")
+    axes.legend()
+    save(figure, "moment_cumulant_conversion_advanced")
+
+
 FIGURES: dict[str, Callable[[Example], None]] = {
     "arithmetic_mean": draw_mean,
     "quantile": draw_quantile,
@@ -565,6 +676,10 @@ FIGURES: dict[str, Callable[[Example], None]] = {
     "principal_component_analysis": draw_components,
     "cumulant": draw_cumulant,
     "expectile": draw_expectile,
+    "skewness": draw_skewness,
+    "kurtosis": draw_kurtosis,
+    "higher_normalized_cumulants": draw_higher_cumulants,
+    "moment_cumulant_conversion": draw_conversion,
     "kernel_density": draw_density,
     "energy_distance": draw_energy,
     "distance_correlation": draw_distance_correlation,
@@ -574,5 +689,6 @@ FIGURES: dict[str, Callable[[Example], None]] = {
 
 
 if __name__ == "__main__":
-    for page, draw in FIGURES.items():
-        draw(run_example(page))
+    # Without arguments, draw the figures of all pages.
+    for page in sys.argv[1:] or FIGURES:
+        FIGURES[page](run_example(page))

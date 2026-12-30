@@ -16,6 +16,13 @@ explains each method.
 | `singular_value_decomposition` | `statistics.singular_value_decomposition` | `"numpy"` | [Singular value decomposition](../theory/statistics/singular_value_decomposition.md) |
 | `principal_component_analysis` | `statistics.principal_component_analysis` | `"numpy"` | [Principal component analysis](../theory/statistics/principal_component_analysis.md) |
 | `cumulant` | `statistics.cumulant` | `"numpy"` | [Cumulants](../theory/statistics/cumulant.md) |
+| `skewness` | `statistics.skewness` | `"numpy"` | [Skewness](../theory/statistics/skewness.md) |
+| `kurtosis` | `statistics.kurtosis` | `"numpy"` | [Kurtosis](../theory/statistics/kurtosis.md) |
+| `pentosis` | `statistics.pentosis` | `"numpy"` | [Pentosis, hexosis, heptosis, and octosis](../theory/statistics/higher_normalized_cumulants.md) |
+| `hexosis` | `statistics.hexosis` | `"numpy"` | [Pentosis, hexosis, heptosis, and octosis](../theory/statistics/higher_normalized_cumulants.md) |
+| `heptosis` | `statistics.heptosis` | `"numpy"` | [Pentosis, hexosis, heptosis, and octosis](../theory/statistics/higher_normalized_cumulants.md) |
+| `octosis` | `statistics.octosis` | `"numpy"` | [Pentosis, hexosis, heptosis, and octosis](../theory/statistics/higher_normalized_cumulants.md) |
+| `moment_cumulant_conversion` | `statistics.moment_cumulant_conversion` | `"numpy"` | [Conversion between moments and cumulants](../theory/statistics/moment_cumulant_conversion.md) |
 | `expectile` | `statistics.expectile` | `"scipy"` | [Expectiles](../theory/statistics/expectile.md) |
 | `kernel_density` | `statistics.kernel_density` | `"scipy"` | [Kernel density estimation](../theory/statistics/kernel_density.md) |
 | `quantile_regression` | `statistics.quantile_regression` | `"scipy"` | [Quantile regression](../theory/statistics/quantile_regression.md) |
@@ -59,6 +66,20 @@ These rules hold for every function:
 .. autofunction:: axilentra.statistics.principal_component_analysis
 
 .. autofunction:: axilentra.statistics.cumulant
+
+.. autofunction:: axilentra.statistics.skewness
+
+.. autofunction:: axilentra.statistics.kurtosis
+
+.. autofunction:: axilentra.statistics.pentosis
+
+.. autofunction:: axilentra.statistics.hexosis
+
+.. autofunction:: axilentra.statistics.heptosis
+
+.. autofunction:: axilentra.statistics.octosis
+
+.. autofunction:: axilentra.statistics.moment_cumulant_conversion
 
 .. autofunction:: axilentra.statistics.expectile
 

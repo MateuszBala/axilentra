@@ -18,6 +18,10 @@ statistics/correlation_matrix.md
 statistics/singular_value_decomposition.md
 statistics/principal_component_analysis.md
 statistics/cumulant.md
+statistics/skewness.md
+statistics/kurtosis.md
+statistics/higher_normalized_cumulants.md
+statistics/moment_cumulant_conversion.md
 statistics/expectile.md
 statistics/kernel_density.md
 statistics/quantile_regression.md
