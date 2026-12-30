@@ -124,6 +124,10 @@ def _search(table: NDArray[np.float64], components: int, seed: int) -> _Factors:
     """
     seeds = np.random.default_rng(seed).integers(2**31, size=_STARTS).tolist()
     runs = []
+    # scikit-learn 1.8 cannot start with "nndsvda" if there are more columns than rows. The
+    # factors of the transposed table are the same, in the other order.
+    wide = table.shape[0] < table.shape[1]
+    tall = np.ascontiguousarray(table.T) if wide else table
     for number, random_state in enumerate(seeds):
         model = NMF(
             components,
@@ -132,8 +136,10 @@ def _search(table: NDArray[np.float64], components: int, seed: int) -> _Factors:
             max_iter=_SHORT_RUN,
             random_state=random_state,
         )
-        scores = model.fit_transform(table)
-        runs.append((scores, model.components_))
+        scores, rows = model.fit_transform(tall), model.components_
+        if wide:
+            scores, rows = np.ascontiguousarray(rows.T), np.ascontiguousarray(scores.T)
+        runs.append((scores, rows))
     runs.sort(key=lambda factors: _measure_error(table, factors))
     directions = singular_value_decomposition(table).right_vectors[:, :components]
     best = _find_smallest_error(table, runs, directions)

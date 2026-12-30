@@ -692,6 +692,23 @@ def test_factorization_without_convergence_raises(monkeypatch: pytest.MonkeyPatc
         nonnegative_matrix_factorization(np.random.default_rng(10).random((12, 6)), 3)
 
 
+@pytest.mark.parametrize("shape", [(4, 9), (9, 4), (6, 6), (12, 60)])
+def test_factorization_accepts_tables_of_every_shape(shape: tuple[int, int]) -> None:
+    # Arrange: the oldest supported scikit-learn rejects its own start for wide tables.
+    table = np.random.default_rng(6).random(shape)
+
+    # Act
+    result = nonnegative_matrix_factorization(table, 3)
+    turned = nonnegative_matrix_factorization(table.T, 3)
+
+    # Assert: both have the same smallest error.
+    errors = [
+        np.linalg.norm(table - result.scores @ result.components.T),
+        np.linalg.norm(table.T - turned.scores @ turned.components.T),
+    ]
+    assert errors[0] == pytest.approx(errors[1], rel=1e-8)
+
+
 def test_equal_seeds_give_equal_factorizations() -> None:
     # Arrange: this table has several exact solutions.
     table = [[0, 1, 1, 1], [1, 0, 1, 1], [1, 1, 0, 1]]
