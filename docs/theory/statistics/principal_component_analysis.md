@@ -122,7 +122,8 @@ assert np.allclose(rebuilt, values, atol=0.2)
 ```
 
 If the input was standardized with `zscore` first, multiply the result by the standard
-deviations of the original columns, and then add their means.
+deviations of the original columns, and then add their means. Use the same `ddof` for `zscore` and for
+the standard deviations.
 
 (scaling)=
 ### Scaling

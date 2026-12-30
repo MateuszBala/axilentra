@@ -44,7 +44,7 @@ $$
 Y = X + \sigma Z .
 $$ (shrinkage-model)
 
-$X$ is the *signal*, a matrix of low rank. The elements of $Z$ are independent, with mean 0 and standard deviation 1, and $\sigma$ is the *noise level*. Let $N$ be the larger one of the numbers of rows and columns, and
+$X$ is the *signal*, a matrix of low rank. The elements of $Z$ are independent, with mean 0 and standard deviation 1, and $\sigma$ is the *noise level*. The noise has the same distribution everywhere, without heavy tails: its fourth moment is finite. The theory describes growing matrices with a fixed number of patterns. Let $N$ be the larger one of the numbers of rows and columns, and
 $\beta$ the smaller one divided by the larger one, so $0 < \beta \le 1$.
 
 Let $s_i$ be the singular values of $Y$, with the vectors $u_i, v_i$. Divide them by the unit of the noise: $y_i = s_i / (\sqrt N \sigma)$. The result is {footcite:p}`gavish-2017`
@@ -73,7 +73,7 @@ For large matrices, $x$ and both products are known functions of $y$ {footcite:p
 
 ### Comparison with a threshold
 
-A threshold keeps $y$ or removes it. At the [optimal threshold](optimal_singular_value_threshold.md), $\eta(y) = y/2$: there, the data are exactly twice as large as the best weight. For every $y$, the shrinkage has the smaller error in {eq}`shrinkage-error`, so in large matrices it is never worse.
+A threshold keeps $y$ or removes it. At the [optimal threshold](optimal_singular_value_threshold.md), $\eta(y) = y/2$: there, the data are exactly twice as large as the best weight. For no $y$ does the shrinkage have a larger error in {eq}`shrinkage-error`, so in large matrices it is never worse.
 
 *Soft thresholding* is another method: it subtracts the same number from every singular value. The function does not do this.
 
@@ -92,6 +92,7 @@ The root is calculated as a product, $(y^2 - (1 + \sqrt\beta)^2)(y^2 - (1 - \sqr
 
 - **Smaller than the data:** each singular value becomes smaller, on purpose. Do not use the result to read off single measured values.
 - **Small matrices:** the theory holds for large matrices with few patterns. In a small one, the estimated noise is too large, and too much is removed. See the advanced example.
+- **Heavy tails:** extreme values look like patterns and are kept.
 - **Equal, independent noise** is assumed, as for the threshold. Unequal noise creates false patterns.
 - **One row or one column:** the noise cannot be estimated. The function raises `ValueError` unless `noise_level` is given.
 - **Data without noise:** if more than half of the singular values are 0, the estimated noise is 0, and the data return unchanged up to rounding.
@@ -190,8 +191,8 @@ The large table has 120 rows, 40 columns, and patterns with the singular values 
 
 ### Step-by-step mathematical solution
 
-*Large table.* $\sqrt N \sigma = 10.95$ and $\beta = 1/3$. The weakest pattern has $x = 14 / 10.95 = 1.28$. By the formula for large matrices, it appears as $y = \sqrt{(x + 1/x)(x + \beta/x)} = 1.77$ and gets the weight $\eta(1.77) = 0.84$, less than half of $y$. Keeping it
-with its full size does more harm than removing it.
+*Large table.* $\sqrt N \sigma = 10.95$ and $\beta = 1/3$. The weakest pattern has $x = 14 / 10.95 = 1.28$. By the formula for large matrices, it appears as $y = \sqrt{(x + 1/x)(x + \beta/x)} = 1.78$ and gets the weight $\eta(1.78) = 0.80$, less than half of $y$. Keeping it
+with its full size does slightly more harm than removing it.
 
 *Small table.* Two of five singular values belong to the signal, so the median is no longer one of pure noise. The noise is overestimated, and patterns are lost.
 
@@ -271,7 +272,7 @@ Singular values of the signal and of the data, for one table of each size.
 Typical error of the four estimates.
 ```
 
-**What this means for the decision.** For the large table, use the shrinkage. Here, the threshold and the true number of patterns give almost the same error, because the threshold keeps all four patterns in most tables. It is more accurate than an approximation with the true number of patterns, although it does not know this number.
+**What this means for the decision.** For the large table, use the shrinkage. The threshold is not better than the true number of patterns here. The estimated noise is about 3% too large, so in about a quarter of the tables, the third pattern is removed as well. It is more accurate than an approximation with the true number of patterns, although it does not know this number.
 
 For the small table, do not use it: the error is larger than that of the unchanged data. If the noise level is known from another source, pass it as `noise_level`.
 

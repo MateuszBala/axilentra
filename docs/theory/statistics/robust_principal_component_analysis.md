@@ -279,7 +279,7 @@ The perfect result depends on the data. In 20 such tables with other random numb
 **Before you use this with your own data:**
 
 - Plot the large elements of `sparse`. If they form a row or a column, look for a broken device instead. Compare the medians of the columns of `low_rank` too: in the example, the broken sensor has 13.5, and the others at most 0.4.
-- Check that the errors are rare. If a tenth of the elements or more is large, do not trust the result.
+- Check that the errors are rare. For a table of the size of the example, do not trust the result if a tenth of the elements or more is large. With 10% errors, only about half of such tables are restored exactly.
 - Real data contain noise. Use a limit, such as five times the noise level, to decide which elements of `sparse` are errors.
 
 ## Tutorials

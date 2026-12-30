@@ -50,7 +50,7 @@ $$
 Y = X + \sigma Z .
 $$ (threshold-model)
 
-$X$ is the *signal*, a matrix of low rank. The elements of $Z$ are independent, with mean 0 and standard deviation 1, and $\sigma$ is the *noise level*. Let $N$ be the larger one of the numbers of rows and columns, and
+$X$ is the *signal*, a matrix of low rank. The elements of $Z$ are independent, with mean 0 and standard deviation 1, and $\sigma$ is the *noise level*. The noise has the same distribution everywhere, without heavy tails: its fourth moment is finite. The theory describes growing matrices with a fixed number of patterns. Let $N$ be the larger one of the numbers of rows and columns, and
 $\beta$ the smaller one divided by the larger one, so $0 < \beta \le 1$.
 
 If the noise level is known, the threshold is {footcite:p}`gavish-2014`
@@ -60,7 +60,7 @@ $$
 \lambda(\beta) = \sqrt{2 (\beta + 1) + \frac{8 \beta}{\beta + 1 + \sqrt{\beta^2 + 14 \beta + 1}}} .
 $$ (threshold-known)
 
-For square matrices, $\lambda(1) = 4/\sqrt 3 \approx 2.309$.
+For square matrices, $\lambda(1) = 4/\sqrt 3 \approx 2.309$. For large matrices, this threshold gives the smallest squared error among all thresholds, whatever the signal is.
 
 If the noise level is unknown, it is estimated from the median $s_\text{med}$ of all $\min(m, n)$ singular values:
 

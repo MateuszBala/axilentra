@@ -60,12 +60,12 @@ $$ (nmf-conditions)
 
 and the same holds for $H$ {footcite:p}`gillis-2014`. Either an element is positive and its gradient is 0, or it is 0 and increasing it would not help. The function checks these conditions and raises `ConvergenceError` if they are not satisfied.
 
-The conditions also hold at *local* minima. Finding the global minimum is a hard problem in general. The function therefore starts 20 times and continues with the best attempts.
+The conditions are necessary but not sufficient: they also hold at *local* minima and at saddle points. Finding the global minimum is a hard problem in general. The function therefore starts 20 times and continues with the best attempts.
 
 ### When the best solution is certain
 
 No matrix of rank $k$ is closer to $X$ than the [low-rank approximation](low_rank_approximation.md) $X_k$, with or without negative numbers. If $W H^\mathsf{T} = X_k$ is possible, it is therefore a global minimum. The function tries this directly: it moves the components of each attempt into the space of the rows of $X_k$, and then away from the mean of the rows until one element of each
-component is 0. For $k = 1$, $X_1$ has no negative elements, so the solution is always the best one.
+component is 0. For $k = 1$, $X_1$ can be chosen without negative elements, so the solution is always the best one.
 
 ### Solutions are often not unique
 
@@ -77,17 +77,19 @@ Between these two limits, there is often room: several cones contain the rows, a
 - the cone cannot be narrower, for example because some rows contain only one part, **and**
 - the cone cannot be wider, because the components themselves have zeros in suitable places.
 
+An exact factorization is certain in this simple case: for each part, some row contains only this part, and some variable occurs only in this part.
+
 The first condition alone is not enough. If all parts share a constant background, the components can be wrong although pure rows exist.
 
 ### Rank and number of parts
 
-A table of rank $r$ can need more than $r$ nonnegative parts. An exact factorization is certain for $k = \min(n, p)$, and for a table of rank 2 with $k = 2$.
+A table of rank $r$ can need more than $r$ nonnegative parts. An exact factorization is certain for $k = \min(n, p)$, and for a table of rank 2 with $k = 2$: its rows lie in a plane, and the two outermost rows span a cone that contains all others.
 
 ## Properties, computational characteristics, and limitations
 
 | Property | Value |
 | --- | --- |
-| Time | $O(npk)$ per step, for 20 starts; about a second for $200 \times 100$ values and 10 components, more than a minute for $2000 \times 200$ values and 20 components |
+| Time | $O(npk)$ per step, for 20 starts; from one to more than ten seconds for $200 \times 100$ values and 10 components, depending on the data, more than a minute for $2000 \times 200$ values and 20 components |
 | Auxiliary memory | $O(np + (n + p) k)$ |
 | Input dimensions | Exactly 2 |
 | Processes arrays in bulk | Yes |
@@ -202,7 +204,7 @@ Each mixture is a sum of the three spectra, with random amounts and errors with 
 
 *Number of substances.* The error should fall clearly up to $k = 3$. After that, only noise remains.
 
-*Uniqueness.* If a substance is absent, the mixture lies at an edge of the cone, so the cone cannot be narrower. The spectra are almost 0 at different wavelengths, so it cannot be much wider either. Together, this fixes the components. If all are always present, all mixtures lie inside the cone, and several sets of components fit equally well.
+*Uniqueness.* Some mixtures contain only one substance, so the cone cannot be narrower. The spectra are almost 0 at different wavelengths, so it cannot be much wider either. Together, this fixes the components. If all are always present, all mixtures lie inside the cone, and several sets of components fit equally well.
 
 ### Reproduction with Python and Axilentra
 
@@ -282,7 +284,7 @@ The error does not warn about this, and the seeds only weakly. Their components 
 **Before you use this with your own data:**
 
 - Repeat the calculation with several seeds. Interpret the components only if they agree.
-- Add measurements in which some parts are absent, if possible. This helps, but it is enough only if the parts also have zeros in different columns. A background shared by all parts can still give wrong components, and the seeds may agree on them.
+- Add measurements of single parts, if possible. This helps, but it is enough only if each part also has a column in which only it occurs. A background shared by all parts can still give wrong components, and the seeds may agree on them.
 - Agreement between seeds is necessary but no proof. Compare with known parts.
 
 ## Tutorials
@@ -294,7 +296,7 @@ This tutorial uses the method in practice, with a simple and an advanced noteboo
 
 ## References and Further Reading
 
-The report defines the problem and its conditions, and gives an example with two exact solutions. The function uses the coordinate descent of scikit-learn {footcite:p}`sklearn-nmf`, whose own rule for stopping does not check {eq}`nmf-conditions`.
+The report defines the problem and its conditions, and gives an example with two exact solutions. The function uses the coordinate descent of scikit-learn {footcite:p}`sklearn-nmf`, whose own rule for stopping compares the violation of {eq}`nmf-conditions` only with that of the first step. This does not show how accurate the result is.
 
 ```{footbibliography}
 ```
