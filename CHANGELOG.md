@@ -10,14 +10,16 @@ series, the public API may change between releases.
 ### Added
 
 - `axilentra.statistics.skewness` and `axilentra.statistics.kurtosis`: the asymmetry of data
-  and the weight of their tails. The kurtosis of a normal distribution is 0.
+  and the weight of their tails. The kurtosis of a normal distribution is 0
+  (#41).
 - `axilentra.statistics.pentosis`, `axilentra.statistics.hexosis`,
   `axilentra.statistics.heptosis`, and `axilentra.statistics.octosis`: the normalized cumulants
-  of the orders 5 to 8. They need a lot of data.
+  of the orders 5 to 8. They need a lot of data (#41).
 - `axilentra.statistics.moment_cumulant_conversion`: cumulants from moments, and moments from
-  cumulants.
+  cumulants (#41).
 - `axilentra.array_tools.moments_of_deviations`, `axilentra.array_tools.moments_to_cumulants`, and
-  `axilentra.array_tools.cumulants_to_moments`: the shared calculations of these methods.
+  `axilentra.array_tools.cumulants_to_moments`: the shared calculations of these methods
+  (#41).
 
 ## [0.3.0] - 2026-12-30
 
