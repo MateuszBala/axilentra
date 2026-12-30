@@ -28,6 +28,7 @@ Start here. These notebooks give the basic intuition for each topic.
 | [Comparing Samples And Finding Dependence With Distances](simple/tutorial-06-distances-between-observations.ipynb) | Compare whole distributions, find relations that are not linear, and test both with random orders |
 | [Predicting Limits With Quantile Regression](simple/tutorial-07-quantile-regression.ipynb) | Fit a delivery time that is kept in 90% of cases, check it on new data, and see what an extreme value does (needs the `scipy` extra) |
 | [Covariance Matrices For Faulty, Few, And Many Measurements](simple/tutorial-08-covariance-estimates.ipynb) | Find faulty rows, estimate from few rows, and separate direct from indirect relations (needs the `scipy` and `scikit-learn` extras) |
+| [Finding Hidden Groups And Separating Mixed Signals](simple/tutorial-09-hidden-groups-and-sources.ipynb) | Find groups without labels, choose their number, and separate two mixed signals (needs the `scikit-learn` extra) |
 
 ### Advanced
 
@@ -44,6 +45,7 @@ problems whose interpretation is less obvious.
 | [Comparing Periods When Observations Depend On Each Other](advanced/tutorial-06-distances-between-observations-advanced.ipynb) | Repair a test for observations that depend on each other, and find the relation that changed |
 | [Promising Delivery Times For Different Situations](advanced/tutorial-07-quantile-regression-advanced.ipynb) | Check a promise for every group, let one variable change the slope of another, and find crossing lines (needs the `scipy` extra) |
 | [From Faulty Readings To A Monitoring Rule](advanced/tutorial-08-covariance-estimates-advanced.ipynb) | Combine three estimates in the right order: clean, find connections, and monitor with few readings (needs the `scipy` and `scikit-learn` extras) |
+| [Finding The States Of A Machine Behind Mixed Sensors](advanced/tutorial-09-hidden-groups-and-sources-advanced.ipynb) | Separate the sources of five sensors before looking for groups, and apply the model to new readings (needs the `scikit-learn` extra) |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a
