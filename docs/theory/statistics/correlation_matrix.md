@@ -104,7 +104,7 @@ such as 0.9999999999999998 instead of 1.
 | Property | Value |
 | --- | --- |
 | Time for $n$ observations of $p$ variables | $O(n p^2)$ |
-| Auxiliary memory | $O(n p)$, for the deviations |
+| Auxiliary memory | $O(n p + p^2)$, for the deviations and products |
 | Output | $p^2$ numbers |
 | Input dimensions | Exactly 2 |
 | Processes arrays in bulk | Yes |

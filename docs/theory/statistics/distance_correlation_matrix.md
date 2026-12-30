@@ -76,7 +76,7 @@ take the number of pairs into account.
 | Property | Value |
 | --- | --- |
 | Time for $n$ observations of $d$ variables | $O(n^2 d^2)$ |
-| Auxiliary memory | $O(n d)$ |
+| Auxiliary memory | $O(n d + d^2)$ |
 | Input dimensions | 2 |
 | Processes arrays in bulk | Yes |
 

@@ -892,7 +892,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                 ),
                 complexity=Complexity(
                     time="O(n d^2)",
-                    auxiliary_space="O(n d)",
+                    auxiliary_space="O(n d + d^2)",
                     variables="n is the number of observations and d the number of variables.",
                     assumptions="Matrix products take cubic time. Excludes the output.",
                 ),
@@ -1082,7 +1082,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                 ),
                 complexity=Complexity(
                     time="O(n d^2)",
-                    auxiliary_space="O(n d)",
+                    auxiliary_space="O(n d + d^2)",
                     variables="n is the number of observations and d the number of variables.",
                     assumptions="Matrix products take cubic time. Excludes the output.",
                 ),
@@ -1257,7 +1257,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                     ),
                 ),
                 complexity=Complexity(
-                    time="O(n p^2 + s n p)",
+                    time="O(s n p^2)",
                     auxiliary_space="O(n p)",
                     variables="n is the number of observations, p of variables and s of steps.",
                     assumptions="The number of steps depends on the data; p is less than n.",
@@ -1343,7 +1343,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                 ),
                 complexity=Complexity(
                     time="O(n^2 d^2)",
-                    auxiliary_space="O(n d)",
+                    auxiliary_space="O(n d + d^2)",
                     variables="n is the number of observations and d the number of variables.",
                     assumptions="Matrix products take cubic time. Excludes the output.",
                 ),
