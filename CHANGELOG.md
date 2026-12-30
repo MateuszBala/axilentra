@@ -20,6 +20,15 @@ series, the public API may change between releases.
 - `axilentra.array_tools.moments_of_deviations`, `axilentra.array_tools.moments_to_cumulants`, and
   `axilentra.array_tools.cumulants_to_moments`: the shared calculations of these methods
   (#41).
+- `axilentra.array_tools.compare_distribution_functions` and
+  `axilentra.array_tools.integrate_squared_difference`: the shared calculations of the comparisons of
+  two samples.
+
+### Fixed
+
+- `axilentra.statistics.energy_distance` of one variable gave 0 instead of a small positive number
+  if the samples differed only in values about 300 orders of magnitude smaller than the largest one.
+  Other results change by at most a few units in the last digit.
 
 ## [0.3.0] - 2026-12-30
 

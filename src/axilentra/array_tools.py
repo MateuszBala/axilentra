@@ -29,10 +29,12 @@ __all__ = [
     "check_overflow",
     "check_probabilities",
     "check_real_elements",
+    "compare_distribution_functions",
     "count_dimensions",
     "cumulants_to_moments",
     "declares_objects",
     "find_nested_arrays",
+    "integrate_squared_difference",
     "is_masked_array",
     "is_plain_sequence",
     "is_real_dtype",
@@ -899,3 +901,82 @@ def cumulants_to_moments(cumulants: Sequence[NDArray[np.float64]]) -> list[NDArr
             )
         )
     return moments
+
+
+def compare_distribution_functions(
+    first: NDArray[np.float64], second: NDArray[np.float64]
+) -> tuple[
+    NDArray[np.float64],
+    NDArray[np.integer[Any]],
+    NDArray[np.integer[Any]],
+    NDArray[np.integer[Any]],
+]:
+    """Compare the empirical distribution functions of two samples.
+
+    The empirical distribution function is the share of the values that are at
+    most as large as its argument. All results are exact integers, and equal
+    values are treated as one place.
+
+    Parameters
+    ----------
+    first, second : numpy.ndarray
+        One-dimensional samples in double precision with at least one value and
+        without ``NaN``. Infinite values count as the smallest or largest ones.
+
+    Returns
+    -------
+    places : numpy.ndarray
+        Different values of both samples in ascending order.
+    counts : numpy.ndarray
+        Number of values of both samples at each place.
+    differences : numpy.ndarray
+        Difference between the functions of ``first`` and ``second`` at each
+        place, times the product of the sample sizes. The last one is 0. From one
+        place to the next, the difference does not change.
+    below : numpy.ndarray
+        Number of values of both samples that are at most as large as each place.
+    """
+    pooled = np.concatenate((first, second))
+    order = np.argsort(pooled, kind="stable")
+    ordered = pooled[order]
+    steps = np.concatenate((np.full(len(first), len(second)), np.full(len(second), -len(first))))
+    # Not the difference of neighbors, which is NaN for two infinite values.
+    last = np.flatnonzero(np.append(ordered[1:] != ordered[:-1], True))
+    below = last + 1
+    return ordered[last], np.diff(below, prepend=0), np.cumsum(steps[order])[last], below
+
+
+def integrate_squared_difference(
+    first: NDArray[np.float64], second: NDArray[np.float64]
+) -> tuple[float, int]:
+    """Integrate the squared difference of two empirical distribution functions.
+
+    All terms are positive, so nothing cancels.
+
+    Parameters
+    ----------
+    first, second : numpy.ndarray
+        One-dimensional samples of finite numbers in double precision with at
+        least one value.
+
+    Returns
+    -------
+    fraction : float
+        Integral divided by a power of two, which excludes overflow and underflow.
+    exponent : int
+        Exponent of this power. ``math.ldexp(fraction, exponent)`` is the integral.
+    """
+    places, _, differences, _ = compare_distribution_functions(first, second)
+    shares = differences[:-1] / (len(first) * len(second))
+    halved = 0
+    with np.errstate(over="ignore"):
+        gaps = np.diff(places)
+    if not np.isfinite(gaps).all():
+        # The bits that small values lose here do not matter next to such a gap.
+        gaps, halved = np.diff(places / 2), 1
+    # A gap in which the functions agree must not determine the scale.
+    gaps = np.where(shares == 0, 0.0, gaps)
+    if not gaps.any():
+        return 0.0, 0
+    gaps, exponent = scale_to_unit(gaps)
+    return float(np.sum(np.square(shares) * gaps)), int(exponent.item()) + halved

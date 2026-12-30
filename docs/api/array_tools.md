@@ -104,4 +104,8 @@ These functions raise an error for unsuitable input.
 
 ```{eval-rst}
 .. autofunction:: axilentra.array_tools.pairwise_distances
+
+.. autofunction:: axilentra.array_tools.compare_distribution_functions
+
+.. autofunction:: axilentra.array_tools.integrate_squared_difference
 ```
