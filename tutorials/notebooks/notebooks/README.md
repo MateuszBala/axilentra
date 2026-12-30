@@ -31,8 +31,19 @@ Start here. These notebooks give the basic intuition for each topic.
 
 ### Advanced
 
-These notebooks will use more data and problems whose interpretation is less obvious. None has
-been written yet.
+Continue here after the simple notebook with the same number. These notebooks use more data and
+problems whose interpretation is less obvious.
+
+| Notebook | What you learn |
+| --- | --- |
+| [Averaging A Year Of Readings With Gaps](advanced/tutorial-01-arithmetic-mean-advanced.ipynb) | Average data whose gaps depend on the values, state limits, and judge how exact the mean is |
+| [Finding Faults In Data That Change](advanced/tutorial-02-unusual-readings-advanced.ipynb) | Compare readings with their neighborhood, weigh missed faults against false alarms, and find a stuck sensor |
+| [Relating Measurements That Share A Daily Cycle](advanced/tutorial-03-related-measurements-advanced.ipynb) | Remove a common daily cycle, find a delay, and compare it with chance |
+| [Choosing The Number Of Principal Components](advanced/tutorial-04-principal-components-advanced.ipynb) | Choose the number of components on new data, and recognize a component made by one wrong value |
+| [Planning A Budget For Rare Large Costs](advanced/tutorial-05-shape-of-a-distribution-advanced.ipynb) | Estimate a skewed density, set a limit for a total, and see what wrongly assumed independence costs (needs the `scipy` extra) |
+| [Comparing Periods When Observations Depend On Each Other](advanced/tutorial-06-distances-between-observations-advanced.ipynb) | Repair a test for observations that depend on each other, and find the relation that changed |
+| [Promising Delivery Times For Different Situations](advanced/tutorial-07-quantile-regression-advanced.ipynb) | Check a promise for every group, let one variable change the slope of another, and find crossing lines (needs the `scipy` extra) |
+| [From Faulty Readings To A Monitoring Rule](advanced/tutorial-08-covariance-estimates-advanced.ipynb) | Combine three estimates in the right order: clean, find connections, and monitor with few readings (needs the `scipy` and `scikit-learn` extras) |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a
