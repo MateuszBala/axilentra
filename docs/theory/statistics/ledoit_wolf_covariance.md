@@ -61,13 +61,14 @@ $$
 \Sigma^* = \delta\, m I + (1 - \delta)\, S, \qquad \delta = \frac{b^2}{d^2} .
 $$ (ledoit-wolf-estimate)
 
-In the article, the norms are also divided by $p$, which does not change $\delta$.
+In the article, the norms are also divided by $p$, which does not change $\delta$. The article assumes that the
+mean of every variable is known to be 0. Here, the mean of the rows is subtracted instead.
 
 ## Theory and mathematical reasoning
 
 ### Two kinds of errors
 
-$S$ is correct on average, but it varies from sample to sample. The matrix $m I$ hardly
+If the means are known, $S$ is correct on average, but it varies from sample to sample. The matrix $m I$ hardly
 varies, but it is wrong unless all variables have the same variance and no relation. A
 mixture can have a smaller expected error than either.
 
@@ -84,6 +85,10 @@ $$
 It is smallest for $\delta = \beta^2 / (\alpha^2 + \beta^2)$: the less reliable $S$ is, the
 larger the weight of the simple matrix. The denominator equals the expected value of
 $\lVert S - \mu I \rVert^2$.
+
+With estimated means, as in Axilentra, $S$ is too small on average by the factor $(n - 1)/n$, so
+the reasoning holds only approximately. The factor is 0.9 for 10 observations and 0.99 for 100. It
+is the same for all elements, so it changes neither correlations nor directions.
 
 ### Values that are known
 

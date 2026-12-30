@@ -419,15 +419,15 @@ lie at its lower edge, but this pair of sensors alone does not separate them.
 #### Components and distances
 
 ```{figure} assets/principal_component_analysis_advanced.svg
-:alt: Two plots over the days. Top, the size of the first two scores: it varies irregularly and does not change at day 200. Bottom, the distance from the plane: it stays below the limit until day 200 and lies mostly above it afterwards.
+:alt: Two plots over the days. Top, the size of the first two scores: it varies irregularly and does not change at day 200. Bottom, the distance from the plane: it is almost always below the limit until day 200 and mostly above it afterwards.
 
 Two measures for each day, each with the limit from the 150 reference days.
 ```
 
 **How to read the figure.** Each point is one day, and the dashed lines are the limits. A few
 points above a limit are expected. Look for a lasting change. In the upper plot, there is none:
-the usual changes continue as before. In the lower plot, the points jump up at day 200 and stay
-there.
+the usual changes continue as before. In the lower plot, the points move up at day 200, and
+most of them stay above the limit.
 
 **What this means for the cooling system.**
 
