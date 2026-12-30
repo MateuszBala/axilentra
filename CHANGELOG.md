@@ -70,6 +70,8 @@ series, the public API may change between releases.
 
 ### Fixed
 
+- `axilentra.statistics.correlation_matrix` and `axilentra.statistics.covariance_matrix` no longer raise
+  `FloatingPointError` for numbers near the smallest double after `numpy.seterr(all="raise")`.
 - `axilentra.statistics.energy_distance` of one variable gave 0 or an inaccurate result if the samples
   differed only in values about 300 orders of magnitude smaller than the largest one.
   Other results change by at most a few units in the last digit

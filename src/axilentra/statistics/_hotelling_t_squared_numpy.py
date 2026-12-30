@@ -60,8 +60,6 @@ def hotelling_t_squared(values: ArrayLike, mean: ArrayLike) -> float:
     if count <= variables:
         raise ValueError(f"at least {variables + 1} observations are required")
     with np.errstate(all="ignore"):
-        # Subtracting before averaging keeps the digits of a small difference.
-        difference = sum_real_array(table - target, axis=0) / count
         deviations, scale = scale_deviations(table, axis=0)
         lengths = np.sqrt(np.square(deviations).sum(axis=0))
         if not lengths.all():
@@ -69,7 +67,10 @@ def hotelling_t_squared(values: ArrayLike, mean: ArrayLike) -> float:
         _, sizes, directions = np.linalg.svd(deviations / lengths, full_matrices=False)
         if sizes[-1] <= _SMALLEST_SINGULAR_VALUE * sizes[0]:
             raise _without_spread()
-        coordinates = directions @ (difference / scale[0] / lengths) / sizes
+        # Subtracting before averaging keeps the digits of a small difference, and
+        # scaling before averaging those of numbers near the smallest double.
+        difference = sum_real_array((table - target) / scale[0], axis=0) / count
+        coordinates = directions @ (difference / lengths) / sizes
         result = count * (count - 1) * np.square(coordinates).sum()
     # An overflow of a difference also ends here, as an infinity or NaN.
     check_overflow(result, table)

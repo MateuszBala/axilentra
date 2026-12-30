@@ -944,9 +944,9 @@ def scale_deviations(
         If a sum or a deviation of finite values exceeds the range of double
         precision.
     """
-    mean = np.expand_dims(sum_real_array(values, axis) / values.shape[axis], axis)
+    total = sum_real_array(values, axis)
     with np.errstate(all="ignore"):
-        deviations = values - mean
+        deviations = values - np.expand_dims(total / values.shape[axis], axis)
         scale = np.abs(deviations).max(axis=axis, keepdims=True)
         check_overflow(scale.squeeze(axis), values, axis)
         deviations /= np.where(scale == 0, 1.0, scale)

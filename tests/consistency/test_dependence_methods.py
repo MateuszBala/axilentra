@@ -128,9 +128,9 @@ def test_cross_correlation_matches_rational_numbers(rows: int, shift: float) -> 
     # Act
     result = cross_correlation_matrix(x, y)
 
-    # Assert: the shift costs about as many digits as it adds to the values.
+    # Assert: a shift costs no digits, because the numbers are centered twice.
     expected = [[correlate(a, b) for b in zip(*y, strict=True)] for a in zip(*x, strict=True)]
-    np.testing.assert_allclose(result, expected, rtol=0, atol=1e-15 * max(shift, 10), strict=True)
+    np.testing.assert_allclose(result, expected, rtol=0, atol=1e-14, strict=True)
 
 
 def test_cross_correlation_by_hand() -> None:
@@ -177,6 +177,23 @@ def test_rounding_does_not_leave_the_interval() -> None:
         assert np.abs(lagged_correlation_matrix(table, 0)).max() <= 1
         unit = normalize_deviations(table)
         beyond += np.abs(unit.T @ unit).max() > 1
+    assert beyond > 0
+
+
+def test_rounding_does_not_leave_the_interval_for_a_lag() -> None:
+    # Arrange: the second column contains the values of the first one four rows earlier.
+    generator = np.random.default_rng(13)
+    beyond = 0
+
+    for _ in range(50):
+        a, c = generator.normal(size=2)
+        b, d = -a, -c
+        table = np.array([[0, a], [0, b], [0, c], [0, d], [a, 0], [b, 0], [c, 0], [d, 0]])
+
+        # Act & Assert
+        assert np.abs(lagged_correlation_matrix(table, 4)).max() <= 1
+        unit = normalize_deviations(table)
+        beyond += abs(unit[4:, 0] @ unit[:-4, 1]) > 1
     assert beyond > 0
 
 
@@ -441,7 +458,7 @@ def test_t_squared_matches_rational_numbers(rows: int, scales: Any) -> None:
     assert hotelling_t_squared(table, mean) == pytest.approx(expected, rel=1e-12, abs=0)
 
 
-@pytest.mark.parametrize("noise", [1e-2, 1e-4, 1e-6, 1e-8])
+@pytest.mark.parametrize("noise", [1e-2, 1e-4, 1e-6, 1e-8, 1e-9])
 def test_t_squared_of_almost_dependent_variables(noise: float) -> None:
     # Arrange
     generator = np.random.default_rng(6)
@@ -452,6 +469,34 @@ def test_t_squared_of_almost_dependent_variables(noise: float) -> None:
     # Act & Assert: the error grows with the first power of the ratio of the lengths.
     expected = compute_t_squared(table.tolist(), mean)
     assert hotelling_t_squared(table, mean) == pytest.approx(expected, rel=1e-13 / noise, abs=0)
+
+
+def test_t_squared_rejects_variables_below_the_documented_ratio() -> None:
+    # Arrange: the singular values of the normalized columns have the ratio noise / 2.
+    first = np.array([1.0, -1, 1, -1, 1, -1, 1, -1])
+    second = np.array([1.0, 1, -1, -1, 1, 1, -1, -1])
+
+    # Act & Assert
+    accepted = np.column_stack((first, first + 2.1e-10 * second))
+    expected = compute_t_squared(accepted.tolist(), [0.1, 0.1])
+    assert hotelling_t_squared(accepted, [0.1, 0.1]) == pytest.approx(expected, rel=1e-6, abs=0)
+    with pytest.raises(ValueError, match="every direction"):
+        hotelling_t_squared(np.column_stack((first, first + 1.9e-10 * second)), [0.1, 0.1])
+
+
+@pytest.mark.parametrize(
+    ("table", "mean", "expected"),
+    [([[0], [1], [0]], [0], 1), ([[0, 3], [1, 1], [3, 2]], [1, 1], 4)],
+)
+def test_t_squared_of_the_smallest_numbers(table: Any, mean: Any, expected: float) -> None:
+    # Arrange
+    smallest = 5e-324
+
+    # Act
+    result = hotelling_t_squared(np.array(table) * smallest, np.array(mean) * smallest)
+
+    # Assert
+    assert result == pytest.approx(expected, rel=1e-14, abs=0)
 
 
 def test_t_squared_with_a_large_common_shift() -> None:
@@ -610,12 +655,18 @@ def test_catalog_aliases() -> None:
 
 
 def test_floating_point_errors_stay_inside(method: Callable[..., Any]) -> None:
-    # Arrange: tiny deviations underflow when they are squared.
-    table = [[1.0, 1.0], [2.0, 1e-200], [4.0, 2e-200], [3.0, 5e-324]]
+    # Arrange: a tiny deviation underflows when it is squared, and the mean of tiny
+    # numbers when it is calculated.
+    tables = [
+        [[1.0, -1.0], [2.0, 1.0], [4.0, 1e-200], [3.0, 0.0]],
+        [[1e-310, 1.0], [3e-310, 2.0], [2e-310, 5.0], [4.1e-310, 4.0]],
+    ]
 
     # Act & Assert
     with np.errstate(all="raise"):
-        assert np.isfinite(method(table)).all()
+        for table in tables:
+            assert np.isfinite(method(table)).all()
+        assert np.isfinite(correlation_matrix(tables[1])).all()
 
 
 @pytest.mark.parametrize("dtype", ["float64", "float32", "int64"])
