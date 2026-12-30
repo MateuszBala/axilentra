@@ -31,6 +31,7 @@ Start here. These notebooks give the basic intuition for each topic.
 | [Finding Hidden Groups And Separating Mixed Signals](simple/tutorial-09-hidden-groups-and-sources.ipynb) | Find groups without labels, choose their number, and separate two mixed signals (needs the `scikit-learn` extra) |
 | [Measuring The Shape Of Data With Skewness And Kurtosis](simple/tutorial-10-measuring-shape.ipynb) | Measure asymmetry and heavy tails, make skewed data symmetric, and use the moments in a report |
 | [Choosing How To Compare Two Samples](simple/tutorial-11-comparing-distributions.ipynb) | Compare five measures of the difference between two samples, and test a small slowdown with random divisions |
+| [Describing Measurements With Errors](simple/tutorial-12-robust-and-local-summaries.ipynb) | Average readings that contain errors, follow a changing noise level, and find the errors |
 
 ### Advanced
 
@@ -50,6 +51,7 @@ problems whose interpretation is less obvious.
 | [Finding The States Of A Machine Behind Mixed Sensors](advanced/tutorial-09-hidden-groups-and-sources-advanced.ipynb) | Separate the sources of five sensors before looking for groups, and apply the model to new readings (needs the `scikit-learn` extra) |
 | [Judging The Filling Of Bottles From Several Nozzles](advanced/tutorial-10-measuring-shape-advanced.ipynb) | Recognize that a mixture hides the shape of its groups, state uncertainties, and correct a limit for the skewness |
 | [Checking A Replacement For A River Sensor](advanced/tutorial-11-comparing-distributions-advanced.ipynb) | Find hidden rounding, test the tails, and use a second variable to tell a faulty sensor from a changed river |
+| [Planning Waiting Times From The Number Of Patients](advanced/tutorial-12-robust-and-local-summaries-advanced.ipynb) | Estimate probabilities and quantiles under a condition, choose the radius with later data, and combine forecasts |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a

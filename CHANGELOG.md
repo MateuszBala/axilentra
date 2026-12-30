@@ -33,6 +33,22 @@ series, the public API may change between releases.
 - `axilentra.statistics.kernel_mean_embedding`: the mean similarity between a sample and given
   points, with a Gaussian or Laplacian kernel
   (#42).
+- `axilentra.statistics.trimmed_mean`: the mean without the smallest and largest values. A product of the
+  proportion and the number of values that is an integer except for rounding counts as this integer, unlike
+  in `scipy.stats.trim_mean`
+  (#43).
+- `axilentra.statistics.rolling_median_absolute_deviation`: the median absolute deviation of each full window
+  of a series
+  (#43).
+- `axilentra.statistics.conditional_distribution` and `axilentra.statistics.conditional_quantile`: the
+  distribution and the quantiles of `y` among observations with a similar `x`
+  (#43).
+- The catalog entries Median Ensemble (E0279) and one-variable quantile regression (C0502) are covered by
+  `axilentra.statistics.quantile` and `axilentra.statistics.quantile_regression`
+  (#43).
+- `axilentra.array_tools.to_numbers` and `axilentra.array_tools.check_single_variable`: shared checks of
+  points and samples. `axilentra.array_tools.check_number` accepts a smallest allowed value
+  (#43).
 - `axilentra.array_tools.compare_distribution_functions`,
   `axilentra.array_tools.integrate_squared_difference`, and
   `axilentra.array_tools.to_sample_and_points`: the shared calculations and checks of these methods

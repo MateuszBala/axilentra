@@ -60,6 +60,7 @@ class OrderAndScale:
     """
 
     methods = {
+        "trimmed_mean": lambda values, axis: statistics.trimmed_mean(values, 0.1, axis=axis),
         "quantile": lambda values, axis: statistics.quantile(values, [0.05, 0.5, 0.95], axis=axis),
         "interquartile_range": lambda values, axis: statistics.interquartile_range(
             values, axis=axis
@@ -243,6 +244,46 @@ class SampleFunctions:
     def peakmem_method(self, method, shape):
         """Measure the peak of the whole process, including input and imports."""
         self.run(self.values, self.points)
+
+
+class RollingDeviations:
+    """Compute the median absolute deviation of all windows."""
+
+    params = [[1000, 100_000], [5, 101]]
+    param_names = ["size", "window"]
+
+    def setup(self, size, window):
+        self.values = np.random.default_rng(SEED).normal(size=size)
+
+    def time_rolling_deviation(self, size, window):
+        statistics.rolling_median_absolute_deviation(self.values, window)
+
+    def peakmem_rolling_deviation(self, size, window):
+        """Measure the peak of the whole process, including input and imports."""
+        statistics.rolling_median_absolute_deviation(self.values, window)
+
+
+class ConditionalMethods:
+    """Describe y at as many points as observations, with about 10 or 1000 neighbors."""
+
+    methods = {
+        "conditional_distribution": statistics.conditional_distribution,
+        "conditional_quantile": statistics.conditional_quantile,
+    }
+    params = [list(methods), [10_000, 100_000], [10, 1000]]
+    param_names = ["method", "size", "neighbors"]
+
+    def setup(self, method, size, neighbors):
+        self.x, self.y = np.random.default_rng(SEED).random((2, size))
+        self.radius = neighbors / size / 2
+        self.method = self.methods[method]
+
+    def time_method(self, method, size, neighbors):
+        self.method(self.x, self.y, self.x, [0.1, 0.5, 0.9], radius=self.radius)
+
+    def peakmem_method(self, method, size, neighbors):
+        """Measure the peak of the whole process, including input and imports."""
+        self.method(self.x, self.y, self.x, [0.1, 0.5, 0.9], radius=self.radius)
 
 
 class QuantileRegressions:

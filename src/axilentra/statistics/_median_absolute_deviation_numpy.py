@@ -38,8 +38,8 @@ def median_absolute_deviation(
     if axis is None:
         array, axis = array.ravel(), 0
     median = np.expand_dims(quantile(array, 0.5, axis), axis)
-    # A distance can overflow, but the median distance cannot: it is at most half
-    # of the range of the values.
+    # A distance can overflow, but the median distance of finite values cannot: it is
+    # at most half of their range.
     with np.errstate(all="ignore"):
         distances = np.abs(array - median)
     return quantile(distances, 0.5, axis)

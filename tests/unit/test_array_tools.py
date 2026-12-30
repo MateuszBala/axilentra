@@ -15,6 +15,7 @@ import pandas as pd
 import pytest
 
 from axilentra import array_tools
+from axilentra.errors import UnsupportedCapabilityError
 
 MASKED = np.ma.array([1.0, 999.0], mask=[False, True])
 TIMES = np.array([10, 20], dtype="m8[ns]")
@@ -534,6 +535,48 @@ def test_check_number_rejects_other_types(value: Any) -> None:
     # Act & Assert
     with pytest.raises(TypeError, match="size must be a real number"):
         array_tools.check_number(value, "size", above=0)
+
+
+def test_check_number_can_include_the_lower_limit() -> None:
+    # Act & Assert
+    assert array_tools.check_number(0, "radius", minimum=0) == 0
+    for value in (-5e-324, math.nan, math.inf):
+        with pytest.raises(ValueError, match="radius must be finite and at least 0, not"):
+            array_tools.check_number(value, "radius", minimum=0)
+    with pytest.raises(ValueError, match="finite"):
+        array_tools.check_number(-math.inf, "radius", minimum=-math.inf)
+    with pytest.raises(ValueError, match=r"at least 0 and below 0\.5"):
+        array_tools.check_number(0.5, "proportion", minimum=0, below=0.5)
+
+
+@pytest.mark.parametrize(("values", "shape"), [(3, ()), ([1, 2.5], (2,)), ([], (0,))])
+def test_to_numbers_keeps_the_shape(values: Any, shape: tuple[int, ...]) -> None:
+    # Act
+    result = array_tools.to_numbers(values, "points")
+
+    # Assert
+    assert result.dtype == np.float64
+    assert result.shape == shape
+    np.testing.assert_array_equal(result, values)
+
+
+@pytest.mark.parametrize(
+    ("values", "error"),
+    [([[1.0]], ValueError), (True, TypeError), ([False], TypeError), ("1", TypeError)],
+)
+def test_to_numbers_rejects_other_input(values: Any, error: type[Exception]) -> None:
+    # Act & Assert
+    with pytest.raises(error, match=r"points must|real number"):
+        array_tools.to_numbers(values, "points")
+
+
+def test_check_single_variable_names_the_argument() -> None:
+    # Act & Assert
+    array_tools.check_single_variable([], "y")
+    with pytest.raises(UnsupportedCapabilityError, match="y must have one dimension, not 2"):
+        array_tools.check_single_variable([[1.0]], "y")
+    with pytest.raises(TypeError):
+        array_tools.check_single_variable("12", "y")
 
 
 def test_to_sample_makes_a_column_of_one_dimension() -> None:

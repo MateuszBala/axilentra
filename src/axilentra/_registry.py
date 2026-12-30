@@ -761,7 +761,7 @@ _METHODS: tuple[MethodInfo, ...] = (
     ),
     MethodInfo(
         id="statistics.quantile",
-        catalog_ids=("C0172",),
+        catalog_ids=("C0172", "E0279"),
         summary="Computes empirical quantiles with linear interpolation.",
         default_backend="numpy",
         backends=(
@@ -838,6 +838,62 @@ _METHODS: tuple[MethodInfo, ...] = (
                     time="O(n)",
                     auxiliary_space="O(n)",
                     variables="n is the total number of values.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.trimmed_mean",
+        catalog_ids=("E0283",),
+        summary="Computes the mean without the smallest and largest values.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._trimmed_mean_numpy:trimmed_mean",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number per sample; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the total number of values.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.rolling_median_absolute_deviation",
+        catalog_ids=("C0575",),
+        summary="Computes the median absolute deviation of each window of values.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._rolling_median_absolute_deviation_numpy:rolling_median_absolute_deviation",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number per sample; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n w)",
+                    auxiliary_space="O(n + w)",
+                    variables="n is the total number of values and w the length of a window.",
                     assumptions="Excludes the output.",
                 ),
             ),
@@ -1454,7 +1510,7 @@ _METHODS: tuple[MethodInfo, ...] = (
     ),
     MethodInfo(
         id="statistics.quantile_regression",
-        catalog_ids=("C0536",),
+        catalog_ids=("C0536", "C0502"),
         summary="Fits a linear model for a quantile of the response.",
         default_backend="scipy",
         backends=(
@@ -1481,6 +1537,62 @@ _METHODS: tuple[MethodInfo, ...] = (
                     assumptions="The number of steps depends on the data; p is less than n.",
                 ),
                 dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.conditional_distribution",
+        catalog_ids=("C0088",),
+        summary="Computes the distribution of y for observations with a similar x.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._conditional_numpy:conditional_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="x is finite, and each point has an observation; NaN in y propagates.",
+                ),
+                complexity=Complexity(
+                    time="O((n + m) log n + k (n + m))",
+                    auxiliary_space="O(n + m)",
+                    variables="n is the number of observations, m of points and k of thresholds.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.conditional_quantile",
+        catalog_ids=("C0092",),
+        summary="Computes quantiles of y for observations with a similar x.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._conditional_numpy:conditional_quantile",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="x is finite, and each point has an observation; NaN in y propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n log n + s)",
+                    auxiliary_space="O(n + m)",
+                    variables="n observations, m points and s observations of all points together.",
+                    assumptions="The number of probabilities is fixed. Excludes the output.",
+                ),
             ),
         ),
     ),
