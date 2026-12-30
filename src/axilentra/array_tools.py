@@ -18,6 +18,8 @@ from typing import Any, cast
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from axilentra.errors import UnsupportedCapabilityError
+
 __all__ = [
     "MAX_DIMENSIONS",
     "REAL_TYPES",
@@ -29,6 +31,7 @@ __all__ = [
     "check_overflow",
     "check_probabilities",
     "check_real_elements",
+    "check_single_variable",
     "compare_distribution_functions",
     "count_dimensions",
     "cumulants_to_moments",
@@ -47,6 +50,7 @@ __all__ = [
     "scale_to_unit",
     "sum_real_array",
     "sum_real_numbers",
+    "to_numbers",
     "to_observations",
     "to_real_array",
     "to_sample",
@@ -285,7 +289,14 @@ def check_integer(value: object, name: str, *, minimum: int) -> int:
     return number
 
 
-def check_number(value: object, name: str, *, above: float, below: float = math.inf) -> float:
+def check_number(
+    value: object,
+    name: str,
+    *,
+    above: float = -math.inf,
+    minimum: float | None = None,
+    below: float = math.inf,
+) -> float:
     """Check a real parameter and convert it to a Python float.
 
     Parameters
@@ -294,8 +305,10 @@ def check_number(value: object, name: str, *, above: float, below: float = math.
         Parameter given by the caller.
     name : str
         Name of the parameter for error messages.
-    above : float
+    above : float, default minus infinity
         The number must be larger than this limit.
+    minimum : float or None, default None
+        Smallest allowed value; it replaces ``above``.
     below : float, default infinity
         The number must be smaller than this limit.
 
@@ -309,17 +322,51 @@ def check_number(value: object, name: str, *, above: float, below: float = math.
     TypeError
         If ``value`` is not a real number. Booleans are not accepted.
     ValueError
-        If ``value`` is ``NaN`` or outside the open interval.
+        If ``value`` is ``NaN``, infinite or outside the limits.
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
     if isinstance(value, bool | np.bool_) or not is_real_type(type(value)):
         raise TypeError(f"{name} must be a real number")
     number = float(cast(Any, value))
-    if not above < number < below:
-        limits = f"above {above:g}" + ("" if below == math.inf else f" and below {below:g}")
-        raise ValueError(f"{name} must be finite and {limits}, not {number}")
+    if not ((above < number if minimum is None else minimum <= number) and number < below):
+        limits = [f"above {above:g}" if minimum is None else f"at least {minimum:g}"]
+        limits += [] if below == math.inf else [f"below {below:g}"]
+        raise ValueError(f"{name} must be finite and {' and '.join(limits)}, not {number}")
     return number
+
+
+def to_numbers(values: ArrayLike, name: str) -> NDArray[np.float64]:
+    """Convert one number or a sequence of numbers to a NumPy array.
+
+    Parameters
+    ----------
+    values : array_like
+        One real number or a one-dimensional sequence of them. It can be empty.
+    name : str
+        Name of the parameter for error messages.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``float64`` array with zero or one dimension. It can share memory with
+        the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are booleans or not supported real numbers.
+    ValueError
+        If there is more than one dimension.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    numbers = to_real_array(values)
+    if numbers.dtype == np.bool_:
+        raise TypeError(f"{name} must be real numbers, not booleans")
+    if numbers.ndim > 1:
+        raise ValueError(f"{name} must be one number or a one-dimensional sequence")
+    return np.asarray(numbers, dtype=np.float64)
 
 
 def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
@@ -346,12 +393,7 @@ def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    numbers = to_real_array(probabilities)
-    if numbers.dtype == np.bool_:
-        raise TypeError("probabilities must be real numbers, not booleans")
-    array = np.asarray(numbers, dtype=np.float64)
-    if array.ndim > 1:
-        raise ValueError("probabilities must be one number or a one-dimensional sequence")
+    array = to_numbers(probabilities, "probabilities")
     if not np.all((array >= 0) & (array <= 1)):
         raise ValueError("probabilities must be between 0 and 1")
     return array
@@ -445,6 +487,31 @@ def count_dimensions(values: object) -> int:
     if dimensions == 0:
         raise TypeError("values must be a sequence or an array with at least one dimension")
     return dimensions
+
+
+def check_single_variable(values: object, name: str) -> None:
+    """Require a sample of one variable without converting it.
+
+    Parameters
+    ----------
+    values : object
+        Sample given by the caller.
+    name : str
+        Name of the parameter for error messages.
+
+    Raises
+    ------
+    TypeError
+        If the type of the sample is not supported.
+    axilentra.errors.UnsupportedCapabilityError
+        If the sample does not have exactly one dimension.
+    """
+    check_declared_type(values)
+    dimensions = count_dimensions(values)
+    if dimensions != 1:
+        raise UnsupportedCapabilityError(
+            f"{name} must have one dimension, not {dimensions}: select one column of a table"
+        )
 
 
 def find_nested_arrays(values: object, depth: int) -> list[Any]:

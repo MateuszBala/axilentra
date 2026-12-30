@@ -1,6 +1,8 @@
 """Statistical methods."""
 
 from axilentra.statistics._anderson_darling_criterion import anderson_darling_criterion
+from axilentra.statistics._conditional_distribution import conditional_distribution
+from axilentra.statistics._conditional_quantile import conditional_quantile
 from axilentra.statistics._correlation_matrix import correlation_matrix
 from axilentra.statistics._covariance_matrix import covariance_matrix
 from axilentra.statistics._cramer_distance import cramer_distance
@@ -36,11 +38,17 @@ from axilentra.statistics._pentosis import pentosis
 from axilentra.statistics._principal_component_analysis import principal_component_analysis
 from axilentra.statistics._quantile import quantile
 from axilentra.statistics._quantile_regression import quantile_regression
+from axilentra.statistics._rolling_median_absolute_deviation import (
+    rolling_median_absolute_deviation,
+)
 from axilentra.statistics._singular_value_decomposition import singular_value_decomposition
 from axilentra.statistics._skewness import skewness
+from axilentra.statistics._trimmed_mean import trimmed_mean
 from axilentra.statistics._zscore import zscore
 
 __all__ = [
+    "conditional_distribution",
+    "conditional_quantile",
     "correlation_matrix",
     "covariance_matrix",
     "cumulant",
@@ -74,6 +82,8 @@ __all__ = [
     "principal_component_analysis",
     "quantile",
     "quantile_regression",
+    "rolling_median_absolute_deviation",
     "singular_value_decomposition",
+    "trimmed_mean",
     "zscore",
 ]
