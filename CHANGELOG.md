@@ -23,10 +23,10 @@ series, the public API may change between releases.
 - `axilentra.statistics.singular_value_decomposition` and
   `axilentra.statistics.principal_component_analysis`, with the result types
   `SingularValueDecomposition` and `PrincipalComponentAnalysis` in
-  `axilentra.results`.
+  `axilentra.results` (#28).
 - `axilentra.array_tools`: `check_integer`, `check_probabilities`, and
   `check_overflow` (#26); `to_observations` and `scale_deviations`
-  (#27); `check_finite`.
+  (#27); `check_finite` (#28).
 
 ## [0.2.2] - 2026-12-29
 
