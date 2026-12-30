@@ -105,7 +105,7 @@ A value of 0.94 means that the trimmed mean of 100 values varies as much as the 
 | Processes arrays in bulk | Yes |
 
 - **Units:** $T(a + bx) = a + b\,T(x)$ for all numbers $a$ and $b$.
-- **Small samples:** if $n\alpha < 1$, nothing is removed. For $\alpha = 0.1$, you need at least 10 values.
+- **Small samples:** if $n\alpha < 1$, nothing is removed, except if rounding explains the difference from 1. For $\alpha = 0.1$, you need at least 10 values.
 - **Rounding of $n\alpha$:** `0.29 * 100` is 28.999999999999996 in double precision. A product this close to an integer
   counts as the integer, so 29 values are removed from each side. `scipy.stats.trim_mean` removes 28.
 - **Missing values:** a `NaN` gives `NaN`. It is not counted as an extreme value.

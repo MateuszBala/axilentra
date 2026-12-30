@@ -108,7 +108,7 @@ For $n$ observations, $m$ points, and $k$ thresholds:
   neighbor exactly at the limit can be missing. Choose a radius between two distances, such as 0.35 instead of 0.3.
 - **Units:** the radius has the unit of `x`. If you change meters to centimeters, change the radius too.
 - **Accuracy:** it depends on the number of neighbors, which is not returned. For a NumPy array `x`, count them with
-  `np.count_nonzero((x >= x0 - r) & (x <= x0 + r))`.
+  `np.count_nonzero((x >= x0 - r) & (x <= x0 + r))`. Convert `float32` data with `x.astype(float)` first, as the function does.
 
 ## When, where, and why to use the method
 

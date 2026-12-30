@@ -84,7 +84,7 @@ For $n$ observations and $m$ points, let $\Sigma$ be the number of neighbors of 
 | Property | Value |
 | --- | --- |
 | Time | $O(n \log n + \Sigma)$ for a fixed number of probabilities; $\Sigma$ can reach $nm$ |
-| Auxiliary memory | $O(n + m)$; the neighborhoods are processed in blocks |
+| Auxiliary memory | $O(n + m)$ for a fixed number of probabilities; the neighborhoods are processed in blocks |
 | Input dimensions | 1 |
 | Processes arrays in bulk | Yes |
 
@@ -97,7 +97,7 @@ For $n$ observations and $m$ points, let $\Sigma$ be the number of neighbors of 
   neighbor exactly at the limit can be missing. Choose a radius between two distances, such as 0.35 instead of 0.3.
 - **Units:** the radius has the unit of `x`. If you change meters to centimeters, change the radius too.
 - **Accuracy:** it depends on the number of neighbors, which is not returned. For a NumPy array `x`, count them with
-  `np.count_nonzero((x >= x0 - r) & (x <= x0 + r))`.
+  `np.count_nonzero((x >= x0 - r) & (x <= x0 + r))`. Convert `float32` data with `x.astype(float)` first, as the function does.
 
 ## When, where, and why to use the method
 
