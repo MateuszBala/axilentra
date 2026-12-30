@@ -146,11 +146,12 @@ Avoid it, or take care, when:
 ## Illustrations of the theory
 
 ```{figure} assets/energy_distance_definition.svg
-:alt: Two line plots of the energy distance to a standard normal sample. Left, against a shift of the mean from 0 to 3: the curve starts at 0 and rises to about 1.9. Right, against the standard deviation from 1 to 4 with the same mean: it starts at 0 and rises to about 1.
+:alt: Four plots. Top left, the densities of two normal distributions with the standard deviation 1 and the means 0 and 2. Top right, the densities of two normal distributions with the mean 0 and the standard deviations 1 and 3. Bottom left, the energy distance against the mean of the second distribution from 0 to 3, rising from 0 to about 1.9; the pair above is marked at 1.39. Bottom right, the energy distance against its standard deviation from 1 to 4, rising from 0 to about 1; the pair above is marked at 0.73.
 
-Energy distance between a normal distribution with the standard deviation 1 and the same
-distribution after a shift (left) or with a larger spread (right). A comparison of the
-means shows nothing in the right plot.
+Top: a normal distribution with the mean 0 and the standard deviation 1 (gray), the same
+distribution after a shift (left), and one with a larger spread (right). Bottom: the energy
+distance from the gray distribution for every shift and every spread; the points mark the
+pairs shown above. A comparison of the means shows nothing on the right side.
 ```
 
 The figures on this page are calculated from constructed values, with the

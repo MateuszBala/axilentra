@@ -54,11 +54,36 @@ def draw_energy_definition() -> None:
     """Shift or stretch a normal distribution."""
     normal = np.array([NormalDist().inv_cdf((k + 0.5) / 1000) for k in range(1000)])
     shifts, factors = np.linspace(0, 3, 31), np.linspace(1, 4, 31)
-    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 3.6), sharey=True)
+    grid = np.linspace(-7, 7, 561)
+
+    def density(mean: float, deviation: float) -> list[float]:
+        return [NormalDist(mean, deviation).pdf(x) for x in grid]
+
+    figure, ((top_left, top_right), (left, right)) = plt.subplots(
+        2, 2, figsize=(9, 6.6), sharey="row"
+    )
+    for axes, mean, deviation, color, title in (
+        (top_left, 2, 1, BLUE, "Shift"),
+        (top_right, 0, 3, ORANGE, "Same mean, larger spread"),
+    ):
+        axes.plot(grid, density(0, 1), color=GRAY, label="mean 0, deviation 1")
+        label = f"mean {mean}, deviation {deviation}"
+        axes.plot(grid, density(mean, deviation), "--", color=color, label=label)
+        axes.set(xlabel="value", title=title, ylim=(0, 0.56))
+        axes.legend(loc="upper left")
+    top_left.set_ylabel("density")
+
     left.plot(shifts, [energy_distance(normal, normal + x) for x in shifts], color=BLUE)
-    left.set(xlabel="difference of the means", ylabel="energy distance", title="Shift")
+    left.set(xlabel="mean of the second distribution", ylabel="energy distance")
     right.plot(factors, [energy_distance(normal, normal * x) for x in factors], color=ORANGE)
-    right.set(xlabel="standard deviation of the second", title="Same mean, larger spread")
+    right.set(xlabel="standard deviation of the second distribution")
+    for axes, place, other, color in (
+        (left, 2, normal + 2, BLUE),
+        (right, 3, normal * 3, ORANGE),
+    ):
+        distance = energy_distance(normal, other)
+        axes.plot(place, distance, "o", color=color, label=f"pair above: D = {distance:.2f}")
+        axes.legend(loc="upper left")
     save(figure, "energy_distance_definition.svg")
 
 
