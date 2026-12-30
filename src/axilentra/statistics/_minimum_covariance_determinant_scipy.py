@@ -1,0 +1,211 @@
+"""Minimum covariance determinant with quantiles from SciPy."""
+
+from __future__ import annotations
+
+import numpy as np
+import scipy.stats
+from numpy.typing import ArrayLike, NDArray
+
+from axilentra.array_tools import check_finite, check_overflow, scale_to_unit, to_observations
+from axilentra.results import MinimumCovarianceDeterminant
+
+# Settings of the search, as proposed for the FAST-MCD algorithm.
+_STARTS = 500
+_CANDIDATES = 10
+# Larger tables are searched in a random part of this size first.
+_SEARCHED_ROWS = 1500
+# Observations with a larger squared distance do not count in the final estimate.
+_CUTOFF_PROBABILITY = 0.975
+# Smallest share of the variance of a variable that the others do not explain.
+_SMALLEST_SHARE = 1e-12
+# Squares of larger values could overflow. They are outliers in any case.
+_LARGEST = 1e100
+# A larger variance of a subset, in robust units, comes from distant outliers.
+_OUTLIER_VARIANCE = 1e4
+
+type _Estimate = tuple[NDArray[np.float64], NDArray[np.float64]]
+
+
+def minimum_covariance_determinant(values: ArrayLike, seed: int) -> MinimumCovarianceDeterminant:
+    """Search the subset with the smallest determinant and reweight the data.
+
+    The search follows the FAST-MCD algorithm. It starts from small random
+    subsets, because a subset without outliers is then much more likely than
+    among random halves of the data.
+
+    Parameters
+    ----------
+    values : array_like
+        Table with one observation per row.
+    seed : int
+        Seed of the random subsets.
+
+    Returns
+    -------
+    MinimumCovarianceDeterminant
+        Reweighted location and covariance.
+
+    Raises
+    ------
+    TypeError
+        If the elements are not supported real numbers.
+    ValueError
+        If the table is empty, a value is not finite, or half of the
+        observations lie on a line, a plane or a hyperplane.
+    OverflowError
+        If a result exceeds the range of double precision.
+    """
+    table = to_observations(values)
+    check_finite(table)
+    observations, variables = table.shape
+    size = (observations + variables + 1) // 2
+    if observations <= variables:
+        raise ValueError(f"at least {variables + 1} observations are required")
+
+    # Robust units: at least `size` deviations of each variable are at most 1.
+    unit, exponents = scale_to_unit(table, axis=0)
+    center = np.median(unit, axis=0)
+    spread = np.partition(np.abs(unit - center), size - 1, axis=0)[size - 1]
+    if not spread.all():
+        raise _degenerate(size)
+    with np.errstate(over="ignore"):
+        deviations = (unit - center) / spread
+    data = np.clip(deviations, -_LARGEST, _LARGEST)
+
+    subset = _search(data, size, np.random.default_rng(seed))
+    location, factor = _final_estimate(data[subset], size)
+    factor = factor * np.sqrt(_consistency_factor(size / observations, variables))
+    squares = _distances(data, location, factor) ** 2
+    support = squares <= scipy.stats.chi2.ppf(_CUTOFF_PROBABILITY, variables)
+    location, factor = _final_estimate(data[support], size)
+    factor = factor * np.sqrt(_consistency_factor(_CUTOFF_PROBABILITY, variables))
+
+    with np.errstate(over="ignore", invalid="ignore"):
+        distances = _distances(deviations, location, factor)
+        rows, powers = scale_to_unit(spread[:, np.newaxis] * factor, axis=1)
+        powers = powers + exponents.T
+        covariance = np.ldexp(rows @ rows.T, powers + powers.T)
+        location = np.ldexp(center + spread * location, exponents[0])
+    for result in (location, covariance, distances):
+        check_overflow(result, table)
+    return MinimumCovarianceDeterminant(
+        location=location, covariance=covariance, distances=distances, support=support
+    )
+
+
+def _search(
+    data: NDArray[np.float64], size: int, generator: np.random.Generator
+) -> NDArray[np.intp]:
+    """Return the indices of the subset with the smallest determinant found."""
+    searched, searched_size = data, size
+    if len(data) > _SEARCHED_ROWS:
+        searched = data[generator.permutation(len(data))[:_SEARCHED_ROWS]]
+        searched_size = -(-_SEARCHED_ROWS * size // len(data))
+    candidates: list[tuple[float, int, _Estimate]] = []
+    for _ in range(_STARTS):
+        estimate = _start(searched, generator)
+        for _ in range(2):
+            if estimate is not None:
+                estimate = _estimate(
+                    searched[_closest(searched, estimate, searched_size)], searched_size
+                )
+        if estimate is not None:
+            candidates.append((_log_determinant(estimate), len(candidates), estimate))
+
+    best, smallest = None, np.inf
+    for _, _, candidate in sorted(candidates)[:_CANDIDATES]:
+        estimate, previous = candidate, np.inf
+        while estimate is not None:
+            subset = _closest(data, estimate, size)
+            estimate = _estimate(data[subset], size)
+            determinant = np.inf if estimate is None else _log_determinant(estimate)
+            if determinant < smallest:
+                best, smallest = subset, determinant
+            # The determinant cannot grow, so equal values end the search.
+            if not determinant < previous:
+                break
+            previous = determinant
+    if best is None:
+        raise _degenerate(size)
+    return best
+
+
+def _start(data: NDArray[np.float64], generator: np.random.Generator) -> _Estimate | None:
+    """Estimate from a random subset, enlarged until it varies in every direction."""
+    order = generator.permutation(len(data))
+    count = data.shape[1] + 1
+    while True:
+        estimate = _factorize(data[order[:count]])
+        if estimate is not None or count >= len(data):
+            return estimate
+        count *= 2
+
+
+def _factorize(rows: NDArray[np.float64]) -> _Estimate | None:
+    """Return the mean and the Cholesky factor of the covariance, if it is regular."""
+    location = rows.mean(axis=0)
+    centered = rows - location
+    covariance = centered.T @ centered / len(rows)
+    try:
+        factor = np.linalg.cholesky(covariance)
+    except np.linalg.LinAlgError:
+        return None
+    shares = factor.diagonal() ** 2 / covariance.diagonal()
+    return (location, factor) if (shares > _SMALLEST_SHARE).all() else None
+
+
+def _estimate(rows: NDArray[np.float64], size: int) -> _Estimate | None:
+    """Return the estimate of a subset, or None if distant outliers prevent it.
+
+    Next to the variance of distant outliers, the variance of the other values
+    is lost to rounding. Such a subset does not have the smallest determinant.
+    Without them, a subset with no estimate has the determinant 0.
+    """
+    estimate = _factorize(rows)
+    if estimate is None and rows.var(axis=0).max() < _OUTLIER_VARIANCE:
+        raise _degenerate(size)
+    return estimate
+
+
+def _final_estimate(rows: NDArray[np.float64], size: int) -> _Estimate:
+    """Return the estimate of a subset that must have one."""
+    estimate = _factorize(rows)
+    if estimate is None:
+        raise _degenerate(size)
+    return estimate
+
+
+def _degenerate(size: int) -> ValueError:
+    return ValueError(
+        f"at least {size} observations, about half of them, have the same value of a "
+        "variable or depend linearly on one another; the smallest determinant is 0"
+    )
+
+
+def _log_determinant(estimate: _Estimate) -> float:
+    """Return half the logarithm of the determinant of the covariance."""
+    return float(np.log(estimate[1].diagonal()).sum())
+
+
+def _closest(data: NDArray[np.float64], estimate: _Estimate, size: int) -> NDArray[np.intp]:
+    """Return the indices of the observations with the smallest distances."""
+    return np.argpartition(_distances(data, *estimate), size - 1)[:size]
+
+
+def _distances(
+    data: NDArray[np.float64], location: NDArray[np.float64], factor: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Compute the Mahalanobis distance of each row."""
+    whitened = np.abs(np.linalg.solve(factor, (data - location).T))
+    largest = whitened.max(axis=0)
+    largest[largest == 0] = 1
+    result: NDArray[np.float64] = largest * np.sqrt(np.square(whitened / largest).sum(axis=0))
+    return result
+
+
+def _consistency_factor(share: float, variables: int) -> float:
+    """Correct the covariance of the share of normal data closest to the center."""
+    if share >= 1:
+        return 1.0
+    quantile = scipy.stats.chi2.ppf(share, variables)
+    return float(share / scipy.stats.chi2.cdf(quantile, variables + 2))

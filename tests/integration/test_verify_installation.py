@@ -56,7 +56,7 @@ def test_list_extras_prints_the_extras_of_the_package() -> None:
     )
 
     # Assert
-    assert result.stdout == "scipy\n"
+    assert result.stdout == "scikit-learn\nscipy\n"
 
 
 def test_list_extras_reads_the_registry(

@@ -900,6 +900,101 @@ _METHODS: tuple[MethodInfo, ...] = (
         ),
     ),
     MethodInfo(
+        id="statistics.ledoit_wolf_covariance",
+        catalog_ids=("C0319",),
+        summary="Computes the covariance estimate of Ledoit and Wolf.",
+        default_backend="sklearn",
+        backends=(
+            BackendInfo(
+                name="sklearn",
+                implementation=(
+                    "axilentra.statistics._ledoit_wolf_covariance_sklearn:ledoit_wolf_covariance"
+                ),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; at least two observations.",
+                ),
+                complexity=Complexity(
+                    time="O(n d^2)",
+                    auxiliary_space="O(n d + d^2)",
+                    variables="n is the number of observations and d the number of variables.",
+                    assumptions="None.",
+                ),
+                dependency=OptionalDependency(
+                    package="scikit-learn", import_name="sklearn", extra="scikit-learn"
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.minimum_covariance_determinant",
+        catalog_ids=("C0391",),
+        summary="Estimates a center and a covariance matrix that resist outliers.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation=(
+                    "axilentra.statistics._minimum_covariance_determinant_scipy:minimum_covariance_determinant"
+                ),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("seed",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; most observations vary in every direction.",
+                ),
+                complexity=Complexity(
+                    time="O(s n p^2)",
+                    auxiliary_space="O(n p)",
+                    variables="n is the number of observations, p of variables and s of steps.",
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.graphical_lasso",
+        catalog_ids=("C0243",),
+        summary="Estimates a covariance matrix whose inverse contains zeros.",
+        default_backend="sklearn",
+        backends=(
+            BackendInfo(
+                name="sklearn",
+                implementation=("axilentra.statistics._graphical_lasso_sklearn:graphical_lasso"),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; no constant variable.",
+                ),
+                complexity=Complexity(
+                    time="O(n d^2 + s d^3)",
+                    auxiliary_space="O(n d + d^2)",
+                    variables="n is the number of observations, d of variables and s of steps.",
+                    assumptions="The number of steps depends on the data and the penalty.",
+                ),
+                dependency=OptionalDependency(
+                    package="scikit-learn", import_name="sklearn", extra="scikit-learn"
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
         id="statistics.correlation_matrix",
         catalog_ids=("C0344",),
         summary="Computes the Pearson correlation matrix of the columns of a table.",
