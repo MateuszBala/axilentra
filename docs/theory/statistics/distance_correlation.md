@@ -377,6 +377,13 @@ last diamond lies further to the right, but its gray points do as well.
 - If you try several groups, as here, some are unusual by chance. Decide on the groups first, or
   be stricter.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Comparing samples with distances](../../tutorials/tutorial-06-distances-between-observations.md):
+  relations that are not linear.
+
 ## References and Further Reading
 
 The article by Székely, Rizzo, and Bakirov introduces the method. It supports the definitions,

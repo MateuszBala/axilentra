@@ -564,6 +564,13 @@ first.
 - A source is a pattern with its own distribution. Whether it is the motor is for you to find
   out, for example by switching the motor off.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Hidden groups and sources](../../tutorials/tutorial-09-hidden-groups-and-sources.md): the signals
+  behind mixed recordings.
+
 ## References and Further Reading
 
 The tutorial by Hyvärinen and Oja explains the method and its limits. The article by Hyvärinen

@@ -1,11 +1,15 @@
 """Checks the folders, names, and index of the notebook tutorials."""
 
+import json
 import re
 from pathlib import Path
 
 import pytest
 
-NOTEBOOKS = Path(__file__).resolve().parents[2] / "tutorials/notebooks/notebooks"
+ROOT = Path(__file__).resolve().parents[2]
+NOTEBOOKS = ROOT / "tutorials/notebooks/notebooks"
+PAGES = ROOT / "docs/tutorials"
+THEORY = ROOT / "docs/theory/statistics"
 
 
 def find_tutorials(variant: str) -> set[str]:
@@ -47,3 +51,57 @@ def test_notebooks_are_in_a_variant_folder_and_in_the_index() -> None:
         for variant in ("simple", "advanced")
         for name in find_tutorials(variant)
     )
+
+
+def test_every_tutorial_has_a_page_in_the_documentation_and_its_index() -> None:
+    # Arrange
+    index = (PAGES / "tutorials.md").read_text(encoding="utf-8")
+
+    # Act
+    pages = {path.stem for path in PAGES.glob("*.md")} - {"tutorials"}
+
+    # Assert
+    assert pages == find_tutorials("simple")
+    assert set(re.findall(r"^\| .+? \| \[.+?\]\((.+?)\.md\)", index, re.MULTILINE)) == pages
+
+
+@pytest.mark.parametrize("name", sorted(find_tutorials("simple")))
+def test_tutorial_page_links_both_notebooks_by_their_title(name: str) -> None:
+    # Arrange
+    text = (PAGES / f"{name}.md").read_text(encoding="utf-8")
+
+    # Act
+    links = re.findall(
+        r"^\*\*Notebook:\*\* \[(.+)\]\(.+/notebooks/notebooks/(.+)\)$", text, re.MULTILINE
+    )
+
+    # Assert
+    assert [path for _, path in links] == [
+        f"simple/{name}.ipynb",
+        f"advanced/{name}-advanced.ipynb",
+    ]
+    for title, path in links:
+        cells = json.loads((NOTEBOOKS / path).read_text(encoding="utf-8"))["cells"]
+        assert "".join(cells[0]["source"]).startswith(f"# {title}\n")
+
+
+def test_tutorial_and_theory_pages_link_each_other() -> None:
+    # Act
+    from_tutorials = {
+        (path.stem, method)
+        for path in PAGES.glob("tutorial-*.md")
+        for method in re.findall(
+            r"\(\.\./theory/statistics/(\w+)\.md\)", path.read_text(encoding="utf-8")
+        )
+    }
+    from_theory = {
+        (tutorial, path.stem)
+        for path in THEORY.glob("*.md")
+        for tutorial in re.findall(
+            r"\(\.\./\.\./tutorials/(.+?)\.md\)", path.read_text(encoding="utf-8")
+        )
+    }
+
+    # Assert
+    assert from_tutorials == from_theory
+    assert {method for _, method in from_theory} == {path.stem for path in THEORY.glob("*.md")}

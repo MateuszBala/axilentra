@@ -391,6 +391,13 @@ the crosses are far above the limit.
 - If the clock of the station is wrong, many readings at the wrong hour are marked. Look for
   patterns before you blame single readings.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Finding unusual readings](../../tutorials/tutorial-02-unusual-readings.md): a rule that extreme
+  values hardly influence.
+
 ## References and Further Reading
 
 The NIST handbook supports the definition and the modified z-score, and reports

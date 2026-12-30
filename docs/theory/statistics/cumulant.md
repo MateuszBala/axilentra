@@ -542,6 +542,13 @@ higher order.
 - One unusually large claim in the data can dominate the third cumulant. Compute it with and
   without this claim.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Describing a distribution](../../tutorials/tutorial-05-shape-of-a-distribution.md): the mean,
+  variance, and asymmetry of a total.
+
 ## References and Further Reading
 
 The Encyclopedia of Mathematics supports the definition, the additivity, and the

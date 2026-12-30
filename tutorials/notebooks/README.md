@@ -99,7 +99,8 @@ needs, in the order they belong in, and the conventions behind them are in
 Then:
 
 1. write both, in English;
-2. add a row for each to the index in `notebooks/README.md`;
+2. add a row for each to the index in `notebooks/README.md`, and a page for both to
+   [`docs/tutorials/`](../../docs/tutorials/tutorials.md);
 3. run `make verify`;
 4. leave the outputs in the notebooks - somebody reading it on GitHub has no
    environment, and a notebook without outputs shows them nothing.

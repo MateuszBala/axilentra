@@ -449,6 +449,13 @@ along the pipes to make the picture readable.
 - A cause that was not measured creates relations. If sensor 1 were missing, sensors 2 and 7 would
   appear to be connected.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Covariance for difficult data](../../tutorials/tutorial-08-covariance-estimates.md): direct
+  connections between sensors.
+
 ## References and Further Reading
 
 The article introduces the algorithm; the statements above were checked in the authors' copy

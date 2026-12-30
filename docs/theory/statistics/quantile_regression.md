@@ -427,6 +427,13 @@ below it.
 - The bend at 15 °C was known here. If you estimate it from the data, check the result on new
   data again.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Predicting limits](../../tutorials/tutorial-07-quantile-regression.md): delivery times that
+  depend on the distance and the traffic.
+
 ## References and Further Reading
 
 Koenker and Hallock introduce the method and its loss. Koenker's overview supports the

@@ -414,6 +414,13 @@ default estimate is good enough.
   data with one peak.
 - Compare the curve with a histogram. If they disagree at an edge, trust the histogram.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Describing a distribution](../../tutorials/tutorial-05-shape-of-a-distribution.md): the density
+  of skewed data, and the choice of the bandwidth.
+
 ## References and Further Reading
 
 The NIST Dataplot manual supports the definition for one variable. The SciPy

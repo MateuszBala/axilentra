@@ -32,6 +32,18 @@ What each part is for:
   for Jupyter tutorials; its README explains how to run and write them.
 - **`scripts/`** contains standalone Python tutorials and their index.
 
+The published documentation introduces the notebooks in `docs/tutorials/`, because its readers
+do not see the repository. There is one page per topic, named like the simple notebook:
+`docs/tutorials/tutorial-09-example.md`. It contains:
+
+1. a short introduction, and the extras that the notebooks need;
+2. the sections "Simple tutorial" and "Advanced tutorial", each with a link to the notebook and a
+   summary of its problem;
+3. the section "Theory", which links the theory pages of the methods. Each of them links back in its
+   section "Tutorials".
+
+`docs/tutorials/tutorials.md` lists all pages by the question that they answer.
+
 ## Simple And Advanced Tutorials
 
 Every notebook tutorial comes in two variants, for the same reason as the two examples of a
@@ -167,6 +179,8 @@ The target runs the notebooks of both variants and fails if it finds none.
 - **Add a row to the index** in `tutorials/notebooks/notebooks/README.md`, in the table of its
   variant. A tutorial
   nobody can find is a tutorial nobody reads.
+- **Add a page to the documentation** in `docs/tutorials/`, a row to its index, and links from the
+  theory pages, as described in [Where Tutorials Live](#where-tutorials-live).
 - **Document each simulation** in its own README.
 - **Run every notebook after a change to the package**, even one that needed no
   new test. A release must not go out with a tutorial that no longer runs.

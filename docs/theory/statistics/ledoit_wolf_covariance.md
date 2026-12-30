@@ -424,6 +424,13 @@ portfolio relies on a few large bets.
 - Real returns contain extreme months and change over time. The simulation has neither, so the
   advantage in practice can be smaller or larger.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Covariance for difficult data](../../tutorials/tutorial-08-covariance-estimates.md): an estimate
+  from few rows.
+
 ## References and Further Reading
 
 The article defines the estimate and proves its properties. The statements above were

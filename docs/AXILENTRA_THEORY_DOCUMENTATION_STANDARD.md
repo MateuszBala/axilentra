@@ -275,7 +275,11 @@ If a graphical representation of the *result* is genuinely unsuitable, provide a
 
 Add further examples, beyond these two, only when they demonstrate genuinely different use cases, assumptions, or limitations. Each additional worked example follows the same mathematical-first, code-last structure.
 
-### 4.10 References and Further Reading
+### 4.10 Tutorials
+
+This section comes directly before the references. Link every [tutorial page](tutorials/tutorials.md) that covers the method, and say in a few words what the tutorial uses it for. The tutorial page links back to the theory page. Link the tutorial page and not the notebooks, so that readers find both variants.
+
+### 4.11 References and Further Reading
 
 This is the final section of each published theory page. No contributor checklist, unrelated code, or unreviewed research notes may follow it.
 
@@ -365,10 +369,11 @@ Use this outline as a starting point for each method. Replace all editorial plac
 ### Reproduction with Python and Axilentra
 ### Results and example visualizations
 #### The data
+## Tutorials
 ## References and Further Reading
 ```
 
-Give further examples a distinct title and repeat the five subsections. Preserve the final references section.
+Give further examples a distinct title and repeat the five subsections. Preserve the final tutorials and references sections.
 
 ## 6. Authoring and review workflow
 

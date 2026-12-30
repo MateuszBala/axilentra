@@ -402,6 +402,15 @@ mass matters is a technical question, not a statistical one.
 - If the reference contains faulty parts, its standard deviation is too large. Consider the
   [median absolute deviation](median_absolute_deviation.md).
 
+## Tutorials
+
+These tutorials use the method in practice, each with a simple and an advanced notebook:
+
+- [Finding unusual readings](../../tutorials/tutorial-02-unusual-readings.md): a simple rule, and
+  why it can miss a fault.
+- [Summarizing many sensors](../../tutorials/tutorial-04-principal-components.md): variables with
+  different units on a common scale.
+
 ## References and Further Reading
 
 The NIST handbook supports the definition with $d = 1$ and the limit of the

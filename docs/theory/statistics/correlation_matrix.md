@@ -385,6 +385,13 @@ of accidents and advertising, 0.12, is inside the limits too.
   it by chance; and values that follow one another are often similar, which makes the limit too
   small.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Relating measurements](../../tutorials/tutorial-03-related-measurements.md): the relations
+  between columns, and what can distort them.
+
 ## References and Further Reading
 
 The NIST Dataplot manual supports the definition.

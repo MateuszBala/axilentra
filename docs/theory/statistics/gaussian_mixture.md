@@ -443,6 +443,13 @@ as "unclear" instead of forcing a decision.
 - In practice, the factor of 4 °C per kilowatt has to be measured, for example while the tool is
   new.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Hidden groups and sources](../../tutorials/tutorial-09-hidden-groups-and-sources.md): groups
+  without labels, and their number.
+
 ## References and Further Reading
 
 The lecture notes derive the algorithm and show that the likelihood never falls. The user guide

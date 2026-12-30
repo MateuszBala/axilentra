@@ -444,6 +444,13 @@ shows that the thick line is close to the truth.
 - Two dyes whose amounts always have the same ratio count as one.
 - Do not interpret single vectors as physical components without further reasons.
 
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Summarizing many sensors](../../tutorials/tutorial-04-principal-components.md): a column that
+  only repeats others, and the calculation behind the components.
+
 ## References and Further Reading
 
 The LAPACK guide supports the definition, the calculation, and the statements on

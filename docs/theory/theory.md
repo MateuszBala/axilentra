@@ -1,7 +1,8 @@
 # Theory
 
 These pages explain the mathematics behind each method, when to use it, and how
-to solve a problem with it.
+to solve a problem with it. To start with practical problems instead, see the
+[tutorials](../tutorials/tutorials.md).
 
 ```{toctree}
 :maxdepth: 1
