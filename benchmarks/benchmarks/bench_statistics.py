@@ -191,6 +191,60 @@ class Distances:
         self.run(self.x, self.y)
 
 
+class DistributionComparisons:
+    """Compare two samples of one variable by their distribution functions."""
+
+    methods = {
+        "kolmogorov_smirnov_distance": statistics.kolmogorov_smirnov_distance,
+        "cramer_distance": statistics.cramer_distance,
+        "levy_distance": statistics.levy_distance,
+        "cramer_von_mises_criterion": statistics.cramer_von_mises_criterion,
+        "anderson_darling_criterion": statistics.anderson_darling_criterion,
+    }
+    params = [list(methods), [10, 10_000, 1_000_000]]
+    param_names = ["method", "size"]
+
+    def setup(self, method, size):
+        self.x, self.y = np.random.default_rng(SEED).random((2, size))
+        self.run = self.methods[method]
+        # Load the backend now, so that the import is not measured.
+        self.run(self.x[:10], self.y[:10])
+
+    def time_method(self, method, size):
+        self.run(self.x, self.y)
+
+    def peakmem_method(self, method, size):
+        """Measure the peak of the whole process, including input and imports."""
+        self.run(self.x, self.y)
+
+
+class SampleFunctions:
+    """Compute functions of a sample at 200 points, as for a plot."""
+
+    methods = {
+        "empirical_characteristic_function": statistics.empirical_characteristic_function,
+        "kernel_mean_embedding": lambda values, points: statistics.kernel_mean_embedding(
+            values, points, 0.5
+        ),
+    }
+    params = [list(methods), [(100, 1), (10_000, 1), (10_000, 3), (100_000, 1)]]
+    param_names = ["method", "shape"]
+
+    def setup(self, method, shape):
+        generator = np.random.default_rng(SEED)
+        self.values, self.points = generator.random(shape), generator.random((200, shape[1]))
+        self.run = self.methods[method]
+        # Load the backend now, so that the import is not measured.
+        self.run(self.values[:10], self.points[:10])
+
+    def time_method(self, method, shape):
+        self.run(self.values, self.points)
+
+    def peakmem_method(self, method, shape):
+        """Measure the peak of the whole process, including input and imports."""
+        self.run(self.values, self.points)
+
+
 class QuantileRegressions:
     """Fit the level 0.9 to linear data with normal noise."""
 

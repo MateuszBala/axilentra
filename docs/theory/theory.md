@@ -31,6 +31,13 @@ statistics/graphical_lasso.md
 statistics/gaussian_mixture.md
 statistics/independent_component_analysis.md
 statistics/energy_distance.md
+statistics/kolmogorov_smirnov_distance.md
+statistics/cramer_distance.md
+statistics/levy_distance.md
+statistics/cramer_von_mises_criterion.md
+statistics/anderson_darling_criterion.md
+statistics/empirical_characteristic_function.md
+statistics/kernel_mean_embedding.md
 statistics/distance_correlation.md
 statistics/distance_correlation_matrix.md
 ```

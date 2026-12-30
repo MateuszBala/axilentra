@@ -7,7 +7,12 @@ import math
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from axilentra.array_tools import pairwise_distances, scale_to_unit, to_sample
+from axilentra.array_tools import (
+    integrate_squared_difference,
+    pairwise_distances,
+    scale_to_unit,
+    to_sample,
+)
 
 # Number of differences computed at once. It limits the memory to a few MiB.
 _BLOCK_SIZE = 2**17
@@ -40,40 +45,18 @@ def energy_distance(x: ArrayLike, y: ArrayLike) -> float:
     pooled = np.concatenate((first, second))
     if not np.isfinite(pooled).all():
         return math.nan
-    pooled, exponents = scale_to_unit(pooled)
-    exponent = int(exponents.item())
-    first, second = pooled[: len(first)], pooled[len(first) :]
     if pooled.shape[1] == 1:
-        squared = 2 * _integrate_squared_difference(first[:, 0], second[:, 0])
+        half, exponent = integrate_squared_difference(first[:, 0], second[:, 0])
+        squared = 2 * half
     else:
+        pooled, exponents = scale_to_unit(pooled)
+        exponent = int(exponents.item())
+        first, second = pooled[: len(first)], pooled[len(first) :]
         within = _average_distance(first, first) + _average_distance(second, second)
         # Rounding can make a very small result negative.
         squared = max(2 * _average_distance(first, second) - within, 0.0)
     # The result scales with the root of the values. Keep the exponent even.
     return math.ldexp(math.sqrt(squared * 2 ** (exponent % 2)), exponent // 2)
-
-
-def _integrate_squared_difference(first: NDArray[np.float64], second: NDArray[np.float64]) -> float:
-    """Integrate the squared difference of both distribution functions.
-
-    All terms are positive, so nothing cancels.
-
-    Parameters
-    ----------
-    first, second : numpy.ndarray
-        Finite one-dimensional samples.
-
-    Returns
-    -------
-    float
-        Half of the squared energy distance.
-    """
-    pooled = np.concatenate((first, second))
-    steps = np.concatenate((np.full(len(first), len(second)), np.full(len(second), -len(first))))
-    order = np.argsort(pooled, kind="stable")
-    # Integers keep the difference exact; it is 0 where the functions agree.
-    differences = np.cumsum(steps[order])[:-1] / (len(first) * len(second))
-    return float(np.sum(np.square(differences) * np.diff(pooled[order])))
 
 
 def _average_distance(first: NDArray[np.float64], second: NDArray[np.float64]) -> float:

@@ -15,6 +15,7 @@ Axilentra can do. Choose a question:
 | Which sensors influence each other directly? | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
 | In which state was a machine that nobody watched? | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
 | Do two data sets with the same mean and spread really behave alike? | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
+| How do I measure the difference between two samples? | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
 
 ```{toctree}
 :hidden:
@@ -30,6 +31,7 @@ tutorial-07-quantile-regression.md
 tutorial-08-covariance-estimates.md
 tutorial-09-hidden-groups-and-sources.md
 tutorial-10-measuring-shape.md
+tutorial-11-comparing-distributions.md
 ```
 
 ## Simple and advanced notebooks
@@ -67,6 +69,13 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Gaussian mixture model](../theory/statistics/gaussian_mixture.md) | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
 | [Independent component analysis](../theory/statistics/independent_component_analysis.md) | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
 | [Energy distance](../theory/statistics/energy_distance.md) | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
+| [Kolmogorov–Smirnov distance](../theory/statistics/kolmogorov_smirnov_distance.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Cramér distance](../theory/statistics/cramer_distance.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Lévy distance](../theory/statistics/levy_distance.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Cramér–von Mises criterion](../theory/statistics/cramer_von_mises_criterion.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Anderson–Darling criterion](../theory/statistics/anderson_darling_criterion.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Empirical characteristic function](../theory/statistics/empirical_characteristic_function.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Kernel mean embedding](../theory/statistics/kernel_mean_embedding.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
 | [Distance correlation](../theory/statistics/distance_correlation.md) | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
 | [Distance correlation matrix](../theory/statistics/distance_correlation_matrix.md) | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
 

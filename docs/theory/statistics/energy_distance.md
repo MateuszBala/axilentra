@@ -118,7 +118,8 @@ Let $N = n + m$ be the number of all observations.
 - **Precision:** for one variable, the relative error is a few roundings. For several
   variables, the error of $D^2$ is a few roundings of the distances. If the
   distributions are equal but the order of the observations differs, $D$ can thus be
-  about $10^{-8}$ instead of 0, relative to the root of the distances.
+  about $10^{-8}$ instead of 0, relative to the root of the distances. In the same way, a very small
+  difference next to very large distances can give 0.
 - **Many variables:** distances between random points become similar if there are many
   variables. Differences between distributions are then harder to see.
 - **Weights:** weights of observations are not supported.

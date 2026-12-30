@@ -25,6 +25,8 @@ descriptions say so.
 .. autofunction:: axilentra.array_tools.to_observations
 
 .. autofunction:: axilentra.array_tools.to_sample
+
+.. autofunction:: axilentra.array_tools.to_sample_and_points
 ```
 
 ## Check input
@@ -104,4 +106,8 @@ These functions raise an error for unsuitable input.
 
 ```{eval-rst}
 .. autofunction:: axilentra.array_tools.pairwise_distances
+
+.. autofunction:: axilentra.array_tools.compare_distribution_functions
+
+.. autofunction:: axilentra.array_tools.integrate_squared_difference
 ```

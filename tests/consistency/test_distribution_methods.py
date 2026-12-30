@@ -380,8 +380,8 @@ def test_density_far_from_the_values_is_zero(recwarn: pytest.WarningsRecorder) -
         ([0.1, 0.1, 0.1], [1.0], "vary in every direction"),
         ([[1, 3], [2, 6], [4, 12]], [[1, 2]], "vary in every direction"),
         ([[1, 3], [2, 5]], [[1, 2]], "vary in every direction"),
-        ([1.0, 2.0], [[1.0]], "1 dimensions"),
-        ([1.0, 2.0], 1.5, "1 dimensions"),
+        ([1.0, 2.0], [[1.0]], "1 dimension,"),
+        ([1.0, 2.0], 1.5, "1 dimension,"),
         ([[1, 3], [2, 5], [4, 4]], [[1, 2, 3]], "2 columns"),
     ],
 )

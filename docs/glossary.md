@@ -36,6 +36,10 @@ dtype
     The data type of the elements in an array, such as `float32` or
     `float64`. It is separate from the shape of the array.
 
+empirical distribution function
+    For each number, the share of the values of a sample that are at most as large. See
+    [Kolmogorov–Smirnov distance](theory/statistics/kolmogorov_smirnov_distance.md).
+
 kurtosis
     A measure of heavy tails. Axilentra gives the *excess* kurtosis, which is 0
     for a normal distribution. See [kurtosis](theory/statistics/kurtosis.md).

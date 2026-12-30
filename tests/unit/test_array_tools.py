@@ -657,3 +657,61 @@ def test_moment_tools_return_arrays_for_one_distribution() -> None:
 
     # Assert
     assert all(type(result) is np.ndarray for result in results)
+
+
+def test_distribution_functions_are_compared_at_different_values() -> None:
+    # Arrange
+    first, second = np.array([4.0, 1.0, 2.0]), np.array([3.0, 2.0])
+
+    # Act
+    places, counts, differences, below = array_tools.compare_distribution_functions(first, second)
+
+    # Assert: the differences are 1/3, 1/6, -1/3 and 0, times 6.
+    np.testing.assert_array_equal(places, [1, 2, 3, 4])
+    np.testing.assert_array_equal(counts, [1, 2, 1, 1])
+    np.testing.assert_array_equal(differences, [2, 1, -2, 0])
+    np.testing.assert_array_equal(below, [1, 3, 4, 5])
+
+
+def test_equal_infinite_values_are_one_place() -> None:
+    # Arrange
+    infinite = np.array([np.inf, -np.inf, np.inf])
+
+    # Act
+    places, counts, differences, _ = array_tools.compare_distribution_functions(infinite, infinite)
+
+    # Assert
+    np.testing.assert_array_equal(places, [-np.inf, np.inf])
+    np.testing.assert_array_equal(counts, [2, 4])
+    np.testing.assert_array_equal(differences, [0, 0])
+
+
+def test_integral_of_the_squared_difference() -> None:
+    # Act
+    integral = math.ldexp(
+        *array_tools.integrate_squared_difference(np.array([1.0, 2.0, 4.0]), np.array([2.0, 3.0]))
+    )
+    zero = array_tools.integrate_squared_difference(np.array([1e308]), np.array([1e308, 1e308]))
+    fraction, exponent = array_tools.integrate_squared_difference(
+        np.array([1.7e308]), np.array([-1.7e308])
+    )
+
+    # Assert
+    assert integral == pytest.approx(1 / 4, rel=1e-15)
+    assert zero == (0.0, 0)
+    assert math.ldexp(fraction, exponent - 1) == pytest.approx(1.7e308, rel=1e-15)
+
+
+def test_sample_and_points_become_tables() -> None:
+    # Act
+    sample, targets = array_tools.to_sample_and_points([1, 2, 3], [])
+    table, points = array_tools.to_sample_and_points([[1, 2]], [[3, 4], [5, 6]])
+
+    # Assert
+    assert (sample.shape, targets.shape) == ((3, 1), (0, 1))
+    np.testing.assert_array_equal(table, [[1, 2]])
+    np.testing.assert_array_equal(points, [[3, 4], [5, 6]])
+    with pytest.raises(ValueError, match="1 dimension,"):
+        array_tools.to_sample_and_points([1, 2], [[1]])
+    with pytest.raises(ValueError, match="2 columns"):
+        array_tools.to_sample_and_points([[1, 2]], [[1]])

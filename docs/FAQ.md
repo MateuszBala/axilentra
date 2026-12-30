@@ -22,7 +22,14 @@ the [arithmetic mean](theory/statistics/arithmetic_mean.md), [quantiles](theory/
 [sparse](theory/statistics/graphical_lasso.md) covariance estimates,
 [Gaussian mixtures](theory/statistics/gaussian_mixture.md),
 [independent components](theory/statistics/independent_component_analysis.md),
-[energy distance](theory/statistics/energy_distance.md), and
+[energy distance](theory/statistics/energy_distance.md),
+[Kolmogorov–Smirnov](theory/statistics/kolmogorov_smirnov_distance.md),
+[Cramér](theory/statistics/cramer_distance.md) and
+[Lévy](theory/statistics/levy_distance.md) distances, the
+[Cramér–von Mises](theory/statistics/cramer_von_mises_criterion.md) and
+[Anderson–Darling](theory/statistics/anderson_darling_criterion.md) criteria, the
+[empirical characteristic function](theory/statistics/empirical_characteristic_function.md),
+[kernel mean embeddings](theory/statistics/kernel_mean_embedding.md), and
 [distance correlation](theory/statistics/distance_correlation.md) with its
 [matrix](theory/statistics/distance_correlation_matrix.md).
 The package is pre-alpha, and these are its only numerical methods. See the [API reference](api/api.md) for what is available.
