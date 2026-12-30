@@ -995,6 +995,73 @@ _METHODS: tuple[MethodInfo, ...] = (
         ),
     ),
     MethodInfo(
+        id="statistics.gaussian_mixture",
+        catalog_ids=("C0228",),
+        summary="Fits a mixture of normal distributions with diagonal covariances.",
+        default_backend="sklearn",
+        backends=(
+            BackendInfo(
+                name="sklearn",
+                implementation=("axilentra.statistics._gaussian_mixture_sklearn:gaussian_mixture"),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("seed",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; no constant variable; no group of equal values.",
+                ),
+                complexity=Complexity(
+                    time="O(s n k d)",
+                    auxiliary_space="O(n (k + d))",
+                    variables=(
+                        "n is the number of observations, d of variables, k of components "
+                        "and s of steps."
+                    ),
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(
+                    package="scikit-learn", import_name="sklearn", extra="scikit-learn"
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.independent_component_analysis",
+        catalog_ids=("C0279",),
+        summary="Separates a table into sources that are as independent as possible.",
+        default_backend="sklearn",
+        backends=(
+            BackendInfo(
+                name="sklearn",
+                implementation=(
+                    "axilentra.statistics._independent_component_analysis_sklearn:independent_component_analysis"
+                ),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("seed",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite, linearly independent variables; at most one normal source.",
+                ),
+                complexity=Complexity(
+                    time="O(s (n d^2 + d^3))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations, d of variables and s of steps.",
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(
+                    package="scikit-learn", import_name="sklearn", extra="scikit-learn"
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
         id="statistics.correlation_matrix",
         catalog_ids=("C0344",),
         summary="Computes the Pearson correlation matrix of the columns of a table.",

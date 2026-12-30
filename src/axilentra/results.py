@@ -220,3 +220,69 @@ class GraphicalLasso:
 
     covariance: NDArray[np.float64]
     precision: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class GaussianMixture:
+    """Hold a mixture of normal distributions with independent variables.
+
+    There are ``k`` components for ``n`` observations of ``d`` variables. The
+    components are ordered from the largest weight to the smallest.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    weights : numpy.ndarray
+        Share of each component, with shape ``(k,)``. The sum is 1.
+    means : numpy.ndarray
+        Mean of each component, with shape ``(k, d)``.
+    variances : numpy.ndarray
+        Variance of each variable in each component, with shape ``(k, d)``.
+    responsibilities : numpy.ndarray
+        Probability that an observation belongs to a component, with shape
+        ``(n, k)``. Each row has the sum 1.
+    log_likelihood : float
+        Natural logarithm of the density of all observations.
+    """
+
+    weights: NDArray[np.float64]
+    means: NDArray[np.float64]
+    variances: NDArray[np.float64]
+    responsibilities: NDArray[np.float64]
+    log_likelihood: float
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class IndependentComponentAnalysis:
+    """Hold sources that are as independent as possible and their mixture.
+
+    For ``n`` observations of ``d`` variables, there are ``d`` sources. The
+    table equals ``mean + sources @ mixing.T``, up to rounding. The sources are
+    ordered: those that differ most from normal data come first.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    mean : numpy.ndarray
+        Mean of each variable, with shape ``(d,)``.
+    mixing : numpy.ndarray
+        Effect of each source on the variables, as the columns of an array with
+        shape ``(d, d)``.
+    unmixing : numpy.ndarray
+        Inverse of ``mixing``. The sources of other observations are
+        ``(values - mean) @ unmixing.T``.
+    sources : numpy.ndarray
+        Value of each source for each observation, with shape ``(n, d)``. Each
+        column has the mean 0 and the variance 1, with the divisor ``n``.
+    """
+
+    mean: NDArray[np.float64]
+    mixing: NDArray[np.float64]
+    unmixing: NDArray[np.float64]
+    sources: NDArray[np.float64]

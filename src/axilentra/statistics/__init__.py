@@ -7,7 +7,11 @@ from axilentra.statistics._distance_correlation import distance_correlation
 from axilentra.statistics._distance_correlation_matrix import distance_correlation_matrix
 from axilentra.statistics._energy_distance import energy_distance
 from axilentra.statistics._expectile import expectile
+from axilentra.statistics._gaussian_mixture import gaussian_mixture
 from axilentra.statistics._graphical_lasso import graphical_lasso
+from axilentra.statistics._independent_component_analysis import (
+    independent_component_analysis,
+)
 from axilentra.statistics._interquartile_range import interquartile_range
 from axilentra.statistics._kernel_density import kernel_density
 from axilentra.statistics._ledoit_wolf_covariance import ledoit_wolf_covariance
@@ -28,7 +32,9 @@ __all__ = [
     "energy_distance",
     "distance_correlation",
     "distance_correlation_matrix",
+    "gaussian_mixture",
     "graphical_lasso",
+    "independent_component_analysis",
     "interquartile_range",
     "kernel_density",
     "ledoit_wolf_covariance",
