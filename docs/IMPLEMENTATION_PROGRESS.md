@@ -237,7 +237,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0391)=
   <a name="c0391"></a>
-- [x] **C0427** — NMF — IMPLEMENTED — `sklearn` — `0.4.0`
+- [x] **C0427** — NMF — IMPLEMENTED — `scikit-learn` — `0.4.0`
 
   Identifier `statistics.nonnegative_matrix_factorization`; callable [`axilentra.statistics.nonnegative_matrix_factorization`](api/statistics.md); [theory](theory/statistics/nonnegative_matrix_factorization.md).
 

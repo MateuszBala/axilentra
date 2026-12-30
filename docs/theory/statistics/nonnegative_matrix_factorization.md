@@ -89,7 +89,8 @@ A table of rank $r$ can need more than $r$ nonnegative parts. An exact factoriza
 - **Parts for different $k$:** those for $k$ are not a subset of those for $k + 1$, unlike in PCA.
 - **Do not subtract the mean** and do not use [z-scores](zscore.md): both give negative numbers. Dividing columns by positive numbers is allowed.
 - **A large constant part** hides the variation. Subtract the minimum of each column first.
-- **Unused components** contain only zeros and come last.
+- **Too many components:** if fewer would be enough, the others usually divide the parts
+  further. Rarely, one contains only zeros; it comes last.
 - **Repeatability:** the same seed gives the same result for the same versions on the same computer.
 
 ## When, where, and why to use the method

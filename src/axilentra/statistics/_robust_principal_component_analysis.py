@@ -71,7 +71,8 @@ def robust_principal_component_analysis(
 
     The method suits errors in **single, scattered** elements. It cannot repair a row or
     column that is wrong as a whole. Noise in all elements ends up in both parts. For one
-    row or one column and the default penalty, all data count as errors.
+    row or one column with several values and the default penalty, all data count as
+    errors.
 
     The mean is **not** subtracted. If the columns have large means, subtract their
     medians first. The result depends on the units of the columns. For the components,

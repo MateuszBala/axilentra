@@ -240,7 +240,7 @@ class NonnegativeMatrixFactorization:
         the units of the data.
     components : numpy.ndarray
         Components as the columns of an array with shape ``(p, k)``. Each has
-        length 1, or contains only zeros if it is not needed.
+        length 1. Rarely, an unused one contains only zeros.
     """
 
     scores: NDArray[np.float64]

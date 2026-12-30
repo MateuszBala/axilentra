@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import SupportsIndex, cast
 
 from numpy.typing import ArrayLike
 
@@ -12,7 +12,11 @@ from axilentra.results import NonnegativeMatrixFactorization
 
 
 def nonnegative_matrix_factorization(
-    values: ArrayLike, components: int, *, seed: int = 0, backend: str | None = None
+    values: ArrayLike,
+    components: SupportsIndex,
+    *,
+    seed: SupportsIndex = 0,
+    backend: str | None = None,
 ) -> NonnegativeMatrixFactorization:
     r"""Describe a table without negative numbers as a sum of nonnegative parts.
 
@@ -66,14 +70,14 @@ def nonnegative_matrix_factorization(
     The scores :math:`W` and the components :math:`H` minimize the sum of the squares of
     :math:`X - W H^\mathsf{T}`, with :math:`W \ge 0` and :math:`H \ge 0`. Each component
     has the length 1, so the scores have the units of the data. The components are ordered
-    from the largest score column to the smallest. A component that is not needed contains
-    only zeros.
+    from the largest score column to the smallest. If fewer components would be enough,
+    the others usually divide the parts further. Rarely, one contains only zeros.
 
     The problem has many local minima. The function starts 20 times, continues the four
     best attempts, and checks the conditions of a minimum. This does not guarantee the best
     of all solutions, unless the error equals that of `low_rank_approximation`, which is
     the smallest possible one. Then many solutions are equally good, and the function
-    returns one whose components all contain a 0.
+    returns one of them. For two or more components, each component then contains a 0.
 
     Solutions are often **not unique**: compare the components for several seeds before you
     interpret them.

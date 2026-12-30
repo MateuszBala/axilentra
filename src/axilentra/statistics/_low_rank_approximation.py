@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import SupportsIndex, cast
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -12,7 +12,7 @@ from axilentra.array_tools import check_declared_type, check_integer, count_dime
 
 
 def low_rank_approximation(
-    values: ArrayLike, rank: int, *, backend: str | None = None
+    values: ArrayLike, rank: SupportsIndex, *, backend: str | None = None
 ) -> NDArray[np.float64]:
     r"""Approximate a matrix by one of lower rank, with the smallest squared error.
 

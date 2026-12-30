@@ -633,7 +633,7 @@ def test_rows_and_columns_of_zeros_stay_zero() -> None:
     np.testing.assert_array_equal(empty.components, np.zeros((3, 2)))
 
 
-def test_unused_components_are_zero_or_exact() -> None:
+def test_more_components_than_needed_give_an_exact_solution() -> None:
     # Act: the table has rank 1, so a second component is not needed.
     table = np.outer([1.0, 2, 3], [1, 1, 2])
     result = nonnegative_matrix_factorization(table, 2)
@@ -642,6 +642,22 @@ def test_unused_components_are_zero_or_exact() -> None:
     np.testing.assert_allclose(result.scores @ result.components.T, table, atol=1e-7)
     lengths = np.linalg.norm(result.components, axis=0)
     assert np.all((np.abs(lengths - 1) < 1e-14) | (lengths == 0))
+
+
+def test_numpy_integers_are_accepted_as_numbers_of_components() -> None:
+    # Arrange: such integers result from counting singular values.
+    table = np.random.default_rng(1).random((5, 4))
+    count = np.int64(2)
+
+    # Act
+    result = nonnegative_matrix_factorization(table, count, seed=np.uint8(0))
+
+    # Assert
+    expected = nonnegative_matrix_factorization(table, 2)
+    np.testing.assert_array_equal(result.scores, expected.scores)
+    np.testing.assert_array_equal(
+        low_rank_approximation(table, count), low_rank_approximation(table, 2)
+    )
 
 
 def test_unused_component_with_a_remaining_error_is_a_violation() -> None:

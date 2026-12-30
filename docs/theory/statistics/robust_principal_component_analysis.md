@@ -74,7 +74,7 @@ $$
 \lVert M \rVert_* \le \lVert L \rVert_* + \lVert S \rVert_* \le \lVert L \rVert_* + \lVert S \rVert_1 .
 $$ (robust-large)
 
-For $\lambda \le 1/\sqrt{mn}$, $L = 0$ and $S = M$ is a solution, because $\lVert L \rVert_* \ge \lVert L \rVert \ge \lVert L \rVert_1 / \sqrt{mn}$, where $\lVert L \rVert$ is the root of the sum of squares. The function returns these solutions directly. For one row or one column, the default is exactly this second case.
+For $\lambda \le 1/\sqrt{mn}$, $L = 0$ and $S = M$ is a solution, because $\lVert L \rVert_* \ge \lVert L \rVert \ge \lVert L \rVert_1 / \sqrt{mn}$, where $\lVert L \rVert$ is the root of the sum of squares. The function returns these solutions directly. For one row or one column with several values, the default is exactly this second case.
 
 ### Proof that a solution is right
 
