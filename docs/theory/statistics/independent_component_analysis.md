@@ -62,8 +62,9 @@ $$
 z_i = V (x_i - \mu)
 $$ (ica-whitening)
 
-uncorrelated, with the variance 1. Then a rotation $R$ gives the sources $s_i = R z_i$. It is
-chosen to maximize the sum over the sources of
+uncorrelated, with the variance 1. Then a rotation $R$ gives the sources $s_i = R z_i$.
+FastICA looks for rotations whose sources differ much from normal data. Of several results, Axilentra
+uses the one with the largest sum over the sources of
 
 $$
 J(s) = \Bigl( \frac{1}{n} \sum_i \log \cosh s_i - \gamma \Bigr)^2 , \qquad \gamma \approx 0.3746 ,
@@ -116,8 +117,14 @@ found from the data {footcite:p}`hyvarinen-2000`. Axilentra fixes them by conven
 ### The algorithm
 
 FastICA {footcite:p}`hyvarinen-1999` improves the rotation in steps until it no longer changes.
-Different starts can end in different rotations. Axilentra runs 10 random starts, ignores those
-that do not converge, and returns the result with the largest sum of $J$.
+Different starts can end in different rotations. Axilentra runs 10 random starts, ignores
+those that do not converge, and returns the result with the largest sum of $J$.
+
+The result is a fixed point of the steps and not always the rotation with the largest possible sum of $J$. We
+compared both for two sources, by trying all rotations. With 1000 observations, they agreed within 1%. With 30 or
+100 observations of skewed sources, the largest sum was often higher. It was not more accurate, though: in further
+simulations with three and five sources, both had similar errors compared with the true sources. The
+uncertainty from few observations matters more than the choice between them.
 
 ## Properties, computational characteristics, and limitations
 
@@ -136,13 +143,14 @@ that do not converge, and returns the result with the largest sum of $J$.
 - **Noise:** the model contains none. Normal noise in several variables acts like several normal
   sources.
 - **Convergence:** if no start converges, the function raises `ConvergenceError`. Several normal
-  sources are the usual reason. The opposite is not true: a result without an error can still
+  sources or few observations are the usual reasons. The opposite is not true: a result without an error can still
   contain normal sources.
 - **Time:** the order of the rows does not matter. The method does not use that neighboring rows
   of a signal are similar.
 - **Units:** other units change only the rows of $A$ and not the sources.
 - **Random starts:** equal input and `seed` give equal results with the same versions of the
-  packages.
+  packages. Equal results for several seeds do not show that the sources are correct. Compare two halves of
+  the data instead, as in the advanced example.
 - **Execution:** the calculation runs on the CPU and needs all data in memory. There is no
   streaming interface.
 
@@ -161,8 +169,8 @@ Avoid it, or take care, when:
 - the sources depend on each other, for example because one machine controls the other;
 - sources reach the sensors with different delays or echoes. The model contains only
   simultaneous effects;
-- there are few observations. With many variables, some directions then look non-normal by
-  chance.
+- there are few observations, such as fewer than 1000. Some directions then look non-normal by chance, and
+  the estimated sources can still be mixtures.
 
 ## Illustrations of the theory
 

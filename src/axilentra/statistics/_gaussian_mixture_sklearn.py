@@ -36,6 +36,7 @@ _SMALLEST_VARIANCE = 1e-12
 # makes it arbitrarily large. Solutions with such components are not used.
 _COLLAPSED_VARIANCE = 1e-10
 _FEWEST_OBSERVATIONS = 2.5
+_FEWEST_ROWS = 3
 
 
 def gaussian_mixture(values: ArrayLike, components: int, seed: int) -> GaussianMixture:
@@ -70,9 +71,9 @@ def gaussian_mixture(values: ArrayLike, components: int, seed: int) -> GaussianM
     table = to_observations(values)
     check_finite(table)
     count = len(table)
-    if count < 2 * components:
+    if count < _FEWEST_ROWS * components:
         raise ValueError(
-            f"at least two observations per component are required, "
+            f"at least three observations per component are required, "
             f"got {count} observations for {components} components"
         )
     # Equal variances make the result independent of the units.

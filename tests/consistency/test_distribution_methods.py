@@ -223,6 +223,89 @@ def test_density_matches_the_definition(columns: int, factor: float | None) -> N
     np.testing.assert_allclose(result, expected, rtol=1e-11, atol=1e-300)
 
 
+def exact_density(sample: np.ndarray, point: np.ndarray) -> float:
+    """Evaluate the definition with rational numbers, for any number of variables."""
+    rows = [[Fraction(float(value)) for value in row] for row in sample]
+    target = [Fraction(float(value)) for value in point]
+    n, d = len(rows), len(target)
+    centers = [sum(column) / n for column in zip(*rows, strict=True)]
+    centered = [[x - c for x, c in zip(row, centers, strict=True)] for row in rows]
+    matrix = [
+        [sum(row[j] * row[k] for row in centered) / (n - 1) for k in range(d)] for j in range(d)
+    ]
+    # Gaussian elimination turns the right-hand sides into H^-1 (point - row).
+    steps = [[p - x for p, x in zip(target, row, strict=True)] for row in rows]
+    table = [matrix[j] + [step[j] for step in steps] for j in range(d)]
+    determinant = Fraction(1)
+    for j in range(d):
+        pivot = table[j][j]
+        determinant *= pivot
+        table[j] = [value / pivot for value in table[j]]
+        for k in range(d):
+            if k != j:
+                table[k] = [a - table[k][j] * b for a, b in zip(table[k], table[j], strict=True)]
+    factor = n ** (-1 / (d + 4))
+    total = math.fsum(
+        math.exp(-float(sum(step[j] * table[j][d + i] for j in range(d))) / (2 * factor**2))
+        for i, step in enumerate(steps)
+    )
+    # The square root of a rational number, also if it exceeds the range of floats.
+    exponent = (determinant.numerator.bit_length() - determinant.denominator.bit_length()) // 2
+    root = math.sqrt(determinant / Fraction(4) ** exponent)
+    volume = Fraction(root) * Fraction(2) ** exponent * Fraction(factor**d)
+    return float(Fraction(total / (n * math.sqrt((2 * math.pi) ** d))) / volume)
+
+
+@pytest.mark.parametrize("difference", [1e-3, 1e-5, 1e-7])
+def test_density_of_strongly_related_variables(difference: float) -> None:
+    # Arrange
+    generator = random.Random(4)
+    first = np.array([generator.gauss(0, 1) for _ in range(30)])
+    second = np.array([generator.gauss(0, 1) for _ in range(30)])
+    sample = np.column_stack([first, first + difference * second])
+
+    # Act
+    result = kernel_density(sample, sample[:4])
+
+    # Assert: rounding errors grow with the inverse of the difference.
+    expected = [exact_density(sample, point) for point in sample[:4]]
+    np.testing.assert_allclose(result, expected, rtol=1e-14 / difference)
+
+
+def test_density_of_one_quantity_in_two_units() -> None:
+    # Arrange: times in seconds and in whole milliseconds differ only by rounding.
+    seconds = 1.7e9 + np.arange(30) * 1.37
+    sample = np.column_stack([seconds, np.round(seconds * 1000)])
+
+    # Act
+    result = kernel_density(sample, sample[:3])
+
+    # Assert
+    expected = [exact_density(sample, point) for point in sample[:3]]
+    np.testing.assert_allclose(result, expected, rtol=1e-5)
+
+
+@pytest.mark.parametrize(
+    "units",
+    [
+        (1e200, 1e200, 1e-200, 1e-200),
+        (1e-200, 1e-200, 1e200, 1e200),
+        (1e200, 1e-200, 1e200, 1e-200),
+    ],
+)
+def test_density_does_not_depend_on_the_order_of_extreme_units(units: tuple[float, ...]) -> None:
+    # Arrange
+    generator = random.Random(2)
+    sample = np.array([[generator.gauss(0, 1) for _ in range(4)] for _ in range(20)])
+
+    # Act
+    result = kernel_density(sample * units, sample[:2] * units)
+
+    # Assert: the product of the units is 1.
+    np.testing.assert_allclose(result, kernel_density(sample, sample[:2]), rtol=1e-11)
+    np.testing.assert_allclose(result, [exact_density(sample, p) for p in sample[:2]], rtol=1e-11)
+
+
 def test_density_integrates_to_one() -> None:
     # Arrange
     line = np.linspace(-40, 50, 9001)

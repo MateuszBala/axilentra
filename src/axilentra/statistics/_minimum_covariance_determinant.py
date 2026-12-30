@@ -71,6 +71,10 @@ def minimum_covariance_determinant(
     the best one. If another ``seed`` changes the result clearly, the data do
     not have one distinct majority. Use at least :math:`5p` observations.
 
+    A variable whose variance is explained by the others up to a share of
+    :math:`10^{-12}` counts as linearly dependent. Use the difference of two
+    variables that are almost equal instead of one of them.
+
     The calculation takes :math:`O(n p^2)` time per step and :math:`O(n p)`
     memory.
 

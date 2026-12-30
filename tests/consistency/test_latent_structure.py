@@ -26,6 +26,7 @@ from axilentra.errors import (
 )
 from axilentra.registry import get_method
 from axilentra.statistics import gaussian_mixture, independent_component_analysis
+from axilentra.vectorization_checks import check_interpreter_scaling
 
 pytestmark = pytest.mark.consistency
 
@@ -106,7 +107,9 @@ def test_mixture_satisfies_the_conditions_of_a_maximum(components: int) -> None:
     totals = densities.sum(axis=1, keepdims=True)
     np.testing.assert_allclose(result.responsibilities, densities / totals, atol=1e-9)
     assert result.log_likelihood == pytest.approx(math.fsum(np.log(totals[:, 0])), rel=1e-10)
-    # At a maximum, another step does not change the parameters.
+    # At a maximum, another step does not change the parameters. The search ends
+    # when a step improves the mean log-likelihood by less than a tolerance. Near
+    # the maximum, the parameters are then still off by about its square root.
     counts = result.responsibilities.sum(axis=0)
     means = result.responsibilities.T @ table / counts[:, None]
     squares = (table[:, None] - means) ** 2
@@ -232,10 +235,10 @@ def test_invalid_numbers_of_components_are_rejected(
 
 
 def test_mixture_needs_observations_and_variation() -> None:
-    with pytest.raises(ValueError, match="two observations per component"):
+    with pytest.raises(ValueError, match="three observations per component"):
         gaussian_mixture([[1], [2], [3]], 2)
     with pytest.raises(ValueError, match="two different values"):
-        gaussian_mixture([[1, 0.1], [2, 0.1], [4, 0.1], [7, 0.1]], 2)
+        gaussian_mixture([[x, 0.1] for x in (1, 2, 4, 7, 8, 9)], 2)
 
 
 def test_independent_components_recover_known_sources() -> None:
@@ -480,3 +483,29 @@ def test_pandas_tables_are_accepted(method: Callable[..., Any], dtypes: tuple[st
     # Assert
     for field in fields(expected):
         np.testing.assert_allclose(getattr(result, field.name), getattr(expected, field.name))
+
+
+@pytest.mark.parametrize("name", METHODS)
+def test_methods_are_vectorized(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: the mixture stops after the first steps, because their number differs
+    # between tables and hides the effect of the number of rows.
+    monkeypatch.setattr(mixture_backend, "_SHORT_TOLERANCE", 1e9)
+    monkeypatch.setattr(mixture_backend, "_LONG_TOLERANCE", 1e9)
+    generator = np.random.default_rng(0)
+    data = generator.exponential(size=(50_000, 2)) @ np.array([[2.0, 1.0], [1.0, 1.0]])
+    data[::2] += [12, 3]
+
+    # Act
+    result = check_interpreter_scaling(
+        lambda table: (
+            METHODS[name](table).log_likelihood
+            if name.endswith("mixture")
+            else METHODS[name](table).mixing
+        ),
+        lambda n: (data[:n],),
+        sizes=(2000, 50_000),
+    )
+
+    # Assert
+    assert get_method(name).backends[0].supports_vectorization
+    assert result.passed, result

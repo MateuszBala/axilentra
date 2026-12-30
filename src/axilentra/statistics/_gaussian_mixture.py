@@ -54,7 +54,7 @@ def gaussian_mixture(
         unsupported type.
     ValueError
         If ``components`` is not positive, ``seed`` is negative, there are fewer
-        than two observations per component, a value is ``NaN`` or infinite, a
+        than three observations per component, a value is ``NaN`` or infinite, a
         variable is constant, rows have unequal lengths, or a component
         collapsed onto almost equal values in every attempt.
     OverflowError
@@ -84,7 +84,9 @@ def gaussian_mixture(
 
     The likelihood grows without limit if a component contracts to a single
     point. Results with a component of fewer than about three observations, or
-    with a variance of almost 0, are therefore not used.
+    with a variance below :math:`10^{-10}` times the variance of all data, are
+    therefore not used. So groups whose distance is more than about 100,000 times
+    their spread cannot be described together.
 
     To compare numbers of components :math:`k`, use the Bayesian information
     criterion, :math:`-2 \ell + (2 k d + k - 1) \ln n`, for the log-likelihood

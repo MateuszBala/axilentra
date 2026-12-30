@@ -148,7 +148,8 @@ def _find_rotation(
             best, largest = rotation[np.argsort(-contrasts, kind="stable")], total
     if best is None:
         raise ConvergenceError(
-            "FastICA did not converge; the data may contain several normal sources, such as "
-            "noise; pass only the largest scores of principal_component_analysis"
+            "FastICA did not converge; there may be too few observations or several normal "
+            "sources, such as noise; pass only the largest scores of "
+            "principal_component_analysis"
         )
     return best

@@ -64,13 +64,16 @@ def independent_component_analysis(
     -----
     The model is :math:`x = \mu + A s` with independent sources :math:`s`. The
     data are first whitened: made uncorrelated with variance 1. FastICA then
-    finds the rotation whose sources differ most from normal data, measured
-    with :math:`(\operatorname{E} \log \cosh s - \operatorname{E} \log \cosh z)^2`
-    for a standard normal :math:`z`. The best result of 10 random starts is used.
+    looks for a rotation whose sources differ much from normal data. Of 10 random
+    starts, the function uses the result with the largest sum of
+    :math:`(\operatorname{E} \log \cosh s - \operatorname{E} \log \cosh z)^2`
+    for a standard normal :math:`z`. This is not always the largest possible sum,
+    especially for fewer than about 1000 observations.
 
     The sources can be found only if at most one of them is normally
-    distributed. Otherwise the result is arbitrary, and there is no error. Compare
-    the results for several seeds to notice this.
+    distributed. Otherwise the result is arbitrary, and there need not be an error. The same
+    can happen for few observations. Compare the sources of two halves of the data
+    to notice this; equal results for several seeds do not prove it.
 
     The data determine neither the scale of a source, nor its sign, nor the
     order. Here, each source has the variance 1, and the first of the largest

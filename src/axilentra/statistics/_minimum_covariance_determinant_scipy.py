@@ -93,10 +93,35 @@ def minimum_covariance_determinant(values: ArrayLike, seed: int) -> MinimumCovar
     )
 
 
+class _DegenerateSubset(Exception):
+    """Signal a subset whose covariance matrix has the determinant 0.
+
+    Parameters
+    ----------
+    rows : numpy.ndarray
+        Observations of the subset.
+    """
+
+    def __init__(self, rows: NDArray[np.float64]) -> None:
+        """Keep the observations.
+
+        Parameters
+        ----------
+        rows : numpy.ndarray
+            Observations of the subset.
+        """
+        super().__init__()
+        self.rows = rows
+
+
 def _search(
     data: NDArray[np.float64], size: int, generator: np.random.Generator
 ) -> NDArray[np.intp]:
     """Return the indices of the subset with the smallest determinant found.
+
+    Larger tables are searched in a random part first. More than half of this
+    part can have the determinant 0 although less than half of the table has.
+    Then a larger part is used.
 
     Parameters
     ----------
@@ -117,18 +142,76 @@ def _search(
     ValueError
         If the smallest determinant is 0.
     """
+    count = min(len(data), _SEARCHED_ROWS)
+    while True:
+        try:
+            return _search_part(data, size, count, generator)
+        except _DegenerateSubset as error:
+            if count == len(data) or _extends(error.rows, data, size):
+                raise _degenerate(size) from None
+            count = min(4 * count, len(data))
+
+
+def _extends(rows: NDArray[np.float64], data: NDArray[np.float64], size: int) -> bool:
+    """Check whether a degenerate subset has enough observations in all data.
+
+    Parameters
+    ----------
+    rows : numpy.ndarray
+        Observations whose covariance matrix has the determinant 0.
+    data : numpy.ndarray
+        Finite table with one observation per row.
+    size : int
+        Number of observations required.
+
+    Returns
+    -------
+    bool
+        Whether ``size`` observations next to the same hyperplane have the
+        determinant 0, too.
+    """
+    location = rows.mean(axis=0)
+    normal = np.linalg.svd(rows - location, full_matrices=False)[2][-1]
+    offsets = np.abs((data - location) @ normal)
+    return _factorize(data[np.argpartition(offsets, size - 1)[:size]]) is None
+
+
+def _search_part(
+    data: NDArray[np.float64], size: int, count: int, generator: np.random.Generator
+) -> NDArray[np.intp]:
+    """Search a random part of the data and improve the best results with all data.
+
+    Parameters
+    ----------
+    data : numpy.ndarray
+        Finite table with one observation per row.
+    size : int
+        Number of observations in the subset.
+    count : int
+        Number of observations in the random part.
+    generator : numpy.random.Generator
+        Source of random numbers.
+
+    Returns
+    -------
+    numpy.ndarray
+        Indices of the observations in the subset.
+
+    Raises
+    ------
+    _DegenerateSubset
+        If a subset has the determinant 0.
+    """
     searched, searched_size = data, size
-    if len(data) > _SEARCHED_ROWS:
-        searched = data[generator.permutation(len(data))[:_SEARCHED_ROWS]]
-        searched_size = -(-_SEARCHED_ROWS * size // len(data))
+    if count < len(data):
+        searched = data[generator.permutation(len(data))[:count]]
+        searched_size = -(-count * size // len(data))
     candidates: list[tuple[float, int, _Estimate]] = []
     for _ in range(_STARTS):
         estimate = _start(searched, generator)
         for _ in range(2):
             if estimate is not None:
-                estimate = _estimate(
-                    searched[_closest(searched, estimate, searched_size)], searched_size
-                )
+                estimate = _estimate(searched[_closest(searched, estimate, searched_size)])
         if estimate is not None:
             candidates.append((_log_determinant(estimate), len(candidates), estimate))
 
@@ -137,7 +220,7 @@ def _search(
         estimate, previous = candidate, np.inf
         while estimate is not None:
             subset = _closest(data, estimate, size)
-            estimate = _estimate(data[subset], size)
+            estimate = _estimate(data[subset])
             determinant = np.inf if estimate is None else _log_determinant(estimate)
             if determinant < smallest:
                 best, smallest = subset, determinant
@@ -146,7 +229,7 @@ def _search(
                 break
             previous = determinant
     if best is None:
-        raise _degenerate(size)
+        raise _DegenerateSubset(data)
     return best
 
 
@@ -198,7 +281,7 @@ def _factorize(rows: NDArray[np.float64]) -> _Estimate | None:
     return (location, factor) if (shares > _SMALLEST_SHARE).all() else None
 
 
-def _estimate(rows: NDArray[np.float64], size: int) -> _Estimate | None:
+def _estimate(rows: NDArray[np.float64]) -> _Estimate | None:
     """Return the estimate of a subset, or None if distant outliers prevent it.
 
     Next to the variance of distant outliers, the variance of the other values
@@ -209,8 +292,6 @@ def _estimate(rows: NDArray[np.float64], size: int) -> _Estimate | None:
     ----------
     rows : numpy.ndarray
         Observations of the subset, one per row.
-    size : int
-        Size of the smallest majority, for the error message.
 
     Returns
     -------
@@ -219,12 +300,12 @@ def _estimate(rows: NDArray[np.float64], size: int) -> _Estimate | None:
 
     Raises
     ------
-    ValueError
+    _DegenerateSubset
         If the covariance matrix has the determinant 0.
     """
     estimate = _factorize(rows)
     if estimate is None and rows.var(axis=0).max() < _OUTLIER_VARIANCE:
-        raise _degenerate(size)
+        raise _DegenerateSubset(rows)
     return estimate
 
 
