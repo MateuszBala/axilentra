@@ -620,12 +620,12 @@ def test_error_messages_name_the_given_parameter() -> None:
         array_tools.to_sample([], "y")
 
 
-def test_central_moments_of_each_sample() -> None:
+def test_moments_of_deviations_of_each_sample() -> None:
     # Arrange
     deviations = np.array([[-1.0, 1.0], [-0.5, math.nan], [0.0, 0.0]])
 
     # Act
-    moments = array_tools.central_moments(deviations, 3, axis=1)
+    moments = array_tools.moments_of_deviations(deviations, 3, axis=1)
 
     # Assert
     np.testing.assert_array_equal(
@@ -641,3 +641,19 @@ def test_moments_and_cumulants_of_several_distributions() -> None:
     # Act & Assert
     np.testing.assert_array_equal(array_tools.moments_to_cumulants(moments), cumulants)
     np.testing.assert_array_equal(array_tools.cumulants_to_moments(cumulants), moments)
+
+
+def test_moment_tools_return_arrays_for_one_distribution() -> None:
+    # Arrange
+    moments = [np.asarray(value) for value in (1.0, 1.0, 2.0)]
+    deviations = np.array([-1.0, 1.0])
+
+    # Act
+    results = [
+        *array_tools.moments_of_deviations(deviations, 3, axis=0),
+        *array_tools.moments_to_cumulants(moments),
+        *array_tools.cumulants_to_moments([np.asarray(0.0), *moments[1:]]),
+    ]
+
+    # Assert
+    assert all(type(result) is np.ndarray for result in results)

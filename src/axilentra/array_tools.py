@@ -21,7 +21,6 @@ from numpy.typing import ArrayLike, NDArray
 __all__ = [
     "MAX_DIMENSIONS",
     "REAL_TYPES",
-    "central_moments",
     "check_axis",
     "check_declared_type",
     "check_finite",
@@ -39,6 +38,7 @@ __all__ = [
     "is_real_dtype",
     "is_real_scalar_array",
     "is_real_type",
+    "moments_of_deviations",
     "moments_to_cumulants",
     "pairwise_distances",
     "scale_deviations",
@@ -807,10 +807,13 @@ def scale_deviations(
     return deviations, scale
 
 
-def central_moments(
+def moments_of_deviations(
     deviations: NDArray[np.float64], order: int, axis: int
 ) -> list[NDArray[np.float64]]:
     """Average the powers of deviations from the mean.
+
+    The function does not subtract the mean. For deviations, the results are the
+    central moments.
 
     Parameters
     ----------
@@ -830,8 +833,8 @@ def central_moments(
         ``order``. Moment 0 is 1 and moment 1 is 0. The others are ``NaN`` for a
         sample with ``NaN``.
     """
-    ones = np.ones_like(deviations.sum(axis=axis))
-    moments = [ones, 0 * ones]
+    ones = np.asarray(np.ones_like(deviations.sum(axis=axis)))
+    moments = [ones, np.zeros_like(ones)]
     power = deviations
     for _ in range(2, order + 1):
         power = power * deviations
@@ -841,6 +844,10 @@ def central_moments(
 
 def moments_to_cumulants(moments: Sequence[NDArray[np.float64]]) -> list[NDArray[np.float64]]:
     """Compute cumulants from moments with a recursion.
+
+    The lists include order 0, unlike in
+    `axilentra.statistics.moment_cumulant_conversion`, which starts with order 1
+    and checks its input.
 
     Parameters
     ----------
@@ -854,17 +861,21 @@ def moments_to_cumulants(moments: Sequence[NDArray[np.float64]]) -> list[NDArray
     list of numpy.ndarray
         Cumulants; the index is the order. Item 0 is 0.
     """
-    cumulants = [0 * moments[0]]
+    cumulants = [np.asarray(0 * moments[0])]
     for n in range(1, len(moments)):
         lower = sum(
             float(math.comb(n - 1, k - 1)) * cumulants[k] * moments[n - k] for k in range(1, n)
         )
-        cumulants.append(moments[n] - lower)
+        cumulants.append(np.asarray(moments[n] - lower))
     return cumulants
 
 
 def cumulants_to_moments(cumulants: Sequence[NDArray[np.float64]]) -> list[NDArray[np.float64]]:
     """Compute moments from cumulants with a recursion.
+
+    The lists include order 0, unlike in
+    `axilentra.statistics.moment_cumulant_conversion`, which starts with order 1
+    and checks its input.
 
     Parameters
     ----------
@@ -877,7 +888,7 @@ def cumulants_to_moments(cumulants: Sequence[NDArray[np.float64]]) -> list[NDArr
     list of numpy.ndarray
         Moments; the index is the order. Moment 0 is 1.
     """
-    moments = [1 + 0 * cumulants[0]]
+    moments = [np.asarray(1 + 0 * cumulants[0])]
     for n in range(1, len(cumulants)):
         moments.append(
             np.asarray(

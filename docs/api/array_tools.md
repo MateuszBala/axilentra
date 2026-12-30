@@ -93,7 +93,7 @@ These functions raise an error for unsuitable input.
 ## Combine moments
 
 ```{eval-rst}
-.. autofunction:: axilentra.array_tools.central_moments
+.. autofunction:: axilentra.array_tools.moments_of_deviations
 
 .. autofunction:: axilentra.array_tools.moments_to_cumulants
 

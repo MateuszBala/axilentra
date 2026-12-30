@@ -6,7 +6,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from axilentra.array_tools import (
-    central_moments,
+    moments_of_deviations,
     moments_to_cumulants,
     scale_deviations,
     to_real_array,
@@ -51,7 +51,7 @@ def normalized_cumulant(
     # The result does not depend on the scale, so it is not multiplied back.
     deviations, _ = scale_deviations(array, axis)
     with np.errstate(all="ignore"):
-        cumulants = moments_to_cumulants(central_moments(deviations, order, axis))
+        cumulants = moments_to_cumulants(moments_of_deviations(deviations, order, axis))
         result = np.asarray(cumulants[order] / cumulants[2] ** (order / 2))
     return float(result) if result.ndim == 0 else result
 

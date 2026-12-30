@@ -16,7 +16,7 @@ series, the public API may change between releases.
   of the orders 5 to 8. They need a lot of data.
 - `axilentra.statistics.moment_cumulant_conversion`: cumulants from moments, and moments from
   cumulants.
-- `axilentra.array_tools.central_moments`, `axilentra.array_tools.moments_to_cumulants`, and
+- `axilentra.array_tools.moments_of_deviations`, `axilentra.array_tools.moments_to_cumulants`, and
   `axilentra.array_tools.cumulants_to_moments`: the shared calculations of these methods.
 
 ## [0.3.0] - 2026-12-30

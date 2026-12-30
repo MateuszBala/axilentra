@@ -6,8 +6,8 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from axilentra.array_tools import (
-    central_moments,
     check_overflow,
+    moments_of_deviations,
     moments_to_cumulants,
     scale_deviations,
     sum_real_array,
@@ -55,7 +55,7 @@ def cumulant(values: ArrayLike, order: int, axis: int | None = None) -> float | 
         deviations, scale = scale_deviations(array, axis)
         scale = scale.squeeze(axis)
         with np.errstate(all="ignore"):
-            result = moments_to_cumulants(central_moments(deviations, order, axis))[-1]
+            result = moments_to_cumulants(moments_of_deviations(deviations, order, axis))[-1]
             # Step by step, because the power alone can overflow or vanish.
             for _ in range(order):
                 result = result * scale
