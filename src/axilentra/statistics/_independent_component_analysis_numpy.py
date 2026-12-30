@@ -188,9 +188,9 @@ def _find_rotation(
             best, largest = rotation[np.argsort(-magnitudes, kind="stable")], total
     if best is None:
         raise ConvergenceError(
-            "no maximum was found; there may be too few observations or several normal "
-            "sources, such as noise; pass only the largest scores of "
-            "principal_component_analysis"
+            "no maximum was found; there may be too few observations for the number of "
+            "variables, or several normal sources, such as noise; pass only the largest "
+            "scores of principal_component_analysis, or try another backend"
         )
     return best
 

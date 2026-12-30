@@ -81,7 +81,9 @@ def quantile_regression(x: ArrayLike, y: ArrayLike, level: float) -> QuantileReg
     if len(design) < design.shape[1] or not _is_determined(design):
         raise ValueError(
             "x must vary in every direction: a variable is constant or depends "
-            "linearly on others or on a constant, or there are too few observations"
+            "linearly on others or on a constant, there are too few observations, or one "
+            "row has extremely large values in several variables, such as a code for "
+            "missing data"
         )
     target, y_exponent = scale_to_unit(response[:, 0])
     y_center = np.median(target)

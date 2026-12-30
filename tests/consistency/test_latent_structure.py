@@ -525,11 +525,7 @@ def test_backends_are_vectorized(case: str, monkeypatch: pytest.MonkeyPatch) -> 
 
     # Act
     result = check_interpreter_scaling(
-        lambda table: (
-            METHODS[name](table).log_likelihood
-            if name.endswith("mixture")
-            else METHODS[name](table).mixing
-        ),
+        lambda table: getattr(BACKENDS[case](table), field),
         lambda n: (data[:n],),
         sizes=(2000, 50_000),
     )

@@ -52,7 +52,8 @@ def independent_component_analysis(
     OverflowError
         If a Python integer or a result exceeds the range of double precision.
     axilentra.errors.ConvergenceError
-        If no start reached a maximum. This is rare.
+        If no start reached a maximum. This is rare for few variables. For 50 or
+        more variables, ``backend="picard"`` often succeeds.
     axilentra.errors.UnknownBackendError
         If the backend does not exist.
     axilentra.errors.BackendUnavailableError

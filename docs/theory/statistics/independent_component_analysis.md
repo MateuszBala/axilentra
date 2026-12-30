@@ -193,12 +193,18 @@ The mean errors are close in every row, and neither backend is better throughout
 observations matters far more than the choice.
 
 - Use `"numpy"` if you want no further package.
-- Use `"picard"` if you want a published algorithm, or as a check: if both backends give clearly different
+- Use `"picard"` for about 50 variables or more, if you want a published algorithm, or as a check: if both backends give clearly different
   sources, the data do not determine them well.
 
 The time depends on the data. In one measurement, both needed about 2 seconds for 100,000 observations of 3 variables, and
 for 10,000 observations of 10 variables `"picard"` needed 0.4 and `"numpy"` 1.2 seconds. The benchmarks of the
 project measure both.
+
+The backends differ most for many variables and few observations. With 1000 observations of 50
+uniform or 100 two-sided exponential sources, `"numpy"` did not reach a maximum within its 1000
+steps and raised `ConvergenceError`, while `"picard"` returned a result after 12 and 50 seconds. With 10,000 observations
+of 50 uniform sources, both found the same maximum. A result for so few observations is still
+uncertain, so check it with two halves of the data.
 
 ## Properties, computational characteristics, and limitations
 
@@ -217,7 +223,8 @@ project measure both.
 - **Noise:** the model contains none. Normal noise in several variables acts like several normal
   sources.
 - **Convergence:** if no start reaches a maximum, the function raises `ConvergenceError`. This is
-  rare. A result without an error can contain normal sources, which are arbitrary.
+  rare for few variables. For 50 or more variables, the default backend can need too many steps; use
+  more observations, fewer variables, or `backend="picard"`. A result without an error can contain normal sources, which are arbitrary.
 - **Time:** the order of the rows does not matter. The method does not use that neighboring rows
   of a signal are similar.
 - **Units:** other units change only the rows of $A$ and not the sources.

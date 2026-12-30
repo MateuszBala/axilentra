@@ -498,3 +498,22 @@ def test_variable_and_the_mean_of_others_are_rejected() -> None:
         x = np.column_stack([pressures, pressures.mean(axis=1)])
         with pytest.raises(ValueError, match="depends linearly"):
             quantile_regression(x, generator.normal(size=8), 0.5)
+
+
+def test_code_for_missing_data_in_several_variables_is_named() -> None:
+    x, y = np.random.default_rng(0).normal(size=(60, 2)), np.arange(60)
+    x[7] = -99999999
+    with pytest.raises(ValueError, match="missing data"):
+        quantile_regression(x, y, 0.5)
+
+
+def test_powers_of_a_centered_year_are_accepted() -> None:
+    # Arrange: the model is exact.
+    year = np.arange(1990, 2025)
+    centered = (year - 2007)[:, np.newaxis] ** np.arange(1, 5)
+
+    # Act
+    result = quantile_regression(centered, 3 + centered @ [1, 0.5, 0, 0], 0.5)
+
+    # Assert
+    np.testing.assert_allclose(result.coefficients, [1, 0.5, 0, 0], atol=1e-9)
