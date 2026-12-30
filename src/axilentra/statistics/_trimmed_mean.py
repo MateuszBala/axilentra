@@ -95,7 +95,8 @@ def trimmed_mean(
         \frac{1}{n - 2g} \sum_{i=g+1}^{n-g} x_{(i)} ,
         \qquad g = \lfloor n \alpha \rfloor .
 
-    If :math:`n \alpha < 1`, no value is removed, and the result is the mean. Up to
+    If :math:`n \alpha` is below 1 (see the rounding rule below), no value is removed,
+    and the result is the mean. Up to
     :math:`g` arbitrarily wrong values cannot move the result out of the range of the
     other values. For skewed data, the result estimates another quantity than the mean.
 

@@ -167,7 +167,7 @@ def _find_neighborhoods(
     empty = stop <= first
     if empty.any():
         raise ValueError(
-            f"no observation has an x within the radius {radius:g} of the point "
-            f"{centers[empty.argmax()]:g}"
+            f"no observation has an x within the radius {float(radius)!r} of the point "
+            f"{float(centers[empty.argmax()])!r}"
         )
     return values[order], first, stop

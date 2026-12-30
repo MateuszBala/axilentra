@@ -91,7 +91,7 @@ def test_trimmed_mean_by_hand() -> None:
 
     # Act & Assert
     assert trimmed_mean(values, 0.1) == 67 / 8
-    assert trimmed_mean(values, 0.25) == pytest.approx(25 / 3, rel=1e-15)
+    assert trimmed_mean(values, 0.25) == pytest.approx(25 / 3, rel=1e-15, abs=0)
     assert trimmed_mean(values, 0) == mean(values)
 
 
@@ -106,7 +106,8 @@ def test_trimmed_mean_by_hand() -> None:
         (4, 0.4, 1),
         # A proportion so close to 0.29 cannot be told from a rounded one.
         (100, math.nextafter(0.29, 0), 29),
-        (100, 0.29 - 1e-12, 28),
+        (100, 0.29 * (1 - 2**-50), 29),
+        (100, 0.29 * (1 - 2**-46), 28),
         *((n, math.nextafter(0.5, 0), (n - 1) // 2) for n in range(1, 8)),
     ],
 )
@@ -131,11 +132,13 @@ def test_trimmed_mean_removes_the_intended_number_unlike_scipy() -> None:
     values = np.arange(100.0) ** 2
 
     # Act & Assert
-    assert trimmed_mean(values, 0.29) == pytest.approx(values[29:71].mean(), rel=1e-15)
-    assert scipy.stats.trim_mean(values, 0.29) == pytest.approx(values[28:72].mean(), rel=1e-15)
+    assert trimmed_mean(values, 0.29) == pytest.approx(values[29:71].mean(), rel=1e-15, abs=0)
+    assert scipy.stats.trim_mean(values, 0.29) == pytest.approx(
+        values[28:72].mean(), rel=1e-15, abs=0
+    )
     for proportion in (0.05, 0.1, 0.3):
         expected = scipy.stats.trim_mean(values, proportion)
-        assert trimmed_mean(values, proportion) == pytest.approx(expected, rel=1e-14)
+        assert trimmed_mean(values, proportion) == pytest.approx(expected, rel=1e-14, abs=0)
 
 
 def test_trimmed_mean_resists_exactly_the_removed_number_of_errors() -> None:
@@ -167,7 +170,7 @@ def test_trimmed_mean_of_columns_equals_that_of_each_column() -> None:
     assert result.tolist() == [trimmed_mean(column, 0.1) for column in table.T]
     for value, column in zip(result, table.T, strict=True):
         exact = math.fsum(np.sort(column)[10_000:90_000]) / 80_000
-        assert value == pytest.approx(exact, rel=4e-16)
+        assert value == pytest.approx(exact, rel=4e-16, abs=0)
 
 
 def test_trimmed_mean_of_infinite_and_large_values(recwarn: pytest.WarningsRecorder) -> None:
@@ -186,8 +189,23 @@ def test_trimmed_mean_of_infinite_and_large_values(recwarn: pytest.WarningsRecor
         assert trimmed_mean([inf] * 3, 0) == inf
         assert trimmed_mean([large] * 5, 0.2) == large
         assert trimmed_mean([-large, large], 0) == 0
+        # One end alone does not show the largest magnitude.
+        assert trimmed_mean([1] + [large] * 3, 0) == pytest.approx(1.275e308, rel=1e-15, abs=0)
+        assert trimmed_mean([-large] * 3 + [1], 0) == pytest.approx(-1.275e308, rel=1e-15, abs=0)
         assert math.isnan(trimmed_mean([1, 2, 3, math.nan], 0.25))
     assert not recwarn
+
+
+@pytest.mark.parametrize("proportion", [0, 0.2, 0.4])
+def test_one_nan_at_any_position_gives_nan(proportion: float) -> None:
+    # Arrange
+    generator = np.random.default_rng(6)
+
+    # Act & Assert
+    for count in range(1, 31):
+        table = np.tile(generator.permutation(np.arange(float(count))), (count, 1))
+        np.fill_diagonal(table, np.nan)
+        assert np.isnan(trimmed_mean(table, proportion, axis=1)).all()
 
 
 @pytest.mark.parametrize("value", [0.1, 1 / 3, 5e-324])

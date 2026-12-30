@@ -190,6 +190,19 @@ def test_missing_y_affects_only_its_neighborhood(
     assert not recwarn
 
 
+def test_message_shows_all_digits_of_the_point() -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match=r"the point 1700000001\.0"):
+        conditional_distribution([1700000000.0], [1], 1700000001, 1, radius=0)
+
+
+def test_large_counts_and_limits_do_not_overflow() -> None:
+    # Act & Assert
+    count = 40_000
+    assert conditional_distribution(np.zeros(count), np.arange(count), 0, 1e9, radius=0) == 1
+    assert conditional_distribution([1, 1.5e308], [1, 2], 1e308, 1, radius=1e308) == 0.5
+
+
 def test_infinite_y_are_ordered() -> None:
     # Arrange
     x, y = [0, 0, 0], [-math.inf, 1.0, math.inf]
@@ -213,7 +226,7 @@ def test_infinite_y_are_ordered() -> None:
         ({"points": [[1]]}, ValueError, "points must be one number"),
         ({"points": True}, TypeError, "points"),
         ({"points": "1"}, TypeError, "real number"),
-        ({"points": [2, 5, 7]}, ValueError, "within the radius 0 of the point 5"),
+        ({"points": [2, 5, 7]}, ValueError, r"within the radius 0\.0 of the point 5\.0"),
         ({"levels": math.nan}, ValueError, "NaN|between 0 and 1"),
         ({"levels": [[0.5]]}, ValueError, "one-dimensional"),
         ({"levels": [True]}, TypeError, "booleans"),

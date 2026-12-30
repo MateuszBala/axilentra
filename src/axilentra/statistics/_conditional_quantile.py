@@ -115,8 +115,8 @@ def conditional_quantile(
 
     The calculation takes :math:`O(n \log n + S)` time for :math:`n` observations and a
     fixed number of probabilities, where :math:`S` is the number of observations of all
-    points together. The memory is :math:`O(n)` plus the result, because the points are
-    processed in blocks.
+    points together. The memory is :math:`O(n)` plus the result for a fixed
+    number of probabilities, because the points are processed in blocks.
 
     See :doc:`/theory/statistics/conditional_quantile` for the theory and a worked example.
 
