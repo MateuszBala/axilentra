@@ -25,6 +25,16 @@ result = independent_component_analysis([[3, 3], [1, -1], [-1, 1], [-3, -3]])
 assert sorted(result.mixing.round(4).T.tolist()) == [[1.0, 2.0], [2.0, 1.0]]
 ```
 
+The default backend needs no further package. The alternative backend uses the Picard-O
+algorithm, which the `picard` extra installs:
+
+```bash
+python -m pip install "axilentra[picard]"
+```
+
+Select it with `backend="picard"`. The [comparison](#comparison-of-the-two-backends) helps you to
+choose.
+
 The full signature is `independent_component_analysis(values, *, seed=0, backend=None)`. See the
 [API reference](../../api/statistics.md) for accepted types and errors. The function is
 available from version 0.3.0.
@@ -35,7 +45,7 @@ available from version 0.3.0.
 | --- | --- | --- | --- | --- |
 | `values` | $x_i$ | Observation $i$, with one mixture per element | $n > d$ rows and $d \ge 1$ columns of finite numbers | Required |
 | `seed` | Not applicable | Seed of the random starts | Non-negative integer | 0 |
-| `backend` | Not applicable | Implementation that performs the calculation | `"numpy"` | `None`: `"numpy"` |
+| `backend` | Not applicable | Implementation that performs the calculation | `"numpy"` or `"picard"` | `None`: `"numpy"` |
 | `result.mean` | $\mu$ | Mean of each variable | $d$ numbers | — |
 | `result.mixing` | $A$ | Effect of each source on each variable | $d \times d$; one column per source | — |
 | `result.unmixing` | $A^{-1}$ | Inverse of `mixing` | $d \times d$ | — |
@@ -108,24 +118,87 @@ found from the data {footcite:p}`hyvarinen-2000`. Axilentra fixes them by conven
   divided by its standard deviation;
 - sources with a larger $J$ come first.
 
-### The algorithm
+### The search in the default backend
 
-Axilentra starts with a random rotation. Each step turns every pair of sources by a small angle,
-calculated from the first and second derivatives of the sum of $J$. A step that does not increase
-the sum is halved. The steps end at a maximum. This is repeated for 10 random starts, because there can be
-several maxima, and the result with the largest sum is returned. For two sources, all rotations can be tried,
-and the result agreed with the best of them in our tests. For many sources, it need not be the global maximum.
+The backend `"numpy"` starts with a random rotation. Each step turns every pair of sources by a
+small angle, calculated from the first and second derivatives of the sum of $J$ (a Newton step
+for each pair). A step that does not increase the sum is halved. The steps end at a maximum. This
+is repeated for 10 random starts, because there can be several maxima, and the result with the
+largest sum is returned. For two sources, all rotations can be tried, and the result agreed with
+the best of them in our tests. For many sources, it need not be the global maximum.
 
-*FastICA* {footcite:p}`hyvarinen-1999` is the best-known algorithm for the same contrast. It often
-needs fewer steps, but some of its results lie halfway between two correct solutions
-{footcite:p}`tichavsky-2006`. If the estimated sources are not quite independent, as in small
-samples, it also stops near a maximum of the sum instead of at it.
+This search is Axilentra's own combination of known steps and not a published algorithm. The
+contrast comes from the article on *FastICA* {footcite:p}`hyvarinen-1999`, the best-known algorithm for
+it. Some results of FastICA lie halfway between two correct solutions, and selecting
+among results by the contrast is a published remedy {footcite:p}`tichavsky-2006`. If the estimated
+sources are not quite independent, as in small samples, FastICA also stops near a maximum of the sum
+instead of at it.
 
-This matters most for few observations of skewed sources. We simulated 200 mixtures of
-two exponential sources with 50 observations each, and measured the error with the *Amari index*,
+This matters most for few observations of skewed sources. We simulated 200 mixtures of two
+exponential sources with 50 observations each, and measured the error with the *Amari index*,
 which is 0 for a perfect separation. In 21 cases, none of 10 runs of FastICA converged. In the
 others, the best run had the mean error 0.28, and the maximum used here 0.21. For two or three
 sources with uniform or two-sided exponential distributions, the means differed by at most 0.02.
+
+### Picard-O, the alternative backend
+
+*Picard-O* {footcite:p}`ablin-2018` is a published algorithm for the same model. It maximizes the
+*likelihood*: how probable the data are if each source has a certain density. For whitened data and
+the densities used here, this means minimizing the sum of
+
+$$
+\pm \frac{1}{n} \sum_i \log \cosh s_i .
+$$ (ica-likelihood)
+
+The sign is chosen for each source during the search: plus for sources with more extreme values
+than normal ones, and minus for flatter ones. The mean of $\log\cosh$ is usually below $\gamma$ for the first kind
+and above it for the second. Subtracting the constant $\pm\gamma$ then shows that Picard-O maximizes the sum of
+$\lvert \frac{1}{n} \sum_i \log\cosh s_i - \gamma \rvert = \sqrt{J}$. The default backend maximizes the sum of
+$J$ itself.
+
+The steps differ as well. Picard-O turns all sources together. It approximates the second derivatives and corrects them
+with the changes seen in the last steps (the *L-BFGS* method). Axilentra uses the
+authors' package, starts it from the same 10 random rotations, and returns the result with the largest sum of
+$\sqrt{J}$.
+
+### Comparison of the two backends
+
+| | `"numpy"` (default) | `"picard"` |
+| --- | --- | --- |
+| Algorithm | Axilentra's own search | Picard-O, published {footcite:p}`ablin-2018` |
+| Maximizes | sum of $J$ | likelihood, in practice the sum of $\sqrt{J}$ |
+| Emphasis | sources that differ strongly from normal data count more | all sources count more evenly |
+| Step | Newton step for each pair, exact second derivative | L-BFGS step for all pairs, approximate second derivatives |
+| Extra package | none | `picard` extra |
+
+For many observations of independent sources, both sums have their maximum near the true sources, so the results agree. For few
+observations they can differ. We simulated 200 mixtures for each row with up to 100 observations and 100
+for the others. The table shows the mean Amari index, and how often the indices of both backends differ by less than 0.005:
+
+| Sources | Number | Observations | `"numpy"` | `"picard"` | Nearly equal |
+| --- | --- | --- | --- | --- | --- |
+| exponential | 2 | 50 | 0.248 | 0.257 | 32% |
+| exponential | 3 | 100 | 0.154 | 0.151 | 29% |
+| exponential | 3 | 1000 | 0.035 | 0.035 | 92% |
+| two-sided exponential | 2 | 50 | 0.201 | 0.199 | 37% |
+| two-sided exponential | 3 | 100 | 0.125 | 0.116 | 37% |
+| two-sided exponential | 3 | 1000 | 0.031 | 0.030 | 98% |
+| uniform | 2 | 50 | 0.107 | 0.107 | 61% |
+| uniform | 3 | 100 | 0.067 | 0.067 | 84% |
+| uniform | 3 | 1000 | 0.019 | 0.019 | 100% |
+| one of each kind | 3 | 100 | 0.148 | 0.146 | 25% |
+| one of each kind | 3 | 1000 | 0.047 | 0.045 | 74% |
+
+The mean errors are close in every row, and neither backend is better throughout. The number of
+observations matters far more than the choice.
+
+- Use `"numpy"` if you want no further package.
+- Use `"picard"` if you want a published algorithm, or as a check: if both backends give clearly different
+  sources, the data do not determine them well.
+
+The time depends on the data. In one measurement, both needed about 2 seconds for 100,000 observations of 3 variables, and
+for 10,000 observations of 10 variables `"picard"` needed 0.4 and `"numpy"` 1.2 seconds. The benchmarks of the
+project measure both.
 
 ## Properties, computational characteristics, and limitations
 
@@ -399,6 +472,8 @@ def stability(table):
 
 
 print("same in both halves:", np.sort(stability(reduced))[::-1].round(2))
+other = independent_component_analysis(reduced, backend="picard")
+print("same with Picard-O:", np.sort(similarity(other.sources, separated.sources))[::-1].round(2))
 print("all six sensors:   ", np.sort(stability(sensors))[::-1].round(2))
 ```
 
@@ -411,6 +486,7 @@ standard deviations of the components: [2.97 0.82 0.69 0.1  0.1  0.1 ]
 components motor 0.64 valve 0.78 shocks 0.83
 sources    motor 0.99 valve 0.99 shocks 0.99
 same in both halves: [1. 1. 1.]
+same with Picard-O: [1. 1. 1.]
 all six sensors:    [1.   1.   1.   0.95 0.91 0.89]
 ```
 
@@ -445,7 +521,7 @@ true source is almost covered by the line.
 three, which equal the noise. So there are three sources. The correlations with the truth are
 between 0.64 and 0.83 for the principal components, and 0.99 for the independent ones. With real
 data, you cannot calculate these numbers. The check with two halves works there too, and it
-gives 1.00 for all three.
+gives 1.00 for all three. The second backend also finds the same sources.
 
 With all six sensors at once, the function also returns six "sources", without an error. Three of
 them agree completely between the halves. The other three are the normal "sources" from above and
@@ -456,7 +532,7 @@ first.
 **Before you use this with your own data:**
 
 - Count the sources first, and remove the components that contain only noise.
-- Compare the sources of two halves of the data. Ignore those that change.
+- Compare the sources of two halves of the data, and of both backends. Ignore those that change.
 - Do not interpret the order, the sign, or the scale of a source.
 - Ask whether the effects add up at the same moment. Sound in a room arrives with delays and
   echoes, and this method does not describe them.
@@ -467,7 +543,8 @@ first.
 
 The tutorial by Hyvärinen and Oja explains the method and its limits, and the article by
 Hyvärinen the function $\log\cosh$ and the algorithm. Both were read in the authors'
-versions. The article by Tichavský and others analyzes the accuracy of FastICA and its wrong results.
+versions. The article by Tichavský and others analyzes the accuracy of FastICA and its wrong results. The article
+by Ablin and others defines Picard-O; the form with $\sqrt{J}$ and the comparison are our own.
 
 ```{footbibliography}
 ```

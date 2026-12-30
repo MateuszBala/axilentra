@@ -19,7 +19,9 @@ to be delivered.
 
 The method registry, its public read-only interface, and the internal
 dispatcher are implemented. The first method, `statistics.mean`, has a native
-backend and a NumPy adapter; the later ones have one backend each.
+backend and a NumPy adapter; the independent
+component analysis has a NumPy backend and an adapter for Picard. The other methods have one
+backend each.
 
 ## Layers
 

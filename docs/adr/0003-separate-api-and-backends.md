@@ -26,8 +26,12 @@ The review was repeated with the first methods that take two data sets, energy
 distance and distance correlation. The numbers of dimensions in the metadata apply
 to each data set, and dispatch checks both. A condition that links them, such as
 equal numbers of observations, is part of the description of the domain and is
-checked by the implementation. The decision is unchanged. Record a changed decision
-in a new ADR.
+checked by the implementation. The decision is unchanged.
+
+The review was repeated with the independent component analysis, whose backends
+search for slightly different maxima. Both satisfy the same contract, and the
+documentation and the tests state the difference. The decision is unchanged. Record a
+changed decision in a new ADR.
 
 [ADR-0004](0004-require-numpy.md) later made NumPy a required dependency. Other
 libraries remain optional.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -37,8 +38,12 @@ _SMALLEST_SINGULAR_VALUE = 1e-10
 _NORMAL_CONTRAST = 0.3745672075
 
 
+type _Climbed = tuple[NDArray[np.float64], NDArray[np.float64]] | None
+type _Climb = Callable[[NDArray[np.float64], NDArray[np.float64]], _Climbed]
+
+
 def independent_component_analysis(values: ArrayLike, seed: int) -> IndependentComponentAnalysis:
-    """Whiten the data and find the best rotation from several random starts.
+    """Find the sources with the largest sum of squared contrasts.
 
     Parameters
     ----------
@@ -51,6 +56,45 @@ def independent_component_analysis(values: ArrayLike, seed: int) -> IndependentC
     -------
     IndependentComponentAnalysis
         Solution whose sources differ most from normal data.
+
+    Raises
+    ------
+    TypeError
+        If the elements are not supported real numbers.
+    ValueError
+        If the table is empty, a value is not finite, or the variables are
+        constant or linearly dependent.
+    OverflowError
+        If a result exceeds the range of double precision.
+    ConvergenceError
+        If no start reached a maximum.
+    """
+    return separate_sources(values, seed, _climb, power=2)
+
+
+def separate_sources(
+    values: ArrayLike, seed: int, climb: _Climb, power: int
+) -> IndependentComponentAnalysis:
+    """Whiten the data and use the best rotation from several random starts.
+
+    Parameters
+    ----------
+    values : array_like
+        Table with one observation per row.
+    seed : int
+        Seed of the random starts.
+    climb : callable
+        Search that takes the whitened data and an orthogonal matrix. It returns
+        a better matrix and the difference of each source from normal data, or
+        ``None`` if it does not converge.
+    power : int
+        The best rotation has the largest sum of the magnitudes of the
+        differences to this power.
+
+    Returns
+    -------
+    IndependentComponentAnalysis
+        Solution for the best rotation.
 
     Raises
     ------
@@ -85,7 +129,7 @@ def independent_component_analysis(values: ArrayLike, seed: int) -> IndependentC
         raise dependent
     # The columns are uncorrelated and have variance 1. Only a rotation is unknown.
     white = parts.left_vectors * math.sqrt(count)
-    rotation = _find_rotation(white, np.random.default_rng(seed))
+    rotation = _find_rotation(white, np.random.default_rng(seed), climb, power)
 
     lengths = singular_values / math.sqrt(count)
     mixing = parts.right_vectors * lengths @ rotation.T
@@ -104,9 +148,9 @@ def independent_component_analysis(values: ArrayLike, seed: int) -> IndependentC
 
 
 def _find_rotation(
-    white: NDArray[np.float64], generator: np.random.Generator
+    white: NDArray[np.float64], generator: np.random.Generator, climb: _Climb, power: int
 ) -> NDArray[np.float64]:
-    """Return the rotation with the largest contrast, sorted by it.
+    """Return the best rotation, sorted by the contrast of the sources.
 
     Parameters
     ----------
@@ -114,6 +158,10 @@ def _find_rotation(
         Table with uncorrelated columns of variance 1.
     generator : numpy.random.Generator
         Source of random numbers.
+    climb : callable
+        Search from one start, as in `separate_sources`.
+    power : int
+        Power of the magnitudes in the sum, as in `separate_sources`.
 
     Returns
     -------
@@ -130,14 +178,14 @@ def _find_rotation(
     largest = -math.inf
     for _ in range(_STARTS if variables > 1 else 1):
         start, _ = np.linalg.qr(generator.normal(size=(variables, variables)))
-        climbed = _climb(white, start)
+        climbed = climb(white, start)
         if climbed is None:
             continue
         rotation, differences = climbed
-        contrasts = np.square(differences)
-        total = float(contrasts.sum())
+        magnitudes = np.abs(differences)
+        total = float((magnitudes**power).sum())
         if total > largest:
-            best, largest = rotation[np.argsort(-contrasts, kind="stable")], total
+            best, largest = rotation[np.argsort(-magnitudes, kind="stable")], total
     if best is None:
         raise ConvergenceError(
             "no maximum was found; there may be too few observations or several normal "
@@ -170,7 +218,7 @@ def _climb(
     """
     count = len(white)
     sources = white @ rotation.T
-    differences = _differences(sources)
+    differences = measure_differences(sources)
     total = np.square(differences).sum()
     previous = math.inf
     for _ in range(_STEPS):
@@ -197,7 +245,7 @@ def _climb(
             left, _, right = np.linalg.svd(np.eye(len(angles)) + angles)
             turn = left @ right
             candidate = sources @ turn.T
-            candidate_differences = _differences(candidate)
+            candidate_differences = measure_differences(candidate)
             candidate_total = np.square(candidate_differences).sum()
             if candidate_total > total or largest <= _SMALL_ANGLE:
                 break
@@ -208,7 +256,7 @@ def _climb(
     return None
 
 
-def _differences(sources: NDArray[np.float64]) -> NDArray[np.float64]:
+def measure_differences(sources: NDArray[np.float64]) -> NDArray[np.float64]:
     """Compare the mean of log(cosh(x)) of each source with a normal variable.
 
     Parameters

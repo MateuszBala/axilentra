@@ -14,12 +14,13 @@ checkout to try unreleased changes.
 The installation includes NumPy 2.1 or newer, the only required dependency. The
 `numpy` extra of versions 0.2.0 and 0.2.1 is no longer needed.
 
-Some methods need SciPy 1.18 or newer, and others scikit-learn 1.8 or newer. The
-extras `scipy` and `scikit-learn` install them. The
+Some methods need SciPy 1.18 or newer, and others scikit-learn 1.8 or newer. An alternative backend of
+the independent component analysis needs python-picard 0.8.1 or newer. The extras `scipy`,
+`scikit-learn`, and `picard` install them. The
 [API reference](../api/statistics.md) names the methods:
 
 ```bash
-python -m pip install "axilentra[scipy,scikit-learn]"
+python -m pip install "axilentra[scipy,scikit-learn,picard]"
 ```
 
 Without the extra, these methods raise an error that names it. All other methods work.

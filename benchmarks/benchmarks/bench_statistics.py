@@ -232,6 +232,9 @@ class LatentStructure:
         "independent_component_analysis": lambda table: statistics.independent_component_analysis(
             table
         ),
+        "independent_component_analysis_picard": lambda table: (
+            statistics.independent_component_analysis(table, backend="picard")
+        ),
     }
     params = [list(methods), [(1000, 3), (100_000, 3), (10_000, 10)]]
     param_names = ["method", "shape"]

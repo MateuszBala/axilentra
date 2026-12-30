@@ -1056,6 +1056,31 @@ _METHODS: tuple[MethodInfo, ...] = (
                     assumptions="The number of steps depends on the data.",
                 ),
             ),
+            BackendInfo(
+                name="picard",
+                implementation=(
+                    "axilentra.statistics._independent_component_analysis_picard:independent_component_analysis"
+                ),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("seed",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite, linearly independent variables; at most one normal source.",
+                ),
+                complexity=Complexity(
+                    time="O(s (n d^2 + d^3))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations, d of variables and s of steps.",
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(
+                    package="python-picard", import_name="picard", extra="picard"
+                ),
+            ),
         ),
     ),
     MethodInfo(
