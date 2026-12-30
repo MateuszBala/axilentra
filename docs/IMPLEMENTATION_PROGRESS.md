@@ -160,7 +160,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0319)=
   <a name="c0319"></a>
-- [ ] **C0344** — Correlation Matrix — ADAPTER? `numpy` — `0.3.0`
+- [x] **C0344** — Correlation Matrix — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.correlation_matrix`; callable [`axilentra.statistics.correlation_matrix`](api/statistics.md); [theory](theory/statistics/correlation_matrix.md).
 
   (c0344)=
   <a name="c0344"></a>
@@ -168,7 +170,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0345)=
   <a name="c0345"></a>
-- [ ] **C0348** — Covariance Matrix — ADAPTER? `numpy` — `0.3.0`
+- [x] **C0348** — Covariance Matrix — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.covariance_matrix`; callable [`axilentra.statistics.covariance_matrix`](api/statistics.md); [theory](theory/statistics/covariance_matrix.md).
 
   (c0348)=
   <a name="c0348"></a>

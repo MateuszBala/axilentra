@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from axilentra.array_tools import check_overflow, sum_real_array, to_real_array
+from axilentra.array_tools import scale_deviations, to_real_array
 
 
 def zscore(values: ArrayLike, axis: int | None = None, ddof: int = 0) -> NDArray[np.float64]:
@@ -51,16 +51,8 @@ def zscore(values: ArrayLike, axis: int | None = None, ddof: int = 0) -> NDArray
     if ddof >= count:
         raise ValueError(f"ddof must be smaller than the number of values, {count}")
 
-    mean = np.expand_dims(sum_real_array(array, axis) / count, axis)
+    deviations, _ = scale_deviations(array, axis)
     with np.errstate(all="ignore"):
-        deviations = array - mean
-        largest = np.abs(deviations).max(axis=axis, keepdims=True)
-        check_overflow(largest.squeeze(axis), array, axis)
-        deviations /= largest
-        # Remove the rounding error of the mean, which matters if the values are
-        # large compared with their spread. For equal values, the deviations are
-        # now equal to 0, 1 or -1, so they become exactly 0 and the result NaN.
-        deviations -= deviations.mean(axis=axis, keepdims=True)
         variance = np.square(deviations).sum(axis=axis, keepdims=True) / (count - ddof)
         result: NDArray[np.float64] = deviations / np.sqrt(variance)
     return result.reshape(shape)

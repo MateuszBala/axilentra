@@ -5,6 +5,8 @@ import random
 import numpy as np
 
 from axilentra.statistics import (
+    correlation_matrix,
+    covariance_matrix,
     interquartile_range,
     mean,
     median_absolute_deviation,
@@ -89,3 +91,33 @@ class OrderAndScale:
     def peakmem_method(self, method, shape):
         """Measure the peak of the whole process, including input and imports."""
         self.run(self.values, 0)
+
+
+class Matrices:
+    """Run the covariance and correlation matrices on float64 tables.
+
+    The shapes stand for a few measurements, a typical and a long table with few
+    variables, and a table with many variables.
+    """
+
+    methods = {
+        "covariance_matrix": covariance_matrix,
+        "correlation_matrix": correlation_matrix,
+    }
+    params = [list(methods), [(10, 3), (10_000, 3), (1_000_000, 3), (10_000, 100)]]
+    param_names = ["method", "shape"]
+
+    def setup(self, method, shape):
+        generator = random.Random(SEED)
+        values = [generator.random() for _ in range(int(np.prod(shape)))]
+        self.values = np.array(values).reshape(shape)
+        self.run = self.methods[method]
+        # Load the backend now, so that the import is not measured.
+        self.run(self.values)
+
+    def time_method(self, method, shape):
+        self.run(self.values)
+
+    def peakmem_method(self, method, shape):
+        """Measure the peak of the whole process, including input and imports."""
+        self.run(self.values)

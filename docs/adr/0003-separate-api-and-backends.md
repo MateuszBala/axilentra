@@ -12,8 +12,12 @@ dependencies. See pull requests
 [#9](https://github.com/MateuszBala/axilentra/pull/9), and
 [#10](https://github.com/MateuszBala/axilentra/pull/10).
 
-One simple method is limited evidence. Review the capability metadata with the
-first methods of 0.3.0, and record a changed decision in a new ADR.
+One simple method is limited evidence, so the capability metadata was reviewed
+with the first six methods of 0.3.0, which take samples along an axis or a table
+of observations. The fields describe all of them, and the decision is unchanged.
+These methods have one backend each and no optional dependency. Repeat the
+review with the first method that needs an extra and the first that takes two
+data sets, and record a changed decision in a new ADR.
 
 [ADR-0004](0004-require-numpy.md) later made NumPy a required dependency. Other
 libraries remain optional.
