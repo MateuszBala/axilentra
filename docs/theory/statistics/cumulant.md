@@ -6,7 +6,8 @@ Cumulants are numbers that describe the shape of a distribution. The first one i
 the mean and the second one the variance. The third measures asymmetry, and the
 fourth how heavy the tails are compared with a normal distribution. Their special
 property is that they add up: the cumulants of a sum of independent quantities are
-the sums of their cumulants.
+the sums of their cumulants. For a normal distribution, all cumulants from the third on
+are 0, so they measure, order by order, how far a distribution is from a normal one.
 
 The input is a collection of real numbers and the *order* of the cumulant. The
 result is one number.
@@ -63,10 +64,34 @@ $$ (cumulant-first)
 
 ## Theory and mathematical reasoning
 
+### Cumulants as Taylor coefficients
+
+The *moment-generating function* $M(t) = \operatorname{E}[e^{tx}] = \sum_n m'_n t^n / n!$ holds
+all moments in one function. Its logarithm $K(t) = \log M(t)$ is the
+*cumulant-generating function*. If $M$ is finite in a neighborhood of 0, both have a
+Taylor series there, because $M(0) = 1$. This always holds for a finite set of values. The
+first terms of {eq}`cumulant-definition` are
+
+$$
+K(t) = \kappa_1 t + \frac{\kappa_2}{2!} t^2 + \frac{\kappa_3}{3!} t^3
++ \frac{\kappa_4}{4!} t^4 + \frac{\kappa_5}{5!} t^5 + \cdots
+$$ (cumulant-taylor)
+
+There is no constant term, because $K(0) = \log 1 = 0$. The coefficients are the derivatives
+at 0, $\kappa_n = K^{(n)}(0)$. The first two show how the mean and the variance arise:
+
+$$
+K'(0) = \frac{M'(0)}{M(0)} = m'_1 = \bar{x}, \qquad
+K''(0) = \frac{M''(0)}{M(0)} - \left(\frac{M'(0)}{M(0)}\right)^2 = m'_2 - \bar{x}^2 = m_2 .
+$$
+
+Some distributions with heavy tails have no finite $M(t)$ for $t \ne 0$. The definition with
+$e^{itx}$ then still gives the cumulants whose moments exist.
+
 ### Calculation from moments
 
-Write $M(t) = \operatorname{E}[e^{tx}] = \sum_n m'_n t^n / n!$ and $K(t) = \log M(t)$.
-Then $M' = K' M$. Comparing the coefficients of $t^{n-1}/(n-1)!$ on both sides gives
+The derivative of $K = \log M$ gives $M' = K' M$. Comparing the coefficients of
+$t^{n-1}/(n-1)!$ on both sides gives
 
 $$
 m'_n = \sum_{k=1}^{n} \binom{n-1}{k-1} \kappa_k\, m'_{n-k} .
@@ -94,18 +119,83 @@ $$ (cumulant-additivity)
 
 Moments of order 4 and higher do not have this property.
 
-### Scaling and the normal distribution
+### Scaling
 
-Multiplying the values by $b$ multiplies $\kappa_n$ by $b^n$. Numbers without units
-are the *skewness* $\kappa_3 / \kappa_2^{3/2}$ and the *excess kurtosis*
-$\kappa_4 / \kappa_2^2$.
+Multiplying the values by $b$ multiplies $\kappa_n$ by $b^n$. The *normalized*
+cumulants
 
-For a normal distribution with mean $\mu$ and variance $\sigma^2$, the logarithm in
-{eq}`cumulant-definition` is $\mu t + \sigma^2 t^2 / 2$. All cumulants from order 3
-are 0. For the sum of $q$ independent quantities with the same distribution,
-{eq}`cumulant-additivity` gives the skewness
-$q \kappa_3 / (q \kappa_2)^{3/2}$, which shrinks like $1/\sqrt{q}$: sums become more
-similar to a normal distribution.
+$$
+\lambda_n = \frac{\kappa_n}{\kappa_2^{n/2}}
+$$ (cumulant-normalized)
+
+have no units and do not depend on the scale. The best known are the *skewness*
+$\lambda_3$ and the *excess kurtosis* $\lambda_4$. The sum of $q$ independent
+quantities with the same distribution has, by {eq}`cumulant-additivity`,
+
+$$
+\lambda_n^{(q)} = \frac{q\,\kappa_n}{(q\,\kappa_2)^{n/2}} = \lambda_n\, q^{1 - n/2} .
+$$ (cumulant-sum)
+
+### Corrections to the normal distribution
+
+Let $x$ be normal with the mean $\mu$ and the variance $\sigma^2$, so $x = \mu + \sigma z$ with
+a standard normal $z$. From $\operatorname{E}[e^{sz}] = e^{s^2/2}$ follows
+
+$$
+K(t) = \mu t + \frac{\sigma^2}{2}\, t^2 , \qquad\text{so}\qquad \kappa_n = 0 \quad\text{for } n \ge 3 .
+$$ (cumulant-normal)
+
+For any other distribution, compare the standardized quantity
+$z = (x - \kappa_1)/\sqrt{\kappa_2}$ with the normal one:
+
+$$
+\log \operatorname{E}[e^{sz}] = \underbrace{\frac{s^2}{2}}_{\text{normal}}
++ \underbrace{\frac{\lambda_3}{3!} s^3 + \frac{\lambda_4}{4!} s^4 + \frac{\lambda_5}{5!} s^5 + \cdots}_{\text{corrections}}
+$$ (cumulant-corrections)
+
+The higher cumulants are thus a **hierarchy of corrections to the normal
+distribution**. This view works for every order. There is no need to find a separate
+geometric meaning for each cumulant, which is hard from order 5 on.
+
+The word hierarchy has a precise meaning for sums. By {eq}`cumulant-sum`, $\lambda_3$ shrinks
+like $q^{-1/2}$, $\lambda_4$ like $q^{-1}$, and $\lambda_5$ like $q^{-3/2}$: the higher the order,
+the sooner its correction vanishes. Sorting the density by powers of $q^{-1/2}$ gives the
+*Edgeworth series* {footcite:p}`eom-edgeworth,blinnikov-1998`. It begins with
+
+$$
+f(z) \approx \varphi(z) \left[ 1 + \frac{\lambda_3}{6} He_3(z)
++ \left( \frac{\lambda_4}{24} He_4(z) + \frac{\lambda_3^2}{72} He_6(z) \right) \right] ,
+$$ (cumulant-edgeworth)
+
+where $\varphi$ is the standard normal density, the $\lambda_n$ are those of the sum, and
+
+$$
+He_3 = z^3 - 3z, \qquad He_4 = z^4 - 6z^2 + 3, \qquad He_6 = z^6 - 15z^4 + 45z^2 - 15 .
+$$
+
+The second correction contains $\lambda_4$ and also $\lambda_3^2$, because both are of the
+order $q^{-1}$. The *Gram–Charlier series* has the same terms but sorts them by the degree of
+the polynomials {footcite:p}`eom-gram-charlier`. It often converges poorly
+{footcite:p}`blinnikov-1998`.
+
+The hierarchy has limits:
+
+- It is useful near the normal distribution. For strongly different distributions,
+  later terms need not be smaller than earlier ones.
+- An approximation with a few terms is not always a density: it can be negative.
+- The corrections cannot stop at some order above 2. By a theorem of Marcinkiewicz, if
+  $K$ is a polynomial, its degree is at most 2 {footcite:p}`chevyrev-2026`. A distribution that is not
+  normal therefore has infinitely many cumulants other than 0, if all of them exist.
+- Zero skewness and zero excess kurtosis do not prove that a distribution is normal.
+- A finite sample from a normal distribution has higher cumulants close to 0, not equal
+  to 0.
+
+This view is used in many fields. In statistical physics and quantum field theory,
+cumulants appear as *connected correlation functions* {footcite:p}`tong-sft`. Normalized
+cumulants up to order 6 help to locate phase transitions {footcite:p}`ladrem-2015`. In
+cosmology, the Edgeworth series describes how the distribution of matter departs from a
+normal one {footcite:p}`juszkiewicz-1995`. In signal processing, statistics of order 3 and
+higher are a separate field of methods {footcite:p}`mendel-1991`.
 
 ### Values or population
 
@@ -167,7 +257,17 @@ Three distributions with the same mean and variance. The third cumulant shows th
 asymmetry, and the fourth the rare large values.
 ```
 
-The figures on this page are calculated from constructed values, with the
+```{figure} assets/cumulant_corrections.svg
+:alt: Density of a standardized sum of eight exponential quantities, and three approximations. The normal density is too low at the peak and has its peak too far right. With the first correction the curve follows the exact density except for small errors, and with the second correction it almost covers it.
+
+Equation {eq}`cumulant-edgeworth` for the sum of $q = 8$ independent quantities with an
+exponential distribution. By {eq}`cumulant-sum`, $\lambda_3 = 2/\sqrt{8} \approx 0.71$ and
+$\lambda_4 = 6/8 = 0.75$. The largest error falls
+from 0.081 (normal) to 0.022 and 0.010. Near $z = -2.7$, both corrected curves are slightly
+negative.
+```
+
+The figures on this page are calculated from constructed distributions, with the
 [script that draws them](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/distribution_methods.py).
 
 ## Worked practical example
@@ -242,7 +342,11 @@ Distribution for one machine and for the total of five. The total is less asymme
 ## References and Further Reading
 
 The Encyclopedia of Mathematics supports the definition, the additivity, and the
-formulas for low orders. The SciPy documentation supports the statement on
+formulas for low orders. Its articles on both series and the article by Blinnikov and
+Moessner support the corrections to the normal distribution. The introduction of the
+article by Chevyrev and others states the theorem of Marcinkiewicz. The lecture notes and the articles
+by Ladrem, Juszkiewicz, and others are examples of applications. Of Mendel's tutorial, only the
+bibliographic record was consulted. The SciPy documentation supports the statement on
 k-statistics.
 
 ```{footbibliography}

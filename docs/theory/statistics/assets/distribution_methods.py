@@ -5,6 +5,7 @@ Run from the repository root:
     uv run --with matplotlib python docs/theory/statistics/assets/distribution_methods.py
 """
 
+import math
 from pathlib import Path
 
 import matplotlib
@@ -51,6 +52,31 @@ def draw_cumulant_definition() -> None:
         axes.set(xlabel="value", xlim=(-2.5, 2.5))
     grid[0].set_ylabel("share")
     save(figure, "cumulant_definition.svg")
+
+
+def draw_cumulant_corrections() -> None:
+    """Approximate the density of a sum of eight exponential quantities."""
+    count = 8
+    z = np.linspace(-3, 4, 561)
+    total = count + np.sqrt(count) * z
+    exact = np.sqrt(count) * total ** (count - 1) * np.exp(-total) / math.factorial(count - 1)
+    exact[total < 0] = 0
+    third, fourth = 2 / np.sqrt(count), 6 / count
+    normal = np.exp(-(z**2) / 2) / np.sqrt(2 * np.pi)
+    first = normal * (1 + third / 6 * (z**3 - 3 * z))
+    second = first + normal * (
+        fourth / 24 * (z**4 - 6 * z**2 + 3) + third**2 / 72 * (z**6 - 15 * z**4 + 45 * z**2 - 15)
+    )
+    figure, axes = plt.subplots(figsize=(7, 4))
+    axes.plot(z, exact, color=GRAY, linewidth=5, alpha=0.4, label="exact")
+    axes.plot(z, normal, ":", color=GRAY, label="normal")
+    axes.plot(z, first, "--", color=ORANGE, label="first correction, λ₃")
+    axes.plot(z, second, color=BLUE, label="second correction, λ₄ and λ₃²")
+    axes.set(
+        xlabel="standardized sum z", ylabel="density", title="Corrections to the normal density"
+    )
+    axes.legend()
+    save(figure, "cumulant_corrections.svg")
 
 
 def draw_cumulant_example() -> None:
@@ -133,6 +159,7 @@ def draw_density_example() -> None:
 
 if __name__ == "__main__":
     draw_cumulant_definition()
+    draw_cumulant_corrections()
     draw_cumulant_example()
     draw_expectile_definition()
     draw_expectile_example()
