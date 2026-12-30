@@ -3,11 +3,11 @@
 ## Overview
 
 The trimmed mean removes the smallest and the largest values and averages the rest. A few wrong values, such as typing errors or
-failures of a sensor, then do little harm. It lies between the [mean](arithmetic_mean.md), which uses all
-values, and the median, which uses only the middle.
+failures of a sensor, then do little harm. It is a compromise between the [mean](arithmetic_mean.md), which uses all
+values, and the median, which uses only the middle. Its value need not lie between these two.
 
-The input is one sample, or a table with one sample per row or column. The result is one number per sample, in the unit of the
-data.
+The input is one sample, or a table. For a table, choose the direction: `axis=0` gives one number per column, and `axis=1` one per row. Without `axis`, all
+values together are one sample. The result has the unit of the data.
 
 In Axilentra, the method identifier is `statistics.trimmed_mean`. The source catalog entry is
 [E0283](../../IMPLEMENTATION_PROGRESS.md#e0283).
@@ -18,6 +18,9 @@ In Axilentra, the method identifier is `statistics.trimmed_mean`. The source cat
 from axilentra.statistics import trimmed_mean
 
 assert trimmed_mean([2, 3, 4, 95], 0.25) == 3.5
+
+table = [[1, 10], [2, 20], [3, 30], [4, 40], [900, 50]]
+assert trimmed_mean(table, 0.2, axis=0).tolist() == [3, 30]
 ```
 
 The full signature is `trimmed_mean(values, proportion, *, axis=None, backend=None)`. See the
@@ -45,7 +48,7 @@ $$ (trimmed-definition)
 
 The brackets mean rounding down. At least one value always remains, because $g \le n\alpha < n/2$.
 
-Other sources round $n\alpha$ in another way. With rounding to the nearest integer, $\alpha = 0.4$ would remove all of 4
+With rounding to the nearest integer instead, $\alpha = 0.4$ would remove all of 4
 values.
 
 ## Theory and mathematical reasoning
@@ -54,8 +57,9 @@ values.
 
 Replace $m$ of the $n$ values by arbitrary numbers.
 
-*Up to $g$ errors are harmless.* Among the $g + 1$ smallest values, at least one is correct. So $x_{(g+1)}$ is at least
+*Up to $g$ errors have a limited effect.* Among the $g + 1$ smallest values, at least one is correct. So $x_{(g+1)}$ is at least
 the smallest correct value. In the same way, $x_{(n-g)}$ is at most the largest correct one. The result lies between them.
+The errors can still shift it a little: if all are too large, the trimming on the other side removes correct small values.
 
 *With $g + 1$ errors, there is no limit.* Move $g + 1$ values to a number $M$. One of them remains in the average, so the result
 grows with $M$ without limit.
@@ -74,8 +78,14 @@ distribution, which is a different quantity from the mean. **Do not multiply it 
 ### The price of trimming
 
 For normally distributed data, the mean varies least. The trimmed mean of a large sample needs slightly more data for
-the same accuracy. For data with heavy tails, it needs fewer. The ratio of the variances of the mean and the trimmed mean, from numerical
-integration of the limit for large samples:
+the same accuracy. For data with heavy tails, it needs less. For a density $f$ that is symmetric about 0, with the quantile $q$ at $1 - \alpha$, the variance of the
+trimmed mean of a large sample approaches
+
+$$
+\operatorname{Var} T \approx \frac{1}{n (1 - 2\alpha)^2} \Big( \int_{-q}^{q} x^2 f(x)\, dx + 2 \alpha q^2 \Big) .
+$$
+
+The ratio of the variances of the mean and the trimmed mean, from numerical integration:
 
 | $\alpha$ | Normal distribution | Student's $t$ distribution with 3 degrees of freedom |
 | --- | --- | --- |
@@ -200,7 +210,7 @@ $6 \cdot 180 / 192 \approx 5.6$ °C.
 *The costs.* Let $z = 1.2816$ be the 90% quantile of the standard normal distribution $\Phi$. The mean of the middle 80% is
 
 $$
-\frac{1}{0.8} \int_{-z}^{z} e^u \varphi(u)\, du = \frac{e^{1/2}}{0.8} \big( \Phi(z - 1) - \Phi(-z - 1) \big) \approx 1.235 ,
+\frac{1}{0.8} \int_{-z}^{z} e^u \varphi(u)\, du = \frac{e^{1/2}}{0.8} \big( \Phi(z - 1) - \Phi(-z - 1) \big) \approx 1.236 ,
 $$
 
 where $\varphi$ is the density of the distribution. This is a quarter less than the mean.
@@ -260,7 +270,8 @@ belongs to the data.
 Trimmed mean of the readings for all proportions. The vertical line marks the share of the errors.
 ```
 
-**What this means for the decision.** From 0.05 on, the result is close to 20 °C and hardly depends on the proportion. Choose a slightly larger one, such
+**What this means for the decision.** From 0.05 on, the result is about 0.4 °C too high and hardly depends on the proportion. About half of this comes from the
+errors on one side, which also more data would not remove. The rest is chance. Choose a slightly larger one, such
 as 0.1, because the share of the errors is not known exactly. It costs little accuracy.
 
 For the costs, the trimmed mean is about a quarter too low. A budget calculated from it would not cover the repairs.

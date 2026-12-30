@@ -70,7 +70,8 @@ condition $x_0$. Near $q$, the distribution function rises with the slope $f$. A
 - *Noise:* the standard deviation is about $\sqrt{p(1-p)/N}\, / f$.
 - *Bias:* it is the bias of the share, divided by $-f$. It grows with $r^2$ inside the data and with $r$ at its ends.
 
-Far out in the tails, $f$ is small, so both errors are large there.
+Far out in the tails, $f$ is usually small, so the noise is large there. The bias need not be: at the ends of the data, it is about $r/2$ times the slope of the true
+quantile curve, whatever $f$ is.
 
 ### Extreme probabilities
 
@@ -95,7 +96,7 @@ For $n$ observations and $m$ points, let $\Sigma$ be the number of neighbors of 
 - **Limits of the radius:** the numbers $x_0 - r$ and $x_0 + r$ are rounded to double precision. If `x` lies on a grid such as 0.1, 0.2, …, a
   neighbor exactly at the limit can be missing. Choose a radius between two distances, such as 0.35 instead of 0.3.
 - **Units:** the radius has the unit of `x`. If you change meters to centimeters, change the radius too.
-- **Accuracy:** it depends on the number of neighbors, which is not returned. Count them with
+- **Accuracy:** it depends on the number of neighbors, which is not returned. For a NumPy array `x`, count them with
   `np.count_nonzero((x >= x0 - r) & (x <= x0 + r))`.
 
 ## When, where, and why to use the method
@@ -208,6 +209,7 @@ from axilentra.statistics import conditional_quantile, quantile_regression
 generator = random.Random(8)
 
 # Traffic from 0 (empty road) to 1 (full road), and the delay in minutes.
+# A negative delay means an early arrival.
 traffic = [generator.random() for _ in range(2000)]
 delay = [10 * (t - 0.5) ** 2 + (0.3 + t) * generator.gauss(0, 1) for t in traffic]
 
@@ -259,12 +261,13 @@ runs this code, so both use the same data.
 The trips with the local 90% quantile (orange), the true one (black, dashed), and the line of the quantile regression (blue).
 ```
 
-**How to read the figure.** About 90% of the points lie below each line, over the whole range. But only the local quantile has this property at each traffic.
+**How to read the figure.** About 90% of the points lie below each line, over the whole range. But the straight line does not have this property at each traffic: far more than 90% lie below it in
+the middle, and far fewer at the ends. The local quantile comes close to it, except at the ends, where it is too low.
 
 #### The error of each radius
 
 ```{figure} assets/conditional_quantile_advanced.svg
-:alt: Typical error against the radius on logarithmic axes, for the middle and for the end of the data. Both curves fall and then rise. The one for the end is several times higher, and its lowest point is at a smaller radius.
+:alt: Typical error against the radius on logarithmic axes, for the middle and for the end of the data. Both curves fall and then rise. The one for the end is two to seven times higher, and its lowest point is at a smaller radius.
 
 Typical error (root of the mean square) in 100 repetitions.
 ```
@@ -272,7 +275,7 @@ Typical error (root of the mean square) in 100 repetitions.
 **What this means for the decision.** The straight line is not good enough. It plans 2.36 minutes in the middle, where 1.03 would do, and 2.62 minutes on a full road, where
 4.17 are needed. The local quantile with the radius 0.05 is close in the middle and about 0.3 minutes too low at the end.
 
-The repetitions show why one radius does not fit both places. In the middle, 0.1 is best. At the end, the best of these radii is 0.05, and its error is still four times as large. Add a margin to the reserve for
+The repetitions show why one radius does not fit both places. In the middle, 0.1 is best. At the end, the best of these radii is 0.05, and its error is still almost five times as large. Add a margin to the reserve for
 full roads.
 
 **Before you use this with your own data:**

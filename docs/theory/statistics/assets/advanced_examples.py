@@ -862,7 +862,9 @@ def draw_trimmed_mean(example: Example) -> None:
     figure, axes = plt.subplots(figsize=(7, 3.8))
     proportions = np.arange(0, 0.5, 0.005)
     axes.plot(proportions, [trimmed_mean(readings, float(p)) for p in proportions], color=BLUE)
-    axes.plot(example["proportions"], example["results"], "o", color=ORANGE, label="table")
+    axes.plot(
+        example["proportions"], example["results"], "o", color=ORANGE, label="printed results"
+    )
     axes.axvline(0.05, color=GRAY, linestyle="--", label="share of the errors")
     axes.set(xlabel="proportion", ylabel="trimmed mean (°C)")
     axes.legend()

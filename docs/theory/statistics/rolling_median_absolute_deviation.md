@@ -56,7 +56,7 @@ Only full windows give a result, so no value is invented at the ends. You choose
 
 ### When the result is zero
 
-Let $h = \lfloor w/2 \rfloor + 1$. **$D_k = 0$ exactly if at least $h$ values of the window are equal.**
+Let $h = \lfloor w/2 \rfloor + 1$. **For finite values, $D_k = 0$ exactly if at least $h$ values of the window are equal.**
 
 *If $h$ values equal $c$,* they cover both middle places of the ordered window, so $m_k = c$. Then $h$ distances are 0, and so is their median.
 
@@ -283,7 +283,8 @@ Estimated noise level for three windows, and the true one (black).
 ```
 
 **What this means for the decision.** Use the window of 51 values: it finds all spikes without a false alarm. Short windows
-sometimes estimate a much too small noise level and report ordinary values. The window of 301 values misses the spikes near both ends and mixes the
+estimate the noise level badly in both directions. If it is much too small, ordinary values are reported. If it is too large, spikes are missed, here two of
+ten. The window of 301 values misses the spikes near both ends and mixes the
 noise levels. The threshold for the whole series finds the spikes here, but it gives 18 false alarms, because it is too low for the loud
 part.
 
@@ -292,7 +293,8 @@ This is one simulated series. Other spikes or noise levels can favor another win
 **Before you use this with your own data:**
 
 - Choose the window much longer than a spike and much shorter than the time in which the noise changes.
-- Use backward windows if you must decide at once.
+- Use backward windows if you must decide at once. After a sudden increase of the noise, they give false alarms until the window
+  has adapted.
 - Decide what to do with the values at the ends that have no centered window.
 
 ## Tutorials

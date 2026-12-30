@@ -7,7 +7,7 @@ the [arithmetic mean](theory/statistics/arithmetic_mean.md), [quantiles](theory/
 [interquartile range](theory/statistics/interquartile_range.md), the
 [median absolute deviation](theory/statistics/median_absolute_deviation.md) and its
 [rolling version](theory/statistics/rolling_median_absolute_deviation.md),
-[trimmed mean](theory/statistics/trimmed_mean.md),
+the [trimmed mean](theory/statistics/trimmed_mean.md),
 conditional [distributions](theory/statistics/conditional_distribution.md) and
 [quantiles](theory/statistics/conditional_quantile.md),
 [z-scores](theory/statistics/zscore.md), the

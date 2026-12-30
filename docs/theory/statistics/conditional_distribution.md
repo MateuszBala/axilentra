@@ -67,12 +67,13 @@ $$ (conditional-errors)
 
 There are two errors with opposite wishes:
 
-- *Bias:* $p_r$ differs from the wanted probability $F$ at $x_0$. This error grows with the radius and **does not shrink with more data**.
+- *Bias:* $p_r$ differs from the wanted probability $F$ at $x_0$. This error usually grows with the radius and **does not shrink with more data**.
 - *Noise:* it is at most $1/(2\sqrt{N})$ and shrinks if the radius includes more observations.
 
 ### Size of the bias
 
-Let $g$ be the density of $X$, and let primes mean derivatives with respect to $x$. Expand $p_r$, the average of $F(t \mid x)$ over the neighborhood with the weight
+Let $g$ be the density of $X$, and let primes mean derivatives with respect to $x$. Assume that $F$ and $g$ are smooth, $g(x_0) > 0$, and the whole neighborhood
+lies inside the range of the data. Expand $p_r$, the average of $F(t \mid x)$ over the neighborhood with the weight
 $g$, for a small $r$. Inside the range of the data, the linear terms of both sides cancel, and
 
 $$
@@ -106,7 +107,7 @@ For $n$ observations, $m$ points, and $k$ thresholds:
 - **Limits of the radius:** the numbers $x_0 - r$ and $x_0 + r$ are rounded to double precision. If `x` lies on a grid such as 0.1, 0.2, …, a
   neighbor exactly at the limit can be missing. Choose a radius between two distances, such as 0.35 instead of 0.3.
 - **Units:** the radius has the unit of `x`. If you change meters to centimeters, change the radius too.
-- **Accuracy:** it depends on the number of neighbors, which is not returned. Count them with
+- **Accuracy:** it depends on the number of neighbors, which is not returned. For a NumPy array `x`, count them with
   `np.count_nonzero((x >= x0 - r) & (x <= x0 + r))`.
 
 ## When, where, and why to use the method
@@ -224,6 +225,7 @@ from axilentra.statistics import conditional_distribution
 generator = random.Random(8)
 
 # Traffic from 0 (empty road) to 1 (full road), and the delay in minutes.
+# A negative delay means an early arrival.
 traffic = [generator.random() for _ in range(2000)]
 delay = [10 * (t - 0.5) ** 2 + (0.3 + t) * generator.gauss(0, 1) for t in traffic]
 
@@ -266,10 +268,13 @@ The 2000 trips with the neighborhoods of the radius 0.05. At the end, half of th
 #### The choice of the radius
 
 ```{figure} assets/conditional_distribution_advanced.svg
-:alt: Two plots of the estimated share against the radius on a logarithmic axis. In the middle, the estimate is close to the true value up to a radius of about 0.15 and then falls. At the end of the data, it varies for small radii and leaves the true value upwards from a radius of about 0.02.
+:alt: Two plots of the estimated share against the radius on a logarithmic axis. In the middle, the estimate is up to 0.09 too high for radii below about 0.04, close to the true value up to about 0.15, and then falls. At the end of the data, it varies for small radii and leaves the true value upwards from a radius of about 0.02.
 
 Estimated share for each radius, with the true value (dashed). The gray area shows one standard deviation of the noise around the estimate, from {eq}`conditional-errors`.
 ```
+
+**How to read the figure.** For small radii, the estimate in the middle is too high by chance. The gray area is too narrow there, because it is calculated
+from an estimate close to 1. At the end, the rise for large radii is not chance but bias.
 
 **What this means for the decision.** In the middle, the radius 0.05 is suitable: 203 neighbors give 0.882, and the noise is about 0.02. The radius 0.3 is already too
 large, although its noise is only 0.01.
@@ -279,7 +284,8 @@ trips. The honest answer is a rough one: "between 0.3 and 0.5". More trips on fu
 
 **Before you use this with your own data:**
 
-- Try several radii. If the results change by more than the noise from {eq}`conditional-errors`, the smaller radius is safer.
+- Try several radii. If the result changes by more than about twice the noise of the smaller radius, the larger one is probably too large. Use
+  the upper limit $1/(2\sqrt{N})$ for the noise, because the formula with the estimated share gives too little near 0 and 1.
 - State the radius and the number of neighbors with each result.
 - Be careful at the ends of the data.
 
@@ -292,7 +298,8 @@ This tutorial uses the method in practice, with a simple and an advanced noteboo
 
 ## References and Further Reading
 
-Hansen studies estimates of conditional distributions with general weights and proposes smoother versions with a smaller bias. The page cites the version of May 2004. The errors of the
+Hansen studies estimates of conditional distributions with general weights. There, a local line instead of a local average reduces the bias, and smoothing in
+the direction of $y$ reduces the variance. The page cites the version of May 2004. The errors of the
 version with equal weights are derived above.
 
 ```{footbibliography}

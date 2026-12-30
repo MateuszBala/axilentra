@@ -115,9 +115,11 @@ continuous data, neighboring order statistics are close, and so are the rules.
 
 A *median ensemble* combines the forecasts of several models: for each time, it takes the median of
 their forecasts. For quantile forecasts, it takes the median of the forecast quantiles separately for each
-probability {footcite:p}`bracher-2022`. No other calculation is needed. Store one model per row and use `axis=0`:
+probability {footcite:p}`bracher-2024`. No other calculation is needed. Store one model per row and use `axis=0`:
 
 ```python
+from axilentra.statistics import quantile
+
 forecasts = [[10, 12, 15], [11, 13, 14], [9, 40, 16], [12, 11, 13]]
 assert quantile(forecasts, 0.5, axis=0).tolist() == [10.5, 12.5, 14.5]
 ```
