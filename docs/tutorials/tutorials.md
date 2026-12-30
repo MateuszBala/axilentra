@@ -18,6 +18,8 @@ Axilentra can do. Choose a question:
 | How do I measure the difference between two samples? | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
 | What is the usual value if some readings are wrong? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 | Which time can I promise under these conditions? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
+| How long does a reaction take? | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
+| Do several related quantities still meet their targets? | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
 
 ```{toctree}
 :hidden:
@@ -35,6 +37,7 @@ tutorial-09-hidden-groups-and-sources.md
 tutorial-10-measuring-shape.md
 tutorial-11-comparing-distributions.md
 tutorial-12-robust-and-local-summaries.md
+tutorial-13-relations-with-a-delay.md
 ```
 
 ## Simple and advanced notebooks
@@ -58,6 +61,9 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Z-score](../theory/statistics/zscore.md) | [Finding unusual readings](tutorial-02-unusual-readings.md), [Summarizing many sensors](tutorial-04-principal-components.md) |
 | [Covariance matrix](../theory/statistics/covariance_matrix.md) | [Relating measurements](tutorial-03-related-measurements.md), [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
 | [Correlation matrix](../theory/statistics/correlation_matrix.md) | [Relating measurements](tutorial-03-related-measurements.md) |
+| [Cross-correlation matrix](../theory/statistics/cross_correlation_matrix.md) | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
+| [Lagged correlation matrix](../theory/statistics/lagged_correlation_matrix.md) | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
+| [Hotelling's T-squared](../theory/statistics/hotelling_t_squared.md) | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
 | [Singular value decomposition](../theory/statistics/singular_value_decomposition.md) | [Summarizing many sensors](tutorial-04-principal-components.md) |
 | [Principal component analysis](../theory/statistics/principal_component_analysis.md) | [Summarizing many sensors](tutorial-04-principal-components.md), [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
 | [Cumulants](../theory/statistics/cumulant.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
