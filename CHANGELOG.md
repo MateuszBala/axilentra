@@ -22,24 +22,31 @@ series, the public API may change between releases.
   (#41).
 - `axilentra.statistics.kolmogorov_smirnov_distance`, `axilentra.statistics.cramer_distance`, and
   `axilentra.statistics.levy_distance`: distances between the distributions of two samples of one
-  variable.
+  variable
+  (#42).
 - `axilentra.statistics.cramer_von_mises_criterion` and
   `axilentra.statistics.anderson_darling_criterion`: two-sample criteria that depend only on the
-  order of the values. They return no p-value.
-- `axilentra.statistics.empirical_characteristic_function`: the characteristic function of a sample.
+  order of the values. They return no p-value
+  (#42).
+- `axilentra.statistics.empirical_characteristic_function`: the characteristic function of a sample
+  (#42).
 - `axilentra.statistics.kernel_mean_embedding`: the mean similarity between a sample and given
-  points, with a Gaussian or Laplacian kernel.
+  points, with a Gaussian or Laplacian kernel
+  (#42).
 - `axilentra.array_tools.compare_distribution_functions`,
   `axilentra.array_tools.integrate_squared_difference`, and
-  `axilentra.array_tools.to_sample_and_points`: the shared calculations and checks of these methods.
+  `axilentra.array_tools.to_sample_and_points`: the shared calculations and checks of these methods
+  (#42).
 
 ### Fixed
 
 - `axilentra.statistics.energy_distance` of one variable gave 0 or an inaccurate result if the samples
   differed only in values about 300 orders of magnitude smaller than the largest one.
-  Other results change by at most a few units in the last digit.
+  Other results change by at most a few units in the last digit
+  (#42).
 - `axilentra.statistics.energy_distance` no longer raises `FloatingPointError` for valid samples after
-  `numpy.seterr(under="raise")`.
+  `numpy.seterr(under="raise")`
+  (#42).
 
 ## [0.3.0] - 2026-12-30
 
