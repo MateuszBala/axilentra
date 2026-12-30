@@ -272,12 +272,17 @@ The release is published as
 ### TODO
 
 - [ ] Audit and deliver the 23 assigned catalog entries: [C0088](IMPLEMENTATION_PROGRESS.md#c0088), [C0092](IMPLEMENTATION_PROGRESS.md#c0092), [E0274](IMPLEMENTATION_PROGRESS.md#e0274), [C0169](IMPLEMENTATION_PROGRESS.md#c0169), [C0275](IMPLEMENTATION_PROGRESS.md#c0275), [E0275](IMPLEMENTATION_PROGRESS.md#e0275), [C0305](IMPLEMENTATION_PROGRESS.md#c0305), [C0316](IMPLEMENTATION_PROGRESS.md#c0316), [E0276](IMPLEMENTATION_PROGRESS.md#e0276), [E0277](IMPLEMENTATION_PROGRESS.md#e0277), [E0278](IMPLEMENTATION_PROGRESS.md#e0278), [C0345](IMPLEMENTATION_PROGRESS.md#c0345), [C0349](IMPLEMENTATION_PROGRESS.md#c0349), [E0279](IMPLEMENTATION_PROGRESS.md#e0279), [C0427](IMPLEMENTATION_PROGRESS.md#c0427), [E0280](IMPLEMENTATION_PROGRESS.md#e0280), [E0281](IMPLEMENTATION_PROGRESS.md#e0281), [C0502](IMPLEMENTATION_PROGRESS.md#c0502), [C0573](IMPLEMENTATION_PROGRESS.md#c0573), [C0575](IMPLEMENTATION_PROGRESS.md#c0575), [E0282](IMPLEMENTATION_PROGRESS.md#e0282), [E0283](IMPLEMENTATION_PROGRESS.md#e0283), [E0284](IMPLEMENTATION_PROGRESS.md#e0284).
+- [ ] Add `skewness` and `kurtosis` to `axilentra.statistics`. They are not in the catalog yet: assign extension IDs first. Define the result for constant data, the bias correction, and whether the kurtosis of a normal distribution is 0 or 3.
+- [ ] Add the normalized cumulants of orders 5 to 8 to `axilentra.statistics` as `pentosis`, `hexosis`, `heptosis`, and `octosis`, also with extension IDs. The names come from Ladrem et al., Eur. Phys. J. C 75, 431 (2015), [doi:10.1140/epjc/s10052-015-3658-4](https://doi.org/10.1140/epjc/s10052-015-3658-4), which gives several definitions for each. Proposed definition: the cumulant of order n divided by the variance to the power n/2, as for `skewness` and `kurtosis`. Document that the names are uncommon and that the values need a lot of data.
+- [ ] Add the conversion between moments and cumulants, in both directions, to `axilentra.statistics`, with an extension ID. Explain its relation to the Bell polynomials on the theory page.
 - [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
 - [ ] Expose canonical names and aliases through the registry; add documentation and examples.
 
 ### DoD
 
 - [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
+- [ ] `skewness`, `kurtosis`, `pentosis`, `hexosis`, `heptosis`, and `octosis` are delivered under their extension IDs, or explicitly dispositioned with rationale.
+- [ ] The conversion between moments and cumulants is delivered under its extension ID, or explicitly dispositioned with rationale.
 - [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
 - [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [ ] Common Definition of Done satisfied.
@@ -289,12 +294,15 @@ The release is published as
 ### TODO
 
 - [ ] Audit and deliver the 25 assigned catalog entries: [C0014](IMPLEMENTATION_PROGRESS.md#c0014), [C0048](IMPLEMENTATION_PROGRESS.md#c0048), [C0096](IMPLEMENTATION_PROGRESS.md#c0096), [C0170](IMPLEMENTATION_PROGRESS.md#c0170), [C0230](IMPLEMENTATION_PROGRESS.md#c0230), [C0234](IMPLEMENTATION_PROGRESS.md#c0234), [C0263](IMPLEMENTATION_PROGRESS.md#c0263), [C0295](IMPLEMENTATION_PROGRESS.md#c0295), [C0380](IMPLEMENTATION_PROGRESS.md#c0380), [C0431](IMPLEMENTATION_PROGRESS.md#c0431), [C0485](IMPLEMENTATION_PROGRESS.md#c0485), [C0581](IMPLEMENTATION_PROGRESS.md#c0581), [C0616](IMPLEMENTATION_PROGRESS.md#c0616), [C0648](IMPLEMENTATION_PROGRESS.md#c0648), [C0710](IMPLEMENTATION_PROGRESS.md#c0710), [C0715](IMPLEMENTATION_PROGRESS.md#c0715), [E0142](IMPLEMENTATION_PROGRESS.md#e0142), [E0143](IMPLEMENTATION_PROGRESS.md#e0143), [C0049](IMPLEMENTATION_PROGRESS.md#c0049), [C0050](IMPLEMENTATION_PROGRESS.md#c0050), [C0117](IMPLEMENTATION_PROGRESS.md#c0117), [C0258](IMPLEMENTATION_PROGRESS.md#c0258), [C0282](IMPLEMENTATION_PROGRESS.md#c0282), [E0144](IMPLEMENTATION_PROGRESS.md#e0144), [E0145](IMPLEMENTATION_PROGRESS.md#e0145).
+- [ ] Add the Edgeworth and Gram–Charlier (type A) expansions of a density from cumulants to `axilentra.probability`, with extension IDs. Use the Hermite polynomials of NumPy (`numpy.polynomial.hermite_e`). Document that a truncated expansion can be negative and is suitable only near the normal distribution.
+- [ ] Add the Gauss–Hermite series of a density to `axilentra.probability`, with an extension ID. Its coefficients are averages over the data or integrals of a density, not functions of the cumulants. Document that it gives no estimate of its error.
 - [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
 - [ ] Expose canonical names and aliases through the registry; add documentation and examples.
 
 ### DoD
 
 - [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
+- [ ] The Edgeworth, Gram–Charlier, and Gauss–Hermite expansions are delivered under their extension IDs, or explicitly dispositioned with rationale.
 - [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
 - [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [ ] Common Definition of Done satisfied.
@@ -340,12 +348,14 @@ The release is published as
 ### TODO
 
 - [ ] Audit and deliver the 25 assigned catalog entries: [E0111](IMPLEMENTATION_PROGRESS.md#e0111), [E0112](IMPLEMENTATION_PROGRESS.md#e0112), [E0113](IMPLEMENTATION_PROGRESS.md#e0113), [E0114](IMPLEMENTATION_PROGRESS.md#e0114), [E0115](IMPLEMENTATION_PROGRESS.md#e0115), [E0116](IMPLEMENTATION_PROGRESS.md#e0116), [E0117](IMPLEMENTATION_PROGRESS.md#e0117), [E0118](IMPLEMENTATION_PROGRESS.md#e0118), [E0119](IMPLEMENTATION_PROGRESS.md#e0119), [E0120](IMPLEMENTATION_PROGRESS.md#e0120), [E0121](IMPLEMENTATION_PROGRESS.md#e0121), [E0122](IMPLEMENTATION_PROGRESS.md#e0122), [E0123](IMPLEMENTATION_PROGRESS.md#e0123), [E0124](IMPLEMENTATION_PROGRESS.md#e0124), [E0125](IMPLEMENTATION_PROGRESS.md#e0125), [E0126](IMPLEMENTATION_PROGRESS.md#e0126), [E0127](IMPLEMENTATION_PROGRESS.md#e0127), [E0128](IMPLEMENTATION_PROGRESS.md#e0128), [E0129](IMPLEMENTATION_PROGRESS.md#e0129), [E0130](IMPLEMENTATION_PROGRESS.md#e0130), [E0131](IMPLEMENTATION_PROGRESS.md#e0131), [E0132](IMPLEMENTATION_PROGRESS.md#e0132), [E0133](IMPLEMENTATION_PROGRESS.md#e0133), [E0134](IMPLEMENTATION_PROGRESS.md#e0134), [E0135](IMPLEMENTATION_PROGRESS.md#e0135).
+- [ ] Add Hermite Approximation, next to the Chebyshev and Legendre approximations, with an extension ID. It differs from Hermite Interpolation, planned for 0.22.0. Do not duplicate the polynomials that NumPy provides.
 - [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
 - [ ] Expose canonical names and aliases through the registry; add documentation and examples.
 
 ### DoD
 
 - [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
+- [ ] Hermite Approximation is delivered under its extension ID, or explicitly dispositioned with rationale.
 - [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
 - [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [ ] Common Definition of Done satisfied.

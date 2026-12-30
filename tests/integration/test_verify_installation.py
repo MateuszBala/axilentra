@@ -49,14 +49,14 @@ def _external_backend() -> BackendInfo:
     return replace(_backend("numpy"), name="external", dependency=dependency)
 
 
-def test_list_extras_prints_nothing_without_optional_dependencies() -> None:
+def test_list_extras_prints_the_extras_of_the_package() -> None:
     # Act
     result = subprocess.run(
         [sys.executable, str(SCRIPT), "--list-extras"], capture_output=True, text=True, check=True
     )
 
     # Assert
-    assert result.stdout == ""
+    assert result.stdout == "scipy\n"
 
 
 def test_list_extras_reads_the_registry(

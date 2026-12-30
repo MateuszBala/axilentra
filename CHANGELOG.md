@@ -24,9 +24,15 @@ series, the public API may change between releases.
   `axilentra.statistics.principal_component_analysis`, with the result types
   `SingularValueDecomposition` and `PrincipalComponentAnalysis` in
   `axilentra.results` (#28).
+- `axilentra.statistics.cumulant`: cumulants of any order (#29).
+- `axilentra.statistics.expectile` and `axilentra.statistics.kernel_density`, based
+  on SciPy (#29).
+- The `scipy` extra, which installs SciPy 1.18.0 or newer for the methods that need
+  it. SciPy stays optional (#29).
 - `axilentra.array_tools`: `check_integer`, `check_probabilities`, and
   `check_overflow` (#26); `to_observations` and `scale_deviations`
-  (#27); `check_finite` (#28).
+  (#27); `check_finite` (#28);
+  `check_number` (#29).
 
 ## [0.2.2] - 2026-12-29
 

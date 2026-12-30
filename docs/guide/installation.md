@@ -13,6 +13,15 @@ checkout to try unreleased changes.
 
 The installation includes NumPy 2.1 or newer, the only required dependency. The
 `numpy` extra of versions 0.2.0 and 0.2.1 is no longer needed.
+
+Some methods need SciPy 1.18 or newer, which the `scipy` extra installs. The
+[API reference](../api/statistics.md) names them:
+
+```bash
+python -m pip install "axilentra[scipy]"
+```
+
+Without the extra, these methods raise an error that names it. All other methods work.
 The `docs` extra installs tools for building the documentation.
 See the [support policy](../SUPPORT_POLICY.md) for how compatibility
 requirements are maintained.

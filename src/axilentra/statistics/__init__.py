@@ -2,7 +2,10 @@
 
 from axilentra.statistics._correlation_matrix import correlation_matrix
 from axilentra.statistics._covariance_matrix import covariance_matrix
+from axilentra.statistics._cumulant import cumulant
+from axilentra.statistics._expectile import expectile
 from axilentra.statistics._interquartile_range import interquartile_range
+from axilentra.statistics._kernel_density import kernel_density
 from axilentra.statistics._mean import mean
 from axilentra.statistics._median_absolute_deviation import median_absolute_deviation
 from axilentra.statistics._principal_component_analysis import principal_component_analysis
@@ -13,7 +16,10 @@ from axilentra.statistics._zscore import zscore
 __all__ = [
     "correlation_matrix",
     "covariance_matrix",
+    "cumulant",
+    "expectile",
     "interquartile_range",
+    "kernel_density",
     "mean",
     "median_absolute_deviation",
     "principal_component_analysis",

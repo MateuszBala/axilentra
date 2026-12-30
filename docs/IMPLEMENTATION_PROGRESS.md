@@ -110,7 +110,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0180)=
   <a name="c0180"></a>
-- [ ] **C0191** — Expectiles — ADAPTER? `scipy` — `0.3.0`
+- [x] **C0191** — Expectiles — IMPLEMENTED — `scipy` — `0.3.0`
+
+  Identifier `statistics.expectile`; callable [`axilentra.statistics.expectile`](api/statistics.md); [theory](theory/statistics/expectile.md).
 
   (c0191)=
   <a name="c0191"></a>
@@ -136,11 +138,15 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0292)=
   <a name="c0292"></a>
-- [ ] **C0301** — KDE — ADAPTER? `scikit-learn` — `0.3.0`
+- [x] **C0301** — KDE — ALIAS — [C0303](#c0303), as `statistics.kernel_density` — `0.3.0`
+
+  KDE is the usual abbreviation of kernel density estimation; the entry names no other variant.
 
   (c0301)=
   <a name="c0301"></a>
-- [ ] **C0303** — Kernel Density Estimation — ADAPTER? `scikit-learn` — `0.3.0`
+- [x] **C0303** — Kernel Density Estimation — IMPLEMENTED — `scipy` — `0.3.0`
+
+  Identifier `statistics.kernel_density`; callable [`axilentra.statistics.kernel_density`](api/statistics.md); [theory](theory/statistics/kernel_density.md).
 
   (c0303)=
   <a name="c0303"></a>
@@ -148,7 +154,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0305)=
   <a name="c0305"></a>
-- [ ] **C0313** — Higher-Order Cumulants (O(n) per moment) — ADAPTER? `scipy` — `0.3.0`
+- [x] **C0313** — Higher-Order Cumulants (O(n) per moment) — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.cumulant`; callable [`axilentra.statistics.cumulant`](api/statistics.md); [theory](theory/statistics/cumulant.md).
 
   (c0313)=
   <a name="c0313"></a>

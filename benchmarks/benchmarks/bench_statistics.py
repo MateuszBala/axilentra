@@ -7,7 +7,10 @@ import numpy as np
 from axilentra.statistics import (
     correlation_matrix,
     covariance_matrix,
+    cumulant,
+    expectile,
     interquartile_range,
+    kernel_density,
     mean,
     median_absolute_deviation,
     principal_component_analysis,
@@ -62,7 +65,7 @@ class MeanAlongAxis:
 
 
 class OrderAndScale:
-    """Run the quantile, spread and z-score methods on float64 arrays.
+    """Run the methods that work along an axis on float64 arrays.
 
     The shapes stand for a few measurements, a typical column, a large column,
     and a table whose columns are separate samples.
@@ -75,6 +78,8 @@ class OrderAndScale:
             values, axis=axis
         ),
         "zscore": lambda values, axis: zscore(values, axis=axis),
+        "cumulant": lambda values, axis: cumulant(values, 4, axis=axis),
+        "expectile": lambda values, axis: expectile(values, 0.8, axis=axis),
     }
     params = [list(methods), [(10,), (10_000,), (1_000_000,), (10_000, 100)]]
     param_names = ["method", "shape"]
@@ -125,3 +130,25 @@ class Matrices:
     def peakmem_method(self, method, shape):
         """Measure the peak of the whole process, including input and imports."""
         self.run(self.values)
+
+
+class KernelDensity:
+    """Estimate a density at 200 points, as for a plot."""
+
+    params = [[(100, 1), (10_000, 1), (10_000, 3)]]
+    param_names = ["shape"]
+
+    def setup(self, shape):
+        generator = random.Random(SEED)
+        values = [generator.random() for _ in range(int(np.prod(shape)))]
+        self.values = np.array(values).reshape(shape)
+        self.points = self.values[:: shape[0] // 100].repeat(2, axis=0)
+        # Load the backend now, so that the import is not measured.
+        kernel_density(self.values, self.points)
+
+    def time_density(self, shape):
+        kernel_density(self.values, self.points)
+
+    def peakmem_density(self, shape):
+        """Measure the peak of the whole process, including input and imports."""
+        kernel_density(self.values, self.points)
