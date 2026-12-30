@@ -253,6 +253,27 @@ Center and two standard deviations in each direction. The unusual delivery moves
 away from all other values. The MCD ignores it.
 ```
 
+**How to read the figure.** Both rows show the same five deliveries as gray points. The diamond
+above them is the center, and the bar extends two standard deviations to each side. For normal
+data, it would contain about 95% of the values:
+
+| Row | Center | Standard deviation | Bar |
+| --- | --- | --- | --- |
+| mean | 19.4 | 15.4 | −11.3 to 50.1 |
+| MCD | 11.75 | 1.6 | 8.5 to 15.0 |
+
+Check two things: whether the diamond lies among the points, and which points the bar covers.
+
+**What this means for the deliveries.** In the upper row, the diamond lies in the gap between
+14 and 50, where no delivery was. The bar even contains negative times, which are impossible,
+and it just reaches the 50 minutes. Judged by this row, the long delivery would not be unusual:
+it has widened the bar that should reveal it.
+
+In the lower row, the diamond lies among the four short deliveries, and the bar covers only
+them. The 50 minutes lie far outside, 23.9 standard deviations from the center. So plan with
+about 12 minutes, and find out separately what happened on the long delivery. The figure shows
+that it is unusual, not why. With only five values, the exact ends of the bar are uncertain.
+
 ## References and Further Reading
 
 The review by Hubert, Debruyne, and Rousseeuw defines the estimate and describes the search;

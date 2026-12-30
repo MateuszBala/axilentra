@@ -231,6 +231,29 @@ The covariance and the element of the precision matrix for different penalties. 
 exactly 0 from the penalty 0.5 on. The dashed lines mark the penalty of the example.
 ```
 
+**How to read the figure.** Both plots show the relation between temperature and sales, the
+element in row 1 and column 2 of a matrix. The penalty grows from left to right. To read the
+result for a penalty, go up or down to the curve and then left to the axis, as the dashed lines
+do for 0.25:
+
+- On the left, the covariance is 0.25. Without a penalty, it would be 0.5, the value of the
+  sample. The line falls by exactly the penalty, as {eq}`graphical-lasso-conditions` requires.
+- On the right, the element of the precision matrix is −0.571. The negative sign means that the
+  two quantities rise together. Its distance from 0 shows that a direct relation remains.
+
+At the penalty 0.5, both curves reach 0 and stay there. This is the point at which the method
+removes the relation.
+
+**What this means for the kiosk.** Dividing the covariance by the variance of the temperature,
+which is 1, gives the expected change of the sales. The sample suggests $0.5 \cdot 100 = 50$ more
+ice creams for a day that is 10 °C warmer. With the penalty 0.25, it is a more cautious 25. Below
+0.5, the kiosk concludes that warm days sell more; from 0.5 on, that the data show no relation.
+
+The conclusion therefore depends on the penalty. A relation that disappears only at a large
+penalty is strong compared with the others. Here, the correlation in the sample is 0.71, but
+from only four days, so it is weak evidence. With more than two variables, there is one such
+curve per pair, and the pairs whose curves are not yet 0 form the graph.
+
 ## References and Further Reading
 
 The article introduces the algorithm; the statements above were checked in the authors' copy

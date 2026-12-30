@@ -241,6 +241,25 @@ The estimated variances for every possible weight. The dashed line marks the wei
 the data determine.
 ```
 
+**How to read the figure.** The horizontal axis shows how much the simple matrix counts, and
+each line shows the resulting variance of one fund:
+
+- At the left edge, the weight is 0. The variances are those of the sample, 2 for fund A and
+  0.5 for fund B.
+- At the right edge, the weight is 1. Only the simple matrix counts, so both funds have the
+  mean variance 1.25.
+- The dashed line crosses the lines at the result: 1.292 for fund A and 1.208 for fund B.
+
+The vertical gap between the lines is the difference in variance that the estimate accepts.
+It shrinks from 1.5 at the left edge to 0.083 at the dashed line, which is $1/18$ of it.
+
+**What this means for the funds.** The dashed line lies close to the right edge: the four
+returns of each fund vary so much from month to month that they say little about a difference.
+In the sample, fund A has four times the variance of fund B; in the estimate, only 1.07 times.
+An investor should not prefer fund B as the calmer one because of these data. This does not
+show that the funds are equally variable. With more months, and the same difference, the
+dashed line would move to the left and the gap would grow.
+
 ## References and Further Reading
 
 The article defines the estimate and proves its properties. The statements above were
