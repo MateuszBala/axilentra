@@ -238,8 +238,9 @@ Avoid it, or report another measure as well, when:
   180° by this formula, although both point almost to 0°;
 - the data have several separate groups. One center can fall where no data are.
 
-Axilentra does not provide these alternatives yet. Before you use the mean,
-plot the data or compare the mean with the median. A large difference is a
+Of these alternatives, Axilentra provides the median, as the
+[quantile](quantile.md) at 0.5. Before you use the mean, plot the data or compare
+the mean with the median. A large difference is a
 sign of asymmetry or extreme values.
 
 To choose a backend, start with the default. Select `"numpy"` for large NumPy
@@ -355,6 +356,168 @@ The eight readings and their mean. The vertical lines are the deviations; those
 above and below the mean balance. The mean lies slightly above the reference
 mass.
 ```
+
+**How to read the figure.** Each point is one reading, and the solid line is their mean. The vertical
+lines are the deviations. Those above the line are together as long as those below it, which is what
+defines the mean. The dotted line is the reference. The mean lies above it by less than most single
+readings differ from the mean, so eight readings do not show clearly that the scale is wrong.
+
+## Advanced example: did the new schedule make deliveries faster?
+
+### Problem statement
+
+A delivery company introduced a new schedule. Before the change, 1000 deliveries took 29.6
+minutes on average. After it, 1000 deliveries took 38.4 minutes. Did the schedule make
+deliveries slower?
+
+The deliveries went to three regions: the city, the suburbs, and the country. The data are
+simulated, so the answer is known: the schedule made every delivery 3 minutes faster. At the
+same time, more orders came from the country, where distances are long.
+
+Unlike the simple example, the data consist of groups, and the overall mean answers a different
+question than the one asked.
+
+### Mathematical setup
+
+Let region $g$ have $n_g$ of the $n$ deliveries, with the mean $\bar{x}_g$. Its share is
+$w_g = n_g / n$. Grouping the sum in {eq}`mean-definition` by region gives
+
+$$
+\bar{x} = \sum_g w_g\, \bar{x}_g .
+$$ (mean-groups)
+
+The overall mean therefore changes if the times change *or* if the shares change. To see the
+effect of the times alone, keep the shares of the first period:
+
+$$
+\bar{x}_{\text{same mix}} = \sum_g w_g^{\text{before}}\, \bar{x}_g^{\text{after}} .
+$$ (mean-same-mix)
+
+For independent deliveries, the standard error of a difference between two means is
+$\sqrt{s_1^2 / n_1 + s_2^2 / n_2}$, where $s_1^2$ and $s_2^2$ are the variances of the single
+times.
+
+### Step-by-step mathematical solution
+
+*A small instance.* Take ten deliveries per period and two regions:
+
+| | City | Country | Overall mean |
+| --- | --- | --- | --- |
+| Before | 8 deliveries, 20 minutes | 2 deliveries, 60 minutes | $(8 \cdot 20 + 2 \cdot 60)/10 = 28$ |
+| After | 4 deliveries, 18 minutes | 6 deliveries, 58 minutes | $(4 \cdot 18 + 6 \cdot 58)/10 = 42$ |
+
+Both regions became 2 minutes faster, but the overall mean rose by 14 minutes. With the old
+shares, the mean after the change is $0.8 \cdot 18 + 0.2 \cdot 58 = 26$, which is 2 minutes less
+than before. This reversal is known as Simpson's paradox.
+
+*The three regions.* The shares changed from 60%, 25%, and 15% to 25%, 35%, and 40%. With the
+usual times of 20, 35, and 60 minutes, this alone raises the mean from 29.75 to 41.25 minutes.
+The schedule lowers it by 3. So about 38.25 minutes are expected after the change, close to the
+observed 38.4.
+
+### Reproduction with Python and Axilentra
+
+```python
+import random
+
+import numpy as np
+
+from axilentra.statistics import mean
+
+generator = random.Random(3)
+regions = ["city", "suburbs", "country"]
+usual_minutes = [20, 35, 60]
+deliveries = {}
+for period, counts, change in [("before", [600, 250, 150], 0), ("after", [250, 350, 400], -3)]:
+    deliveries[period] = {
+        region: np.array([generator.gauss(usual + change, 6) for _ in range(count)])
+        for region, usual, count in zip(regions, usual_minutes, counts)
+    }
+
+region_means, shares = {}, {}
+for period, groups in deliveries.items():
+    everything = np.concatenate(list(groups.values()))
+    region_means[period] = np.array([mean(times) for times in groups.values()])
+    shares[period] = np.array([len(times) for times in groups.values()]) / len(everything)
+    # The overall mean is the mean of the regions, weighted with their shares.
+    assert np.isclose(mean(everything), shares[period] @ region_means[period])
+    print(f"{period:6} overall {mean(everything):.1f}, regions {region_means[period].round(1)}")
+
+same_mix = shares["before"] @ region_means["after"]
+print(f"after, with the shares of before: {same_mix:.1f}")
+
+errors = [
+    np.sqrt(np.var(old, ddof=1) / len(old) + np.var(new, ddof=1) / len(new))
+    for old, new in zip(deliveries["before"].values(), deliveries["after"].values())
+]
+print("change per region:", (region_means["after"] - region_means["before"]).round(1))
+print("standard errors:  ", np.round(errors, 1))
+```
+
+### Results and example visualizations
+
+The program prints:
+
+```text
+before overall 29.6, regions [19.5 35.5 59.9]
+after  overall 38.4, regions [16.8 32.5 57.2]
+after, with the shares of before: 26.8
+change per region: [-2.8 -3.  -2.7]
+standard errors:   [0.5 0.5 0.6]
+```
+
+The [script that draws the figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/advanced_examples.py)
+runs this code, so both use the same data.
+
+#### The data
+
+```{figure} assets/arithmetic_mean_data.svg
+:alt: Two plots. Left, histograms of 1000 delivery times before and 1000 after the change. After the change, more times lie around 57 minutes and fewer around 18. Right, bars with the number of deliveries per region. The city falls from 600 to 250, the suburbs rise from 250 to 350, and the country from 150 to 400.
+
+All 2000 delivery times, and the number of deliveries per region.
+```
+
+**How to read the figure.** On the left, the height of a line shows how many deliveries took
+that long. Each period has three humps, one per region. Two things change at once: all humps
+move slightly to the left, because deliveries became faster, and the right hump grows. On the
+right, compare the two bars of each region: the mix of orders shifted from the city to the
+country.
+
+#### The means
+
+```{figure} assets/arithmetic_mean_advanced.svg
+:alt: Lines join the mean before and after the change for each region and for all deliveries. The three regions fall by about 3 minutes each. The line for all deliveries rises from 29.6 to 38.4 minutes. A dotted line for the same mix of regions falls to 26.8.
+
+Means before and after the change. The dotted line uses the shares of the regions before the
+change.
+```
+
+**How to read the figure.** Each line leads from the mean before the change to the mean after
+it. A falling line means faster deliveries. All three regions fall, but the thick line of all
+deliveries rises. The dotted line shows the overall mean if the mix had stayed the same.
+
+**What this means for the company.** The schedule works: deliveries are about 3 minutes faster
+in every region, and each change is about five times its standard error. The higher overall mean
+is also correct, but it describes the new mix of orders. It would matter for planning the number
+of drivers, not for judging the schedule.
+
+**Before you use this with your own data:**
+
+- Ask which groups the data contain and whether their shares differ between the means that you
+  compare.
+- State which question a mean answers. "How long does a delivery take now?" and "Did the
+  schedule help?" need different means here.
+- The mean for the same mix depends on the chosen shares. Name them.
+- Groups explain only what they contain. If the weather had changed too, the regions would not
+  show it.
+- The standard errors assume independent values. Deliveries during the same traffic jam are not.
+
+## Tutorials
+
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Averaging measurements](../../tutorials/tutorial-01-arithmetic-mean.md): the mean along an axis,
+  with weights, and with both backends.
 
 ## References and Further Reading
 

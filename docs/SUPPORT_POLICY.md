@@ -12,7 +12,7 @@
 | --- | --- |
 | Python | The package requires Python 3.12 or newer. CI tests CPython 3.12, 3.13, and 3.14. Being accepted by the installer does not mean a newer runtime has been tested. |
 | Operating systems | CI tests on Ubuntu. Other platforms are not currently covered by the CI matrix. |
-| Numerical dependencies | The package requires NumPy 2.1 or newer. CI tests NumPy 2.1.0 on Python 3.12 and 3.13, NumPy 2.3.2 on Python 3.14 (the first release with wheels for it), and a current version on each. There is no minimum supported SciPy version yet. |
+| Numerical dependencies | The package requires NumPy 2.1 or newer. CI tests NumPy 2.1.0 on Python 3.12 and 3.13, NumPy 2.3.2 on Python 3.14 (the first release with wheels for it), and a current version on each. The optional `scipy` extra requires SciPy 1.18 or newer, the first release whose expectiles support an axis and are accurate to rounding. CI tests SciPy 1.18.0 and a current version on each Python version. The optional `scikit-learn` extra requires scikit-learn 1.8 or newer. CI tests 1.8.0 and a current version on each Python version. The optional `picard` extra requires python-picard 0.8.1 or newer, the first release with NumPy 2 support that is available as a wheel. CI tests 0.8.1 and a current version on each Python version. |
 | Releases | The project is pre-alpha. Use the latest release; there is no long-term support series. |
 
 CI is configured to build the wheel and source distribution and install each

@@ -26,10 +26,6 @@
 
 # Axilentra
 
-**Mathematics without boundaries.**
-
-*One API. Hundreds of methods. Endless possibilities.*
-
 ## Overview
 
 Axilentra is an extensible mathematical and scientific computing framework designed to unify hundreds of mathematical, statistical, and numerical methods within a single, consistent Python API.
@@ -63,13 +59,14 @@ Axilentra is designed for researchers, scientists, quantitative analysts, data s
 
 ## Quick Start
 
-Axilentra is pre-alpha. It provides its first numerical method, the
-[arithmetic mean](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/arithmetic_mean.md):
+Axilentra is pre-alpha. It provides its first
+[statistical methods](https://github.com/MateuszBala/axilentra/blob/main/docs/api/statistics.md):
 
 ```python
-from axilentra.statistics import mean
+from axilentra.statistics import mean, quantile
 
 mean([1, 2, 6])  # 3.0
+quantile([1, 2, 6], 0.5)  # 2.0, the median
 ```
 
 ### Install From PyPI
@@ -94,7 +91,8 @@ uv run --no-dev python -c "import axilentra; print(axilentra.__version__)"
 ```
 
 See the [installation guide](https://github.com/MateuszBala/axilentra/blob/main/docs/guide/installation.md) for pip and Conda
-environments, or the [user guide](https://github.com/MateuszBala/axilentra/blob/main/docs/guide/guide.md) for next steps.
+environments, or the [user guide](https://github.com/MateuszBala/axilentra/blob/main/docs/guide/guide.md) for next steps. The
+[notebook tutorials](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/README.md) solve practical problems step by step.
 
 ## Core Vision
 

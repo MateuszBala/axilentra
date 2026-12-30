@@ -9,7 +9,7 @@ Learn how to use Axilentra through worked examples.
 
 ## Choose A Format
 
-- [Jupyter notebooks](notebooks/README.md): follow an analysis step by step in JupyterLab. Start with the [notebook index](notebooks/notebooks/README.md).
+- [Jupyter notebooks](notebooks/README.md): follow an analysis step by step in JupyterLab. Start with the simple notebooks in the [notebook index](notebooks/notebooks/README.md); the advanced ones are for more demanding problems.
 - [Python scripts](scripts/README.md): run self-contained examples from the command line.
 
 ## Contributing

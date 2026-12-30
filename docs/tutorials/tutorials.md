@@ -1,0 +1,71 @@
+# Tutorials
+
+The tutorials solve practical problems step by step. They are the quickest way to see what
+Axilentra can do. Choose a question:
+
+| Question | Tutorial |
+| --- | --- |
+| What is the mean temperature if readings are missing or faulty? | [Averaging measurements](tutorial-01-arithmetic-mean.md) |
+| Which sensor readings are wrong? | [Finding unusual readings](tutorial-02-unusual-readings.md) |
+| Which measurements change together, and which only seem to? | [Relating measurements](tutorial-03-related-measurements.md) |
+| How many independent quantities do my sensors measure? | [Summarizing many sensors](tutorial-04-principal-components.md) |
+| How much time or money should I plan? | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
+| Did a machine change? | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
+| Which delivery time can a shop promise? | [Predicting limits](tutorial-07-quantile-regression.md) |
+| Which sensors influence each other directly? | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
+| In which state was a machine that nobody watched? | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
+
+```{toctree}
+:hidden:
+:maxdepth: 1
+
+tutorial-01-arithmetic-mean.md
+tutorial-02-unusual-readings.md
+tutorial-03-related-measurements.md
+tutorial-04-principal-components.md
+tutorial-05-shape-of-a-distribution.md
+tutorial-06-distances-between-observations.md
+tutorial-07-quantile-regression.md
+tutorial-08-covariance-estimates.md
+tutorial-09-hidden-groups-and-sources.md
+```
+
+## Simple and advanced notebooks
+
+Every topic has two Jupyter notebooks. The simple one gives the basic intuition with little
+data. The advanced one checks your understanding with a problem that is closer to real use. Start with the simple one.
+
+For the mathematics behind a method, continue with its [theory page](../theory/theory.md). For all
+arguments and errors, see the [API reference](../api/api.md).
+
+## Find a tutorial by method
+
+| Method | Tutorials |
+| --- | --- |
+| [Arithmetic mean](../theory/statistics/arithmetic_mean.md) | [Averaging measurements](tutorial-01-arithmetic-mean.md) |
+| [Quantiles](../theory/statistics/quantile.md) | [Finding unusual readings](tutorial-02-unusual-readings.md) |
+| [Interquartile range](../theory/statistics/interquartile_range.md) | [Finding unusual readings](tutorial-02-unusual-readings.md) |
+| [Median absolute deviation](../theory/statistics/median_absolute_deviation.md) | [Finding unusual readings](tutorial-02-unusual-readings.md) |
+| [Z-score](../theory/statistics/zscore.md) | [Finding unusual readings](tutorial-02-unusual-readings.md), [Summarizing many sensors](tutorial-04-principal-components.md) |
+| [Covariance matrix](../theory/statistics/covariance_matrix.md) | [Relating measurements](tutorial-03-related-measurements.md), [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
+| [Correlation matrix](../theory/statistics/correlation_matrix.md) | [Relating measurements](tutorial-03-related-measurements.md) |
+| [Singular value decomposition](../theory/statistics/singular_value_decomposition.md) | [Summarizing many sensors](tutorial-04-principal-components.md) |
+| [Principal component analysis](../theory/statistics/principal_component_analysis.md) | [Summarizing many sensors](tutorial-04-principal-components.md), [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
+| [Cumulants](../theory/statistics/cumulant.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
+| [Expectiles](../theory/statistics/expectile.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
+| [Kernel density estimation](../theory/statistics/kernel_density.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
+| [Quantile regression](../theory/statistics/quantile_regression.md) | [Predicting limits](tutorial-07-quantile-regression.md) |
+| [Ledoit–Wolf covariance](../theory/statistics/ledoit_wolf_covariance.md) | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
+| [Minimum covariance determinant](../theory/statistics/minimum_covariance_determinant.md) | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
+| [Graphical LASSO](../theory/statistics/graphical_lasso.md) | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
+| [Gaussian mixture model](../theory/statistics/gaussian_mixture.md) | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
+| [Independent component analysis](../theory/statistics/independent_component_analysis.md) | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
+| [Energy distance](../theory/statistics/energy_distance.md) | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
+| [Distance correlation](../theory/statistics/distance_correlation.md) | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
+| [Distance correlation matrix](../theory/statistics/distance_correlation_matrix.md) | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
+
+## Run the notebooks
+
+You can read all notebooks with their results on GitHub, without installing anything. To run
+them, you need a copy of the repository, because the PyPI package does not contain them. Follow the
+[notebook setup](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/README.md#quick-start).

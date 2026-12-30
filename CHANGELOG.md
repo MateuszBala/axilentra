@@ -7,6 +7,62 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Added
+
+- `axilentra.statistics.quantile`: quantiles with linear interpolation, for one or
+  several probabilities (#26).
+- `axilentra.statistics.interquartile_range` and
+  `axilentra.statistics.median_absolute_deviation`: measures of spread that resist
+  extreme values. They are not scaled to estimate a standard deviation
+  (#26).
+- `axilentra.statistics.zscore`: deviations from the mean in standard deviations
+  (#26).
+- `axilentra.statistics.covariance_matrix` and
+  `axilentra.statistics.correlation_matrix`: relations between the columns of a
+  table whose rows are observations (#27).
+- `axilentra.statistics.singular_value_decomposition` and
+  `axilentra.statistics.principal_component_analysis`, with the result types
+  `SingularValueDecomposition` and `PrincipalComponentAnalysis` in
+  `axilentra.results` (#28).
+- `axilentra.statistics.cumulant`: cumulants of any order (#29).
+- `axilentra.statistics.expectile` and `axilentra.statistics.kernel_density`, based
+  on SciPy (#29).
+- `axilentra.statistics.quantile_regression`, based on SciPy, with the result type
+  `axilentra.results.QuantileRegression`: linear models for a quantile of a response
+  (#32).
+- `axilentra.errors.ConvergenceError` for calculations that end without a solution
+  (#32).
+- `axilentra.statistics.ledoit_wolf_covariance` and
+  `axilentra.statistics.graphical_lasso`, based on scikit-learn: covariance matrices for
+  few observations, and with zeros in their inverse (#33).
+- `axilentra.statistics.minimum_covariance_determinant`, which uses SciPy: a center and a
+  covariance matrix that resist outliers, and the distance of each observation (#33).
+- `axilentra.statistics.gaussian_mixture`, based on scikit-learn: groups with normal
+  distributions, and the probability that an observation belongs to each (#36).
+- `axilentra.statistics.independent_component_analysis`: independent sources of mixed
+  quantities, with a NumPy backend that also uses the asymmetry of the sources, and the
+  Picard-O algorithm as an alternative (#36, #37).
+- The result types `GaussianMixture` and `IndependentComponentAnalysis` in
+  `axilentra.results` (#36).
+- The result types `LedoitWolfCovariance`, `MinimumCovarianceDeterminant`, and
+  `GraphicalLasso` in `axilentra.results` (#33).
+- The `scikit-learn` extra, which installs scikit-learn 1.8.0 or newer for the methods that
+  need it. scikit-learn stays optional (#33).
+- The `picard` extra, which installs python-picard 0.8.1 or newer for the alternative backend
+  of the independent component analysis. It stays optional (#37).
+- The `scipy` extra, which installs SciPy 1.18.0 or newer for the methods that need
+  it. SciPy stays optional (#29).
+- `axilentra.statistics.energy_distance`: a distance between the distributions of two
+  samples, for one or several variables (#30).
+- `axilentra.statistics.distance_correlation` and
+  `axilentra.statistics.distance_correlation_matrix`: a measure of dependence that also
+  finds relations that are not linear (#30).
+- `axilentra.array_tools`: `check_integer`, `check_probabilities`, and
+  `check_overflow` (#26); `to_observations` and `scale_deviations`
+  (#27); `check_finite` (#28);
+  `check_number` (#29); `to_sample`, `scale_to_unit`, and `pairwise_distances`
+  (#30).
+
 ## [0.2.2] - 2026-12-29
 
 This release corrects wrong means of numbers mixed with times, restores support

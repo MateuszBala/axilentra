@@ -37,7 +37,7 @@ the third question.
    and stopping criteria. A similarly named third-party function may implement
    another definition.
 6. **Claims and sources.** Follow the source verification protocol in section
-   4.10. For each citation, assess separately:
+   4.11. For each citation, assess separately:
    - whether the entry in `docs/theory/theory.bib` is accurate,
    - whether the source exists,
    - whether the source supports this specific claim.
@@ -51,7 +51,8 @@ the third question.
 7. **Worked examples.** Solve the problem independently before looking at the
    Axilentra output. Then run the example as written against the candidate and
    compare using a justified tolerance. Check that figures match their data and
-   captions.
+   captions. Check that the page has a simple and an advanced example as the
+   standard defines them, each with a plot of its data.
 8. **Reproducibility.** Can a user report the version, method variant, backend,
    parameters, precision, tolerance, and seed, where relevant, and find out how
    to obtain them?

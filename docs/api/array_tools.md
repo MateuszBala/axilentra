@@ -21,6 +21,10 @@ descriptions say so.
 
 ```{eval-rst}
 .. autofunction:: axilentra.array_tools.to_real_array
+
+.. autofunction:: axilentra.array_tools.to_observations
+
+.. autofunction:: axilentra.array_tools.to_sample
 ```
 
 ## Check input
@@ -33,6 +37,16 @@ These functions raise an error for unsuitable input.
 .. autofunction:: axilentra.array_tools.check_real_elements
 
 .. autofunction:: axilentra.array_tools.check_axis
+
+.. autofunction:: axilentra.array_tools.check_integer
+
+.. autofunction:: axilentra.array_tools.check_number
+
+.. autofunction:: axilentra.array_tools.check_probabilities
+
+.. autofunction:: axilentra.array_tools.check_finite
+
+.. autofunction:: axilentra.array_tools.check_overflow
 
 .. autofunction:: axilentra.array_tools.count_dimensions
 
@@ -66,4 +80,18 @@ These functions raise an error for unsuitable input.
 .. autofunction:: axilentra.array_tools.sum_real_numbers
 
 .. autofunction:: axilentra.array_tools.sum_real_array
+```
+
+## Center and scale
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.scale_deviations
+
+.. autofunction:: axilentra.array_tools.scale_to_unit
+```
+
+## Measure distances
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.pairwise_distances
 ```

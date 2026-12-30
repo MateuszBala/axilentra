@@ -41,8 +41,8 @@ def list_methods() -> tuple[MethodInfo, ...]:
     Examples
     --------
     >>> from axilentra.registry import list_methods
-    >>> [method.id for method in list_methods()]
-    ['statistics.mean']
+    >>> "statistics.mean" in [method.id for method in list_methods()]
+    True
     """
     return tuple(sorted(METHOD_REGISTRY, key=lambda method: method.id))
 

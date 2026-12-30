@@ -18,6 +18,15 @@ class BackendUnavailableError(AxilentraError):
     """
 
 
+class ConvergenceError(AxilentraError, RuntimeError):
+    """Indicate that an iterative calculation ended without a solution.
+
+    The method returns no result in this case. If the underlying library raised
+    an error, it is available as ``__cause__``. This exception is experimental
+    and may change between releases.
+    """
+
+
 class UnknownBackendError(AxilentraError, ValueError):
     """Indicate that a method has no backend with the requested name.
 

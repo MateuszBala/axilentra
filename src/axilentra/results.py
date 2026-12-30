@@ -5,6 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
+import numpy as np
+from numpy.typing import NDArray
+
 
 @dataclass(frozen=True, slots=True)
 class OptimizationResult[T]:
@@ -58,3 +61,228 @@ class OptimizationResult[T]:
             raise TypeError("message must be a string")
         if not self.message.strip():
             raise ValueError("message must not be blank")
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class SingularValueDecomposition:
+    """Hold the singular value decomposition of a matrix.
+
+    For a matrix with ``m`` rows and ``n`` columns, there are ``k = min(m, n)``
+    singular values. The matrix equals
+    ``(left_vectors * singular_values) @ right_vectors.T``, up to rounding.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    left_vectors : numpy.ndarray
+        Left singular vectors as the columns of an array with shape ``(m, k)``.
+    singular_values : numpy.ndarray
+        The ``k`` singular values, from the largest to the smallest.
+    right_vectors : numpy.ndarray
+        Right singular vectors as the columns of an array with shape ``(n, k)``.
+        `numpy.linalg.svd` returns them as rows instead.
+    """
+
+    left_vectors: NDArray[np.float64]
+    singular_values: NDArray[np.float64]
+    right_vectors: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class PrincipalComponentAnalysis:
+    """Hold the principal components of a table.
+
+    For ``n`` observations of ``p`` variables, there are ``k = min(n, p)``
+    components, ordered from the largest variance to the smallest. The table
+    equals ``mean + scores @ components.T``, up to rounding. To keep only the
+    first components, select the first columns of ``components`` and ``scores``.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    mean : numpy.ndarray
+        Mean of each variable, with shape ``(p,)``.
+    components : numpy.ndarray
+        Directions of the components as the columns of an array with shape
+        ``(p, k)``. They have length 1 and are perpendicular to one another.
+    variances : numpy.ndarray
+        Variance of the data along each component, with shape ``(k,)``.
+    variance_shares : numpy.ndarray
+        Each variance divided by the sum of all variances, with shape ``(k,)``.
+        ``NaN`` if all variables are constant.
+    scores : numpy.ndarray
+        Coordinates of the observations along the components, with shape
+        ``(n, k)``.
+    """
+
+    mean: NDArray[np.float64]
+    components: NDArray[np.float64]
+    variances: NDArray[np.float64]
+    variance_shares: NDArray[np.float64]
+    scores: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class QuantileRegression:
+    """Hold a linear model for a quantile of the response.
+
+    For a table ``x`` with one observation per row, the model predicts
+    ``intercept + x @ coefficients``.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the array is mutable. Compare the fields, not the
+    results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    intercept : float
+        Prediction if all variables are 0, in the units of the response.
+    coefficients : numpy.ndarray
+        Change of the prediction per unit of each variable, with one element
+        per variable.
+    """
+
+    intercept: float
+    coefficients: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class LedoitWolfCovariance:
+    """Hold a covariance matrix that was moved towards a multiple of the identity.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    covariance : numpy.ndarray
+        Estimated covariance matrix with one row and column per variable.
+    shrinkage : float
+        Weight of the multiple of the identity, between 0 and 1. The weight of
+        the covariance matrix of the sample is ``1 - shrinkage``.
+    """
+
+    covariance: NDArray[np.float64]
+    shrinkage: float
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class MinimumCovarianceDeterminant:
+    """Hold a location and a covariance matrix that outliers hardly affect.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    location : numpy.ndarray
+        Center of the data, with one element per variable.
+    covariance : numpy.ndarray
+        Covariance matrix with one row and column per variable.
+    distances : numpy.ndarray
+        Distance of each observation from the center, measured with the
+        covariance matrix. Large values indicate outliers.
+    support : numpy.ndarray
+        For each observation, whether it was used for ``location`` and
+        ``covariance``.
+    """
+
+    location: NDArray[np.float64]
+    covariance: NDArray[np.float64]
+    distances: NDArray[np.float64]
+    support: NDArray[np.bool_]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class GraphicalLasso:
+    """Hold a covariance matrix whose inverse contains zeros.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    covariance : numpy.ndarray
+        Covariance matrix, the inverse of ``precision``.
+    precision : numpy.ndarray
+        Inverse covariance matrix. A 0 means that two variables have no linear
+        relation once the other variables are known, according to the estimate.
+    """
+
+    covariance: NDArray[np.float64]
+    precision: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class GaussianMixture:
+    """Hold a mixture of normal distributions with independent variables.
+
+    There are ``k`` components for ``n`` observations of ``d`` variables. The
+    components are ordered from the largest weight to the smallest.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    weights : numpy.ndarray
+        Share of each component, with shape ``(k,)``. The sum is 1.
+    means : numpy.ndarray
+        Mean of each component, with shape ``(k, d)``.
+    variances : numpy.ndarray
+        Variance of each variable in each component, with shape ``(k, d)``.
+    responsibilities : numpy.ndarray
+        Probability that an observation belongs to a component, with shape
+        ``(n, k)``. Each row has the sum 1.
+    log_likelihood : float
+        Natural logarithm of the density of all observations.
+    """
+
+    weights: NDArray[np.float64]
+    means: NDArray[np.float64]
+    variances: NDArray[np.float64]
+    responsibilities: NDArray[np.float64]
+    log_likelihood: float
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class IndependentComponentAnalysis:
+    """Hold sources that are as independent as possible and their mixture.
+
+    For ``n`` observations of ``d`` variables, there are ``d`` sources. The
+    table equals ``mean + sources @ mixing.T``, up to rounding. The sources are
+    ordered: those that differ most from normal data come first.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    mean : numpy.ndarray
+        Mean of each variable, with shape ``(d,)``.
+    mixing : numpy.ndarray
+        Effect of each source on the variables, as the columns of an array with
+        shape ``(d, d)``.
+    unmixing : numpy.ndarray
+        Inverse of ``mixing``. The sources of other observations are
+        ``(values - mean) @ unmixing.T``.
+    sources : numpy.ndarray
+        Value of each source for each observation, with shape ``(n, d)``. Each
+        column has the mean 0 and the variance 1, with the divisor ``n``.
+    """
+
+    mean: NDArray[np.float64]
+    mixing: NDArray[np.float64]
+    unmixing: NDArray[np.float64]
+    sources: NDArray[np.float64]

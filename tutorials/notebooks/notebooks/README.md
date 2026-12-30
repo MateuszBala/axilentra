@@ -14,9 +14,38 @@ Follow the [Jupyter setup instructions](../README.md#quick-start) to launch Jupy
 
 ## Available Notebooks
 
+### Simple
+
+Start here. These notebooks give the basic intuition for each topic.
+
 | Notebook | What you learn |
 | --- | --- |
-| [Averaging Measurements With `mean`](tutorial-01-arithmetic-mean.ipynb) | Average readings along an axis, choose a backend, and handle missing or faulty values |
+| [Averaging Measurements With `mean`](simple/tutorial-01-arithmetic-mean.ipynb) | Average readings along an axis, choose a backend, and handle missing or faulty values |
+| [Finding Unusual Readings With Quantiles And Z-Scores](simple/tutorial-02-unusual-readings.ipynb) | Summarize a table with quantiles, measure spread, and compare three rules for faulty readings |
+| [Relating Measurements With Covariance And Correlation](simple/tutorial-03-related-measurements.ipynb) | Find related columns of a table, compute the variance of a sum, and recognize misleading correlations |
+| [Summarizing Many Sensors With Principal Components](simple/tutorial-04-principal-components.ipynb) | Count the independent quantities in a table, reduce noise, and decide when to standardize |
+| [Describing A Distribution With Densities, Cumulants And Expectiles](simple/tutorial-05-shape-of-a-distribution.ipynb) | Draw a density, compute the shape of a sum, and plan when errors in one direction are worse (needs the `scipy` extra) |
+| [Comparing Samples And Finding Dependence With Distances](simple/tutorial-06-distances-between-observations.ipynb) | Compare whole distributions, find relations that are not linear, and test both with random orders |
+| [Predicting Limits With Quantile Regression](simple/tutorial-07-quantile-regression.ipynb) | Fit a delivery time that is kept in 90% of cases, check it on new data, and see what an extreme value does (needs the `scipy` extra) |
+| [Covariance Matrices For Faulty, Few, And Many Measurements](simple/tutorial-08-covariance-estimates.ipynb) | Find faulty rows, estimate from few rows, and separate direct from indirect relations (needs the `scipy` and `scikit-learn` extras) |
+| [Finding Hidden Groups And Separating Mixed Signals](simple/tutorial-09-hidden-groups-and-sources.ipynb) | Find groups without labels, choose their number, and separate two mixed signals (needs the `scikit-learn` extra) |
+
+### Advanced
+
+Continue here after the simple notebook with the same number. These notebooks use more data and
+problems whose interpretation is less obvious.
+
+| Notebook | What you learn |
+| --- | --- |
+| [Averaging A Year Of Readings With Gaps](advanced/tutorial-01-arithmetic-mean-advanced.ipynb) | Average data whose gaps depend on the values, state limits, and judge how exact the mean is |
+| [Finding Faults In Data That Change](advanced/tutorial-02-unusual-readings-advanced.ipynb) | Compare readings with their neighborhood, weigh missed faults against false alarms, and find a stuck sensor |
+| [Relating Measurements That Share A Daily Cycle](advanced/tutorial-03-related-measurements-advanced.ipynb) | Remove a common daily cycle, find a delay, and compare it with chance |
+| [Choosing The Number Of Principal Components](advanced/tutorial-04-principal-components-advanced.ipynb) | Choose the number of components on new data, and recognize a component made by one wrong value |
+| [Planning A Budget For Rare Large Costs](advanced/tutorial-05-shape-of-a-distribution-advanced.ipynb) | Estimate a skewed density, set a limit for a total, and see what wrongly assumed independence costs (needs the `scipy` extra) |
+| [Comparing Periods When Observations Depend On Each Other](advanced/tutorial-06-distances-between-observations-advanced.ipynb) | Repair a test for observations that depend on each other, and find the relation that changed |
+| [Promising Delivery Times For Different Situations](advanced/tutorial-07-quantile-regression-advanced.ipynb) | Check a promise for every group, let one variable change the slope of another, and find crossing lines (needs the `scipy` extra) |
+| [From Faulty Readings To A Monitoring Rule](advanced/tutorial-08-covariance-estimates-advanced.ipynb) | Combine three estimates in the right order: clean, find connections, and monitor with few readings (needs the `scipy` and `scikit-learn` extras) |
+| [Finding The States Of A Machine Behind Mixed Sensors](advanced/tutorial-09-hidden-groups-and-sources-advanced.ipynb) | Separate the sources of five sensors before looking for groups, and apply the model to new readings (needs the `scikit-learn` extra) |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a

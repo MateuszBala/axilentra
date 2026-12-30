@@ -12,8 +12,26 @@ dependencies. See pull requests
 [#9](https://github.com/MateuszBala/axilentra/pull/9), and
 [#10](https://github.com/MateuszBala/axilentra/pull/10).
 
-One simple method is limited evidence. Review the capability metadata with the
-first methods of 0.3.0, and record a changed decision in a new ADR.
+One simple method is limited evidence, so the capability metadata was reviewed
+with the first six methods of 0.3.0, which take samples along an axis or a table
+of observations. The fields describe all of them, and the decision is unchanged.
+These methods have one backend each and no optional dependency.
+
+The review was repeated with the first methods that need an extra, expectiles and
+kernel density estimation. The metadata names the extra, both load SciPy only when
+they run, and they raise the documented error without it. The decision is
+unchanged.
+
+The review was repeated with the first methods that take two data sets, energy
+distance and distance correlation. The numbers of dimensions in the metadata apply
+to each data set, and dispatch checks both. A condition that links them, such as
+equal numbers of observations, is part of the description of the domain and is
+checked by the implementation. The decision is unchanged.
+
+The review was repeated with the independent component analysis, whose backends
+use different criteria. Both satisfy the same contract, and the
+documentation and the tests state the difference. The decision is unchanged. Record a
+changed decision in a new ADR.
 
 [ADR-0004](0004-require-numpy.md) later made NumPy a required dependency. Other
 libraries remain optional.

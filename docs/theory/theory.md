@@ -1,13 +1,34 @@
 # Theory
 
 These pages explain the mathematics behind each method, when to use it, and how
-to solve a problem with it.
+to solve a problem with it. To start with practical problems instead, see the
+[tutorials](../tutorials/tutorials.md).
 
 ```{toctree}
 :maxdepth: 1
 :caption: Statistics
 
 statistics/arithmetic_mean.md
+statistics/quantile.md
+statistics/interquartile_range.md
+statistics/median_absolute_deviation.md
+statistics/zscore.md
+statistics/covariance_matrix.md
+statistics/correlation_matrix.md
+statistics/singular_value_decomposition.md
+statistics/principal_component_analysis.md
+statistics/cumulant.md
+statistics/expectile.md
+statistics/kernel_density.md
+statistics/quantile_regression.md
+statistics/ledoit_wolf_covariance.md
+statistics/minimum_covariance_determinant.md
+statistics/graphical_lasso.md
+statistics/gaussian_mixture.md
+statistics/independent_component_analysis.md
+statistics/energy_distance.md
+statistics/distance_correlation.md
+statistics/distance_correlation_matrix.md
 ```
 
 Theory pages cite verified sources from the shared BibTeX database at

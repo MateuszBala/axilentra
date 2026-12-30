@@ -49,7 +49,10 @@
         "Cython": [],
         "build": [],
         "numpy": [],
-        "packaging": []
+        "packaging": [],
+        "python-picard": [],
+        "scikit-learn": [],
+        "scipy": []
     },
 
     // The directory (relative to the current directory) that benchmarks are

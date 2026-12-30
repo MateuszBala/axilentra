@@ -408,3 +408,213 @@ def test_sum_real_array_rejects_other_data(values: Any) -> None:
     # Act & Assert
     with pytest.raises(TypeError):
         array_tools.sum_real_array(values)
+
+
+@pytest.mark.parametrize("value", [2, np.int64(2), np.array(2)])
+def test_check_integer_returns_a_python_integer(value: Any) -> None:
+    # Act
+    result = array_tools.check_integer(value, "size", minimum=2)
+
+    # Assert
+    assert type(result) is int
+    assert result == 2
+
+
+@pytest.mark.parametrize(
+    ("value", "error"), [(1.0, TypeError), ("1", TypeError), (True, TypeError), (1, ValueError)]
+)
+def test_check_integer_rejects_other_values(value: Any, error: type[Exception]) -> None:
+    # Act & Assert
+    with pytest.raises(error, match="size must be"):
+        array_tools.check_integer(value, "size", minimum=2)
+
+
+def test_check_probabilities_keeps_the_shape() -> None:
+    # Act
+    results = [array_tools.check_probabilities(value) for value in (1, [0, 0.5], [])]
+
+    # Assert
+    assert [result.shape for result in results] == [(), (2,), (0,)]
+    assert {result.dtype for result in results} == {np.dtype(np.float64)}
+
+
+@pytest.mark.parametrize("value", [-1e-9, 1.5, math.nan, [0.1, math.inf], [[0.5]]])
+def test_check_probabilities_rejects_other_numbers(value: Any) -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match="probabilities"):
+        array_tools.check_probabilities(value)
+
+
+def test_check_overflow_ignores_samples_with_special_values() -> None:
+    # Arrange
+    values = np.array([[1.0, 2.0], [1.0, math.inf], [math.nan, 1.0]])
+
+    # Act & Assert
+    array_tools.check_overflow(np.array([1.0, math.inf, math.nan]), values, 1)
+    array_tools.check_overflow(math.nan, values)
+    for result in (math.inf, -math.inf, math.nan):
+        with pytest.raises(OverflowError):
+            array_tools.check_overflow(np.array([result, 0.0, 0.0]), values, 1)
+
+
+def test_to_observations_converts_a_table() -> None:
+    # Act
+    result = array_tools.to_observations([[1, 2, 3], [4, 5, 2**70]])
+
+    # Assert
+    np.testing.assert_array_equal(result, np.array([[1.0, 2, 3], [4, 5, 2.0**70]]), strict=True)
+
+
+@pytest.mark.parametrize("values", [1.0, [1.0], [[[1.0]]], [[]], np.empty((0, 2))])
+def test_to_observations_rejects_other_shapes(values: Any) -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match="two dimensions|at least one observation"):
+        array_tools.to_observations(values)
+
+
+@pytest.mark.parametrize("axis", [0, 1, -1])
+def test_scale_deviations_can_be_undone(axis: int) -> None:
+    # Arrange
+    values = np.array([[1.0, 2.0, 6.0], [3.0, 3.0, 3.0], [-1e200, 0.0, 1e200]])
+    if axis == 0:
+        values = values.T
+
+    # Act
+    deviations, scale = array_tools.scale_deviations(values, axis)
+
+    # Assert
+    expected = np.array([[-2.0, -1.0, 3.0], [0.0, 0.0, 0.0], [-1e200, 0.0, 1e200]])
+    np.testing.assert_allclose(deviations * scale, expected.T if axis == 0 else expected)
+    assert np.abs(deviations).max() <= 1.0
+
+
+def test_scale_deviations_of_undefined_samples() -> None:
+    # Arrange
+    values = np.array([[1.0, math.nan], [math.inf, 1.0], [0.1, 0.1], [1.0, 2.0]])
+
+    # Act
+    deviations, _ = array_tools.scale_deviations(values, 1)
+
+    # Assert
+    np.testing.assert_array_equal(
+        deviations, [[math.nan] * 2, [math.nan] * 2, [0.0, 0.0], [-1.0, 1.0]]
+    )
+    with pytest.raises(OverflowError):
+        array_tools.scale_deviations(np.array([[-1.6e308, -1.6e308, 1.6e308], [1, 2, math.inf]]), 1)
+
+
+def test_check_finite() -> None:
+    # Act & Assert
+    array_tools.check_finite(np.array([[1.0, -1.7e308]]))
+    array_tools.check_finite(np.array([1, 2]))
+    for special in (math.nan, math.inf, -math.inf):
+        with pytest.raises(ValueError, match="must be finite"):
+            array_tools.check_finite(np.array([1.0, special]))
+
+
+@pytest.mark.parametrize("value", [1, 1.5, np.float32(1.5), np.int8(1)])
+def test_check_number_converts_to_float(value: Any) -> None:
+    # Act
+    result = array_tools.check_number(value, "size", above=0, below=2)
+
+    # Assert
+    assert type(result) is float
+    assert result == value
+
+
+@pytest.mark.parametrize("value", [0, 2, -1.0, math.nan, math.inf])
+def test_check_number_rejects_numbers_outside(value: Any) -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match="size must be finite and above 0 and below 2"):
+        array_tools.check_number(value, "size", above=0, below=2)
+
+
+@pytest.mark.parametrize("value", [True, np.True_, "1", None, 1j, [1.0], np.array(1.0)])
+def test_check_number_rejects_other_types(value: Any) -> None:
+    # Act & Assert
+    with pytest.raises(TypeError, match="size must be a real number"):
+        array_tools.check_number(value, "size", above=0)
+
+
+def test_to_sample_makes_a_column_of_one_dimension() -> None:
+    # Act & Assert
+    np.testing.assert_array_equal(array_tools.to_sample([1, 2]), [[1.0], [2.0]], strict=True)
+    np.testing.assert_array_equal(array_tools.to_sample([[1, 2]]), [[1.0, 2.0]], strict=True)
+
+
+@pytest.mark.parametrize("values", [[], 1.0, np.empty((2, 0)), np.ones((1, 1, 1))])
+def test_to_sample_rejects_other_shapes(values: Any) -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match=r"two dimensions|at least one"):
+        array_tools.to_sample(values)
+
+
+@pytest.mark.parametrize("axis", [None, 0])
+def test_scale_to_unit_can_be_undone(axis: int | None) -> None:
+    # Arrange
+    values = np.array([[1.7e308, 0.1, 0.0, 5e-324], [-3.0, 0.3, 0.0, 0.0]])
+
+    # Act
+    scaled, exponent = array_tools.scale_to_unit(values, axis)
+
+    # Assert
+    largest = np.abs(scaled).max(axis=axis)
+    assert np.all((largest == 0) | ((largest >= 0.5) & (largest < 1)))
+    if axis == 0:
+        np.testing.assert_array_equal(np.ldexp(scaled, exponent), values)
+
+
+def test_pairwise_distances_of_one_variable_do_not_underflow() -> None:
+    # Act & Assert: the square of the distance is below the smallest number.
+    result = array_tools.pairwise_distances(np.array([[1e-200]]), np.array([[0.0]]))
+    np.testing.assert_array_equal(result, [[1e-200]])
+
+
+def test_pairwise_distances_of_close_points_are_accurate() -> None:
+    # Arrange: matrix products would lose the small distance completely.
+    first = np.array([[1.0, 1.0], [0.0, 0.0]])
+    second = np.array([[1.0 + 2.0**-40, 1.0], [0.6, 0.8], [0.0, 0.0]])
+
+    # Act
+    result = array_tools.pairwise_distances(first, second)
+
+    # Assert
+    assert result.shape == (2, 3)
+    assert result[0, 0] == 2.0**-40
+    assert result[1, 2] == 0
+    np.testing.assert_allclose(result[1, 1], 1, rtol=1e-15)
+    np.testing.assert_array_equal(
+        array_tools.pairwise_distances(first[:, :1], second[:, :1]),
+        [[2.0**-40, 0.4, 1.0], [1.0 + 2.0**-40, 0.6, 0.0]],
+    )
+
+
+@pytest.mark.parametrize("probabilities", [True, [False, True]])
+def test_check_probabilities_rejects_booleans(probabilities: Any) -> None:
+    """A boolean is probably a mistake and not a probability."""
+    # Arrange: a boolean and a list of booleans.
+    # Act and Assert: the error names the reason.
+    with pytest.raises(TypeError, match="not booleans"):
+        array_tools.check_probabilities(probabilities)
+
+
+def test_check_probabilities_reports_huge_integers() -> None:
+    """An integer beyond double precision raises the documented error."""
+    # Arrange: no floating-point number is this large.
+    huge = 10**400
+
+    # Act and Assert: the conversion fails with OverflowError.
+    with pytest.raises(OverflowError):
+        array_tools.check_probabilities(huge)
+
+
+def test_error_messages_name_the_given_parameter() -> None:
+    """The caller's name of a parameter appears in the error."""
+    # Arrange: a name other than the default.
+    # Act and Assert: each function uses it.
+    with pytest.raises(ValueError, match="^y must be finite"):
+        array_tools.check_finite(np.array([np.nan]), "y")
+    with pytest.raises(ValueError, match="^y must have two dimensions"):
+        array_tools.to_observations([1.0], "y")
+    with pytest.raises(ValueError, match="^y must contain at least one"):
+        array_tools.to_sample([], "y")

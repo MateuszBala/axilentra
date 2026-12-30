@@ -23,6 +23,11 @@ __all__ = [
     "REAL_TYPES",
     "check_axis",
     "check_declared_type",
+    "check_finite",
+    "check_integer",
+    "check_number",
+    "check_overflow",
+    "check_probabilities",
     "check_real_elements",
     "count_dimensions",
     "declares_objects",
@@ -32,9 +37,14 @@ __all__ = [
     "is_real_dtype",
     "is_real_scalar_array",
     "is_real_type",
+    "pairwise_distances",
+    "scale_deviations",
+    "scale_to_unit",
     "sum_real_array",
     "sum_real_numbers",
+    "to_observations",
     "to_real_array",
+    "to_sample",
 ]
 
 #: Largest number of dimensions of a NumPy array and of nested sequences.
@@ -235,6 +245,154 @@ def check_axis(axis: object, dimensions: int) -> int:
     if not -dimensions <= index < dimensions:
         raise ValueError(f"axis {index} is out of range for input with {dimensions} dimension(s)")
     return index
+
+
+def check_integer(value: object, name: str, *, minimum: int) -> int:
+    """Check an integer parameter and convert it to a Python integer.
+
+    Parameters
+    ----------
+    value : object
+        Parameter given by the caller.
+    name : str
+        Name of the parameter for error messages.
+    minimum : int
+        Smallest allowed value.
+
+    Returns
+    -------
+    int
+        The same number.
+
+    Raises
+    ------
+    TypeError
+        If ``value`` is not an integer. Booleans are not accepted.
+    ValueError
+        If ``value`` is smaller than ``minimum``.
+    """
+    if isinstance(value, bool) or not hasattr(value, "__index__"):
+        raise TypeError(f"{name} must be an integer")
+    number = operator.index(cast(Any, value))
+    if number < minimum:
+        raise ValueError(f"{name} must be at least {minimum}, not {number}")
+    return number
+
+
+def check_number(value: object, name: str, *, above: float, below: float = math.inf) -> float:
+    """Check a real parameter and convert it to a Python float.
+
+    Parameters
+    ----------
+    value : object
+        Parameter given by the caller.
+    name : str
+        Name of the parameter for error messages.
+    above : float
+        The number must be larger than this limit.
+    below : float, default infinity
+        The number must be smaller than this limit.
+
+    Returns
+    -------
+    float
+        The same number in double precision.
+
+    Raises
+    ------
+    TypeError
+        If ``value`` is not a real number. Booleans are not accepted.
+    ValueError
+        If ``value`` is ``NaN`` or outside the open interval.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    if isinstance(value, bool | np.bool_) or not is_real_type(type(value)):
+        raise TypeError(f"{name} must be a real number")
+    number = float(cast(Any, value))
+    if not above < number < below:
+        limits = f"above {above:g}" + ("" if below == math.inf else f" and below {below:g}")
+        raise ValueError(f"{name} must be finite and {limits}, not {number}")
+    return number
+
+
+def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
+    """Check probabilities and convert them to a NumPy array.
+
+    Parameters
+    ----------
+    probabilities : array_like
+        One real number or a one-dimensional sequence of them.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``float64`` array with zero or one dimension. It can share memory with
+        the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are booleans or not supported real numbers.
+    ValueError
+        If there is more than one dimension, or a number is ``NaN`` or outside
+        0 to 1.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    numbers = to_real_array(probabilities)
+    if numbers.dtype == np.bool_:
+        raise TypeError("probabilities must be real numbers, not booleans")
+    array = np.asarray(numbers, dtype=np.float64)
+    if array.ndim > 1:
+        raise ValueError("probabilities must be one number or a one-dimensional sequence")
+    if not np.all((array >= 0) & (array <= 1)):
+        raise ValueError("probabilities must be between 0 and 1")
+    return array
+
+
+def check_finite(values: NDArray[Any], name: str = "values") -> None:
+    """Require that an array contains neither ``NaN`` nor infinities.
+
+    Parameters
+    ----------
+    values : numpy.ndarray
+        Real numbers.
+    name : str, default "values"
+        Name of the parameter for error messages.
+
+    Raises
+    ------
+    ValueError
+        If a value is ``NaN`` or infinite.
+    """
+    if not np.isfinite(values).all():
+        raise ValueError(f"{name} must be finite, without NaN and infinities")
+
+
+def check_overflow(results: ArrayLike, values: NDArray[Any], axis: int | None = None) -> None:
+    """Reject results that are not finite although all their values are.
+
+    Use it for calculations that give a finite result for finite values unless
+    they overflow.
+
+    Parameters
+    ----------
+    results : array_like
+        One result, or an array of results without the reduced axis.
+    values : numpy.ndarray
+        Real numbers from which the results were computed.
+    axis : int or None, default None
+        Axis that was reduced; ``None`` if each result uses all values.
+
+    Raises
+    ------
+    OverflowError
+        If a result is infinite or ``NaN`` and its values are finite.
+    """
+    undefined = ~np.isfinite(np.asarray(results))
+    if undefined.any() and np.any(undefined & np.isfinite(values).all(axis=axis)):
+        raise OverflowError("result of finite values exceeds the range of double precision")
 
 
 def count_dimensions(values: object) -> int:
@@ -474,3 +632,173 @@ def sum_real_array(values: ArrayLike, axis: int | None = None) -> Any:
         special = np.where(finite, 0.0, array).sum(axis=axis, dtype=np.float64)
     # The empty index converts a zero-dimensional array to a scalar.
     return np.where(undefined, special, result)[()]
+
+
+def to_observations(values: ArrayLike, name: str = "values") -> NDArray[np.float64]:
+    """Convert a table to a NumPy array with one observation per row.
+
+    Parameters
+    ----------
+    values : array_like
+        Real numbers with two dimensions: rows are observations and columns are
+        variables.
+    name : str, default "values"
+        Name of the parameter for error messages.
+
+    Returns
+    -------
+    numpy.ndarray
+        Two-dimensional ``float64`` array. It can share memory with the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are not supported real numbers.
+    ValueError
+        If the input does not have two dimensions, has no rows or no columns, or
+        nested sequences have unequal lengths.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    array = np.asarray(to_real_array(values), dtype=np.float64)
+    if array.ndim != 2:
+        raise ValueError(f"{name} must have two dimensions, not {array.ndim}")
+    if 0 in array.shape:
+        raise ValueError(f"{name} must contain at least one observation and one variable")
+    return array
+
+
+def to_sample(values: ArrayLike, name: str = "values") -> NDArray[np.float64]:
+    """Convert a sample of one or several variables to a table.
+
+    Parameters
+    ----------
+    values : array_like
+        Real numbers. One dimension holds the values of one variable. Two
+        dimensions hold a table: rows are observations and columns are
+        variables.
+    name : str, default "values"
+        Name of the parameter for error messages.
+
+    Returns
+    -------
+    numpy.ndarray
+        Two-dimensional ``float64`` array with one observation per row. It can
+        share memory with the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are not supported real numbers.
+    ValueError
+        If the input does not have one or two dimensions, has no observations or
+        no variables, or nested sequences have unequal lengths.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    array = np.asarray(to_real_array(values), dtype=np.float64)
+    return to_observations(array[:, np.newaxis] if array.ndim == 1 else array, name)
+
+
+def scale_to_unit(
+    values: NDArray[np.float64], axis: int | None = None
+) -> tuple[NDArray[np.float64], NDArray[np.integer[Any]]]:
+    """Divide values by a power of two so that all magnitudes are below 1.
+
+    Sums, squares and differences of the result do not overflow. Unlike a
+    division by the largest magnitude, this does not round, unless values differ
+    so much that the smallest ones underflow.
+
+    Parameters
+    ----------
+    values : numpy.ndarray
+        Finite real numbers in double precision, with at least one value along
+        ``axis``.
+    axis : int or None, default None
+        Axis along which the values share one power; ``None`` uses the same
+        power for all values.
+
+    Returns
+    -------
+    scaled : numpy.ndarray
+        Scaled values with the shape of ``values``. The largest magnitude is at
+        least 0.5, or 0 if all values are 0.
+    exponent : numpy.ndarray
+        Exponents of the powers, with length 1 along ``axis``.
+        ``numpy.ldexp(scaled, exponent)`` undoes the scaling.
+    """
+    _, exponent = np.frexp(np.abs(values).max(axis=axis, keepdims=True))
+    return np.ldexp(values, -exponent), exponent
+
+
+def pairwise_distances(
+    first: NDArray[np.float64], second: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Compute the Euclidean distance between each pair of rows of two tables.
+
+    The differences are computed directly. Faster formulas with matrix products
+    lose accuracy for points that are close together.
+
+    Parameters
+    ----------
+    first, second : numpy.ndarray
+        Tables in double precision with the same number of columns. Magnitudes of
+        at most 1 exclude overflow; see `scale_to_unit`.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``float64`` array with one row per row of ``first`` and one column per row
+        of ``second``. The calculation needs memory for this array times the
+        number of columns of the tables.
+    """
+    differences = first[:, np.newaxis, :] - second[np.newaxis, :, :]
+    if differences.shape[2] == 1:
+        return np.abs(differences[:, :, 0])
+    squares: NDArray[np.float64] = np.einsum("ijk,ijk->ij", differences, differences)
+    return np.sqrt(squares)
+
+
+def scale_deviations(
+    values: NDArray[np.float64], axis: int
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Compute deviations from the mean, divided by the largest of them.
+
+    The squares of scaled deviations neither overflow nor underflow for very
+    large or small data. Multiply the deviations by the scale to undo the
+    scaling.
+
+    Parameters
+    ----------
+    values : numpy.ndarray
+        Real numbers in double precision, with at least one value along
+        ``axis``.
+    axis : int
+        Axis along which the values form one sample.
+
+    Returns
+    -------
+    deviations : numpy.ndarray
+        Scaled deviations with the shape of ``values``. They are exactly 0 if
+        all values of a sample are equal, and ``NaN`` if one of them is ``NaN``
+        or infinite.
+    scale : numpy.ndarray
+        Largest magnitude of the deviations, with length 1 along ``axis``.
+
+    Raises
+    ------
+    OverflowError
+        If a sum or a deviation of finite values exceeds the range of double
+        precision.
+    """
+    mean = np.expand_dims(sum_real_array(values, axis) / values.shape[axis], axis)
+    with np.errstate(all="ignore"):
+        deviations = values - mean
+        scale = np.abs(deviations).max(axis=axis, keepdims=True)
+        check_overflow(scale.squeeze(axis), values, axis)
+        deviations /= np.where(scale == 0, 1.0, scale)
+        # Remove the rounding error of the mean, which matters if the values are
+        # large compared with their spread. For equal values, the deviations are
+        # now equal to 0, 1 or -1, so they become exactly 0.
+        deviations -= deviations.mean(axis=axis, keepdims=True)
+    return deviations, scale

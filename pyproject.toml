@@ -23,6 +23,9 @@ classifiers = [
 [project.optional-dependencies]
 # NumPy is always installed. The empty extra keeps old installation commands valid.
 numpy = []
+scipy = ["scipy>=1.18.0"]
+scikit-learn = ["scikit-learn>=1.8.0"]
+picard = ["python-picard>=0.8.1"]
 # Declared as an extra rather than a dependency group: ReadTheDocs installs
 # with pip and extra_requirements, and does not read PEP 735 groups.
 docs = [
@@ -53,6 +56,9 @@ dev = [
   "pre-commit>=4.6.1",
   "pandas>=2.2",
   "pandas-stubs>=2.2",
+  "scipy>=1.18.0",
+  "scikit-learn>=1.8.0",
+  "python-picard>=0.8.1",
 ]
 
 [tool.ruff]
@@ -75,6 +81,11 @@ disallow_untyped_defs = true
 disallow_incomplete_defs = true
 check_untyped_defs = true
 strict_optional = true
+
+[[tool.mypy.overrides]]
+# These packages do not publish type information.
+module = ["scipy.*", "sklearn.*", "picard.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 # The source is collected as well as the tests, for the examples in the

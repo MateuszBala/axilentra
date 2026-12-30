@@ -16,7 +16,8 @@ dtype, exceptions, or numerical behavior. Private implementation details,
 undocumented names, and catalog entries are not public interfaces. The
 pre-alpha package exposes version information, experimental method discovery,
 experimental error and result types, experimental vectorization diagnostics,
-experimental [input tools](api/array_tools.md), and its first experimental numerical method.
+experimental [input tools](api/array_tools.md), and its first experimental
+[numerical methods](api/statistics.md).
 
 An interface explicitly marked **experimental** is exempt from the normal
 compatibility and deprecation guarantees. Mark it in its reference page and
@@ -48,6 +49,12 @@ These principles guide current and future APIs.
   mutation, and missing-value behavior for each method as applicable. No
   Python Array API standard conformance is currently claimed. Implement numerical array
   work according to the [vectorization policy](VECTORIZATION_POLICY.md).
+- **Variances:** Divide by $n - 1$ by default when a function estimates the
+  variances and covariances of a population from a sample, such as
+  `covariance_matrix`. Divide by $n$ when it describes or standardizes the given
+  data, such as `cumulant` and `zscore`, or when the definition of the estimate
+  requires it, such as `ledoit_wolf_covariance`. Offer the parameter `ddof` if
+  both are common in practice, and state the divisor in the docstring.
 
 The experimental [optimization result](api/axilentra.md#experimental-optimization-result)
 is a provisional example, not evidence that optimization methods exist. Apart

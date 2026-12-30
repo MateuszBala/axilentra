@@ -759,6 +759,619 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="statistics.quantile",
+        catalog_ids=("C0172",),
+        summary="Computes empirical quantiles with linear interpolation.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._quantile_numpy:quantile",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number per sample; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the total number of values.",
+                    assumptions="The number of probabilities is fixed. Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.interquartile_range",
+        catalog_ids=("C0292",),
+        summary="Computes the difference between the third and first quartiles.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._interquartile_range_numpy:interquartile_range",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number per sample; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the total number of values.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.median_absolute_deviation",
+        catalog_ids=("C0351",),
+        summary="Computes the median absolute deviation from the median.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._median_absolute_deviation_numpy:median_absolute_deviation",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one real number per sample; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the total number of values.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.zscore",
+        catalog_ids=("C0763",),
+        summary="Computes deviations from the mean in standard deviations.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._zscore_numpy:zscore",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis", "ddof"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least two different finite numbers per sample; otherwise NaN.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the total number of values.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.covariance_matrix",
+        catalog_ids=("C0348",),
+        summary="Computes the covariance matrix of the columns of a table.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._covariance_matrix_numpy:covariance_matrix",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("ddof",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="More observations than ddof; NaN affects only its own variable.",
+                ),
+                complexity=Complexity(
+                    time="O(n d^2)",
+                    auxiliary_space="O(n d + d^2)",
+                    variables="n is the number of observations and d the number of variables.",
+                    assumptions="Matrix products take cubic time. Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.ledoit_wolf_covariance",
+        catalog_ids=("C0319",),
+        summary="Computes the covariance estimate of Ledoit and Wolf.",
+        default_backend="sklearn",
+        backends=(
+            BackendInfo(
+                name="sklearn",
+                implementation=(
+                    "axilentra.statistics._ledoit_wolf_covariance_sklearn:ledoit_wolf_covariance"
+                ),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; at least two observations.",
+                ),
+                complexity=Complexity(
+                    time="O(n d^2)",
+                    auxiliary_space="O(n d + d^2)",
+                    variables="n is the number of observations and d the number of variables.",
+                    assumptions="None.",
+                ),
+                dependency=OptionalDependency(
+                    package="scikit-learn", import_name="sklearn", extra="scikit-learn"
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.minimum_covariance_determinant",
+        catalog_ids=("C0391",),
+        summary="Estimates a center and a covariance matrix that resist outliers.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation=(
+                    "axilentra.statistics._minimum_covariance_determinant_scipy:minimum_covariance_determinant"
+                ),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("seed",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; most observations vary in every direction.",
+                ),
+                complexity=Complexity(
+                    time="O(s n p^2)",
+                    auxiliary_space="O(n p)",
+                    variables="n is the number of observations, p of variables and s of steps.",
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.graphical_lasso",
+        catalog_ids=("C0243",),
+        summary="Estimates a covariance matrix whose inverse contains zeros.",
+        default_backend="sklearn",
+        backends=(
+            BackendInfo(
+                name="sklearn",
+                implementation=("axilentra.statistics._graphical_lasso_sklearn:graphical_lasso"),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; no constant variable.",
+                ),
+                complexity=Complexity(
+                    time="O(n d^2 + s d^3)",
+                    auxiliary_space="O(n d + d^2)",
+                    variables="n is the number of observations, d of variables and s of steps.",
+                    assumptions="The number of steps depends on the data and the penalty.",
+                ),
+                dependency=OptionalDependency(
+                    package="scikit-learn", import_name="sklearn", extra="scikit-learn"
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.gaussian_mixture",
+        catalog_ids=("C0228",),
+        summary="Fits a mixture of normal distributions with diagonal covariances.",
+        default_backend="sklearn",
+        backends=(
+            BackendInfo(
+                name="sklearn",
+                implementation=("axilentra.statistics._gaussian_mixture_sklearn:gaussian_mixture"),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("seed",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; no constant variable; no group of equal values.",
+                ),
+                complexity=Complexity(
+                    time="O(s n k d)",
+                    auxiliary_space="O(n (k + d))",
+                    variables=(
+                        "n is the number of observations, d of variables, k of components "
+                        "and s of steps."
+                    ),
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(
+                    package="scikit-learn", import_name="sklearn", extra="scikit-learn"
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.independent_component_analysis",
+        catalog_ids=("C0279",),
+        summary="Separates a table into sources that are as independent as possible.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation=(
+                    "axilentra.statistics._independent_component_analysis_numpy:independent_component_analysis"
+                ),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("seed",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite, linearly independent variables; at most one normal source.",
+                ),
+                complexity=Complexity(
+                    time="O(s (n d^2 + d^3))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations, d of variables and s of steps.",
+                    assumptions="The number of steps depends on the data.",
+                ),
+            ),
+            BackendInfo(
+                name="picard",
+                implementation=(
+                    "axilentra.statistics._independent_component_analysis_picard:independent_component_analysis"
+                ),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("seed",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite, linearly independent variables; at most one normal source.",
+                ),
+                complexity=Complexity(
+                    time="O(s (n d^2 + d^3))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations, d of variables and s of steps.",
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(
+                    package="python-picard", import_name="picard", extra="picard"
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.correlation_matrix",
+        catalog_ids=("C0344",),
+        summary="Computes the Pearson correlation matrix of the columns of a table.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._correlation_matrix_numpy:correlation_matrix",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Variables that are not constant; otherwise NaN for that variable.",
+                ),
+                complexity=Complexity(
+                    time="O(n d^2)",
+                    auxiliary_space="O(n d + d^2)",
+                    variables="n is the number of observations and d the number of variables.",
+                    assumptions="Matrix products take cubic time. Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.singular_value_decomposition",
+        catalog_ids=("C0659",),
+        summary="Computes the reduced singular value decomposition of a matrix.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._singular_value_decomposition_numpy:singular_value_decomposition",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values.",
+                ),
+                complexity=Complexity(
+                    time="O(n d min(n, d))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of rows and d the number of columns.",
+                    assumptions="The number of iterations per singular value is bounded.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.principal_component_analysis",
+        catalog_ids=("C0466",),
+        summary="Finds the directions of the largest variance in a table.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._principal_component_analysis_numpy:principal_component_analysis",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values and at least two observations.",
+                ),
+                complexity=Complexity(
+                    time="O(n d min(n, d))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations and d the number of variables.",
+                    assumptions="The number of iterations per singular value is bounded.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.cumulant",
+        catalog_ids=("C0313",),
+        summary="Computes a cumulant of any order from the central moments.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._cumulant_numpy:cumulant",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one value; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n k + k^2)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of values and k the order.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.expectile",
+        catalog_ids=("C0191",),
+        summary="Computes an expectile, a generalization of the mean.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.statistics._expectile_scipy:expectile",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one value; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of values and k the number of solver steps.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.kernel_density",
+        catalog_ids=("C0301", "C0303"),
+        summary="Estimates a probability density with Gaussian kernels.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.statistics._kernel_density_scipy:kernel_density",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("bandwidth_factor",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain=(
+                        "Finite values that vary in every direction, "
+                        "and finite points with the same variables."
+                    ),
+                ),
+                complexity=Complexity(
+                    time="O(n m d + n d^2)",
+                    auxiliary_space="O((n + m) d)",
+                    variables="n is the number of observations, m of points and d of variables.",
+                    assumptions="Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.quantile_regression",
+        catalog_ids=("C0536",),
+        summary="Fits a linear model for a quantile of the response.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.statistics._quantile_regression_scipy:quantile_regression",
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain=(
+                        "Finite values; the variables vary in every direction. "
+                        "The response has one dimension."
+                    ),
+                ),
+                complexity=Complexity(
+                    time="O(s n p^2)",
+                    auxiliary_space="O(n p)",
+                    variables="n is the number of observations, p of variables and s of steps.",
+                    assumptions="The number of steps depends on the data; p is less than n.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.energy_distance",
+        catalog_ids=("C0173", "C0174"),
+        summary="Computes the energy distance between the distributions of two samples.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._energy_distance_numpy:energy_distance",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; otherwise NaN. Both samples have the same variables.",
+                ),
+                complexity=Complexity(
+                    time="O(n^2 d)",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of all observations and d the number of variables.",
+                    assumptions="O(n log n) time for one variable.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.distance_correlation",
+        catalog_ids=("C0126",),
+        summary="Computes the distance correlation of two data sets.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._distance_correlation_numpy:distance_correlation",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; otherwise NaN. Both have equally many observations.",
+                ),
+                complexity=Complexity(
+                    time="O(n^2 d)",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations and d the number of all variables.",
+                    assumptions="All pairs of observations are compared.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.distance_correlation_matrix",
+        catalog_ids=("C0127",),
+        summary="Computes the distance correlation matrix of the columns of a table.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._distance_correlation_matrix_numpy:distance_correlation_matrix",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; otherwise NaN for that variable.",
+                ),
+                complexity=Complexity(
+                    time="O(n^2 d^2)",
+                    auxiliary_space="O(n d + d^2)",
+                    variables="n is the number of observations and d the number of variables.",
+                    assumptions="Matrix products take cubic time. Excludes the output.",
+                ),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()

@@ -7,7 +7,100 @@ explains each method.
 | Method | Identifier | Backends | Theory |
 | --- | --- | --- | --- |
 | `mean` | `statistics.mean` | `"native"` (default), `"numpy"` | [Arithmetic mean](../theory/statistics/arithmetic_mean.md) |
+| `quantile` | `statistics.quantile` | `"numpy"` | [Empirical quantiles](../theory/statistics/quantile.md) |
+| `interquartile_range` | `statistics.interquartile_range` | `"numpy"` | [Interquartile range](../theory/statistics/interquartile_range.md) |
+| `median_absolute_deviation` | `statistics.median_absolute_deviation` | `"numpy"` | [Median absolute deviation](../theory/statistics/median_absolute_deviation.md) |
+| `zscore` | `statistics.zscore` | `"numpy"` | [Z-score](../theory/statistics/zscore.md) |
+| `covariance_matrix` | `statistics.covariance_matrix` | `"numpy"` | [Covariance matrix](../theory/statistics/covariance_matrix.md) |
+| `correlation_matrix` | `statistics.correlation_matrix` | `"numpy"` | [Correlation matrix](../theory/statistics/correlation_matrix.md) |
+| `singular_value_decomposition` | `statistics.singular_value_decomposition` | `"numpy"` | [Singular value decomposition](../theory/statistics/singular_value_decomposition.md) |
+| `principal_component_analysis` | `statistics.principal_component_analysis` | `"numpy"` | [Principal component analysis](../theory/statistics/principal_component_analysis.md) |
+| `cumulant` | `statistics.cumulant` | `"numpy"` | [Cumulants](../theory/statistics/cumulant.md) |
+| `expectile` | `statistics.expectile` | `"scipy"` | [Expectiles](../theory/statistics/expectile.md) |
+| `kernel_density` | `statistics.kernel_density` | `"scipy"` | [Kernel density estimation](../theory/statistics/kernel_density.md) |
+| `quantile_regression` | `statistics.quantile_regression` | `"scipy"` | [Quantile regression](../theory/statistics/quantile_regression.md) |
+| `ledoit_wolf_covariance` | `statistics.ledoit_wolf_covariance` | `"sklearn"` | [Ledoit–Wolf covariance estimate](../theory/statistics/ledoit_wolf_covariance.md) |
+| `minimum_covariance_determinant` | `statistics.minimum_covariance_determinant` | `"scipy"` | [Minimum covariance determinant](../theory/statistics/minimum_covariance_determinant.md) |
+| `graphical_lasso` | `statistics.graphical_lasso` | `"sklearn"` | [Graphical lasso](../theory/statistics/graphical_lasso.md) |
+| `gaussian_mixture` | `statistics.gaussian_mixture` | `"sklearn"` | [Gaussian mixture model](../theory/statistics/gaussian_mixture.md) |
+| `independent_component_analysis` | `statistics.independent_component_analysis` | `"numpy"`, `"picard"` | [Independent component analysis](../theory/statistics/independent_component_analysis.md) |
+| `energy_distance` | `statistics.energy_distance` | `"numpy"` | [Energy distance](../theory/statistics/energy_distance.md) |
+| `distance_correlation` | `statistics.distance_correlation` | `"numpy"` | [Distance correlation](../theory/statistics/distance_correlation.md) |
+| `distance_correlation_matrix` | `statistics.distance_correlation_matrix` | `"numpy"` | [Distance correlation matrix](../theory/statistics/distance_correlation_matrix.md) |
+
+The `"scipy"` backend needs the `scipy` extra: `pip install "axilentra[scipy]"`. The
+`"sklearn"` backend needs the `scikit-learn` extra: `pip install "axilentra[scikit-learn]"`. The
+`"picard"` backend needs the `picard` extra: `pip install "axilentra[picard]"`.
+Without it, the function raises `BackendUnavailableError`.
+
+These rules hold for every function:
+
+- The input is not modified.
+- A pandas `DataFrame` with `pandas.NA` in one of several columns raises `TypeError`. In a
+  `Series`, `pandas.NA` counts as `NaN`; the exceptions of `mean` are described below.
 
 ```{eval-rst}
 .. autofunction:: axilentra.statistics.mean
+
+.. autofunction:: axilentra.statistics.quantile
+
+.. autofunction:: axilentra.statistics.interquartile_range
+
+.. autofunction:: axilentra.statistics.median_absolute_deviation
+
+.. autofunction:: axilentra.statistics.zscore
+
+.. autofunction:: axilentra.statistics.covariance_matrix
+
+.. autofunction:: axilentra.statistics.correlation_matrix
+
+.. autofunction:: axilentra.statistics.singular_value_decomposition
+
+.. autofunction:: axilentra.statistics.principal_component_analysis
+
+.. autofunction:: axilentra.statistics.cumulant
+
+.. autofunction:: axilentra.statistics.expectile
+
+.. autofunction:: axilentra.statistics.kernel_density
+
+.. autofunction:: axilentra.statistics.quantile_regression
+
+.. autofunction:: axilentra.statistics.ledoit_wolf_covariance
+
+.. autofunction:: axilentra.statistics.minimum_covariance_determinant
+
+.. autofunction:: axilentra.statistics.graphical_lasso
+
+.. autofunction:: axilentra.statistics.gaussian_mixture
+
+.. autofunction:: axilentra.statistics.independent_component_analysis
+
+.. autofunction:: axilentra.statistics.energy_distance
+
+.. autofunction:: axilentra.statistics.distance_correlation
+
+.. autofunction:: axilentra.statistics.distance_correlation_matrix
+```
+
+## Result types
+
+Methods with several results return one of these objects from `axilentra.results`.
+
+```{eval-rst}
+.. autoclass:: axilentra.results.SingularValueDecomposition
+
+.. autoclass:: axilentra.results.PrincipalComponentAnalysis
+
+.. autoclass:: axilentra.results.QuantileRegression
+
+.. autoclass:: axilentra.results.LedoitWolfCovariance
+
+.. autoclass:: axilentra.results.MinimumCovarianceDeterminant
+
+.. autoclass:: axilentra.results.GraphicalLasso
+
+.. autoclass:: axilentra.results.GaussianMixture
+
+.. autoclass:: axilentra.results.IndependentComponentAnalysis
 ```
