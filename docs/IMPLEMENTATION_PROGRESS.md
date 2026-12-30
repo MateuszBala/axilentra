@@ -223,7 +223,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0502)=
   <a name="c0502"></a>
-- [ ] **C0536** — Quantile Regression — ADAPTER? `statsmodels` — `0.3.0`
+- [x] **C0536** — Quantile Regression — IMPLEMENTED — `scipy` — `0.3.0`
+
+  Identifier `statistics.quantile_regression`; callable [`axilentra.statistics.quantile_regression`](api/statistics.md); [theory](theory/statistics/quantile_regression.md).
 
   (c0536)=
   <a name="c0536"></a>

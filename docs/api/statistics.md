@@ -50,6 +50,8 @@ Without it, the function raises `BackendUnavailableError`.
 
 .. autofunction:: axilentra.statistics.kernel_density
 
+.. autofunction:: axilentra.statistics.quantile_regression
+
 .. autofunction:: axilentra.statistics.energy_distance
 
 .. autofunction:: axilentra.statistics.distance_correlation
@@ -65,4 +67,6 @@ Methods with several results return one of these objects from `axilentra.results
 .. autoclass:: axilentra.results.SingularValueDecomposition
 
 .. autoclass:: axilentra.results.PrincipalComponentAnalysis
+
+.. autoclass:: axilentra.results.QuantileRegression
 ```

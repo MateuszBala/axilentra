@@ -19,6 +19,7 @@ statistics/principal_component_analysis.md
 statistics/cumulant.md
 statistics/expectile.md
 statistics/kernel_density.md
+statistics/quantile_regression.md
 statistics/energy_distance.md
 statistics/distance_correlation.md
 statistics/distance_correlation_matrix.md

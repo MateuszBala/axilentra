@@ -158,7 +158,7 @@ would lose variances below about $10^{-16} \lambda_1$.
 - **Overflow:** if a variance or a sum of a column exceeds about
   $1.8 \cdot 10^{308}$, the function raises `OverflowError`.
 - **No convergence:** as for the singular value decomposition, this is very rare and
-  raises `numpy.linalg.LinAlgError`.
+  raises `axilentra.errors.ConvergenceError`.
 - **Extreme values:** one extreme observation can determine the first component.
 - **Execution:** the calculation runs on the CPU and needs all data in memory. There
   is no streaming interface.
