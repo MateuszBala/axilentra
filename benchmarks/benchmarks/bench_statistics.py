@@ -18,6 +18,7 @@ from axilentra.statistics import (
     median_absolute_deviation,
     principal_component_analysis,
     quantile,
+    quantile_regression,
     singular_value_decomposition,
     zscore,
 )
@@ -188,3 +189,26 @@ class Distances:
     def peakmem_method(self, method, shape):
         """Measure the peak of the whole process, including input and imports."""
         self.run(self.x, self.y)
+
+
+class QuantileRegressions:
+    """Fit the level 0.9 to linear data with normal noise."""
+
+    params = [[(100, 3), (10_000, 3), (100_000, 3), (10_000, 30)]]
+    param_names = ["shape"]
+
+    def setup(self, shape):
+        generator = random.Random(SEED)
+        values = [generator.gauss(0, 1) for _ in range(int(np.prod(shape)))]
+        self.x = np.array(values).reshape(shape)
+        noise = [generator.gauss(0, 1) for _ in range(shape[0])]
+        self.y = self.x.sum(axis=1) + np.array(noise)
+        # Load the backend now, so that the import is not measured.
+        quantile_regression(self.x[:50], self.y[:50], 0.9)
+
+    def time_fit(self, shape):
+        quantile_regression(self.x, self.y, 0.9)
+
+    def peakmem_fit(self, shape):
+        """Measure the peak of the whole process, including input and imports."""
+        quantile_regression(self.x, self.y, 0.9)

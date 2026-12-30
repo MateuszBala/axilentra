@@ -43,7 +43,7 @@ def principal_component_analysis(values: ArrayLike) -> PrincipalComponentAnalysi
         finite.
     OverflowError
         If a variance or an intermediate result exceeds double precision.
-    numpy.linalg.LinAlgError
+    axilentra.errors.ConvergenceError
         If the iteration of LAPACK does not converge.
     """
     table = to_observations(values)

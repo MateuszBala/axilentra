@@ -141,7 +141,7 @@ another one {footcite:p}`lapack-svd-errors`.
 - **Overflow:** if a singular value exceeds about $1.8 \cdot 10^{308}$, the function
   raises `OverflowError`.
 - **No convergence:** LAPACK can fail to converge, which is very rare for finite
-  values. The function then raises `numpy.linalg.LinAlgError`.
+  values. The function then raises `axilentra.errors.ConvergenceError`.
 - **Precision:** values are converted to double precision first. Integers beyond
   $2^{53}$ can be rounded in that step.
 - **Execution:** the calculation runs on the CPU and needs the whole matrix in

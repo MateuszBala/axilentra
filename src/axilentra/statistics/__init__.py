@@ -13,6 +13,7 @@ from axilentra.statistics._mean import mean
 from axilentra.statistics._median_absolute_deviation import median_absolute_deviation
 from axilentra.statistics._principal_component_analysis import principal_component_analysis
 from axilentra.statistics._quantile import quantile
+from axilentra.statistics._quantile_regression import quantile_regression
 from axilentra.statistics._singular_value_decomposition import singular_value_decomposition
 from axilentra.statistics._zscore import zscore
 
@@ -30,6 +31,7 @@ __all__ = [
     "median_absolute_deviation",
     "principal_component_analysis",
     "quantile",
+    "quantile_regression",
     "singular_value_decomposition",
     "zscore",
 ]

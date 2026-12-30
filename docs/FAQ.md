@@ -13,6 +13,7 @@ the [arithmetic mean](theory/statistics/arithmetic_mean.md), [quantiles](theory/
 [principal component analysis](theory/statistics/principal_component_analysis.md),
 [cumulants](theory/statistics/cumulant.md), [expectiles](theory/statistics/expectile.md),
 [kernel density estimation](theory/statistics/kernel_density.md),
+[quantile regression](theory/statistics/quantile_regression.md),
 [energy distance](theory/statistics/energy_distance.md), and
 [distance correlation](theory/statistics/distance_correlation.md) with its
 [matrix](theory/statistics/distance_correlation_matrix.md).

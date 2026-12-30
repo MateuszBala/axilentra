@@ -126,3 +126,27 @@ class PrincipalComponentAnalysis:
     variances: NDArray[np.float64]
     variance_shares: NDArray[np.float64]
     scores: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class QuantileRegression:
+    """Hold a linear model for a quantile of the response.
+
+    For a table ``x`` with one observation per row, the model predicts
+    ``intercept + x @ coefficients``.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the array is mutable. Compare the fields, not the
+    results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    intercept : float
+        Prediction if all variables are 0, in the units of the response.
+    coefficients : numpy.ndarray
+        Change of the prediction per unit of each variable, with one element
+        per variable.
+    """
+
+    intercept: float
+    coefficients: NDArray[np.float64]

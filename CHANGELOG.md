@@ -27,6 +27,11 @@ series, the public API may change between releases.
 - `axilentra.statistics.cumulant`: cumulants of any order (#29).
 - `axilentra.statistics.expectile` and `axilentra.statistics.kernel_density`, based
   on SciPy (#29).
+- `axilentra.statistics.quantile_regression`, based on SciPy, with the result type
+  `axilentra.results.QuantileRegression`: linear models for a quantile of a response
+  (#32).
+- `axilentra.errors.ConvergenceError` for calculations that end without a solution
+  (#32).
 - The `scipy` extra, which installs SciPy 1.18.0 or newer for the methods that need
   it. SciPy stays optional (#29).
 - `axilentra.statistics.energy_distance`: a distance between the distributions of two

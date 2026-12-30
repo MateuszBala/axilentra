@@ -13,7 +13,11 @@ from typing import Any
 import numpy as np
 import pytest
 
-from axilentra.errors import UnknownBackendError, UnsupportedCapabilityError
+from axilentra.errors import (
+    ConvergenceError,
+    UnknownBackendError,
+    UnsupportedCapabilityError,
+)
 from axilentra.registry import get_method
 from axilentra.statistics import (
     covariance_matrix,
@@ -385,3 +389,18 @@ def test_pandas_tables_are_accepted(method: Callable[..., Any], dtypes: tuple[st
     np.testing.assert_array_equal(rebuild(result), rebuild(method(np.array(columns).T)))
     with pytest.raises((TypeError, ValueError)):
         method(missing)
+
+
+def test_failed_iteration_raises_a_convergence_error(
+    method: Callable[..., Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    def fail(*args: Any, **options: Any) -> None:
+        raise np.linalg.LinAlgError("SVD did not converge")
+
+    monkeypatch.setattr(np.linalg, "svd", fail)
+
+    # Act & Assert
+    with pytest.raises(ConvergenceError, match="did not converge") as caught:
+        method([[1.0, 2.0], [3.0, 5.0]])
+    assert isinstance(caught.value.__cause__, np.linalg.LinAlgError)

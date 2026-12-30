@@ -57,8 +57,9 @@ location given in `BackendInfo.implementation`; it can change in any release.
 ## Experimental exceptions
 
 These public types are experimental and may change between releases. Method
-lookup raises `UnknownMethodError`. Methods with a `backend` parameter raise
-the other errors.
+lookup raises `UnknownMethodError`. Iterative methods raise `ConvergenceError`
+instead of returning an unfinished result. Methods with a `backend` parameter
+raise the other errors.
 
 An unavailable or unsuitable backend is never replaced with another one. To
 use a different backend, select it explicitly.
@@ -73,14 +74,15 @@ use a different backend, select it explicitly.
 .. autoclass:: axilentra.errors.UnsupportedCapabilityError
 
 .. autoclass:: axilentra.errors.BackendUnavailableError
+
+.. autoclass:: axilentra.errors.ConvergenceError
 ```
 
 ## Experimental optimization result
 
 This public type is experimental and may change between releases. There is no
 optimization method yet. It represents successful outcomes only; a future
-method must raise an exception for lack of convergence. The particular
-exception remains to be defined.
+method must raise `axilentra.errors.ConvergenceError` for lack of convergence.
 
 ```{eval-rst}
 .. autoclass:: axilentra.results.OptimizationResult
