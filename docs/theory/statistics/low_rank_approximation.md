@@ -3,7 +3,7 @@
 ## Overview
 
 A large table often follows a few patterns. For example, the hourly power use of many houses is mostly a mixture of a morning, an evening, and a night pattern. This method finds the closest table that consists
-of only $r$ patterns. It saves memory, shows the main structure, and can remove noise.
+of only $r$ patterns. It shows the main structure and can remove noise.
 
 The input is a matrix and the number $r$. The result is a matrix of the same shape and in the same units. Its *rank* is at most $r$: each row is a mixture of the same $r$ rows.
 
@@ -98,7 +98,8 @@ The bound compares the result with the *data*. If the data contain noise, a larg
 Use it when:
 
 - you know how many patterns to keep, or want to compare several numbers;
-- a table is too large, or one needs a smooth version of it.
+- you need a smooth version of a table. The result is as large as the data. To save memory,
+  keep only the [first singular values and vectors](singular_value_decomposition.md#keeping-only-the-largest-singular-values).
 
 Avoid it, or take care, when:
 
@@ -175,7 +176,7 @@ Each shop is a point. An approximation of rank 1 moves all points to one line th
 
 ### Problem statement
 
-120 stations measure the air for 40 hours. The true values are a mixture of four patterns, and each reading has an error. How many patterns give the best estimate of the *true* values?
+120 stations measure the air for 40 hours. The true values are a mixture of four patterns, and each reading has an error. How many patterns give the best estimate of the true values, also called the *signal*?
 
 The simple example had no errors, so more patterns were always better. Here, they can do harm. The data are simulated: only therefore can we compare with the truth.
 

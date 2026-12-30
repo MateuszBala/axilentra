@@ -6,6 +6,16 @@ Each notebook contains the data, the code, the plots, and their explanation. The
 so you can compare the results with the truth. You can read the notebooks on GitHub or [run them
 yourself](tutorials.md#run-the-notebooks).
 
+## Which method do I need?
+
+| Situation | Method |
+| --- | --- |
+| The number of patterns is known | [Low-rank approximation](../theory/statistics/low_rank_approximation.md) |
+| The number of patterns is unknown and of interest | [Optimal singular value threshold](../theory/statistics/optimal_singular_value_threshold.md) |
+| Only a table with less noise is needed | [Singular value shrinkage](../theory/statistics/singular_value_shrinkage.md) |
+| Single readings are completely wrong | [Robust principal component analysis](../theory/statistics/robust_principal_component_analysis.md) |
+| The patterns must not contain negative numbers | [Nonnegative matrix factorization](../theory/statistics/nonnegative_matrix_factorization.md) |
+
 ## Simple tutorial
 
 **Notebook:** [Cleaning A Table That Follows A Few Patterns](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/simple/tutorial-14-simple-structure-in-tables.ipynb)

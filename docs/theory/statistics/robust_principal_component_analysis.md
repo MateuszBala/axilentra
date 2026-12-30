@@ -105,7 +105,7 @@ $10^{-6}$ of the length of $M$.
 
 - **A wrong row or column** is not repaired, because it is itself a pattern. See the advanced example.
 - **Noise in all elements** is not part of the model. It ends up in both parts: many elements of $S$ are then small but not 0. Look for the large ones.
-- **The mean is not subtracted.** If the columns have large means, subtract their medians first; the calculation is then also faster.
+- **The mean is not subtracted.** If the columns have large means, subtract their medians first. For noisy data, the calculation is then usually faster too.
 - **Units:** a column with larger numbers has more influence. Bring the columns to similar units first.
 - **Accuracy:** the sum of the parts agrees with the data up to $10^{-6}$ of their length, not exactly.
 - **No convergence:** after 20,000 steps, the function raises `ConvergenceError`. This did not happen in tests with several hundred tables of different kinds.
@@ -278,7 +278,7 @@ The perfect result depends on the data. In 20 such tables with other random numb
 
 **Before you use this with your own data:**
 
-- Plot the large elements of `sparse`. If they form a row or a column, look for a broken device instead.
+- Plot the large elements of `sparse`. If they form a row or a column, look for a broken device instead. Compare the medians of the columns of `low_rank` too: in the example, the broken sensor has 13.5, and the others at most 0.4.
 - Check that the errors are rare. If a tenth of the elements or more is large, do not trust the result.
 - Real data contain noise. Use a limit, such as five times the noise level, to decide which elements of `sparse` are errors.
 

@@ -113,7 +113,9 @@ than $s_1 \max(m, n)\, \varepsilon$ with $\varepsilon \approx 2.2 \cdot 10^{-16}
 
 The *truncated SVD* consists of the first $q$ singular values and their vectors. In Python,
 these are `result.left_vectors[:, :q]`, `result.singular_values[:q]`, and
-`result.right_vectors[:, :q]`. Their product is the closest matrix of rank $q$, which the
+`result.right_vectors[:, :q]`. The product
+`(result.left_vectors[:, :q] * result.singular_values[:q]) @ result.right_vectors[:, :q].T`
+is the closest matrix of rank $q$, which the
 [low-rank approximation](low_rank_approximation.md) returns directly. The function always calculates all
 singular values first. For huge matrices with few needed values, specialized methods are faster.
 

@@ -52,7 +52,7 @@ $W$ to the shortest.
 
 ### Conditions of a minimum
 
-For fixed $H$, the gradient of half of the sum of squares is $G = (W H^\mathsf{T} - X) H$. At a minimum, for each element,
+For fixed $H$, let $G = (W H^\mathsf{T} - X) H$. This is the *gradient* of half of the sum of squares: $G_{ij}$ tells how fast it grows if $W_{ij}$ is increased. At a minimum, for each element,
 
 $$
 W_{ij} \ge 0, \qquad G_{ij} \ge 0, \qquad W_{ij} G_{ij} = 0 ,
@@ -69,8 +69,15 @@ component is 0. For $k = 1$, $X_1$ has no negative elements, so the solution is 
 
 ### Solutions are often not unique
 
-In terms of geometry, the rows of $W H^\mathsf{T}$ lie in the cone spanned by the components. If the rows leave room at the edges, the cone can be a little wider or turned, with the same product. The components are certain only if the data touch the edges, for example if some
-rows contain only one part.
+All mixtures of the components with amounts of at least 0 form a *cone*. For two variables and two components, it is the area between two arrows, as in the figure below. Every row of $W H^\mathsf{T}$ must lie in the cone, and the cone itself must not
+contain negative numbers.
+
+Between these two limits, there is often room: several cones contain the rows, and each gives different components with the same error. The components are certain only if
+
+- the cone cannot be narrower, for example because some rows contain only one part, **and**
+- the cone cannot be wider, because the components themselves have zeros in suitable places.
+
+The first condition alone is not enough. If all parts share a constant background, the components can be wrong although pure rows exist.
 
 ### Rank and number of parts
 
@@ -87,7 +94,7 @@ A table of rank $r$ can need more than $r$ nonnegative parts. An exact factoriza
 
 - **Good fit, wrong parts:** a small error does not show that the parts are the real ones. See the advanced example.
 - **Parts for different $k$:** those for $k$ are not a subset of those for $k + 1$, unlike in PCA.
-- **Do not subtract the mean** and do not use [z-scores](zscore.md): both give negative numbers. Dividing columns by positive numbers is allowed.
+- **Do not subtract the mean** and do not use [z-scores](zscore.md): both give negative numbers. Dividing columns by positive numbers is allowed. Multiply the rows of `components` by the same numbers afterwards; their length is then no longer 1.
 - **A large constant part** hides the variation. Subtract the minimum of each column first.
 - **Too many components:** if fewer would be enough, the others usually divide the parts
   further. Rarely, one contains only zeros; it comes last.
@@ -104,18 +111,19 @@ Avoid it, or take care, when:
 
 - the data contain negative numbers, or only the best approximation matters. Use the
   [low-rank approximation](low_rank_approximation.md);
-- all parts are present in all rows. The components are then not unique;
+- all parts are present in all rows, or all parts share a background. The components are then
+  not unique;
 - single values are wrong by a large amount. The squares give them much weight.
 
 ## Illustrations of the theory
 
 ```{figure} assets/nonnegative_matrix_factorization_definition.svg
-:alt: Two scatter plots of points in a plane between two arrows from the origin. Left, some points lie on the arrows. Right, the points lie well inside, and a second pair of dashed arrows also encloses all points.
+:alt: Two scatter plots of points in a plane between two arrows from the origin. Left, the arrows lie on the axes, and some points lie on the arrows. Right, the points lie well inside, and a second pair of dashed arrows also encloses all points.
 
 Rows with two variables, and components as arrows. Every point must lie between the arrows.
 ```
 
-**How to read the figure.** Left, the points touch both arrows, so the arrows cannot be closer together. Right, there is room, and both pairs of arrows describe the points without an error.
+**How to read the figure.** Left, the points touch both arrows, so the arrows cannot be closer together. The arrows lie on the axes, so they cannot be further apart without negative numbers. Right, there is room, and both pairs of arrows describe the points without an error.
 
 The figures on this page are calculated from constructed or simulated values, with the
 [script that draws them](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/statistics/assets/low_rank_methods.py).
@@ -184,7 +192,7 @@ The amounts of both components in each drink.
 
 A laboratory measures 60 mixtures of three unknown substances. Each measurement contains the absorbed light at 40 wavelengths, the *spectrum*. How many substances are there, and what are their spectra?
 
-The simple example had pure drinks, so the answer was unique. Here, we compare two series: in the first one, substances are sometimes absent, and in the second one, all are always present. The data are simulated, so the true spectra are known.
+The simple example had pure drinks without common ingredients, so the answer was unique. Here, we compare two series: in the first one, substances are sometimes absent, and in the second one, all are always present. The data are simulated, so the true spectra are known.
 
 ### Mathematical setup
 
@@ -194,7 +202,7 @@ Each mixture is a sum of the three spectra, with random amounts and errors with 
 
 *Number of substances.* The error should fall clearly up to $k = 3$. After that, only noise remains.
 
-*Uniqueness.* If a substance is absent, the mixture lies at an edge of the cone, which fixes the components. If all are always present, all mixtures lie inside the cone, and several sets of components fit equally well.
+*Uniqueness.* If a substance is absent, the mixture lies at an edge of the cone, so the cone cannot be narrower. The spectra are almost 0 at different wavelengths, so it cannot be much wider either. Together, this fixes the components. If all are always present, all mixtures lie inside the cone, and several sets of components fit equally well.
 
 ### Reproduction with Python and Axilentra
 
@@ -274,7 +282,7 @@ The error does not warn about this, and the seeds only weakly. Their components 
 **Before you use this with your own data:**
 
 - Repeat the calculation with several seeds. Interpret the components only if they agree.
-- Add measurements in which some parts are absent, if possible. They make the solution unique.
+- Add measurements in which some parts are absent, if possible. This helps, but it is enough only if the parts also have zeros in different columns. A background shared by all parts can still give wrong components, and the seeds may agree on them.
 - Agreement between seeds is necessary but no proof. Compare with known parts.
 
 ## Tutorials

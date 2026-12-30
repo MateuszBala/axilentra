@@ -110,7 +110,8 @@ Avoid it, or take care, when:
   [threshold](optimal_singular_value_threshold.md);
 - single readings are completely wrong. Use
   [robust PCA](robust_principal_component_analysis.md);
-- the errors of the columns differ. Divide by them first.
+- the errors of the columns differ. Divide each column by its error first, and multiply the
+  result by the same number afterwards.
 
 ## Illustrations of the theory
 
@@ -270,7 +271,7 @@ Singular values of the signal and of the data, for one table of each size.
 Typical error of the four estimates.
 ```
 
-**What this means for the decision.** For the large table, use the shrinkage. It is more accurate than an approximation with the true number of patterns, although it does not know this number.
+**What this means for the decision.** For the large table, use the shrinkage. Here, the threshold and the true number of patterns give almost the same error, because the threshold keeps all four patterns in most tables. It is more accurate than an approximation with the true number of patterns, although it does not know this number.
 
 For the small table, do not use it: the error is larger than that of the unchanged data. If the noise level is known from another source, pass it as `noise_level`.
 

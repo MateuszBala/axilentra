@@ -167,7 +167,7 @@ def draw_nonnegative() -> None:
     """Show unique and not unique components, and the example with three drinks."""
     generator = np.random.default_rng(3)
     figure, plots = plt.subplots(1, 2, figsize=(8.6, 4.2), layout="constrained")
-    cases = (("unique", (15, 70), None), ("not unique", (33, 55), (5, 85)))
+    cases = (("unique", (0, 90), None), ("not unique", (33, 55), (5, 85)))
     for axes, (title, limits, wider) in zip(plots, cases, strict=True):
         angles = np.radians(np.append(generator.uniform(*limits, size=20), limits))
         lengths = generator.uniform(0.4, 0.95, size=22)

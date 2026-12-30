@@ -2,8 +2,8 @@
 
 ## Overview
 
-Noisy data have more patterns than the truth behind them: noise adds small singular values. This method computes the limit that separates them. Singular values at or above the limit belong to the signal; the
-smaller ones cannot be used, because they contain mostly noise.
+Noisy data have more patterns than the truth behind them: noise adds small singular values. This method computes the limit that separates them. If the noise is equally strong everywhere, singular values at or above the limit are worth keeping. The
+smaller ones contain mostly noise.
 
 The input is a matrix and, if known, the size of the noise. The result is one number in the unit of the data. You then keep the patterns above it, with a [low-rank approximation](low_rank_approximation.md).
 
@@ -92,8 +92,8 @@ $$
 y^2 = \Big(x + \frac 1x\Big)\Big(x + \frac \beta x\Big) \qquad \text{for } x > \beta^{1/4} .
 $$ (threshold-inflation)
 
-It is larger than $x$, and the singular vectors are turned by the noise. Keeping the pattern gives an error, and removing it gives the error $x^2$. Keeping it pays off if $y \le 2 \eta(y)$, where $\eta(y)$ is the best possible weight of the pattern, see
-[optimal shrinkage](singular_value_shrinkage.md). The equation $y = 2\eta(y)$ becomes
+It is larger than $x$, and the singular vectors are turned by the noise. Removing the pattern gives the squared error $x^2$, and keeping it gives $y^2 + x^2 - 2 y\, \eta(y)$. Here, $\eta(y)$ is the best possible weight of the pattern, see
+[optimal shrinkage](singular_value_shrinkage.md). So keeping it pays off if $y \le 2 \eta(y)$. The equation $y = 2\eta(y)$ becomes
 
 $$
 \tfrac 34 y^4 - 2 (\beta + 1) y^2 + (1 - \beta)^2 = 0 ,
@@ -131,7 +131,8 @@ Use it when:
 Avoid it, or take care, when:
 
 - an estimate of the signal is the only aim. The [optimal shrinkage](singular_value_shrinkage.md) is more accurate for large matrices;
-- the columns have different units or errors. Divide each by its error first;
+- the columns have different units or errors. Divide each by its error first, and multiply the
+  columns of the approximation by the errors afterwards;
 - the table has only a few rows or columns.
 
 ## Illustrations of the theory
@@ -214,7 +215,7 @@ The signal has one singular value of 60. Compare three tables: with equal errors
 
 ### Step-by-step mathematical solution
 
-For equal errors, noise gives singular values of up to about $\sqrt{200} + \sqrt{50} = 21.2$, and the threshold is about 24. The signal with 60 is clearly above it.
+For equal errors, noise gives singular values of up to about $\sqrt{200} + \sqrt{50} = 21.2$, and the threshold is about 25. The signal with 60 is clearly above it.
 
 For unequal errors, the few worst sensors give much larger singular values than the others. The median describes the typical sensors, so the worst ones look like additional patterns.
 
@@ -299,7 +300,7 @@ The warning sign is in the middle plot: the singular values cross the threshold 
 
 **Before you use this with your own data:**
 
-- Compare the errors of the columns, for example from repeated measurements, and divide by them. The standard deviation of a column is no substitute: it also contains the signal.
+- Compare the errors of the columns, for example from repeated measurements, and divide by them. The standard deviation of a column is no substitute: it also contains the signal. Multiply the columns of the approximation by the errors afterwards.
 - Look at the noise along the rows. Slow changes also create false patterns.
 - Expect a clear gap at the threshold. If there is none, do not trust the number.
 

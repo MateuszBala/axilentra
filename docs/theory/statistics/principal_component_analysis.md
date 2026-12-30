@@ -121,7 +121,8 @@ rebuilt = result.mean + result.scores[:, :q] @ result.components[:, :q].T
 assert np.allclose(rebuilt, values, atol=0.2)
 ```
 
-If the input was standardized first, multiply the result by the standard deviations.
+If the input was standardized with `zscore` first, multiply the result by the standard
+deviations of the original columns, and then add their means.
 
 (scaling)=
 ### Scaling
