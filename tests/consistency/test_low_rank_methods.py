@@ -405,7 +405,7 @@ def test_separation_of_difficult_tables() -> None:
             assert measure(table, factor * result.sparse) >= (1 - 2e-6) * smallest
 
 
-@pytest.mark.parametrize("kind", ["kernel", "large mean", "errors", "unequal units"])
+@pytest.mark.parametrize("kind", ["kernel", "large mean", "small", "errors", "unequal units"])
 def test_separation_reaches_the_documented_accuracy(
     kind: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -420,6 +420,7 @@ def test_separation_reaches_the_documented_accuracy(
         "errors": np.outer(generator.normal(size=13), generator.normal(size=4))
         + 5 * (generator.random((13, 4)) < 0.1),
         "large mean": 100 + np.random.default_rng(10).normal(size=(12, 5)),
+        "small": 100 + np.random.default_rng(4500).normal(size=(6, 4)),
         "unequal units": noise * np.logspace(0, -4, 12),
     }[kind]
 
@@ -642,6 +643,101 @@ def test_more_components_than_needed_give_an_exact_solution() -> None:
     np.testing.assert_allclose(result.scores @ result.components.T, table, atol=1e-7)
     lengths = np.linalg.norm(result.components, axis=0)
     assert np.all((np.abs(lengths - 1) < 1e-14) | (lengths == 0))
+
+
+@pytest.mark.parametrize("turned", [False, True])
+def test_as_many_components_as_columns_give_an_exact_solution(turned: bool) -> None:
+    # Arrange: coordinate descent does not converge for columns of such different sizes.
+    table = np.random.default_rng(6).random((10, 6)) * np.logspace(3, -2, 6)
+    table = table.T if turned else table
+
+    # Act
+    result = nonnegative_matrix_factorization(table, 6)
+
+    # Assert
+    np.testing.assert_allclose(result.scores @ result.components.T, table, rtol=1e-10, atol=1e-9)
+    assert (result.scores >= 0).all()
+    assert (result.components >= 0).all()
+
+
+@pytest.mark.parametrize("components", [1, 2, 12])
+def test_factorization_does_not_depend_on_the_handling_of_underflow(components: int) -> None:
+    # Arrange: the products of the smallest elements are below the range.
+    distances = np.subtract.outer(np.arange(40.0), np.linspace(0, 40, 12))
+    table = np.exp(-0.5 * distances**2)
+
+    # Act
+    expected = nonnegative_matrix_factorization(table, components)
+    with np.errstate(all="raise"):
+        result = nonnegative_matrix_factorization(table, components)
+
+    # Assert
+    np.testing.assert_array_equal(result.scores, expected.scores)
+    np.testing.assert_array_equal(result.components, expected.components)
+
+
+def test_an_inaccurate_factorization_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: the scores are too large by one part in ten thousand.
+    from axilentra.statistics import _nonnegative_matrix_factorization_sklearn as backend
+
+    table = np.random.default_rng(1).random((8, 2)) @ np.random.default_rng(2).random((2, 5))
+    exact = nonnegative_matrix_factorization(table / table.max(), 2)
+    factors = 1.0001 * exact.scores, np.ascontiguousarray(exact.components.T)
+    monkeypatch.setattr(backend, "_search", lambda *_: factors)
+
+    # Act & Assert
+    with pytest.raises(ConvergenceError, match="divide each column"):
+        nonnegative_matrix_factorization(table, 2)
+
+
+@pytest.mark.parametrize("improves", [False, True])
+def test_the_best_start_is_continued(improves: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: without the later steps, the starts have different errors.
+    from axilentra.statistics import _nonnegative_matrix_factorization_sklearn as backend
+
+    table = np.random.default_rng(3).random((30, 12))
+    solution = nonnegative_matrix_factorization(table, 5)
+    better = solution.scores / table.max(), np.ascontiguousarray(solution.components.T)
+    errors = []
+    continued = []
+    measure = backend._measure_error
+
+    def record(*arguments: Any) -> float:
+        errors.append(measure(*arguments))
+        return errors[-1]
+
+    monkeypatch.setattr(backend, "_measure_error", record)
+    monkeypatch.setattr(backend, "_find_smallest_error", lambda *_: None)
+
+    def improve_the_third(_: Any, factors: Any, *__: Any) -> Any:
+        continued.append(factors)
+        return better if improves and len(continued) == 3 else factors
+
+    monkeypatch.setattr(backend, "_continue", improve_the_third)
+    monkeypatch.setattr(backend, "_LARGEST_VIOLATION", np.inf)
+
+    # Act
+    result = nonnegative_matrix_factorization(table, 5)
+
+    # Assert
+    error = np.linalg.norm(table - result.scores @ result.components.T) / table.max()
+    assert max(errors) > 1.001 * min(errors)
+    assert error == pytest.approx(min(errors), rel=1e-8)
+
+
+@pytest.mark.parametrize("factor", [0.96, 1.04])
+def test_penalties_near_the_limits_have_known_solutions(factor: float) -> None:
+    # Arrange: below 1, a diagonal matrix is sparse. Above the lower limit, a constant one
+    # has rank 1.
+    table = np.diag([3.0, 2, 1]) if factor < 1 else np.ones((4, 6))
+    penalty = factor if factor < 1 else factor / math.sqrt(24)
+
+    # Act
+    result = robust_principal_component_analysis(table, penalty=penalty)
+
+    # Assert
+    part = result.sparse if factor < 1 else result.low_rank
+    np.testing.assert_allclose(part, table, atol=1e-4)
 
 
 def test_numpy_integers_are_accepted_as_numbers_of_components() -> None:

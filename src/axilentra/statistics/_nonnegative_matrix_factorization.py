@@ -57,7 +57,8 @@ def nonnegative_matrix_factorization(
     OverflowError
         If a Python integer or a result exceeds the range of double precision.
     axilentra.errors.ConvergenceError
-        If no sufficiently accurate solution was found.
+        If no sufficiently accurate solution was found. This is more likely for columns of
+        very different size, and for more components than the data contain.
     axilentra.errors.UnknownBackendError
         If the backend does not exist.
     axilentra.errors.BackendUnavailableError
@@ -77,7 +78,8 @@ def nonnegative_matrix_factorization(
     best attempts, and checks the conditions of a minimum. This does not guarantee the best
     of all solutions, unless the error equals that of `low_rank_approximation`, which is
     the smallest possible one. Then many solutions are equally good, and the function
-    returns one of them. For two or more components, each component then contains a 0.
+    returns one of them. For two or more components, each component then usually contains
+    a 0.
 
     Solutions are often **not unique**: compare the components for several seeds before you
     interpret them.

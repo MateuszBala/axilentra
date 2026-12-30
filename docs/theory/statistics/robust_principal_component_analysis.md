@@ -98,7 +98,7 @@ $10^{-6}$ of the length of $M$.
 
 | Property | Value |
 | --- | --- |
-| Time | $O(mn \min(m, n))$ per step; tens of steps for data with few patterns, thousands for smooth tables |
+| Time | $O(mn \min(m, n))$ per step; tens of steps if both parts are recovered, hundreds or thousands otherwise |
 | Auxiliary memory | $O(mn)$ |
 | Input dimensions | Exactly 2 |
 | Processes arrays in bulk | Yes |
@@ -108,7 +108,7 @@ $10^{-6}$ of the length of $M$.
 - **The mean is not subtracted.** If the columns have large means, subtract their medians first. For noisy data, the calculation is then usually faster too.
 - **Units:** a column with larger numbers has more influence. Bring the columns to similar units first.
 - **Accuracy:** the sum of the parts agrees with the data up to $10^{-6}$ of their length, not exactly.
-- **No convergence:** after 20,000 steps, the function raises `ConvergenceError`. This did not happen in tests with several hundred tables of different kinds.
+- **No convergence:** after 20,000 steps, the function raises `ConvergenceError`. In tests with more than a thousand tables, this happened only for columns whose sizes differed by many powers of ten. Use similar units for all columns.
 
 ## When, where, and why to use the method
 

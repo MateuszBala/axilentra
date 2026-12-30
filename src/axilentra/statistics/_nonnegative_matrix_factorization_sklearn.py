@@ -76,30 +76,34 @@ def nonnegative_matrix_factorization(
         )
     # The starts of scikit-learn depend on the units, so the largest value becomes 1.
     scaled, exponent = scale_to_unit(table)
-    peak = scaled.max()
-    scaled = scaled / (peak if peak > 0 else 1.0)
-    if not table.any():
-        factors = np.zeros((count, components)), np.zeros((components, variables))
-    elif components == 1:
-        # The best approximation of rank 1 has no negative elements.
-        row = np.abs(singular_value_decomposition(scaled).right_vectors[:, :1].T)
-        factors = scaled @ row.T, row
-    else:
-        with warnings.catch_warnings(), np.errstate(all="ignore"):
-            # The result is checked below, whatever the solver reports.
-            warnings.simplefilter("ignore")
+    # The result is checked below, whatever the solver reports.
+    with warnings.catch_warnings(), np.errstate(all="ignore"):
+        warnings.simplefilter("ignore")
+        peak = scaled.max()
+        scaled = scaled / (peak if peak > 0 else 1.0)
+        if not table.any():
+            factors = np.zeros((count, components)), np.zeros((components, variables))
+        elif components == 1:
+            # The best approximation of rank 1 has no negative elements.
+            row = np.abs(singular_value_decomposition(scaled).right_vectors[:, :1].T)
+            factors = scaled @ row.T, row
+        else:
             factors = _search(scaled, components, seed)
-            violation = _measure_violation(scaled, factors)
-        # The comparison also rejects NaN.
-        if not violation <= _LARGEST_VIOLATION:
-            raise ConvergenceError(
-                "the factorization did not reach the required accuracy; subtract the minimum "
-                "of each column or use fewer components"
-            )
-
-    scores, rows = _normalize(factors)
-    order = np.argsort(-np.linalg.norm(scores, axis=0), kind="stable")
-    with np.errstate(all="ignore"):
+            if components == min(table.shape) and not (
+                _measure_violation(scaled, factors) <= _LARGEST_VIOLATION
+            ):
+                # The table itself is a factor of an exact solution.
+                identity = np.eye(components)
+                factors = (scaled, identity) if components == variables else (identity, scaled)
+            # The comparison also rejects NaN.
+            if not _measure_violation(scaled, factors) <= _LARGEST_VIOLATION:
+                raise ConvergenceError(
+                    "the factorization did not reach the required accuracy; divide each column "
+                    "by its largest value, subtract the minimum of each column, or use fewer "
+                    "components"
+                )
+        scores, rows = _normalize(factors)
+        order = np.argsort(-np.linalg.norm(scores, axis=0), kind="stable")
         scores = np.ldexp(scores[:, order] * peak, exponent)
     check_overflow(scores, table)
     return NonnegativeMatrixFactorization(scores=scores, components=rows[order].T)

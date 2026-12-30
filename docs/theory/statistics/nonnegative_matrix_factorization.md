@@ -97,6 +97,9 @@ A table of rank $r$ can need more than $r$ nonnegative parts. An exact factoriza
 - **Good fit, wrong parts:** a small error does not show that the parts are the real ones. See the advanced example.
 - **Parts for different $k$:** those for $k$ are not a subset of those for $k + 1$, unlike in PCA.
 - **Do not subtract the mean** and do not use [z-scores](zscore.md): both give negative numbers. Dividing columns by positive numbers is allowed. Multiply the rows of `components` by the same numbers afterwards; their length is then no longer 1.
+- **No convergence:** the function raises `ConvergenceError` if the solution is not accurate
+  enough. This happens mainly for columns of very different size together with more components
+  than the data contain. Divide each column by its largest value, or use fewer components.
 - **A large constant part** hides the variation. Subtract the minimum of each column first.
 - **Too many components:** if fewer would be enough, the others usually divide the parts
   further. Rarely, one contains only zeros; it comes last.
