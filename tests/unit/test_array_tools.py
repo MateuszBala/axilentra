@@ -510,3 +510,27 @@ def test_check_finite() -> None:
     for special in (math.nan, math.inf, -math.inf):
         with pytest.raises(ValueError, match="must be finite"):
             array_tools.check_finite(np.array([1.0, special]))
+
+
+@pytest.mark.parametrize("value", [1, 1.5, np.float32(1.5), np.int8(1)])
+def test_check_number_converts_to_float(value: Any) -> None:
+    # Act
+    result = array_tools.check_number(value, "size", above=0, below=2)
+
+    # Assert
+    assert type(result) is float
+    assert result == value
+
+
+@pytest.mark.parametrize("value", [0, 2, -1.0, math.nan, math.inf])
+def test_check_number_rejects_numbers_outside(value: Any) -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match="size must be finite and above 0 and below 2"):
+        array_tools.check_number(value, "size", above=0, below=2)
+
+
+@pytest.mark.parametrize("value", [True, np.True_, "1", None, 1j, [1.0], np.array(1.0)])
+def test_check_number_rejects_other_types(value: Any) -> None:
+    # Act & Assert
+    with pytest.raises(TypeError, match="size must be a real number"):
+        array_tools.check_number(value, "size", above=0)

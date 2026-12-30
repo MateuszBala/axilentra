@@ -983,6 +983,92 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="statistics.cumulant",
+        catalog_ids=("C0313",),
+        summary="Computes a cumulant of any order from the central moments.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._cumulant_numpy:cumulant",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one value; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n k + k^2)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of values and k the order.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.expectile",
+        catalog_ids=("C0191",),
+        summary="Computes an expectile, a generalization of the mean.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.statistics._expectile_scipy:expectile",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least one value; NaN propagates.",
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of values and k the number of solver steps.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.kernel_density",
+        catalog_ids=("C0301", "C0303"),
+        summary="Estimates a probability density with Gaussian kernels.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.statistics._kernel_density_scipy:kernel_density",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("bandwidth_factor",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values that vary in every direction.",
+                ),
+                complexity=Complexity(
+                    time="O(n m d + n d^2)",
+                    auxiliary_space="O((n + m) d)",
+                    variables="n is the number of observations, m of points and d of variables.",
+                    assumptions="Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()

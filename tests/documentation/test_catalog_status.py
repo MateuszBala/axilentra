@@ -28,6 +28,9 @@ def test_delivery_status_matches_backlog_and_registry() -> None:
     # Arrange
     registered = {source_id for method in list_methods() for source_id in method.catalog_ids}
     implemented = _backlog_ids(r"\[x\] \*\*([CE]\d{4})\*\* — .* — IMPLEMENTED — ")
+    aliased = _backlog_ids(r"\[x\] \*\*([CE]\d{4})\*\* — .* — ALIAS — ")
+    families = _backlog_ids(r"\[x\] \*\*([CE]\d{4})\*\* — .* — FAMILY — ")
+    excluded = _backlog_ids(r"\[x\] \*\*([CE]\d{4})\*\* — .* — EXCLUDED — ")
     checked = _backlog_ids(r"\[x\] \*\*([CE]\d{4})\*\*")
     open_entries = _backlog_ids(r"\[ \] \*\*([CE]\d{4})\*\*")
 
@@ -35,9 +38,13 @@ def test_delivery_status_matches_backlog_and_registry() -> None:
     counts = _counts("Delivery status")
 
     # Assert
-    assert implemented == registered
+    assert implemented | aliased == registered
+    assert not implemented & aliased
+    assert implemented | aliased | families | excluded == checked
     assert counts["Implemented"] == len(implemented)
-    assert counts["Aliased"] + counts["Rejected"] == len(checked - implemented)
+    assert counts["Aliased"] == len(aliased)
+    assert counts["Family"] == len(families)
+    assert counts["Rejected"] == len(excluded)
     assert counts["Deferred"] == len(open_entries)
     assert sum(counts.values()) == TOTAL
 
@@ -52,7 +59,9 @@ def test_classification_counts_match_the_listed_entries() -> None:
         "Unresolved source": "Unresolved source entries",
     }
     versions = dict(
-        re.findall(r"^- \[ \] \*\*([CE]\d{4})\*\* .* — `(\d+\.\d+\.\d+)`$", BACKLOG, re.MULTILINE)
+        re.findall(
+            r"^- \[[ x]\] \*\*([CE]\d{4})\*\* .* — `(\d+\.\d+\.\d+)`$", BACKLOG, re.MULTILINE
+        )
     )
 
     # Act

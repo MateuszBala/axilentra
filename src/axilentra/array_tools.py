@@ -25,6 +25,7 @@ __all__ = [
     "check_declared_type",
     "check_finite",
     "check_integer",
+    "check_number",
     "check_overflow",
     "check_probabilities",
     "check_real_elements",
@@ -272,6 +273,43 @@ def check_integer(value: object, name: str, *, minimum: int) -> int:
     number = operator.index(cast(Any, value))
     if number < minimum:
         raise ValueError(f"{name} must be at least {minimum}, not {number}")
+    return number
+
+
+def check_number(value: object, name: str, *, above: float, below: float = math.inf) -> float:
+    """Check a real parameter and convert it to a Python float.
+
+    Parameters
+    ----------
+    value : object
+        Parameter given by the caller.
+    name : str
+        Name of the parameter for error messages.
+    above : float
+        The number must be larger than this limit.
+    below : float, default infinity
+        The number must be smaller than this limit.
+
+    Returns
+    -------
+    float
+        The same number in double precision.
+
+    Raises
+    ------
+    TypeError
+        If ``value`` is not a real number. Booleans are not accepted.
+    ValueError
+        If ``value`` is ``NaN`` or outside the open interval.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    if isinstance(value, bool | np.bool_) or not is_real_type(type(value)):
+        raise TypeError(f"{name} must be a real number")
+    number = float(cast(Any, value))
+    if not above < number < below:
+        limits = f"above {above:g}" + ("" if below == math.inf else f" and below {below:g}")
+        raise ValueError(f"{name} must be finite and {limits}, not {number}")
     return number
 
 
