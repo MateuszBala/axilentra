@@ -34,13 +34,13 @@ series, the public API may change between releases.
   (#32).
 - `axilentra.statistics.ledoit_wolf_covariance` and
   `axilentra.statistics.graphical_lasso`, based on scikit-learn: covariance matrices for
-  few observations, and with zeros in their inverse.
+  few observations, and with zeros in their inverse (#33).
 - `axilentra.statistics.minimum_covariance_determinant`, which uses SciPy: a center and a
-  covariance matrix that resist outliers, and the distance of each observation.
+  covariance matrix that resist outliers, and the distance of each observation (#33).
 - The result types `LedoitWolfCovariance`, `MinimumCovarianceDeterminant`, and
-  `GraphicalLasso` in `axilentra.results`.
+  `GraphicalLasso` in `axilentra.results` (#33).
 - The `scikit-learn` extra, which installs scikit-learn 1.8.0 or newer for the methods that
-  need it. scikit-learn stays optional.
+  need it. scikit-learn stays optional (#33).
 - The `scipy` extra, which installs SciPy 1.18.0 or newer for the methods that need
   it. SciPy stays optional (#29).
 - `axilentra.statistics.energy_distance`: a distance between the distributions of two
