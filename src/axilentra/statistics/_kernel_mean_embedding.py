@@ -39,6 +39,7 @@ def kernel_mean_embedding(
     bandwidth : float
         Positive width :math:`\sigma` of the kernel, in the unit of the values. It is the
         same for all variables. Compare two samples only with the same bandwidth.
+        There is no automatic choice, because it would differ between the samples.
     kernel : {"gaussian", "laplacian"}, default "gaussian"
         Similarity of two observations; see the notes.
     backend : str or None, default None

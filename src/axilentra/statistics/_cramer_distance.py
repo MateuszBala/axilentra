@@ -16,6 +16,7 @@ def cramer_distance(x: ArrayLike, y: ArrayLike, *, backend: str | None = None) -
     ----------
     x, y : array_like
         One-dimensional samples of real numbers, which can have different sizes.
+        Select one column of a table first.
         Elements are booleans, integers or floating-point numbers of at most 64
         bits; Python integers of any size are converted to ``float``. Masked
         arrays, and complex, text and object data are not accepted.
@@ -54,9 +55,10 @@ def cramer_distance(x: ArrayLike, y: ArrayLike, *, backend: str | None = None) -
     only if both samples have the same values with the same shares. It grows if the
     samples move apart, also when they no longer overlap.
 
-    For one variable, `energy_distance` is this distance times :math:`\sqrt{2}`. Unlike
-    here, the reference distribution of `cramer_von_mises_criterion` replaces
-    :math:`dt`, so that it depends only on the order of the values.
+    For one variable, `energy_distance` is this distance times :math:`\sqrt{2}`.
+    `cramer_von_mises_criterion` averages the same squared difference over the
+    observations instead of integrating over :math:`t`, so it depends only on the order of
+    the values.
 
     If a value is ``NaN`` or infinite, the result is ``NaN``. Integers beyond
     :math:`2^{53}` can become equal when they are converted to double precision.

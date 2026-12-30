@@ -16,6 +16,7 @@ def kolmogorov_smirnov_distance(x: ArrayLike, y: ArrayLike, *, backend: str | No
     ----------
     x, y : array_like
         One-dimensional samples of real numbers, which can have different sizes.
+        Select one column of a table first.
         Elements are booleans, integers or floating-point numbers of at most 64
         bits; Python integers of any size are converted to ``float``. Masked
         arrays, and complex, text and object data are not accepted.

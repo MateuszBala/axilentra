@@ -35,8 +35,8 @@ series, the public API may change between releases.
 
 ### Fixed
 
-- `axilentra.statistics.energy_distance` of one variable gave 0 instead of a small positive number
-  if the samples differed only in values about 300 orders of magnitude smaller than the largest one.
+- `axilentra.statistics.energy_distance` of one variable gave 0 or an inaccurate result if the samples
+  differed only in values about 300 orders of magnitude smaller than the largest one.
   Other results change by at most a few units in the last digit.
 
 ## [0.3.0] - 2026-12-30

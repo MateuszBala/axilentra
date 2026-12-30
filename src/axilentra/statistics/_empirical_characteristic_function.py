@@ -47,8 +47,8 @@ def empirical_characteristic_function(
     ValueError
         If there are no observations or no variables, or the shapes do not match.
     OverflowError
-        If a Python integer, or the product of a finite point and a finite value,
-        exceeds the range of double precision.
+        If a Python integer, the product of a finite point and a finite value, or an
+        intermediate sum of such products exceeds the range of double precision.
     axilentra.errors.UnknownBackendError
         If the backend does not exist.
     axilentra.errors.UnsupportedCapabilityError
@@ -62,7 +62,7 @@ def empirical_characteristic_function(
 
         c_n(t) = \frac{1}{n} \sum_{j=1}^{n} e^{i\, t \cdot x_j} .
 
-    Some sources use :math:`e^{-2 \pi i\, t \cdot x}` instead. The magnitude is at most 1,
+    Some sources use :math:`e^{-2 \pi i\, t \cdot x}` instead. The magnitude is at most 1, apart from rounding,
     and the result for :math:`t = 0` is 1. For independent observations, the result
     scatters around the characteristic function of the distribution by about
     :math:`1/\sqrt{n}`, so smaller magnitudes carry little information.
@@ -70,7 +70,8 @@ def empirical_characteristic_function(
     If a value is ``NaN`` or infinite, all results are ``NaN``. If a point is, only its own
     result is.
 
-    Rounding changes the phase :math:`t \cdot x` by up to :math:`10^{-16}` times its size.
+    Rounding changes the phase :math:`t \cdot x` by up to about :math:`10^{-16}` times its size. For
+    several variables, the size is the sum of the magnitudes of all products of coordinates.
     For values far from 0, such as times in seconds since 1970, subtract a constant
     first. This does not change the magnitude of the result.
 

@@ -711,7 +711,7 @@ def test_sample_and_points_become_tables() -> None:
     assert (sample.shape, targets.shape) == ((3, 1), (0, 1))
     np.testing.assert_array_equal(table, [[1, 2]])
     np.testing.assert_array_equal(points, [[3, 4], [5, 6]])
-    with pytest.raises(ValueError, match="1 dimensions"):
+    with pytest.raises(ValueError, match="1 dimension,"):
         array_tools.to_sample_and_points([1, 2], [[1]])
     with pytest.raises(ValueError, match="2 columns"):
         array_tools.to_sample_and_points([[1, 2]], [[1]])

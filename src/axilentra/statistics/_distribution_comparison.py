@@ -8,6 +8,7 @@ from numpy.typing import ArrayLike
 
 from axilentra._dispatch import resolve_backend
 from axilentra.array_tools import check_declared_type, count_dimensions
+from axilentra.errors import UnsupportedCapabilityError
 
 
 def run_comparison(name: str, x: ArrayLike, y: ArrayLike, backend: str | None) -> float:
@@ -38,7 +39,12 @@ def run_comparison(name: str, x: ArrayLike, y: ArrayLike, backend: str | None) -
     axilentra.errors.UnsupportedCapabilityError
         If a sample does not have exactly one dimension.
     """
-    for sample in (x, y):
+    run = resolve_backend(f"statistics.{name}", backend)
+    for label, sample in (("x", x), ("y", y)):
         check_declared_type(sample)
-        run = resolve_backend(f"statistics.{name}", backend, dimensions=count_dimensions(sample))
+        dimensions = count_dimensions(sample)
+        if dimensions != 1:
+            raise UnsupportedCapabilityError(
+                f"{label} must have one dimension, not {dimensions}: select one column of a table"
+            )
     return cast("float", run(x, y))

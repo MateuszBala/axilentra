@@ -316,6 +316,12 @@ def test_unsupported_samples_raise(method: Callable[..., Any], values: Any, erro
         method([1.0, 2.0], values)
 
 
+def test_a_table_gives_a_helpful_message(method: Callable[..., Any]) -> None:
+    # Act & Assert
+    with pytest.raises(UnsupportedCapabilityError, match="y must have one dimension, not 2"):
+        method([1.0, 2.0], [[1.0], [2.0]])
+
+
 def test_unknown_backend_raises(method: Callable[..., Any]) -> None:
     # Act & Assert
     with pytest.raises(UnknownBackendError):

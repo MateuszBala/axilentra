@@ -729,15 +729,16 @@ def to_sample_and_points(
     TypeError
         If the elements are not supported real numbers.
     ValueError
-        If there are no observations or no variables, the shapes do not match, or
-        nested sequences have unequal lengths.
+        If ``values`` does not have one or two dimensions, there are no observations or
+        no variables, the shapes do not match, or nested sequences have unequal lengths.
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
     array = np.asarray(to_real_array(values), dtype=np.float64)
     targets = np.asarray(to_real_array(points), dtype=np.float64)
     if targets.ndim != array.ndim:
-        raise ValueError(f"points must have {array.ndim} dimensions, like the values")
+        plural = "" if array.ndim == 1 else "s"
+        raise ValueError(f"points must have {array.ndim} dimension{plural}, like the values")
     if array.ndim == 1:
         array, targets = array[:, np.newaxis], targets[:, np.newaxis]
     sample = to_observations(array)
@@ -1005,7 +1006,8 @@ def integrate_squared_difference(
     fraction : float
         Integral divided by a power of two, which excludes overflow and underflow.
     exponent : int
-        Exponent of this power. ``math.ldexp(fraction, exponent)`` is the integral.
+        Exponent of this power. The integral is ``fraction * 2**exponent``, which can be
+        outside the range of ``float``.
     """
     places, _, differences, _ = compare_distribution_functions(first, second)
     shares = differences[:-1] / (len(first) * len(second))

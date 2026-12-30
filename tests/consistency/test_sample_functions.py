@@ -239,8 +239,8 @@ def test_one_column_equals_one_dimension(method: Callable[..., Any]) -> None:
     [
         ([], [1.0], "at least one observation"),
         (np.empty((3, 0)), np.empty((1, 0)), "at least one observation"),
-        ([1.0, 2.0], [[1.0]], "1 dimensions"),
-        ([1.0, 2.0], 1.5, "1 dimensions"),
+        ([1.0, 2.0], [[1.0]], "1 dimension,"),
+        ([1.0, 2.0], 1.5, "1 dimension,"),
         ([[1, 3]], [[1, 2, 3]], "2 columns"),
         ([[1.0], [2.0, 3.0]], [[1.0]], "inhomogeneous"),
     ],
