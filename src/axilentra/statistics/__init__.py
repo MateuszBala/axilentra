@@ -32,19 +32,30 @@ from axilentra.statistics._kurtosis import kurtosis
 from axilentra.statistics._lagged_correlation_matrix import lagged_correlation_matrix
 from axilentra.statistics._ledoit_wolf_covariance import ledoit_wolf_covariance
 from axilentra.statistics._levy_distance import levy_distance
+from axilentra.statistics._low_rank_approximation import low_rank_approximation
 from axilentra.statistics._mean import mean
 from axilentra.statistics._median_absolute_deviation import median_absolute_deviation
 from axilentra.statistics._minimum_covariance_determinant import minimum_covariance_determinant
 from axilentra.statistics._moment_cumulant_conversion import moment_cumulant_conversion
+from axilentra.statistics._nonnegative_matrix_factorization import (
+    nonnegative_matrix_factorization,
+)
 from axilentra.statistics._octosis import octosis
+from axilentra.statistics._optimal_singular_value_threshold import (
+    optimal_singular_value_threshold,
+)
 from axilentra.statistics._pentosis import pentosis
 from axilentra.statistics._principal_component_analysis import principal_component_analysis
 from axilentra.statistics._quantile import quantile
 from axilentra.statistics._quantile_regression import quantile_regression
+from axilentra.statistics._robust_principal_component_analysis import (
+    robust_principal_component_analysis,
+)
 from axilentra.statistics._rolling_median_absolute_deviation import (
     rolling_median_absolute_deviation,
 )
 from axilentra.statistics._singular_value_decomposition import singular_value_decomposition
+from axilentra.statistics._singular_value_shrinkage import singular_value_shrinkage
 from axilentra.statistics._skewness import skewness
 from axilentra.statistics._trimmed_mean import trimmed_mean
 from axilentra.statistics._zscore import zscore
@@ -82,14 +93,19 @@ __all__ = [
     "interquartile_range",
     "kernel_density",
     "ledoit_wolf_covariance",
+    "low_rank_approximation",
     "mean",
     "median_absolute_deviation",
     "minimum_covariance_determinant",
+    "nonnegative_matrix_factorization",
+    "optimal_singular_value_threshold",
     "principal_component_analysis",
     "quantile",
     "quantile_regression",
+    "robust_principal_component_analysis",
     "rolling_median_absolute_deviation",
     "singular_value_decomposition",
+    "singular_value_shrinkage",
     "trimmed_mean",
     "zscore",
 ]

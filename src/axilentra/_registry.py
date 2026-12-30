@@ -1253,7 +1253,7 @@ _METHODS: tuple[MethodInfo, ...] = (
     ),
     MethodInfo(
         id="statistics.singular_value_decomposition",
-        catalog_ids=("C0659",),
+        catalog_ids=("C0659", "E0284"),
         summary="Computes the reduced singular value decomposition of a matrix.",
         default_backend="numpy",
         backends=(
@@ -1281,7 +1281,7 @@ _METHODS: tuple[MethodInfo, ...] = (
     ),
     MethodInfo(
         id="statistics.principal_component_analysis",
-        catalog_ids=("C0466",),
+        catalog_ids=("C0466", "E0281"),
         summary="Finds the directions of the largest variance in a table.",
         default_backend="numpy",
         backends=(
@@ -1303,6 +1303,151 @@ _METHODS: tuple[MethodInfo, ...] = (
                     auxiliary_space="O(n d)",
                     variables="n is the number of observations and d the number of variables.",
                     assumptions="The number of iterations per singular value is bounded.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.low_rank_approximation",
+        catalog_ids=("E0278",),
+        summary="Computes the closest matrix of a given rank.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._low_rank_approximation_numpy:low_rank_approximation",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values.",
+                ),
+                complexity=Complexity(
+                    time="O(n d min(n, d))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of rows and d the number of columns.",
+                    assumptions="The number of iterations per singular value is bounded.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.optimal_singular_value_threshold",
+        catalog_ids=("E0280",),
+        summary="Computes the limit between singular values of a signal and of noise.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._optimal_singular_value_threshold_numpy:optimal_singular_value_threshold",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("noise_level",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; not one row or column if the noise is estimated.",
+                ),
+                complexity=Complexity(
+                    time="O(n d min(n, d))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of rows and d the number of columns.",
+                    assumptions="The number of iterations per singular value is bounded.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.singular_value_shrinkage",
+        catalog_ids=("E0282",),
+        summary="Removes noise from a matrix by reducing its singular values.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._singular_value_shrinkage_numpy:singular_value_shrinkage",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("noise_level",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; not one row or column if the noise is estimated.",
+                ),
+                complexity=Complexity(
+                    time="O(n d min(n, d))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of rows and d the number of columns.",
+                    assumptions="The number of iterations per singular value is bounded.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.robust_principal_component_analysis",
+        catalog_ids=("C0573",),
+        summary="Splits a matrix into a part of low rank and a few large errors.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.statistics._robust_principal_component_analysis_numpy:robust_principal_component_analysis",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("penalty",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values.",
+                ),
+                complexity=Complexity(
+                    time="O(s n d min(n, d))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of rows, d of columns and s of steps.",
+                    assumptions="The number of steps depends on the data.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="statistics.nonnegative_matrix_factorization",
+        catalog_ids=("C0427",),
+        summary="Describes a table as a sum of parts without negative numbers.",
+        default_backend="sklearn",
+        backends=(
+            BackendInfo(
+                name="sklearn",
+                implementation="axilentra.statistics._nonnegative_matrix_factorization_sklearn:nonnegative_matrix_factorization",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("seed",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values that are at least 0.",
+                ),
+                complexity=Complexity(
+                    time="O(s n k d)",
+                    auxiliary_space="O(n d + (n + d) k)",
+                    variables=(
+                        "n is the number of rows, d of columns, k of components and s of steps."
+                    ),
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(
+                    package="scikit-learn", import_name="sklearn", extra="scikit-learn"
                 ),
             ),
         ),
