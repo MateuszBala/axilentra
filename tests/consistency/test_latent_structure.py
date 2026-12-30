@@ -9,15 +9,18 @@ import math
 import random
 import subprocess
 import sys
+import warnings
 from collections.abc import Callable
 from dataclasses import fields
+from functools import partial
 from typing import Any
 
 import numpy as np
 import pytest
 
 import axilentra.statistics._gaussian_mixture_sklearn as mixture_backend
-import axilentra.statistics._independent_component_analysis_sklearn as component_backend
+import axilentra.statistics._independent_component_analysis_numpy as component_backend
+import axilentra.statistics._independent_component_analysis_picard as picard_backend
 from axilentra.errors import (
     BackendUnavailableError,
     ConvergenceError,
@@ -26,6 +29,7 @@ from axilentra.errors import (
 )
 from axilentra.registry import get_method
 from axilentra.statistics import gaussian_mixture, independent_component_analysis
+from axilentra.vectorization_checks import check_interpreter_scaling
 
 pytestmark = pytest.mark.consistency
 
@@ -35,7 +39,15 @@ METHODS: dict[str, Callable[..., Any]] = {
 }
 
 
-@pytest.fixture(params=METHODS.values(), ids=METHODS.keys())
+# Every backend must satisfy the same contract.
+BACKENDS = {
+    f"{name}-{backend.name}": partial(function, backend=backend.name)
+    for name, function in METHODS.items()
+    for backend in get_method(name).backends
+}
+
+
+@pytest.fixture(params=BACKENDS.values(), ids=BACKENDS.keys())
 def method(request: pytest.FixtureRequest) -> Callable[..., Any]:
     return request.param
 
@@ -106,7 +118,9 @@ def test_mixture_satisfies_the_conditions_of_a_maximum(components: int) -> None:
     totals = densities.sum(axis=1, keepdims=True)
     np.testing.assert_allclose(result.responsibilities, densities / totals, atol=1e-9)
     assert result.log_likelihood == pytest.approx(math.fsum(np.log(totals[:, 0])), rel=1e-10)
-    # At a maximum, another step does not change the parameters.
+    # At a maximum, another step does not change the parameters. The search ends
+    # when a step improves the mean log-likelihood by less than a tolerance. Near
+    # the maximum, the parameters are then still off by about its square root.
     counts = result.responsibilities.sum(axis=0)
     means = result.responsibilities.T @ table / counts[:, None]
     squares = (table[:, None] - means) ** 2
@@ -232,10 +246,10 @@ def test_invalid_numbers_of_components_are_rejected(
 
 
 def test_mixture_needs_observations_and_variation() -> None:
-    with pytest.raises(ValueError, match="two observations per component"):
+    with pytest.raises(ValueError, match="three observations per component"):
         gaussian_mixture([[1], [2], [3]], 2)
     with pytest.raises(ValueError, match="two different values"):
-        gaussian_mixture([[1, 0.1], [2, 0.1], [4, 0.1], [7, 0.1]], 2)
+        gaussian_mixture([[x, 0.1] for x in (1, 2, 4, 7, 8, 9)], 2)
 
 
 def test_independent_components_recover_known_sources() -> None:
@@ -271,33 +285,81 @@ def test_independent_components_reproduce_the_table() -> None:
     assert (relative[np.abs(relative).argmax(axis=0), range(3)] > 0).all()
 
 
-def contrast(sources: np.ndarray) -> np.ndarray:
-    return (np.log(np.cosh(sources)).mean(axis=0) - 0.3745672075) ** 2
+def negentropy(sources: np.ndarray) -> np.ndarray:
+    """Equation 9 of Hyvarinen (1998)."""
+    bells = np.exp(-(sources**2) / 2)
+    asymmetry = 36 / (8 * 3**0.5 - 9) * (sources * bells).mean(axis=0) ** 2
+    return asymmetry + 24 / (16 * 3**0.5 - 27) * (bells.mean(axis=0) - 0.5**0.5) ** 2
 
 
-def test_rotation_has_the_largest_contrast() -> None:
-    # Arrange: for two variables, all rotations can be tried.
-    table = independent_sources(400)[:, :2] @ MIXING[:2, :2].T
+def likelihood(sources: np.ndarray) -> np.ndarray:
+    return abs(np.log(np.cosh(sources)).mean(axis=0) - 0.3745672075)
+
+
+@pytest.mark.parametrize("kind", ["exponential", "laplace", "uniform", "normal"])
+@pytest.mark.parametrize("observations", [30, 100, 1000])
+@pytest.mark.parametrize(("backend", "contrast"), [("numpy", negentropy), ("picard", likelihood)])
+def test_rotation_has_the_largest_contrast(
+    kind: str, observations: int, backend: str, contrast: Callable[[np.ndarray], np.ndarray]
+) -> None:
+    # Arrange: try all rotations of two variables; a quarter turn swaps the sources.
+    if (backend, kind) == ("picard", "normal"):
+        pytest.skip("the two forms of the likelihood differ for nearly normal sources")
+    angles = np.arange(1000) / 1000 * np.pi / 2
+    for seed in range(10):
+        data = getattr(np.random.default_rng(seed), kind)(size=(observations, 2))
+        table = data @ np.array([[2.0, 1.0], [1.0, 1.0]])
+        white = np.linalg.svd(table - table.mean(axis=0), full_matrices=False)[0]
+        first, second = white.T[:, :, np.newaxis] * math.sqrt(observations)
+        sums = contrast(first * np.cos(angles) + second * np.sin(angles))
+        sums += contrast(second * np.cos(angles) - first * np.sin(angles))
+
+        # Act
+        result = independent_component_analysis(table, backend=backend)
+
+        # Assert
+        found = contrast(result.sources)
+        assert found.sum() >= sums.max() * (1 - 1e-12)
+        assert found[0] >= found[1]
+
+
+@pytest.mark.parametrize("kind", ["poisson", "rare event", "count"])
+def test_discrete_sources_are_separated(kind: str) -> None:
+    # Arrange: a contrast with log(cosh(x)) alone prefers a rotation by 45 degrees here.
+    generator = np.random.default_rng(0)
+    size = (20_000, 2)
+    sources = {
+        "poisson": lambda: generator.poisson(1, size),
+        "rare event": lambda: (generator.random(size) < 0.2).astype(float),
+        "count": lambda: generator.binomial(10, 0.1, size),
+    }[kind]()
 
     # Act
-    result = independent_component_analysis(table)
+    result = independent_component_analysis(sources @ np.array([[2.0, 1.0], [1.0, 1.0]]))
 
     # Assert
-    found = contrast(result.sources)
-    angles = np.linspace(0, math.pi / 2, 2001)
-    rotated = [
-        contrast(result.sources @ [[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]).sum()
-        for a in angles
-    ]
-    assert found.sum() >= max(rotated) * (1 - 1e-3)
-    assert found[0] >= found[1]
+    relations = np.abs(np.corrcoef(sources.T, result.sources.T)[:2, 2:])
+    np.testing.assert_allclose(relations.max(axis=1), 1, atol=1e-3)
+    np.testing.assert_allclose(relations.min(axis=1), 0, atol=0.05)
+
+
+def test_picard_without_convergence_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    monkeypatch.setattr(picard_backend, "_STEPS", 1)
+    table = np.random.default_rng(0).exponential(size=(100, 3))
+
+    # Act and assert: no warning of the package reaches the caller.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(ConvergenceError):
+            independent_component_analysis(table, backend="picard")
 
 
 def test_contrast_constant_belongs_to_the_normal_distribution() -> None:
     grid = np.linspace(-12, 12, 200_001)
     density = np.exp(-(grid**2) / 2) / math.sqrt(2 * math.pi)
     value = float((np.log(np.cosh(grid)) * density).sum() * (grid[1] - grid[0]))
-    assert component_backend._NORMAL_CONTRAST == pytest.approx(value, abs=1e-9)
+    assert picard_backend._NORMAL_CONTRAST == pytest.approx(value, abs=1e-9)
 
 
 @pytest.mark.parametrize("units", [(1, 1e8, 1e-8), (1e-200,) * 3, (1e200,) * 3])
@@ -336,7 +398,7 @@ def test_one_variable_is_its_own_source() -> None:
 
 
 def test_components_without_convergence_raise(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(component_backend, "_STEPS", 1)
+    monkeypatch.setattr(component_backend, "_STEPS", 0)
     with pytest.raises(ConvergenceError, match="normal sources"):
         independent_component_analysis(independent_sources(100))
 
@@ -436,7 +498,7 @@ def test_backend_is_selected_by_name(name: str) -> None:
     table, function = three_groups()[0], METHODS[name]
 
     # Act
-    expected, result = function(table), function(table, backend="sklearn")
+    expected, result = function(table), function(table, backend=get_method(name).default_backend)
 
     # Assert
     for field in fields(expected):
@@ -445,23 +507,30 @@ def test_backend_is_selected_by_name(name: str) -> None:
         function(table, backend="other")
 
 
-@pytest.mark.parametrize("name", METHODS)
+@pytest.mark.parametrize(
+    ("name", "backend"),
+    [
+        ("statistics.gaussian_mixture", "sklearn"),
+        ("statistics.independent_component_analysis", "picard"),
+    ],
+)
 def test_missing_package_gives_an_actionable_error(
-    name: str, monkeypatch: pytest.MonkeyPatch
+    name: str, backend: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Arrange
-    backend = get_method(name).backends[0]
-    monkeypatch.setitem(sys.modules, "sklearn", None)
-    monkeypatch.delitem(sys.modules, backend.implementation.partition(":")[0], raising=False)
+    info = next(item for item in get_method(name).backends if item.name == backend)
+    assert info.dependency is not None
+    monkeypatch.setitem(sys.modules, info.dependency.import_name, None)
+    monkeypatch.delitem(sys.modules, info.implementation.partition(":")[0], raising=False)
 
     # Act and assert
     with pytest.raises(BackendUnavailableError) as caught:
-        METHODS[name](three_groups()[0])
-    assert 'pip install "axilentra[scikit-learn]"' in str(caught.value)
+        METHODS[name](three_groups()[0], backend=backend)
+    assert f'pip install "axilentra[{info.dependency.extra}]"' in str(caught.value)
 
 
-def test_scikit_learn_is_imported_only_when_needed() -> None:
-    code = "import sys, axilentra.statistics; assert 'sklearn' not in sys.modules"
+def test_optional_packages_are_imported_only_when_needed() -> None:
+    code = "import sys, axilentra.statistics; assert not {'sklearn', 'picard'} & set(sys.modules)"
     subprocess.run([sys.executable, "-c", code], check=True)
 
 
@@ -480,3 +549,31 @@ def test_pandas_tables_are_accepted(method: Callable[..., Any], dtypes: tuple[st
     # Assert
     for field in fields(expected):
         np.testing.assert_allclose(getattr(result, field.name), getattr(expected, field.name))
+
+
+@pytest.mark.parametrize("case", BACKENDS)
+def test_backends_are_vectorized(case: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: each search stops after the first steps, because their number differs
+    # between tables and hides the effect of the number of rows.
+    monkeypatch.setattr(mixture_backend, "_SHORT_TOLERANCE", 1e9)
+    monkeypatch.setattr(mixture_backend, "_LONG_TOLERANCE", 1e9)
+    monkeypatch.setattr(component_backend, "_SMALLEST_ANGLE", 1e9)
+    monkeypatch.setattr(picard_backend, "_TOLERANCE", 1e9)
+    generator = np.random.default_rng(0)
+    data = generator.exponential(size=(50_000, 2)) @ np.array([[2.0, 1.0], [1.0, 1.0]])
+    data[::2] += [12, 3]
+
+    name, _, backend = case.partition("-")
+    field = "log_likelihood" if name.endswith("mixture") else "mixing"
+
+    # Act
+    result = check_interpreter_scaling(
+        lambda table: getattr(BACKENDS[case](table), field),
+        lambda n: (data[:n],),
+        sizes=(2000, 50_000),
+    )
+
+    # Assert
+    info = next(item for item in get_method(name).backends if item.name == backend)
+    assert info.supports_vectorization
+    assert result.passed, result

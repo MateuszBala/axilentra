@@ -95,7 +95,8 @@ uv run --no-dev python -c "import axilentra; print(axilentra.__version__)"
 ```
 
 See the [installation guide](https://github.com/MateuszBala/axilentra/blob/main/docs/guide/installation.md) for pip and Conda
-environments, or the [user guide](https://github.com/MateuszBala/axilentra/blob/main/docs/guide/guide.md) for next steps.
+environments, or the [user guide](https://github.com/MateuszBala/axilentra/blob/main/docs/guide/guide.md) for next steps. The
+[notebook tutorials](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/README.md) solve practical problems step by step.
 
 ## Core Vision
 

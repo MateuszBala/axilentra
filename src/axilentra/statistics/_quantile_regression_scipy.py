@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -12,6 +13,9 @@ from axilentra.array_tools import check_finite, check_overflow, scale_to_unit, t
 from axilentra.errors import ConvergenceError
 from axilentra.results import QuantileRegression
 
+# Smallest singular value of the scaled variables, relative to the largest one. The
+# rounding errors of the coefficients are about 1e-16 divided by this ratio.
+_SMALLEST_SINGULAR_VALUE = 1e-7
 # The strictest tolerance of the solver, for data with magnitudes around 1.
 _TOLERANCE = 1e-10
 # Residuals beyond this multiple of a typical one are cut off in each round.
@@ -58,11 +62,11 @@ def quantile_regression(x: ArrayLike, y: ArrayLike, level: float) -> QuantileReg
     """
     if np.ndim(y) != 1:
         raise ValueError("y must have one dimension")
-    table, response = to_sample(x), to_sample(y)
+    table, response = to_sample(x, "x"), to_sample(y, "y")
     if len(table) != len(response):
         raise ValueError("x and y must have the same number of observations")
-    check_finite(table)
-    check_finite(response)
+    check_finite(table, "x")
+    check_finite(response, "y")
 
     # Use medians, because a huge value would make a mean too inaccurate for the
     # other values.
@@ -71,14 +75,24 @@ def quantile_regression(x: ArrayLike, y: ArrayLike, level: float) -> QuantileReg
     variables = variables - x_center
     x_scale = np.abs(variables).max(axis=0)
     variables /= np.where(x_scale == 0, 1.0, x_scale)
-    if np.linalg.matrix_rank(variables) < table.shape[1]:
+    # The intercept is a parameter, too: columns that add up to a constant, such as
+    # one column per category, do not determine the model.
+    design = np.column_stack((np.ones(len(variables)), variables))
+    if len(design) < design.shape[1] or not _is_determined(design):
         raise ValueError(
             "x must vary in every direction: a variable is constant or depends "
-            "linearly on others, or there are too few observations"
+            "linearly on others or on a constant, there are too few observations, or one "
+            "row has extremely large values in several variables, such as a code for "
+            "missing data"
         )
     target, y_exponent = scale_to_unit(response[:, 0])
     y_center = np.median(target)
-    fitted = _fit(np.column_stack((np.ones(len(target)), variables)), target - y_center, level)
+    # Uncorrelated combinations of the columns. The solver ignores differences below
+    # its tolerance, which matter if the variables are strongly related.
+    directions, triangle = np.linalg.qr(design)
+    unit = math.sqrt(len(design))
+    fitted = _fit(unit * directions, target - y_center, level)
+    fitted = np.linalg.solve(triangle, unit * fitted)
 
     slopes = fitted[1:] / x_scale
     with np.errstate(all="ignore"):
@@ -86,6 +100,23 @@ def quantile_regression(x: ArrayLike, y: ArrayLike, level: float) -> QuantileReg
         intercept = np.ldexp(y_center + fitted[0] - np.sum(slopes * x_center), y_exponent)
     check_overflow(np.append(coefficients, intercept), table)
     return QuantileRegression(intercept=float(intercept.item()), coefficients=coefficients)
+
+
+def _is_determined(design: NDArray[np.float64]) -> bool:
+    """Check whether the columns differ clearly from linear combinations of the others.
+
+    Parameters
+    ----------
+    design : numpy.ndarray
+        Table with a column of ones and the scaled variables.
+
+    Returns
+    -------
+    bool
+        Whether the smallest singular value is large enough.
+    """
+    lengths = np.linalg.svd(design, compute_uv=False)
+    return bool(lengths[-1] > _SMALLEST_SINGULAR_VALUE * lengths[0])
 
 
 def _fit(design: NDArray[np.float64], target: NDArray[np.float64], level: float) -> Any:

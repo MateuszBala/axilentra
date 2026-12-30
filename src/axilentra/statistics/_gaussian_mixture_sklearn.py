@@ -36,6 +36,7 @@ _SMALLEST_VARIANCE = 1e-12
 # makes it arbitrarily large. Solutions with such components are not used.
 _COLLAPSED_VARIANCE = 1e-10
 _FEWEST_OBSERVATIONS = 2.5
+_FEWEST_ROWS = 3
 
 
 def gaussian_mixture(values: ArrayLike, components: int, seed: int) -> GaussianMixture:
@@ -70,9 +71,9 @@ def gaussian_mixture(values: ArrayLike, components: int, seed: int) -> GaussianM
     table = to_observations(values)
     check_finite(table)
     count = len(table)
-    if count < 2 * components:
+    if count < _FEWEST_ROWS * components:
         raise ValueError(
-            f"at least two observations per component are required, "
+            f"at least three observations per component are required, "
             f"got {count} observations for {components} components"
         )
     # Equal variances make the result independent of the units.
@@ -149,7 +150,17 @@ def gaussian_mixture(values: ArrayLike, components: int, seed: int) -> GaussianM
 def _add_solution(
     solutions: list[tuple[float, Estimator]], model: Estimator, data: NDArray[np.float64]
 ) -> None:
-    """Fit a model and keep it unless one of its components collapsed."""
+    """Fit a model and keep it unless one of its components collapsed.
+
+    Parameters
+    ----------
+    solutions : list of tuple
+        Mean log-likelihoods and fitted models. A new solution is appended.
+    model : sklearn.mixture.GaussianMixture
+        Model to fit.
+    data : numpy.ndarray
+        Finite table with one observation per row.
+    """
     try:
         model.fit(data)
     except ValueError:

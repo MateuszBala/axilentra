@@ -31,8 +31,9 @@ def independent_component_analysis(
         Non-negative seed of the random starts. Equal input and seeds give equal
         results with the same versions of the packages.
     backend : str or None, default None
-        ``"sklearn"``, or ``None`` for the same. It needs the
-        ``scikit-learn`` extra: ``pip install "axilentra[scikit-learn]"``.
+        ``"numpy"``, ``"picard"``, or ``None`` for ``"numpy"``. The two use
+        different criteria; see the notes. ``"picard"`` needs the ``picard``
+        extra: ``pip install "axilentra[picard]"``.
 
     Returns
     -------
@@ -51,8 +52,8 @@ def independent_component_analysis(
     OverflowError
         If a Python integer or a result exceeds the range of double precision.
     axilentra.errors.ConvergenceError
-        If the calculation did not converge. This can happen if several sources
-        are normally distributed.
+        If no start reached a maximum. This is rare for few variables. With about
+        50 variables or more and few observations, ``backend="picard"`` can succeed.
     axilentra.errors.UnknownBackendError
         If the backend does not exist.
     axilentra.errors.BackendUnavailableError
@@ -63,14 +64,20 @@ def independent_component_analysis(
     Notes
     -----
     The model is :math:`x = \mu + A s` with independent sources :math:`s`. The
-    data are first whitened: made uncorrelated with variance 1. FastICA then
-    finds the rotation whose sources differ most from normal data, measured
-    with :math:`(\operatorname{E} \log \cosh s - \operatorname{E} \log \cosh z)^2`
-    for a standard normal :math:`z`. The best result of 10 random starts is used.
+    data are first whitened: made uncorrelated with variance 1. The result is the
+    rotation whose sources differ most from normal data. The ``"numpy"`` backend
+    measures this with an approximation of the negentropy that uses the means of
+    :math:`s e^{-s^2/2}` and :math:`e^{-s^2/2}`. The ``"picard"`` backend uses the
+    Picard-O algorithm, which maximizes a likelihood based on :math:`\log \cosh s`.
+    It does not see the asymmetry of a source. It is therefore less accurate for
+    asymmetric sources, and can be wrong for discrete ones with any number of
+    observations. This is rare with ``"numpy"``. Both use the best result
+    of 10 random starts, which need not be the global maximum for many variables.
 
-    The sources can be found only if at most one of them is normally
-    distributed. Otherwise the result is arbitrary, and there is no error. Compare
-    the results for several seeds to notice this.
+    The sources can be found only if at most one of them is normally distributed.
+    Otherwise the result is arbitrary, and there is usually no error. The same can
+    happen for few observations. Compare the sources of two halves of the data to
+    notice this; equal results for several seeds do not prove it.
 
     The data determine neither the scale of a source, nor its sign, nor the
     order. Here, each source has the variance 1, and the first of the largest

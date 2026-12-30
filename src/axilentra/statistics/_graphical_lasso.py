@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import Any, cast
 
+import numpy as np
 from numpy.typing import ArrayLike
 
 from axilentra._dispatch import resolve_backend
@@ -12,7 +13,7 @@ from axilentra.results import GraphicalLasso
 
 
 def graphical_lasso(
-    values: ArrayLike, penalty: float, *, backend: str | None = None
+    values: ArrayLike, penalty: float | np.floating[Any], *, backend: str | None = None
 ) -> GraphicalLasso:
     r"""Estimate a covariance matrix whose inverse contains zeros.
 

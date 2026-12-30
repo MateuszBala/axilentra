@@ -102,8 +102,9 @@ the rule smooths too much. SciPy's documentation gives the same warning
 
 Let $y = a + c\,x$ with $c \ne 0$. The factor $b$ stays the same, $h$ becomes
 $|c|\,h$, and the density becomes $\hat{f}(x)/|c|$. The shape of the curve does not
-depend on the units. Axilentra uses this: it scales the data before it calls SciPy and
-corrects the result, so that very large and very small values work.
+depend on the units. For several variables, the same holds for every invertible linear map, with its determinant instead of $c$.
+Axilentra uses this: it replaces the variables by uncorrelated combinations with the variance 1 before it calls
+SciPy, and corrects the result. So very large and very small values and strongly related variables work.
 
 ### Several variables
 
@@ -124,11 +125,12 @@ variables.
   points.
 - **Data without spread:** if a variable is constant, if it is a linear combination of
   others, or if there are not more observations than variables, $H$ has no inverse
-  and the function raises `ValueError`.
+  and the function raises `ValueError`. This includes variables that are dependent up to a part of about
+  $10^{-10}$ of their spread.
 - **Limits of the data:** the curve also extends to impossible values, for example
   negative times, and is too low just inside such a limit.
-- **Far points:** the density is exactly 0 where it is below the smallest number in
-  double precision, about $5 \cdot 10^{-324}$.
+- **Far points:** the density is exactly 0 where it is below the smallest number in double
+  precision, about $5 \cdot 10^{-324}$, measured in units in which the data have the variance 1.
 - **Overflow:** if the data are so close together that a density exceeds about
   $1.8 \cdot 10^{308}$, the function raises `OverflowError`.
 - **Kernel and weights:** only the Gaussian kernel is available. Weights are not

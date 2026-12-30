@@ -892,7 +892,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                 ),
                 complexity=Complexity(
                     time="O(n d^2)",
-                    auxiliary_space="O(n d)",
+                    auxiliary_space="O(n d + d^2)",
                     variables="n is the number of observations and d the number of variables.",
                     assumptions="Matrix products take cubic time. Excludes the output.",
                 ),
@@ -1032,12 +1032,34 @@ _METHODS: tuple[MethodInfo, ...] = (
         id="statistics.independent_component_analysis",
         catalog_ids=("C0279",),
         summary="Separates a table into sources that are as independent as possible.",
-        default_backend="sklearn",
+        default_backend="numpy",
         backends=(
             BackendInfo(
-                name="sklearn",
+                name="numpy",
                 implementation=(
-                    "axilentra.statistics._independent_component_analysis_sklearn:independent_component_analysis"
+                    "axilentra.statistics._independent_component_analysis_numpy:independent_component_analysis"
+                ),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("seed",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite, linearly independent variables; at most one normal source.",
+                ),
+                complexity=Complexity(
+                    time="O(s (n d^2 + d^3))",
+                    auxiliary_space="O(n d)",
+                    variables="n is the number of observations, d of variables and s of steps.",
+                    assumptions="The number of steps depends on the data.",
+                ),
+            ),
+            BackendInfo(
+                name="picard",
+                implementation=(
+                    "axilentra.statistics._independent_component_analysis_picard:independent_component_analysis"
                 ),
                 supports_vectorization=True,
                 capabilities=Capabilities(
@@ -1056,7 +1078,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                     assumptions="The number of steps depends on the data.",
                 ),
                 dependency=OptionalDependency(
-                    package="scikit-learn", import_name="sklearn", extra="scikit-learn"
+                    package="python-picard", import_name="picard", extra="picard"
                 ),
             ),
         ),
@@ -1082,7 +1104,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                 ),
                 complexity=Complexity(
                     time="O(n d^2)",
-                    auxiliary_space="O(n d)",
+                    auxiliary_space="O(n d + d^2)",
                     variables="n is the number of observations and d the number of variables.",
                     assumptions="Matrix products take cubic time. Excludes the output.",
                 ),
@@ -1219,7 +1241,10 @@ _METHODS: tuple[MethodInfo, ...] = (
                     parameters=("bandwidth_factor",),
                     devices=("cpu",),
                     streaming=False,
-                    domain="Finite values that vary in every direction.",
+                    domain=(
+                        "Finite values that vary in every direction, "
+                        "and finite points with the same variables."
+                    ),
                 ),
                 complexity=Complexity(
                     time="O(n m d + n d^2)",
@@ -1248,10 +1273,13 @@ _METHODS: tuple[MethodInfo, ...] = (
                     parameters=(),
                     devices=("cpu",),
                     streaming=False,
-                    domain="Finite values; the variables vary in every direction.",
+                    domain=(
+                        "Finite values; the variables vary in every direction. "
+                        "The response has one dimension."
+                    ),
                 ),
                 complexity=Complexity(
-                    time="O(n p^2 + s n p)",
+                    time="O(s n p^2)",
                     auxiliary_space="O(n p)",
                     variables="n is the number of observations, p of variables and s of steps.",
                     assumptions="The number of steps depends on the data; p is less than n.",
@@ -1337,7 +1365,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                 ),
                 complexity=Complexity(
                     time="O(n^2 d^2)",
-                    auxiliary_space="O(n d)",
+                    auxiliary_space="O(n d + d^2)",
                     variables="n is the number of observations and d the number of variables.",
                     assumptions="Matrix products take cubic time. Excludes the output.",
                 ),

@@ -145,7 +145,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0275)=
   <a name="c0275"></a>
-- [x] **C0279** — ICA (after whitening) — IMPLEMENTED — `scikit-learn` — `0.3.0`
+- [x] **C0279** — ICA (after whitening) — IMPLEMENTED — `numpy`, `python-picard` — `0.3.0`
 
   Identifier `statistics.independent_component_analysis`; callable [`axilentra.statistics.independent_component_analysis`](api/statistics.md); [theory](theory/statistics/independent_component_analysis.md).
 

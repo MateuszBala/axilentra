@@ -134,7 +134,11 @@ returned an estimate that included them. This is why Axilentra has its own searc
 - **Enough data:** $n > p$ is required, and $n \ge 5p$ is recommended
   {footcite:p}`hubert-2017`.
 - **No volume:** if at least $h$ observations share the value of a variable, or lie on a line
-  or plane, the smallest determinant is 0. The function then raises `ValueError`.
+  or plane, the smallest determinant is 0. The function then raises `ValueError`. The same can happen for slightly
+  fewer than $h$ such observations, if only they remain after the reweighting.
+- **Almost dependent variables:** a variable counts as dependent if the others explain its variance up
+  to a share of $10^{-12}$. If two variables are almost equal, replace one of them by their
+  difference, which contains the same information.
 - **Units:** changing the unit of a variable changes the result accordingly, and not which
   observations are used.
 - **Randomness:** the search can miss the best subset. Try several values of `seed`. If the
@@ -259,7 +263,7 @@ data, it would contain about 95% of the values:
 
 | Row | Center | Standard deviation | Bar |
 | --- | --- | --- | --- |
-| mean | 19.4 | 15.4 | −11.3 to 50.1 |
+| mean (divisor $n$) | 19.4 | 15.4 | −11.3 to 50.1 |
 | MCD | 11.75 | 1.6 | 8.5 to 15.0 |
 
 Check two things: whether the diamond lies among the points, and which points the bar covers.

@@ -33,7 +33,14 @@ notebooks/
 
 ## Quick Start
 
-Use Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
+Use Python 3.12 or later and [uv](https://docs.astral.sh/uv/). The notebooks need a checkout
+of the repository, because the PyPI package does not contain them:
+
+```bash
+git clone https://github.com/MateuszBala/axilentra.git
+cd axilentra
+```
+
 From the repository root:
 
 ```bash

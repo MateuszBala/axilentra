@@ -294,15 +294,17 @@ Without noise, the matrix of the measurements is a product of the amounts ($50 \
 the spectra of the dyes ($3 \times 80$). Its rank is the number of dyes, so only three singular
 values would differ from 0.
 
-A matrix of independent random errors with the standard deviation $\sigma$ has singular values
-up to about
+A matrix of independent normal errors with the standard deviation $\sigma$ has singular values
+up to about {footcite:p}`vershynin-2011`
 
 $$
 \sigma \left( \sqrt{m} + \sqrt{n} \right) .
 $$ (svd-noise-limit)
 
-This is an approximation for large matrices. The program checks it for the noise of this
-example. Singular values clearly above it cannot come from noise alone. By {eq}`svd-definition`,
+More precisely, the expected largest singular value is at most this number, and the probability that
+the largest one exceeds it by more than $\sigma t$ is at most
+$2 e^{-t^2/2}$, for example 2.2% for $t = 3$. The program checks the limit for the noise of this
+example. Singular values clearly above it are very unlikely to come from noise alone. By {eq}`svd-definition`,
 keeping only the first $r$ parts of the sum gives a matrix of the rank $r$.
 
 ### Step-by-step mathematical solution
@@ -446,6 +448,7 @@ shows that the thick line is close to the truth.
 
 The LAPACK guide supports the definition, the calculation, and the statements on
 errors. The NumPy documentation supports the reduced form and the use of LAPACK.
+The notes by Vershynin prove the limit for the singular values of noise.
 
 ```{footbibliography}
 ```

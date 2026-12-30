@@ -39,14 +39,17 @@ series, the public API may change between releases.
   covariance matrix that resist outliers, and the distance of each observation (#33).
 - `axilentra.statistics.gaussian_mixture`, based on scikit-learn: groups with normal
   distributions, and the probability that an observation belongs to each (#36).
-- `axilentra.statistics.independent_component_analysis`, based on scikit-learn: independent
-  sources of mixed quantities (#36).
+- `axilentra.statistics.independent_component_analysis`: independent sources of mixed
+  quantities, with a NumPy backend that also uses the asymmetry of the sources, and the
+  Picard-O algorithm as an alternative (#36, #37).
 - The result types `GaussianMixture` and `IndependentComponentAnalysis` in
   `axilentra.results` (#36).
 - The result types `LedoitWolfCovariance`, `MinimumCovarianceDeterminant`, and
   `GraphicalLasso` in `axilentra.results` (#33).
 - The `scikit-learn` extra, which installs scikit-learn 1.8.0 or newer for the methods that
   need it. scikit-learn stays optional (#33).
+- The `picard` extra, which installs python-picard 0.8.1 or newer for the alternative backend
+  of the independent component analysis. It stays optional (#37).
 - The `scipy` extra, which installs SciPy 1.18.0 or newer for the methods that need
   it. SciPy stays optional (#29).
 - `axilentra.statistics.energy_distance`: a distance between the distributions of two

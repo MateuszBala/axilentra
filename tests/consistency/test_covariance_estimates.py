@@ -19,6 +19,7 @@ import numpy as np
 import pytest
 import sklearn.covariance
 
+import axilentra.statistics._minimum_covariance_determinant_scipy as determinant_backend
 from axilentra.errors import (
     BackendUnavailableError,
     ConvergenceError,
@@ -32,7 +33,7 @@ from axilentra.statistics import (
     ledoit_wolf_covariance,
     minimum_covariance_determinant,
 )
-from axilentra.vectorization_checks import assert_vectorized
+from axilentra.vectorization_checks import assert_vectorized, check_interpreter_scaling
 
 pytestmark = pytest.mark.consistency
 
@@ -276,6 +277,37 @@ def test_repeated_values_do_not_stop_the_search() -> None:
 )
 def test_data_without_volume_are_rejected(table: Any) -> None:
     with pytest.raises(ValueError, match="determinant is 0"):
+        minimum_covariance_determinant(table)
+
+
+@pytest.mark.parametrize("relation", ["equal", "collinear"])
+def test_large_table_with_a_degenerate_minority(relation: str) -> None:
+    # Arrange: 49.5% of the rows have no volume. More than half of the random part
+    # that is searched first can consist of them.
+    table = np.random.default_rng(0).normal(size=(10_000, 2)) + [3, 0]
+    table[:4950, 0] = 0 if relation == "equal" else 2 * table[:4950, 1]
+
+    # Act and assert: no seed gives an error.
+    for seed in range(12):
+        result = minimum_covariance_determinant(table, seed=seed)
+        assert np.linalg.det(result.covariance) > 0
+
+
+def test_large_table_with_a_degenerate_majority_is_rejected() -> None:
+    table = np.random.default_rng(0).normal(size=(10_000, 2)) + [3, 0]
+    table[:5100, 0] = 0
+    for seed in range(5):
+        with pytest.raises(ValueError, match="determinant is 0"):
+            minimum_covariance_determinant(table, seed=seed)
+
+
+def test_exactly_half_equal_values_give_a_true_message() -> None:
+    # Arrange: 100 of 200 values are equal, one less than the smallest majority.
+    table = np.random.default_rng(0).normal(3, 1, size=(200, 1))
+    table[:100] = 0
+
+    # Act and assert
+    with pytest.raises(ValueError, match="the 100 observations closest to the center"):
         minimum_covariance_determinant(table)
 
 
@@ -563,6 +595,27 @@ def test_methods_are_vectorized(name: str) -> None:
         edge_sizes=(5,),
         reference_sizes=(5, 100),
     )
+
+
+def test_determinant_search_is_vectorized(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: a short search, because the number of steps until the search ends
+    # differs between tables and hides the effect of the number of rows.
+    monkeypatch.setattr(determinant_backend, "_STARTS", 5)
+    monkeypatch.setattr(determinant_backend, "_CANDIDATES", 1)
+    data = np.random.default_rng(0).normal(size=(500_000, 2))
+
+    # Act
+    result = check_interpreter_scaling(
+        lambda table: minimum_covariance_determinant(table).covariance,
+        lambda n: (data[:n],),
+        sizes=(2000, 500_000),
+    )
+
+    # Assert
+    assert (
+        get_method("statistics.minimum_covariance_determinant").backends[0].supports_vectorization
+    )
+    assert result.passed, result
 
 
 @pytest.mark.parametrize("dtypes", [("int64", "float64"), ("Int64", "Float64")])

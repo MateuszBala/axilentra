@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import SupportsIndex, cast, overload
+from typing import Any, SupportsIndex, cast, overload
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -13,19 +13,27 @@ from axilentra.array_tools import check_axis, check_declared_type, check_number,
 
 @overload
 def expectile(
-    values: ArrayLike, level: float, *, axis: None = None, backend: str | None = None
+    values: ArrayLike,
+    level: float | np.floating[Any],
+    *,
+    axis: None = None,
+    backend: str | None = None,
 ) -> float: ...
 
 
 @overload
 def expectile(
-    values: ArrayLike, level: float, *, axis: SupportsIndex, backend: str | None = None
+    values: ArrayLike,
+    level: float | np.floating[Any],
+    *,
+    axis: SupportsIndex,
+    backend: str | None = None,
 ) -> float | NDArray[np.float64]: ...
 
 
 def expectile(
     values: ArrayLike,
-    level: float,
+    level: float | np.floating[Any],
     *,
     axis: SupportsIndex | None = None,
     backend: str | None = None,

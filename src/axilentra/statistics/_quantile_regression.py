@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import Any, cast
 
+import numpy as np
 from numpy.typing import ArrayLike
 
 from axilentra._dispatch import resolve_backend
@@ -12,7 +13,7 @@ from axilentra.results import QuantileRegression
 
 
 def quantile_regression(
-    x: ArrayLike, y: ArrayLike, level: float, *, backend: str | None = None
+    x: ArrayLike, y: ArrayLike, level: float | np.floating[Any], *, backend: str | None = None
 ) -> QuantileRegression:
     r"""Fit a linear model for a quantile of the response.
 
@@ -26,7 +27,9 @@ def quantile_regression(
         Elements are finite booleans, integers or floating-point numbers of at
         most 64 bits; Python integers of any size are converted to ``float``.
         Iterators, masked arrays, and complex, text and object data are not
-        accepted. Do not add a column of ones: the model has an intercept.
+        accepted. A pandas ``DataFrame`` is accepted if every value is such a
+        number, even if its columns have nullable types. Do not add a column of
+        ones: the model has an intercept.
     y : array_like
         Response: a one-dimensional sample of such numbers with one value per
         observation.
@@ -49,8 +52,8 @@ def quantile_regression(
     ValueError
         If the shapes do not match, a value is ``NaN`` or infinite, ``level`` is
         not between 0 and 1, or a variable is constant or depends linearly on
-        the others. The last also happens if there are not more observations
-        than variables.
+        the others, also together with a constant. The last also happens if there
+        are not more observations than variables.
     OverflowError
         If a Python integer or a result exceeds the range of double precision.
     axilentra.errors.ConvergenceError
@@ -58,6 +61,8 @@ def quantile_regression(
         the magnitudes within a variable differ by many orders.
     axilentra.errors.UnknownBackendError
         If the backend does not exist.
+    axilentra.errors.UnsupportedCapabilityError
+        If ``x`` has more than two dimensions.
     axilentra.errors.BackendUnavailableError
         If SciPy is not installed.
 
@@ -76,6 +81,10 @@ def quantile_regression(
     SciPy solves the problem as a linear program with an interior-point method.
     The memory is :math:`O(np)` for :math:`p` variables. The number of steps
     depends on the data.
+
+    The backend is not vectorized: SciPy copies the solution of the solver in a
+    Python loop. For large samples this adds time that grows with :math:`n + p`,
+    but the solver itself is compiled code.
 
     See :doc:`/theory/statistics/quantile_regression` for the theory and a worked
     example.

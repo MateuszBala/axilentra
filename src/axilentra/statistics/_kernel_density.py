@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import Any, cast
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -15,7 +15,7 @@ def kernel_density(
     values: ArrayLike,
     points: ArrayLike,
     *,
-    bandwidth_factor: float | None = None,
+    bandwidth_factor: float | np.floating[Any] | None = None,
     backend: str | None = None,
 ) -> NDArray[np.float64]:
     r"""Estimate a probability density with Gaussian kernels.

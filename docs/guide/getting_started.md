@@ -44,7 +44,9 @@ This prints `[1.5 4.5]`. The [theory page](../theory/statistics/arithmetic_mean.
 explains the method and helps you choose a backend. The
 [API reference](../api/statistics.md) lists the other statistical methods. The
 [notebook tutorials](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/README.md)
-show a longer example.
+solve practical problems step by step. You can read them on GitHub. To run them, you need a
+source checkout, because the PyPI package does not contain them: follow the
+[notebook setup](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/README.md#quick-start).
 
 Use the
 [API reference](../api/api.md) to check what the package actually exposes,

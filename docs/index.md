@@ -31,8 +31,9 @@ mathematical, scientific, and numerical computing.
 [distance correlation](theory/statistics/distance_correlation.md) with its
 [matrix](theory/statistics/distance_correlation_matrix.md).
 Other methods are planned. Start
-with the [user guide](guide/guide.md), or see
-the [roadmap](ROADMAP.md) for planned work.
+with the [user guide](guide/guide.md), work through the
+[notebook tutorials](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/README.md),
+or see the [roadmap](ROADMAP.md) for planned work.
 
 
 ## Index

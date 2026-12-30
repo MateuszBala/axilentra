@@ -104,7 +104,7 @@ say what it wants without a wall of keyword arguments.
   matters most where it is easiest to misread: a narrow range, or a column of
   identifiers.
 - **Values that are not finite are left out, and counted in a warning.** A
-  column of angles from this package holds `nan` wherever a row had no answer,
+  column of results can hold `nan` wherever a row had no answer,
   and a plot that quietly drops them tells the reader there was less data than
   there was. That holds for every function that draws values - histograms,
   series of points with their error bars, bars - while a pie chart refuses

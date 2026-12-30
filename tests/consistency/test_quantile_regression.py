@@ -18,7 +18,12 @@ from typing import Any
 import numpy as np
 import pytest
 
-from axilentra.errors import BackendUnavailableError, ConvergenceError, UnknownBackendError
+from axilentra.errors import (
+    BackendUnavailableError,
+    ConvergenceError,
+    UnknownBackendError,
+    UnsupportedCapabilityError,
+)
 from axilentra.registry import get_method
 from axilentra.results import QuantileRegression
 from axilentra.statistics import quantile, quantile_regression
@@ -300,6 +305,16 @@ def test_unsupported_types_are_rejected(bad: Any) -> None:
         quantile_regression([1, 2, 3], bad, 0.5)
 
 
+def test_more_than_two_dimensions_are_rejected() -> None:
+    """The variables form a sample or a table, and nothing else."""
+    # Arrange: three dimensions.
+    x = np.ones((2, 2, 2))
+
+    # Act and Assert: the error names the limit.
+    with pytest.raises(UnsupportedCapabilityError, match="3 dimension"):
+        quantile_regression(x, [1, 2], 0.5)
+
+
 @pytest.mark.parametrize("level", [0, 1, -0.1, 1.5, math.nan])
 def test_level_must_lie_between_0_and_1(level: float) -> None:
     with pytest.raises(ValueError, match="level"):
@@ -423,3 +438,82 @@ def test_pandas_data_are_accepted(dtype: str) -> None:
     # Assert: the order of the rows counts, not the index.
     expected = quantile_regression([[0, 1], [1, 0], [5, 2], [2, 7]], [1, 4, 2, 8], 0.5)
     assert parameters(result) == parameters(expected)
+
+
+@pytest.mark.parametrize("variables", range(1, 8))
+def test_as_many_observations_as_variables_are_rejected(variables: int) -> None:
+    # Arrange: the intercept is one more parameter than there are variables.
+    for seed in range(20):
+        x = np.random.default_rng(seed).normal(size=(variables, variables))
+
+        # Act and assert
+        with pytest.raises(ValueError, match="too few observations"):
+            quantile_regression(x, np.arange(variables), 0.5)
+
+
+@pytest.mark.parametrize("categories", [2, 3, 4, 7])
+def test_one_column_per_category_is_rejected(categories: int) -> None:
+    # Arrange: the columns add up to 1, so they contain the intercept.
+    x = np.eye(categories)[np.arange(100) % categories]
+    y = np.random.default_rng(0).normal(size=100)
+
+    # Act and assert: without one of the columns, the model is determined.
+    with pytest.raises(ValueError, match="depends linearly"):
+        quantile_regression(x, y, 0.5)
+    assert np.isfinite(quantile_regression(x[:, 1:], y, 0.5).coefficients).all()
+
+
+@pytest.mark.parametrize("difference", [1e-3, 1e-5, 1e-6])
+def test_strongly_related_variables_give_the_smallest_loss(difference: float) -> None:
+    for seed in range(20):
+        # Arrange: both tables describe the same models.
+        first, second, y = np.random.default_rng(seed).normal(size=(3, 60))
+        simple = np.column_stack([first, second])
+        related = np.column_stack([first, first + difference * second])
+
+        # Act
+        results = [quantile_regression(x, y, 0.3) for x in (simple, related)]
+
+        # Assert
+        losses = []
+        for x, result in zip((simple, related), results, strict=True):
+            residuals = y - result.intercept - x @ result.coefficients
+            losses.append(np.maximum(0.3 * residuals, -0.7 * residuals).sum())
+        assert losses[1] == pytest.approx(losses[0], rel=1e-9)
+
+
+@pytest.mark.parametrize("difference", [1e-8, 1e-9, 1e-11, 1e-13])
+def test_almost_dependent_variables_are_rejected(difference: float) -> None:
+    for seed in range(20):
+        first, second, y = np.random.default_rng(seed).normal(size=(3, 60))
+        with pytest.raises(ValueError, match="depends linearly"):
+            quantile_regression(np.column_stack([first, first + difference * second]), y, 0.3)
+
+
+def test_variable_and_the_mean_of_others_are_rejected() -> None:
+    # Arrange: rounding hides the exact dependence.
+    for seed in range(50):
+        generator = np.random.default_rng(seed)
+        pressures = generator.normal(1013, 5, size=(8, 3))
+        x = np.column_stack([pressures, pressures.mean(axis=1)])
+        with pytest.raises(ValueError, match="depends linearly"):
+            quantile_regression(x, generator.normal(size=8), 0.5)
+
+
+def test_code_for_missing_data_in_several_variables_is_named() -> None:
+    x, y = np.random.default_rng(0).normal(size=(60, 2)), np.arange(60)
+    x[7] = -99999999
+    with pytest.raises(ValueError, match="missing data"):
+        quantile_regression(x, y, 0.5)
+
+
+def test_powers_of_a_centered_year_are_accepted() -> None:
+    # Arrange: the model is exact.
+    year = np.arange(1990, 2025)
+    centered = (year - 2007)[:, np.newaxis] ** np.arange(1, 5)
+
+    # Act
+    result = quantile_regression(centered, 3 + centered @ [1, 0.5, 0, 0], 0.5)
+
+    # Assert
+    np.testing.assert_allclose(result.coefficients, [1, 0.5, 0, 0], atol=1e-9)

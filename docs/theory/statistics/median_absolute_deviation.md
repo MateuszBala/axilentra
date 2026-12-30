@@ -63,9 +63,10 @@ the median of the distances {footcite:p}`nist-scale`.
 
 At least half of the distances are at most their median. Therefore at least half
 of the values lie in the interval from $m - \mathrm{MAD}$ to
-$m + \mathrm{MAD}$. For symmetric data, this interval is also the middle half
-between the quartiles, and $\mathrm{MAD}$ is half of the
-[interquartile range](interquartile_range.md). For skewed data the two differ,
+$m + \mathrm{MAD}$. For a symmetric distribution, this interval is also
+the middle half between the quartiles, and $\mathrm{MAD}$ is half of the
+[interquartile range](interquartile_range.md). For a small symmetric sample this holds only approximately,
+because the quartiles are interpolated: $-3, -1, 1, 3$ has the $\mathrm{MAD}$ 2 and the interquartile range 3. For skewed data the two differ,
 because the interval is always symmetric around the median.
 
 ### Shifting and scaling

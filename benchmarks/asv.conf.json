@@ -50,6 +50,7 @@
         "build": [],
         "numpy": [],
         "packaging": [],
+        "python-picard": [],
         "scikit-learn": [],
         "scipy": []
     },

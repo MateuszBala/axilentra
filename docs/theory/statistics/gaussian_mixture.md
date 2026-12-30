@@ -38,7 +38,7 @@ available from version 0.3.0.
 
 | Python argument or output | Mathematical symbol | Meaning | Domain, shape, or units | Default / effect |
 | --- | --- | --- | --- | --- |
-| `values` | $x_{ij}$ | Variable $j$ of observation $i$ | $n \ge 2K$ rows and $d \ge 1$ columns of finite numbers | Required |
+| `values` | $x_{ij}$ | Variable $j$ of observation $i$ | $n \ge 3K$ rows and $d \ge 1$ columns of finite numbers | Required |
 | `components` | $K$ | Number of groups | Positive integer | Required |
 | `seed` | Not applicable | Seed of the random starts | Non-negative integer | 0 |
 | `backend` | Not applicable | Implementation that performs the calculation | `"sklearn"` | `None`: `"sklearn"` |
@@ -88,13 +88,13 @@ These are not solutions yet, because $r_{ik}$ depends on the same parameters.
 
 ### Two steps in turn
 
-The *expectation-maximization* algorithm {footcite:p}`dempster-1977` repeats two steps from a
+The *expectation-maximization* algorithm {footcite:p}`cs229-em` repeats two steps from a
 starting point:
 
 1. calculate $r_{ik}$ from the current parameters with {eq}`mixture-responsibilities`;
 2. calculate new parameters from $r_{ik}$ with {eq}`mixture-update`.
 
-No step makes the likelihood smaller {footcite:p}`cs229-em`. So the algorithm climbs, but only
+No step makes the likelihood smaller, as the same lecture notes prove. So the algorithm climbs, but only
 to the next summit. Which one this is depends on the start: two centers can end in the same
 large group while one center covers two small groups. Axilentra therefore runs short searches
 from 20 random starts, continues the best ones until a step hardly changes the likelihood, and
@@ -112,14 +112,16 @@ discards a result if a component has fewer than about three observations or a va
 ### How many groups?
 
 A further component always allows a larger likelihood, so $\ell$ alone cannot answer this. The
-*Bayesian information criterion* {footcite:p}`schwarz-1978` adds a price for each of the
+*Bayesian information criterion* (BIC) {footcite:p}`sklearn-information-criteria` adds a price for each of the
 $2Kd + K - 1$ free parameters:
 
 $$
 \mathrm{BIC} = (2Kd + K - 1) \ln n - 2 \ell .
 $$ (mixture-bic)
 
-The number of components with the smallest value is preferred. It is the number of *normal
+The number of components with the smallest value is preferred. This rule is derived for large samples: it finds
+the true number if there are many observations and the data really come from such a mixture
+{footcite:p}`sklearn-mixture`. For small samples, treat it as a guide. The number found is the number of *normal
 distributions with independent variables* that describes the data well. This is not always the
 number of groups: a group with another shape needs several components.
 
@@ -133,10 +135,14 @@ number of groups: a group with another shape needs several components.
 | Processes arrays in bulk | Yes |
 
 - **Missing values and infinities:** they raise `ValueError`, and so do constant variables and
-  fewer than two observations per component.
+  fewer than three observations per component.
 - **Equal values:** if many rows are equal, for example many zeros, a component collapses onto
   them. If this happens in every attempt, the function raises `ValueError`. The same happens for
   a single distant row if no component can cover it together with others.
+- **Distant groups:** a component also counts as collapsed if its variance is below $10^{-10}$ times
+  the variance of all data. If the distance between groups is 100,000 times their spread, the
+  variances are about 0.4% too large, and much larger distances raise `ValueError`. Analyze such
+  groups separately.
 - **Units:** each variable can have its own unit. Axilentra gives all variables the variance 1
   during the calculation, so units do not change the groups. Scikit-learn alone can give a
   different result for other units, because its starts and its smallest variance depend on them.
@@ -216,8 +222,8 @@ usual mean and variance of each group.
 
 4. Compare with one group. All values have the mean 10.57 and the variance 98.53, which gives
    $\ell \approx -26.00$. The criterion {eq}`mixture-bic` is
-   $2 \ln 7 + 52.00 \approx 55.9$ for one group and $5 \ln 7 + 25.44 \approx 35.2$ for two. Two
-   groups are clearly better.
+   $2 \ln 7 + 52.00 \approx 55.9$ for one group and $5 \ln 7 + 25.44 \approx 35.2$ for two. Two groups are clearly better. The criterion is meant for large samples; with seven values, it only
+   confirms what the gap in the data already shows.
 
 ### Reproduction with Python and Axilentra
 
@@ -440,9 +446,8 @@ as "unclear" instead of forcing a decision.
 ## References and Further Reading
 
 The lecture notes derive the algorithm and show that the likelihood never falls. The user guide
-describes the implementation that Axilentra uses, and the problem of infinite likelihoods. Of
-the articles by Dempster, Laird and Rubin and by Schwarz, only the bibliographic data were
-checked.
+describes the implementation that Axilentra uses, and the problem of infinite likelihoods. A second page of the
+guide gives the formula of the information criterion and its assumptions.
 
 ```{footbibliography}
 ```

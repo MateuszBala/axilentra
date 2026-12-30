@@ -39,6 +39,18 @@ def distance_correlation_matrix(values: ArrayLike) -> NDArray[np.float64]:
     variables = scaled.T
 
     def measure(rows: slice) -> NDArray[np.float64]:
+        """Compute the distances from some observations to all of them.
+
+        Parameters
+        ----------
+        rows : slice
+            Observations to start from.
+
+        Returns
+        -------
+        numpy.ndarray
+            Distances with the shape ``(variables, rows, observations)``.
+        """
         return np.abs(variables[:, rows, np.newaxis] - variables[:, np.newaxis, :])
 
     result = correlate_distances(measure, len(table), table.shape[1])

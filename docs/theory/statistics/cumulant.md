@@ -227,8 +227,8 @@ The view of cumulants as corrections is used in many fields. In statistical phys
 cumulants appear as *connected correlation functions* {footcite:p}`tong-sft`. Normalized
 cumulants up to order 6 help to locate phase transitions {footcite:p}`ladrem-2015`. In
 cosmology, the Edgeworth series describes how the distribution of matter departs from a
-normal one {footcite:p}`juszkiewicz-1995`. In signal processing, statistics of order 3 and
-higher are a separate field of methods {footcite:p}`mendel-1991`.
+normal one {footcite:p}`juszkiewicz-1995`. In signal processing, the cumulant of order 4
+measures how far a signal is from a normal one {footcite:p}`hyvarinen-2000`.
 
 ### Values or population
 
@@ -296,7 +296,7 @@ asymmetry, and the fourth the rare large values.
 Equation {eq}`cumulant-edgeworth` for the sum of $q = 8$ independent quantities with an
 exponential distribution. By {eq}`cumulant-sum`, $\lambda_3 = 2/\sqrt{8} \approx 0.71$ and
 $\lambda_4 = 6/8 = 0.75$. The largest error falls
-from 0.081 (normal) to 0.022 and 0.010. Near $z = -2.7$, both corrected curves are slightly
+from 0.080 (normal) to 0.022 and 0.010. Near $z = -2.7$, both corrected curves are slightly
 negative.
 ```
 
@@ -506,7 +506,7 @@ fourth power.
 #### The limits
 
 ```{figure} assets/cumulant_advanced.svg
-:alt: Two plots. Left, histogram of 20,000 simulated totals with a longer tail to the right, the normal density as a line, and two vertical lines at the normal limit 128 and the corrected limit 135. Right, estimates of the cumulants of orders 2, 3, and 4 from ten parts of the data, divided by the exact value. Order 2 lies between 0.8 and 1.6, order 4 between 0.15 and 7.
+:alt: Two plots. Left, histogram of 20,000 simulated totals with a longer tail to the right, the normal density as a line, and two vertical lines at the normal limit 128 and the corrected limit 135. Right, estimates of the cumulants of orders 2, 3, and 4 from ten parts of the data, divided by the exact value. Order 2 lies between 0.7 and 1.6, order 4 between 0.15 and 7.
 
 Left: simulated totals of 40 claims and both limits. Right: cumulants from ten parts of 200
 claims, relative to the exact ones.
@@ -525,7 +525,7 @@ higher order.
   the simulation.
 - The correction needed only one more number, the third cumulant.
 - The simulation draws from the same 2000 claims. It confirms the formula, not the data. The
-  exact limit is lower, about 128, because these 2000 claims happen to contain more large ones
+  exact limit is lower, about 127, because these 2000 claims happen to contain more large ones
   than expected.
 - A fourth cumulant would not help here: from 200 claims, its estimates lie between 115 and 5446
   instead of 768.
@@ -549,8 +549,8 @@ formulas for low orders. Its articles on the Edgeworth and Gram–Charlier serie
 the article by Blinnikov and Moessner support the corrections to the normal distribution. The
 latter is also the source for the Gauss–Hermite series and the comparison. The introduction of the
 article by Chevyrev and others states the theorem of Marcinkiewicz. The lecture notes and the articles
-by Ladrem, Juszkiewicz, and others are examples of applications. Of Mendel's tutorial, only the
-bibliographic record was consulted. The SciPy documentation supports the statement on
+by Ladrem, Juszkiewicz, and others are examples of applications, and so is the
+tutorial by Hyvärinen and Oja. The SciPy documentation supports the statement on
 k-statistics.
 
 ```{footbibliography}

@@ -23,14 +23,21 @@ explains each method.
 | `minimum_covariance_determinant` | `statistics.minimum_covariance_determinant` | `"scipy"` | [Minimum covariance determinant](../theory/statistics/minimum_covariance_determinant.md) |
 | `graphical_lasso` | `statistics.graphical_lasso` | `"sklearn"` | [Graphical lasso](../theory/statistics/graphical_lasso.md) |
 | `gaussian_mixture` | `statistics.gaussian_mixture` | `"sklearn"` | [Gaussian mixture model](../theory/statistics/gaussian_mixture.md) |
-| `independent_component_analysis` | `statistics.independent_component_analysis` | `"sklearn"` | [Independent component analysis](../theory/statistics/independent_component_analysis.md) |
+| `independent_component_analysis` | `statistics.independent_component_analysis` | `"numpy"`, `"picard"` | [Independent component analysis](../theory/statistics/independent_component_analysis.md) |
 | `energy_distance` | `statistics.energy_distance` | `"numpy"` | [Energy distance](../theory/statistics/energy_distance.md) |
 | `distance_correlation` | `statistics.distance_correlation` | `"numpy"` | [Distance correlation](../theory/statistics/distance_correlation.md) |
 | `distance_correlation_matrix` | `statistics.distance_correlation_matrix` | `"numpy"` | [Distance correlation matrix](../theory/statistics/distance_correlation_matrix.md) |
 
 The `"scipy"` backend needs the `scipy` extra: `pip install "axilentra[scipy]"`. The
-`"sklearn"` backend needs the `scikit-learn` extra: `pip install "axilentra[scikit-learn]"`.
+`"sklearn"` backend needs the `scikit-learn` extra: `pip install "axilentra[scikit-learn]"`. The
+`"picard"` backend needs the `picard` extra: `pip install "axilentra[picard]"`.
 Without it, the function raises `BackendUnavailableError`.
+
+These rules hold for every function:
+
+- The input is not modified.
+- A pandas `DataFrame` with `pandas.NA` in one of several columns raises `TypeError`. In a
+  `Series`, `pandas.NA` counts as `NaN`; the exceptions of `mean` are described below.
 
 ```{eval-rst}
 .. autofunction:: axilentra.statistics.mean
