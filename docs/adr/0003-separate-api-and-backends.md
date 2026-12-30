@@ -20,8 +20,14 @@ These methods have one backend each and no optional dependency.
 The review was repeated with the first methods that need an extra, expectiles and
 kernel density estimation. The metadata names the extra, both load SciPy only when
 they run, and they raise the documented error without it. The decision is
-unchanged. Repeat the review with the first method that compares two data sets, and
-record a changed decision in a new ADR.
+unchanged.
+
+The review was repeated with the first methods that take two data sets, energy
+distance and distance correlation. The numbers of dimensions in the metadata apply
+to each data set, and dispatch checks both. A condition that links them, such as
+equal numbers of observations, is part of the description of the domain and is
+checked by the implementation. The decision is unchanged. Record a changed decision
+in a new ADR.
 
 [ADR-0004](0004-require-numpy.md) later made NumPy a required dependency. Other
 libraries remain optional.

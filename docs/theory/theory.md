@@ -19,6 +19,9 @@ statistics/principal_component_analysis.md
 statistics/cumulant.md
 statistics/expectile.md
 statistics/kernel_density.md
+statistics/energy_distance.md
+statistics/distance_correlation.md
+statistics/distance_correlation_matrix.md
 ```
 
 Theory pages cite verified sources from the shared BibTeX database at

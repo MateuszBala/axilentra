@@ -6,7 +6,7 @@ import numpy as np
 import scipy.stats
 from numpy.typing import ArrayLike, NDArray
 
-from axilentra.array_tools import sum_real_array, to_real_array
+from axilentra.array_tools import scale_to_unit, sum_real_array, to_real_array
 
 
 def expectile(
@@ -44,11 +44,11 @@ def expectile(
     finite = np.isfinite(array).all(axis=axis, keepdims=True)
     # Leave samples that are not finite out of the solver.
     safe = np.where(finite, array, 0.0)
-    # A power of two avoids overflow of sums and does not round.
-    _, exponent = np.frexp(np.abs(safe).max(axis=axis, keepdims=True))
     with np.errstate(all="ignore"):
-        scaled = scipy.stats.expectile(np.ldexp(safe, -exponent), level, axis=axis)
-        result = np.ldexp(scaled, exponent.squeeze(axis))
+        # Without scaling, sums of large values overflow.
+        scaled, exponent = scale_to_unit(safe, axis)
+        solution = scipy.stats.expectile(scaled, level, axis=axis)
+        result = np.ldexp(solution, exponent.squeeze(axis))
     # As for the mean, infinities of one sign determine the result.
     special = sum_real_array(np.where(finite, 0.0, array), axis)
     result = np.where(finite.squeeze(axis), result, special)

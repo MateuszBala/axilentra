@@ -8,6 +8,9 @@ from axilentra.statistics import (
     correlation_matrix,
     covariance_matrix,
     cumulant,
+    distance_correlation,
+    distance_correlation_matrix,
+    energy_distance,
     expectile,
     interquartile_range,
     kernel_density,
@@ -152,3 +155,36 @@ class KernelDensity:
     def peakmem_density(self, shape):
         """Measure the peak of the whole process, including input and imports."""
         kernel_density(self.values, self.points)
+
+
+class Distances:
+    """Run the methods that compare all pairs of observations.
+
+    The energy distance of one variable sorts the values instead, so it also runs
+    for a million values.
+    """
+
+    methods = {
+        "energy_distance": lambda x, y: energy_distance(x, y),
+        "distance_correlation": lambda x, y: distance_correlation(x, y),
+        "distance_correlation_matrix": lambda x, y: distance_correlation_matrix(x),
+    }
+    params = [list(methods), [(100, 3), (1000, 3), (5000, 3), (1000, 30), (1_000_000, 1)]]
+    param_names = ["method", "shape"]
+
+    def setup(self, method, shape):
+        if shape[0] > 5000 and method != "energy_distance":
+            raise NotImplementedError("comparing all pairs would take too long")
+        generator = random.Random(SEED)
+        values = [generator.random() for _ in range(2 * int(np.prod(shape)))]
+        self.x, self.y = np.array(values).reshape(2, *shape)
+        self.run = self.methods[method]
+        # Load the backend now, so that the import is not measured.
+        self.run(self.x[:10], self.y[:10])
+
+    def time_method(self, method, shape):
+        self.run(self.x, self.y)
+
+    def peakmem_method(self, method, shape):
+        """Measure the peak of the whole process, including input and imports."""
+        self.run(self.x, self.y)
