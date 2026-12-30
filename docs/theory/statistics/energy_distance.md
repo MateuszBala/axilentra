@@ -151,7 +151,7 @@ Avoid it, or take care, when:
 Top: a normal distribution with the mean 0 and the standard deviation 1 (gray), the same
 distribution after a shift (left), and one with a larger spread (right). Bottom: the energy
 distance from the gray distribution for every shift and every spread; the points mark the
-pairs shown above. A comparison of the means shows nothing on the right side.
+pairs shown above, and the dashed lines lead to their values on the axes. A comparison of the means shows nothing on the right side.
 ```
 
 The figures on this page are calculated from constructed values, with the

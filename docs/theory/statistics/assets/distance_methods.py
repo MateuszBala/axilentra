@@ -77,11 +77,16 @@ def draw_energy_definition() -> None:
     left.set(xlabel="mean of the second distribution", ylabel="energy distance")
     right.plot(factors, [energy_distance(normal, normal * x) for x in factors], color=ORANGE)
     right.set(xlabel="standard deviation of the second distribution")
+    right.tick_params(labelleft=True)
     for axes, place, other, color in (
         (left, 2, normal + 2, BLUE),
         (right, 3, normal * 3, ORANGE),
     ):
         distance = energy_distance(normal, other)
+        # Lead from the point to both axes, without changing their limits.
+        low, bottom = axes.get_xlim()[0], axes.get_ylim()[0]
+        axes.plot([low, place, place], [distance, distance, bottom], "--", color=GRAY, lw=1)
+        axes.set(xlim=(low, None), ylim=(bottom, None))
         axes.plot(place, distance, "o", color=color, label=f"pair above: D = {distance:.2f}")
         axes.legend(loc="upper left")
     save(figure, "energy_distance_definition.svg")
