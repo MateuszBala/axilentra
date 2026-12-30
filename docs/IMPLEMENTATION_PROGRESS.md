@@ -318,37 +318,51 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   (e0284)=
   <a name="e0284"></a>
 
-- [ ] **E0359** — Skewness — ADAPTER? `scipy` — `0.4.0`
+- [x] **E0359** — Skewness — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.skewness`; callable [`axilentra.statistics.skewness`](api/statistics.md); [theory](theory/statistics/skewness.md).
 
   (e0359)=
   <a name="e0359"></a>
 
-- [ ] **E0360** — Kurtosis — ADAPTER? `scipy` — `0.4.0`
+- [x] **E0360** — Kurtosis — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.kurtosis`; callable [`axilentra.statistics.kurtosis`](api/statistics.md); [theory](theory/statistics/kurtosis.md).
 
   (e0360)=
   <a name="e0360"></a>
 
-- [ ] **E0361** — Pentosis — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0361** — Pentosis — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.pentosis`; callable [`axilentra.statistics.pentosis`](api/statistics.md); [theory](theory/statistics/higher_normalized_cumulants.md).
 
   (e0361)=
   <a name="e0361"></a>
 
-- [ ] **E0362** — Hexosis — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0362** — Hexosis — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.hexosis`; callable [`axilentra.statistics.hexosis`](api/statistics.md); [theory](theory/statistics/higher_normalized_cumulants.md).
 
   (e0362)=
   <a name="e0362"></a>
 
-- [ ] **E0363** — Heptosis — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0363** — Heptosis — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.heptosis`; callable [`axilentra.statistics.heptosis`](api/statistics.md); [theory](theory/statistics/higher_normalized_cumulants.md).
 
   (e0363)=
   <a name="e0363"></a>
 
-- [ ] **E0364** — Octosis — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0364** — Octosis — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.octosis`; callable [`axilentra.statistics.octosis`](api/statistics.md); [theory](theory/statistics/higher_normalized_cumulants.md).
 
   (e0364)=
   <a name="e0364"></a>
 
-- [ ] **E0365** — Moment–Cumulant Conversion — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0365** — Moment–Cumulant Conversion — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.moment_cumulant_conversion`; callable [`axilentra.statistics.moment_cumulant_conversion`](api/statistics.md); [theory](theory/statistics/moment_cumulant_conversion.md).
 
   (e0365)=
   <a name="e0365"></a>

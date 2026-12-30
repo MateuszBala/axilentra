@@ -21,7 +21,18 @@ from axilentra.errors import (
     UnsupportedCapabilityError,
 )
 from axilentra.registry import get_method, list_methods
-from axilentra.statistics import cumulant, expectile, kernel_density, mean
+from axilentra.statistics import (
+    cumulant,
+    expectile,
+    heptosis,
+    hexosis,
+    kernel_density,
+    kurtosis,
+    mean,
+    octosis,
+    pentosis,
+    skewness,
+)
 from axilentra.vectorization_checks import assert_vectorized
 
 pytestmark = pytest.mark.consistency
@@ -30,6 +41,12 @@ UNIT_ROUNDOFF = 2.0**-53
 REDUCTIONS: dict[str, Callable[..., Any]] = {
     "statistics.cumulant": lambda values, **options: cumulant(values, 3, **options),
     "statistics.expectile": lambda values, **options: expectile(values, 0.8, **options),
+    "statistics.skewness": skewness,
+    "statistics.kurtosis": kurtosis,
+    "statistics.pentosis": pentosis,
+    "statistics.hexosis": hexosis,
+    "statistics.heptosis": heptosis,
+    "statistics.octosis": octosis,
 }
 ALL: dict[str, Callable[..., Any]] = {
     **REDUCTIONS,

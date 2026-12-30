@@ -1,6 +1,6 @@
 # Glossary
 
-Terms used in the user guide, roadmap, and implementation checklist:
+Terms used in the user guide, theory pages, roadmap, and implementation checklist:
 
 ```{glossary}
 :sorted:
@@ -27,9 +27,22 @@ catalog entry
     IDs identify extensions. An entry is not necessarily a distinct or
     implemented algorithm.
 
+cumulant
+    A number that describes a distribution, like a moment. The first two are the
+    mean and the variance. The cumulants of independent quantities add up.
+    See [cumulants](theory/statistics/cumulant.md).
+
 dtype
     The data type of the elements in an array, such as `float32` or
     `float64`. It is separate from the shape of the array.
+
+kurtosis
+    A measure of heavy tails. Axilentra gives the *excess* kurtosis, which is 0
+    for a normal distribution. See [kurtosis](theory/statistics/kurtosis.md).
+
+moment
+    The average of a power of the values. A *central* moment uses the deviations
+    from the mean instead.
 
 native implementation
     A method implemented within Axilentra rather than delegated to another
@@ -45,4 +58,8 @@ numerical tolerance
     An allowed difference when comparing computed and reference values.
     Absolute tolerances use the units of the values being compared; relative
     tolerances scale with their magnitude.
+
+skewness
+    A measure of asymmetry. It is 0 for symmetric distributions and usually
+    positive if the longer tail is on the right. See [skewness](theory/statistics/skewness.md).
 ```

@@ -14,6 +14,7 @@ Axilentra can do. Choose a question:
 | Which delivery time can a shop promise? | [Predicting limits](tutorial-07-quantile-regression.md) |
 | Which sensors influence each other directly? | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
 | In which state was a machine that nobody watched? | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
+| Do two data sets with the same mean and spread really behave alike? | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 
 ```{toctree}
 :hidden:
@@ -28,6 +29,7 @@ tutorial-06-distances-between-observations.md
 tutorial-07-quantile-regression.md
 tutorial-08-covariance-estimates.md
 tutorial-09-hidden-groups-and-sources.md
+tutorial-10-measuring-shape.md
 ```
 
 ## Simple and advanced notebooks
@@ -52,6 +54,10 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Singular value decomposition](../theory/statistics/singular_value_decomposition.md) | [Summarizing many sensors](tutorial-04-principal-components.md) |
 | [Principal component analysis](../theory/statistics/principal_component_analysis.md) | [Summarizing many sensors](tutorial-04-principal-components.md), [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
 | [Cumulants](../theory/statistics/cumulant.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
+| [Skewness](../theory/statistics/skewness.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
+| [Kurtosis](../theory/statistics/kurtosis.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
+| [Pentosis, hexosis, heptosis, and octosis](../theory/statistics/higher_normalized_cumulants.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
+| [Conversion between moments and cumulants](../theory/statistics/moment_cumulant_conversion.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Expectiles](../theory/statistics/expectile.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
 | [Kernel density estimation](../theory/statistics/kernel_density.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
 | [Quantile regression](../theory/statistics/quantile_regression.md) | [Predicting limits](tutorial-07-quantile-regression.md) |

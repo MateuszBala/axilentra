@@ -128,8 +128,9 @@ $$
 \lambda_n = \frac{\kappa_n}{\kappa_2^{n/2}}
 $$ (cumulant-normalized)
 
-have no units and do not depend on the scale. The best known are the *skewness*
-$\lambda_3$ and the *excess kurtosis* $\lambda_4$. The sum of $q$ independent
+have no units and do not depend on the scale. The best known are the [skewness](skewness.md)
+$\lambda_3$ and the [excess kurtosis](kurtosis.md) $\lambda_4$; Axilentra also provides the
+[orders 5 to 8](higher_normalized_cumulants.md). The sum of $q$ independent
 quantities with the same distribution has, by {eq}`cumulant-additivity`,
 
 $$

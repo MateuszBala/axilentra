@@ -90,6 +90,16 @@ These functions raise an error for unsuitable input.
 .. autofunction:: axilentra.array_tools.scale_to_unit
 ```
 
+## Combine moments
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.moments_of_deviations
+
+.. autofunction:: axilentra.array_tools.moments_to_cumulants
+
+.. autofunction:: axilentra.array_tools.cumulants_to_moments
+```
+
 ## Measure distances
 
 ```{eval-rst}
