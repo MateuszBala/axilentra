@@ -72,8 +72,8 @@ def kurtosis(
         \lambda_4 = \frac{m_4}{m_2^2} - 3 .
 
     It is 0 for a normal distribution. Some sources and programs do not subtract 3 and
-    give 3 for a normal distribution. The smallest possible value is -2. Positive values
-    indicate rare, very large deviations.
+    give 3 for a normal distribution. The smallest possible value is -2, apart from
+    rounding. Positive values indicate rare, very large deviations.
 
     This is the kurtosis of the given values. As an estimate for a population, it is
     biased, mainly for small samples.

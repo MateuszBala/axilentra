@@ -94,6 +94,10 @@ def build_samples() -> dict[str, list[float]]:
         "skewed": [generator.expovariate(1) ** 2 for _ in range(200)],
         "small": [1e-300 * generator.gauss(0, 1) for _ in range(20)],
         "large": [1e300 * generator.gauss(0, 1) for _ in range(20)],
+        # The rounding error of the mean is as large as the spread.
+        "offset": [1e15 + round(8 * generator.expovariate(1)) / 8 for _ in range(200)],
+        # The variance is tiny compared with the largest deviation.
+        "rare": [1.0] + [0.0] * 5000,
     }
 
 
