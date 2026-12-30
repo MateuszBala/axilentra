@@ -20,6 +20,11 @@ explains each method.
 | `hotelling_t_squared` | `statistics.hotelling_t_squared` | `"numpy"` | [Hotelling's T-squared](../theory/statistics/hotelling_t_squared.md) |
 | `singular_value_decomposition` | `statistics.singular_value_decomposition` | `"numpy"` | [Singular value decomposition](../theory/statistics/singular_value_decomposition.md) |
 | `principal_component_analysis` | `statistics.principal_component_analysis` | `"numpy"` | [Principal component analysis](../theory/statistics/principal_component_analysis.md) |
+| `low_rank_approximation` | `statistics.low_rank_approximation` | `"numpy"` | [Low-rank approximation](../theory/statistics/low_rank_approximation.md) |
+| `optimal_singular_value_threshold` | `statistics.optimal_singular_value_threshold` | `"numpy"` | [Optimal singular value threshold](../theory/statistics/optimal_singular_value_threshold.md) |
+| `singular_value_shrinkage` | `statistics.singular_value_shrinkage` | `"numpy"` | [Singular value shrinkage](../theory/statistics/singular_value_shrinkage.md) |
+| `robust_principal_component_analysis` | `statistics.robust_principal_component_analysis` | `"numpy"` | [Robust principal component analysis](../theory/statistics/robust_principal_component_analysis.md) |
+| `nonnegative_matrix_factorization` | `statistics.nonnegative_matrix_factorization` | `"sklearn"` | [Nonnegative matrix factorization](../theory/statistics/nonnegative_matrix_factorization.md) |
 | `cumulant` | `statistics.cumulant` | `"numpy"` | [Cumulants](../theory/statistics/cumulant.md) |
 | `skewness` | `statistics.skewness` | `"numpy"` | [Skewness](../theory/statistics/skewness.md) |
 | `kurtosis` | `statistics.kurtosis` | `"numpy"` | [Kurtosis](../theory/statistics/kurtosis.md) |
@@ -89,6 +94,16 @@ These rules hold for every function:
 
 .. autofunction:: axilentra.statistics.principal_component_analysis
 
+.. autofunction:: axilentra.statistics.low_rank_approximation
+
+.. autofunction:: axilentra.statistics.optimal_singular_value_threshold
+
+.. autofunction:: axilentra.statistics.singular_value_shrinkage
+
+.. autofunction:: axilentra.statistics.robust_principal_component_analysis
+
+.. autofunction:: axilentra.statistics.nonnegative_matrix_factorization
+
 .. autofunction:: axilentra.statistics.cumulant
 
 .. autofunction:: axilentra.statistics.skewness
@@ -154,6 +169,10 @@ Methods with several results return one of these objects from `axilentra.results
 .. autoclass:: axilentra.results.SingularValueDecomposition
 
 .. autoclass:: axilentra.results.PrincipalComponentAnalysis
+
+.. autoclass:: axilentra.results.RobustPrincipalComponentAnalysis
+
+.. autoclass:: axilentra.results.NonnegativeMatrixFactorization
 
 .. autoclass:: axilentra.results.QuantileRegression
 

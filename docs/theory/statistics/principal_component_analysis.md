@@ -16,6 +16,8 @@ You need the [covariance matrix](covariance_matrix.md) and the
 
 In Axilentra, the method identifier is `statistics.principal_component_analysis`
 and the source catalog entry is [C0466](../../IMPLEMENTATION_PROGRESS.md#c0466).
+The method also covers the entry [E0281](../../IMPLEMENTATION_PROGRESS.md#e0281), the
+[reconstruction](#leaving-components-out) of data from a few components.
 
 ## Axilentra usage
 
@@ -104,6 +106,22 @@ This is why a component can be described by its *share* of the total variance.
 If only the first $q$ components are kept, the squared error of the data, summed
 over all values and divided by $n - 1$, is $\lambda_{q+1} + \dots + \lambda_k$. The
 error is small if the remaining shares are small.
+
+The data described by $q$ components are the mean plus the product of the scores and the directions:
+
+```python
+import numpy as np
+
+from axilentra.statistics import principal_component_analysis
+
+values = np.array([[1, 2], [3, 5], [5, 9]])
+result = principal_component_analysis(values)
+q = 1
+rebuilt = result.mean + result.scores[:, :q] @ result.components[:, :q].T
+assert np.allclose(rebuilt, values, atol=0.2)
+```
+
+If the input was standardized first, multiply the result by the standard deviations.
 
 (scaling)=
 ### Scaling

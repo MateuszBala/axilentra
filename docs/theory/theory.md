@@ -22,6 +22,11 @@ statistics/lagged_correlation_matrix.md
 statistics/hotelling_t_squared.md
 statistics/singular_value_decomposition.md
 statistics/principal_component_analysis.md
+statistics/low_rank_approximation.md
+statistics/optimal_singular_value_threshold.md
+statistics/singular_value_shrinkage.md
+statistics/robust_principal_component_analysis.md
+statistics/nonnegative_matrix_factorization.md
 statistics/cumulant.md
 statistics/skewness.md
 statistics/kurtosis.md

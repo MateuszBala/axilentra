@@ -16,6 +16,8 @@ You need the product of matrices and the length of a vector.
 
 In Axilentra, the method identifier is `statistics.singular_value_decomposition`
 and the source catalog entry is [C0659](../../IMPLEMENTATION_PROGRESS.md#c0659).
+The method also covers the entry [E0284](../../IMPLEMENTATION_PROGRESS.md#e0284), the
+[truncated SVD](#keeping-only-the-largest-singular-values).
 
 ## Axilentra usage
 
@@ -107,6 +109,14 @@ independent directions in its rows and in its columns. Rounding turns exact zero
 into tiny numbers. In practice, count the singular values that are clearly larger
 than $s_1 \max(m, n)\, \varepsilon$ with $\varepsilon \approx 2.2 \cdot 10^{-16}$.
 
+### Keeping only the largest singular values
+
+The *truncated SVD* consists of the first $q$ singular values and their vectors. In Python,
+these are `result.left_vectors[:, :q]`, `result.singular_values[:q]`, and
+`result.right_vectors[:, :q]`. Their product is the closest matrix of rank $q$, which the
+[low-rank approximation](low_rank_approximation.md) returns directly. The function always calculates all
+singular values first. For huge matrices with few needed values, specialized methods are faster.
+
 ### Uniqueness
 
 The singular values are unique. A pair $u_i, v_i$ is unique up to its common sign
@@ -156,8 +166,9 @@ Use the SVD when:
   that small errors in the data can become large errors in the solution;
 - you look for the rank of a table, for example to find columns that repeat the
   information of others;
-- you want to approximate a matrix with few numbers, by keeping only the terms of
-  {eq}`svd-definition` with the largest $s_i$.
+- you want to describe a matrix with few numbers, by keeping only the largest $s_i$. If
+  you need only the approximated matrix, use the
+  [low-rank approximation](low_rank_approximation.md).
 
 Avoid it, or take care, when:
 

@@ -237,7 +237,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0391)=
   <a name="c0391"></a>
-- [ ] **C0427** — NMF — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0427** — NMF — IMPLEMENTED — `sklearn` — `0.4.0`
+
+  Identifier `statistics.nonnegative_matrix_factorization`; callable [`axilentra.statistics.nonnegative_matrix_factorization`](api/statistics.md); [theory](theory/statistics/nonnegative_matrix_factorization.md).
 
   (c0427)=
   <a name="c0427"></a>
@@ -265,7 +267,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0569)=
   <a name="c0569"></a>
-- [ ] **C0573** — Robust PCA — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0573** — Robust PCA — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.robust_principal_component_analysis`; callable [`axilentra.statistics.robust_principal_component_analysis`](api/statistics.md); [theory](theory/statistics/robust_principal_component_analysis.md).
 
   (c0573)=
   <a name="c0573"></a>
@@ -309,7 +313,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (e0277)=
   <a name="e0277"></a>
-- [ ] **E0278** — Low-Rank Approximation — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0278** — Low-Rank Approximation — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.low_rank_approximation`; callable [`axilentra.statistics.low_rank_approximation`](api/statistics.md); [theory](theory/statistics/low_rank_approximation.md).
 
   (e0278)=
   <a name="e0278"></a>
@@ -319,15 +325,21 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (e0279)=
   <a name="e0279"></a>
-- [ ] **E0280** — Optimal Singular Value Thresholding — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0280** — Optimal Singular Value Thresholding — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.optimal_singular_value_threshold`; callable [`axilentra.statistics.optimal_singular_value_threshold`](api/statistics.md); [theory](theory/statistics/optimal_singular_value_threshold.md).
 
   (e0280)=
   <a name="e0280"></a>
-- [ ] **E0281** — PCA Reconstruction — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0281** — PCA Reconstruction — ALIAS — [C0466](#c0466), as `statistics.principal_component_analysis` — `0.4.0`
+
+  The data from the first `k` components; the theory page gives the formula.
 
   (e0281)=
   <a name="e0281"></a>
-- [ ] **E0282** — Singular Value Shrinkage — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0282** — Singular Value Shrinkage — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.singular_value_shrinkage`; callable [`axilentra.statistics.singular_value_shrinkage`](api/statistics.md); [theory](theory/statistics/singular_value_shrinkage.md).
 
   (e0282)=
   <a name="e0282"></a>
@@ -337,7 +349,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (e0283)=
   <a name="e0283"></a>
-- [ ] **E0284** — Truncated SVD — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0284** — Truncated SVD — ALIAS — [C0659](#c0659), as `statistics.singular_value_decomposition` — `0.4.0`
+
+  The first `k` singular values and vectors of the result.
 
   (e0284)=
   <a name="e0284"></a>

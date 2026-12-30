@@ -1029,6 +1029,125 @@ def draw_hotelling(example: Example) -> None:
     save(figure, "hotelling_t_squared_advanced")
 
 
+def draw_tables(tables: dict[str, np.ndarray], limit: float, name: str) -> None:
+    """Show tables of the same shape with common colors."""
+    figure, plots = plt.subplots(1, len(tables), figsize=(3.2 * len(tables) + 1, 4))
+    for axes, (title, table) in zip(plots, tables.items(), strict=True):
+        image = axes.imshow(
+            table, cmap="RdBu_r", vmin=-limit, vmax=limit, aspect="auto", interpolation="none"
+        )
+        axes.set(title=title, xlabel="column")
+        axes.grid(False)
+        figure.colorbar(image, ax=axes)
+    plots[0].set_ylabel("row")
+    save(figure, name)
+
+
+def draw_low_rank(example: Example) -> None:
+    """Show the tables and both errors of the approximations."""
+    tables = {"true values": example["signal"], "data": example["data"]}
+    tables["approximation of rank 3"] = example["estimates"][3]
+    draw_tables(tables, 3, "low_rank_approximation_data")
+
+    figure, axes = plt.subplots(figsize=(6.4, 3.8))
+    axes.plot(example["ranks"], example["to_data"], "o--", color=GRAY, label="to the data")
+    axes.plot(example["ranks"], example["to_signal"], "o-", color=BLUE, label="to the signal")
+    axes.set(xlabel="rank", ylabel="typical error", ylim=(0, None))
+    axes.legend()
+    save(figure, "low_rank_approximation_advanced")
+
+
+def draw_threshold(example: Example) -> None:
+    """Show two tables, and the singular values of three tables with the threshold."""
+    tables = {name: example["tables"][name] for name in ("equal errors", "unequal errors")}
+    draw_tables(tables, 20, "optimal_singular_value_threshold_data")
+
+    figure, plots = plt.subplots(1, 3, figsize=(10, 3.6))
+    for axes, (name, table) in zip(plots, example["tables"].items(), strict=True):
+        sizes = example["singular_value_decomposition"](table).singular_values
+        limit = example["optimal_singular_value_threshold"](table)
+        kept = sizes >= limit
+        order = np.arange(1, len(sizes) + 1)
+        axes.plot(order[~kept], sizes[~kept], ".", color=BLUE)
+        axes.plot(order[kept], sizes[kept], "o", color=ORANGE)
+        axes.axhline(limit, color=GRAY, linestyle="--")
+        axes.set(title=name, xlabel="number", ylim=(0, None))
+    plots[0].set_ylabel("singular value")
+    save(figure, "optimal_singular_value_threshold_advanced")
+
+
+def draw_shrinkage(example: Example) -> None:
+    """Show singular values of one table of each size, and the errors of all estimates."""
+    figure, plots = plt.subplots(1, 2, figsize=(9, 3.8))
+    decompose = example["singular_value_decomposition"]
+    generator = np.random.default_rng(1)
+    for axes, (case, (shape, strengths)) in zip(plots, example["cases"].items(), strict=True):
+        _, data, _ = example["compare"](shape, strengths, generator)
+        sizes = decompose(data).singular_values
+        axes.plot(np.arange(1, len(sizes) + 1), sizes, "o", color=ORANGE, label="data")
+        count = np.arange(1, len(strengths) + 1)
+        axes.plot(count, strengths, "s", color=BLUE, label="signal")
+        axes.set(title=case, xlabel="number", ylabel="singular value", ylim=(0, None))
+        axes.xaxis.get_major_locator().set_params(integer=True)
+        axes.legend()
+    save(figure, "singular_value_shrinkage_data")
+
+    figure, axes = plt.subplots(figsize=(7, 3.8))
+    colors = ("#cccccc", LIGHT, ORANGE, BLUE)
+    for index, (name, color) in enumerate(zip(example["names"], colors, strict=True)):
+        heights = [errors[index] for errors in example["typical"].values()]
+        bars = axes.bar(np.arange(2) + 0.2 * index - 0.3, heights, 0.2, color=color, label=name)
+        axes.bar_label(bars, fmt="%.2f")
+    axes.set_xticks([0, 1], [f"{case} values" for case in example["typical"]])
+    axes.set(ylabel="typical error", ylim=(0, 1.35))
+    axes.legend(loc="lower right", bbox_to_anchor=(1, 1), ncols=4)
+    save(figure, "singular_value_shrinkage_advanced")
+
+
+def draw_robust(example: Example) -> None:
+    """Show both tables, and one sensor of each with its corrected values."""
+    tables = {"scattered errors": example["table"], "broken sensor": example["broken"]}
+    draw_tables(tables, 15, "robust_principal_component_analysis_data")
+
+    figure, plots = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+    cases = (("scattered errors", example["table"], example["result"]),
+             ("broken sensor", example["broken"], example["second"]))  # fmt: skip
+    for axes, (title, table, result) in zip(plots, cases, strict=True):
+        axes.plot(table[:, 5], ".", color=ORANGE, label="data")
+        axes.plot(example["true"][:, 5], color=GRAY, linewidth=3, alpha=0.5, label="truth")
+        axes.plot(result.low_rank[:, 5], color=BLUE, linewidth=1, label="robust part")
+        axes.set(title=title, xlabel="day")
+    plots[0].set_ylabel("sensor 6")
+    plots[1].legend(loc="center right", bbox_to_anchor=(1, 0.3))
+    save(figure, "robust_principal_component_analysis_advanced")
+
+
+def draw_nonnegative(example: Example) -> None:
+    """Show some spectra, and the components of both series for three seeds."""
+    figure, plots = plt.subplots(1, 2, figsize=(9, 3.6))
+    for axes, (name, table) in zip(plots, example["tables"].items(), strict=True):
+        axes.plot(table[:10].T, linewidth=1)
+        axes.set(title=name, xlabel="wavelength", ylabel="absorbed light")
+    save(figure, "nonnegative_matrix_factorization_data")
+
+    figure, plots = plt.subplots(2, 3, figsize=(10, 5.4), sharex=True, sharey=True)
+    for row, (name, runs) in zip(plots, example["found"].items(), strict=True):
+        for number, (axes, spectrum) in enumerate(
+            zip(row, example["spectra"], strict=True), start=1
+        ):
+            axes.plot(spectrum, color="black", linewidth=3, alpha=0.6, label="truth")
+            for seed, (components, color) in enumerate(
+                zip(runs, (BLUE, ORANGE, "#2a7f3f"), strict=True)
+            ):
+                best = components[:, (spectrum @ components).argmax()]
+                axes.plot(best, color=color, linewidth=1.2, label=f"seed {seed}")
+            axes.set_title(f"substance {number}, {name}", fontsize=10)
+    plots[0, 0].legend(fontsize=8)
+    for axes in plots[1]:
+        axes.set_xlabel("wavelength")
+    save(figure, "nonnegative_matrix_factorization_advanced")
+
+
 FIGURES: dict[str, Callable[[Example], None]] = {
     "arithmetic_mean": draw_mean,
     "quantile": draw_quantile,
@@ -1064,6 +1183,11 @@ FIGURES: dict[str, Callable[[Example], None]] = {
     "cross_correlation_matrix": draw_cross_correlation,
     "lagged_correlation_matrix": draw_lagged_correlation,
     "hotelling_t_squared": draw_hotelling,
+    "low_rank_approximation": draw_low_rank,
+    "optimal_singular_value_threshold": draw_threshold,
+    "singular_value_shrinkage": draw_shrinkage,
+    "robust_principal_component_analysis": draw_robust,
+    "nonnegative_matrix_factorization": draw_nonnegative,
 }
 
 
