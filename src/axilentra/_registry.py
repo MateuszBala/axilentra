@@ -1070,6 +1070,35 @@ _METHODS: tuple[MethodInfo, ...] = (
         ),
     ),
     MethodInfo(
+        id="statistics.quantile_regression",
+        catalog_ids=("C0536",),
+        summary="Fits a linear model for a quantile of the response.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.statistics._quantile_regression_scipy:quantile_regression",
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values; the variables vary in every direction.",
+                ),
+                complexity=Complexity(
+                    time="O(n p^2 + s n p)",
+                    auxiliary_space="O(n p)",
+                    variables="n is the number of observations, p of variables and s of steps.",
+                    assumptions="The number of steps depends on the data; p is less than n.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
         id="statistics.energy_distance",
         catalog_ids=("C0173", "C0174"),
         summary="Computes the energy distance between the distributions of two samples.",

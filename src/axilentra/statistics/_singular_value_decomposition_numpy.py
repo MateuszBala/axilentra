@@ -6,6 +6,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from axilentra.array_tools import check_finite, to_observations
+from axilentra.errors import ConvergenceError
 from axilentra.results import SingularValueDecomposition
 
 # Elements whose magnitudes differ by less than this share count as equal, so
@@ -35,12 +36,15 @@ def singular_value_decomposition(values: ArrayLike) -> SingularValueDecompositio
         If the input is not a matrix with values, or a value is not finite.
     OverflowError
         If a singular value exceeds the range of double precision.
-    numpy.linalg.LinAlgError
+    axilentra.errors.ConvergenceError
         If the iteration of LAPACK does not converge.
     """
     matrix = to_observations(values)
     check_finite(matrix)
-    left, singular_values, rows = np.linalg.svd(matrix, full_matrices=False)
+    try:
+        left, singular_values, rows = np.linalg.svd(matrix, full_matrices=False)
+    except np.linalg.LinAlgError as error:
+        raise ConvergenceError("the singular value decomposition did not converge") from error
     if not np.isfinite(singular_values).all():
         raise OverflowError("a singular value exceeds the range of double precision")
     right = rows.T

@@ -45,7 +45,7 @@ def principal_component_analysis(
         or rows have unequal lengths.
     OverflowError
         If a Python integer or a variance exceeds the range of double precision.
-    numpy.linalg.LinAlgError
+    axilentra.errors.ConvergenceError
         If the calculation does not converge, which is very rare for finite
         values.
     axilentra.errors.UnknownBackendError

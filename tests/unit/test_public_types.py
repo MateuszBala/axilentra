@@ -4,7 +4,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from axilentra.errors import AxilentraError, BackendUnavailableError
+from axilentra.errors import AxilentraError, BackendUnavailableError, ConvergenceError
 from axilentra.results import OptimizationResult
 
 
@@ -82,3 +82,10 @@ def test_optimization_result_rejects_invalid_metadata(
     # Act & Assert
     with pytest.raises(error):
         OptimizationResult(value=1.0, iterations=iterations, message=message)  # type: ignore[arg-type]
+
+
+def test_convergence_error_can_be_caught_as_axilentra_or_runtime_error() -> None:
+    # Act & Assert
+    for expected in (AxilentraError, RuntimeError):
+        with pytest.raises(expected, match="no solution"):
+            raise ConvergenceError("no solution")
