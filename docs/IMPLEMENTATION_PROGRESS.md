@@ -80,11 +80,15 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0092)=
   <a name="c0092"></a>
-- [ ] **C0126** — Distance Correlation — ADAPTER? `dcor` — `0.3.0`
+- [x] **C0126** — Distance Correlation — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.distance_correlation`; callable [`axilentra.statistics.distance_correlation`](api/statistics.md); [theory](theory/statistics/distance_correlation.md).
 
   (c0126)=
   <a name="c0126"></a>
-- [ ] **C0127** — Distance Correlation Matrix (naive O(n²d²)) — ADAPTER? `dcor` — `0.3.0`
+- [x] **C0127** — Distance Correlation Matrix (naive O(n²d²)) — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.distance_correlation_matrix`; callable [`axilentra.statistics.distance_correlation_matrix`](api/statistics.md); [theory](theory/statistics/distance_correlation_matrix.md).
 
   (c0127)=
   <a name="c0127"></a>
@@ -98,11 +102,15 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0172)=
   <a name="c0172"></a>
-- [ ] **C0173** — Energy Distance (univariate variant) — ADAPTER? `scipy` — `0.3.0`
+- [x] **C0173** — Energy Distance (univariate variant) — IMPLEMENTED — `numpy` — `0.3.0`
+
+  Identifier `statistics.energy_distance`; callable [`axilentra.statistics.energy_distance`](api/statistics.md); [theory](theory/statistics/energy_distance.md).
 
   (c0173)=
   <a name="c0173"></a>
-- [ ] **C0174** — Energy Distance (multivariate) — ADAPTER? `dcor` — `0.3.0`
+- [x] **C0174** — Energy Distance (multivariate) — ALIAS — [C0173](#c0173), as `statistics.energy_distance` — `0.3.0`
+
+  The definition is the same for one and several variables, so one function covers both entries.
 
   (c0174)=
   <a name="c0174"></a>

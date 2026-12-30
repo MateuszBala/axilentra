@@ -23,6 +23,8 @@ descriptions say so.
 .. autofunction:: axilentra.array_tools.to_real_array
 
 .. autofunction:: axilentra.array_tools.to_observations
+
+.. autofunction:: axilentra.array_tools.to_sample
 ```
 
 ## Check input
@@ -84,4 +86,12 @@ These functions raise an error for unsuitable input.
 
 ```{eval-rst}
 .. autofunction:: axilentra.array_tools.scale_deviations
+
+.. autofunction:: axilentra.array_tools.scale_to_unit
+```
+
+## Measure distances
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.pairwise_distances
 ```

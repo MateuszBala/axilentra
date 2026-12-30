@@ -29,10 +29,15 @@ series, the public API may change between releases.
   on SciPy (#29).
 - The `scipy` extra, which installs SciPy 1.18.0 or newer for the methods that need
   it. SciPy stays optional (#29).
+- `axilentra.statistics.energy_distance`: a distance between the distributions of two
+  samples, for one or several variables.
+- `axilentra.statistics.distance_correlation` and
+  `axilentra.statistics.distance_correlation_matrix`: a measure of dependence that also
+  finds relations that are not linear.
 - `axilentra.array_tools`: `check_integer`, `check_probabilities`, and
   `check_overflow` (#26); `to_observations` and `scale_deviations`
   (#27); `check_finite` (#28);
-  `check_number` (#29).
+  `check_number` (#29); `to_sample`, `scale_to_unit`, and `pairwise_distances`.
 
 ## [0.2.2] - 2026-12-29
 

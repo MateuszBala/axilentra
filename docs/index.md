@@ -19,8 +19,11 @@ mathematical, scientific, and numerical computing.
 [correlation](theory/statistics/correlation_matrix.md) matrices, the
 [singular value decomposition](theory/statistics/singular_value_decomposition.md),
 [principal component analysis](theory/statistics/principal_component_analysis.md),
-[cumulants](theory/statistics/cumulant.md), [expectiles](theory/statistics/expectile.md), and
-[kernel density estimation](theory/statistics/kernel_density.md).
+[cumulants](theory/statistics/cumulant.md), [expectiles](theory/statistics/expectile.md),
+[kernel density estimation](theory/statistics/kernel_density.md),
+[energy distance](theory/statistics/energy_distance.md), and
+[distance correlation](theory/statistics/distance_correlation.md) with its
+[matrix](theory/statistics/distance_correlation_matrix.md).
 Other methods are planned. Start
 with the [user guide](guide/guide.md), or see
 the [roadmap](ROADMAP.md) for planned work.

@@ -18,6 +18,9 @@ explains each method.
 | `cumulant` | `statistics.cumulant` | `"numpy"` | [Cumulants](../theory/statistics/cumulant.md) |
 | `expectile` | `statistics.expectile` | `"scipy"` | [Expectiles](../theory/statistics/expectile.md) |
 | `kernel_density` | `statistics.kernel_density` | `"scipy"` | [Kernel density estimation](../theory/statistics/kernel_density.md) |
+| `energy_distance` | `statistics.energy_distance` | `"numpy"` | [Energy distance](../theory/statistics/energy_distance.md) |
+| `distance_correlation` | `statistics.distance_correlation` | `"numpy"` | [Distance correlation](../theory/statistics/distance_correlation.md) |
+| `distance_correlation_matrix` | `statistics.distance_correlation_matrix` | `"numpy"` | [Distance correlation matrix](../theory/statistics/distance_correlation_matrix.md) |
 
 The `"scipy"` backend needs the `scipy` extra: `pip install "axilentra[scipy]"`.
 Without it, the function raises `BackendUnavailableError`.
@@ -46,6 +49,12 @@ Without it, the function raises `BackendUnavailableError`.
 .. autofunction:: axilentra.statistics.expectile
 
 .. autofunction:: axilentra.statistics.kernel_density
+
+.. autofunction:: axilentra.statistics.energy_distance
+
+.. autofunction:: axilentra.statistics.distance_correlation
+
+.. autofunction:: axilentra.statistics.distance_correlation_matrix
 ```
 
 ## Result types
