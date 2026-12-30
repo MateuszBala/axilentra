@@ -22,6 +22,7 @@ Follow the [Jupyter setup instructions](../README.md#quick-start) to launch Jupy
 | [Summarizing Many Sensors With Principal Components](tutorial-04-principal-components.ipynb) | Count the independent quantities in a table, reduce noise, and decide when to standardize |
 | [Describing A Distribution With Densities, Cumulants And Expectiles](tutorial-05-shape-of-a-distribution.ipynb) | Draw a density, compute the shape of a sum, and plan when errors in one direction are worse (needs the `scipy` extra) |
 | [Comparing Samples And Finding Dependence With Distances](tutorial-06-distances-between-observations.ipynb) | Compare whole distributions, find relations that are not linear, and test both with random orders |
+| [Predicting Limits With Quantile Regression](tutorial-07-quantile-regression.ipynb) | Fit a delivery time that is kept in 90% of cases, check it on new data, and see what an extreme value does (needs the `scipy` extra) |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a
