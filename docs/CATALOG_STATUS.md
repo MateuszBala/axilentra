@@ -2,7 +2,7 @@
 
 This report counts the 1,194 catalog entries by delivery status: 1,124 from the
 source workbook and 70 planned additions. It
-covers release 0.2.2 and the changes planned for 0.3.0 so far. The [implementation backlog](IMPLEMENTATION_PROGRESS.md)
+covers release 0.3.0. The [implementation backlog](IMPLEMENTATION_PROGRESS.md)
 holds the current state of each entry, and `axilentra.registry` lists the
 methods you can call.
 

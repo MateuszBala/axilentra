@@ -14,7 +14,7 @@
 </p>
 
 [![CI](https://github.com/MateuszBala/axilentra/actions/workflows/ci.yaml/badge.svg)](https://github.com/MateuszBala/axilentra/actions/workflows/ci.yaml)
-[![Version](https://img.shields.io/badge/version-0.2.2-informational)](https://github.com/MateuszBala/axilentra/releases)
+[![Version](https://img.shields.io/badge/version-0.3.0-informational)](https://github.com/MateuszBala/axilentra/releases)
 [![Standard Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)]()
 [![Standard Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)]()
 [![Standard Python](https://img.shields.io/badge/Python-3.14-blue?logo=python&logoColor=white)]()
