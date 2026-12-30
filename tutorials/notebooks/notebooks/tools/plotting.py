@@ -9,7 +9,7 @@ Every function takes an ``ax`` and returns one, so a plot can be built up over
 several calls or placed in a grid of its own making. Every function that draws
 values drops the ones that are not finite, and says how many it dropped - a pie
 chart refuses them instead, since a share of an unknown whole is no share: a
-column of angles from this package holds ``nan`` wherever a row had no answer,
+column of results can hold ``nan`` wherever a row had no answer,
 and a plot that quietly leaves them out is a plot that lies about how much data
 there was.
 

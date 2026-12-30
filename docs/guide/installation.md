@@ -148,8 +148,8 @@ Axilentra with pip from the checkout, not from a Conda channel.
 
 ## Troubleshooting
 
-- **Package not found on PyPI:** there may be no release yet, or your Python may
-  be older than 3.12. Check the
+- **Package not found on PyPI:** your Python may be older than 3.12, or your package
+  index may not mirror PyPI. Check the
   [released versions](https://pypi.org/project/axilentra/), or
   [install from source](#install-from-source).
 - **Python version rejected:** check the version used to create the
