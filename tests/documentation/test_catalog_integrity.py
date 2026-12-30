@@ -9,7 +9,7 @@ ROADMAP = ROOT / "docs/ROADMAP.md"
 
 
 def test_backlog_covers_each_source_id_once() -> None:
-    expected = {f"C{i:04d}" for i in range(1, 767)} | {f"E{i:04d}" for i in range(1, 359)}
+    expected = {f"C{i:04d}" for i in range(1, 767)} | {f"E{i:04d}" for i in range(1, 429)}
     backlog_ids = re.findall(
         r"^- \[[ xX]\] \*\*([CE]\d{4})\*\*", BACKLOG.read_text(encoding="utf-8"), re.MULTILINE
     )

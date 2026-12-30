@@ -63,7 +63,7 @@ performance. The locator is metadata; constructing or inspecting a registry
 entry does not import the implementation. The method summary
 helps readers identify the method; it does not replace its full contract or
 documentation. Planned, excluded and unresolved catalog entries remain in the
-backlog; the registry is not an inventory of all 1,124 source entries.
+backlog; the registry is not an inventory of all 1,194 catalog entries.
 Canonical identifiers use lowercase dot-separated components, such as
 `statistics.mean`; catalog IDs use the source forms `C0001` and `E0001`.
 Each catalog ID can be associated with at most one method, while a method may
