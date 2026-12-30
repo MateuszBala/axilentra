@@ -20,6 +20,7 @@ Follow the [Jupyter setup instructions](../README.md#quick-start) to launch Jupy
 | [Finding Unusual Readings With Quantiles And Z-Scores](tutorial-02-unusual-readings.ipynb) | Summarize a table with quantiles, measure spread, and compare three rules for faulty readings |
 | [Relating Measurements With Covariance And Correlation](tutorial-03-related-measurements.ipynb) | Find related columns of a table, compute the variance of a sum, and recognize misleading correlations |
 | [Summarizing Many Sensors With Principal Components](tutorial-04-principal-components.ipynb) | Count the independent quantities in a table, reduce noise, and decide when to standardize |
+| [Describing A Distribution With Densities, Cumulants And Expectiles](tutorial-05-shape-of-a-distribution.ipynb) | Draw a density, compute the shape of a sum, and plan when errors in one direction are worse (needs the `scipy` extra) |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a
