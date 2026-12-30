@@ -82,7 +82,7 @@ $$ (hotelling-f)
 
 follows an F distribution with $p$ and $n - p$ degrees of freedom. With SciPy, the p-value is `scipy.stats.f.sf((n - p) / (p * (n - 1)) * result, p, n - p)`.
 
-For large $n$, the chi-squared distribution with $p$ degrees of freedom is a common approximation of the distribution of $T^2$. For small samples, it gives too many false alarms: about 13.5% instead of 5% for $n = 15$ and $p = 3$.
+For large $n$, the chi-squared distribution with $p$ degrees of freedom is a common approximation of the distribution of $T^2$. For small samples, it gives too many false alarms: about 13.7% instead of 5% for $n = 15$ and $p = 3$.
 
 ### The calculation
 
@@ -103,7 +103,8 @@ This follows from $S = D Z^\mathsf{T} Z D / (n - 1)$ with the diagonal matrix $D
 | Input dimensions | Exactly 2; give one variable as a table with one column |
 | Processes arrays in bulk | Yes |
 
-- **Constant or dependent variables:** the function raises `ValueError` if the smallest $\sigma_k$ is at most $10^{-10}$ times the largest one. Percentages that add up to 100 are a common case. Remove one of them.
+- **Constant or dependent variables:** the function raises `ValueError` if the smallest $\sigma_k$ is at most $10^{-10}$ times the largest one. Percentages that add up to 100 are a common case. Remove one of them yourself: if they are rounded, they add up to 99.9 or 100.1 in some rows, and the function does not detect the dependence. Targets that do not add up to exactly 100 then give a very large result.
+- **Order of the targets:** the function cannot check it. A very large result can mean that two targets are exchanged.
 - **Hidden dependence:** for data with a large offset, such as $10^9$ with a spread of 1, rounding of the data hides that a column is a sum of others. The result is then meaningless.
 - **Missing values:** a `NaN` or an infinity raises `ValueError`.
 - **Sample size:** $T^2$ grows with $n$ if the means differ. It does not measure how large the difference is.
@@ -274,7 +275,7 @@ runs this code, so both use the same data.
 The 30 parts, their mean, and the ellipse of all targets with a p-value above 5%. The target lies just outside.
 ```
 
-**How to read the figure.** The target is close to the mean in length and in weight. But it lies on the upper side of the band: a part of the mean length is usually lighter than the target.
+**How to read the figure.** The target is close to the mean in length and in weight. But it lies on the upper side of the band: in this sample, parts of the target length are on average lighter than the target weight. By chance, the mean weight of the sample is slightly above the target, although the true mean is below it.
 
 #### When does it help?
 
@@ -284,7 +285,7 @@ The 30 parts, their mean, and the ellipse of all targets with a p-value above 5%
 Share of 1000 repeated samples with an alarm.
 ```
 
-**What this means for the decision.** The machine probably misses the targets, although neither quantity alone shows it. Because 0.038 is close to the limit, measure more parts before you adjust the machine.
+**What this means for the decision.** The sample speaks against the targets, although neither quantity alone does. Because 0.038 is close to the limit, measure more parts before you adjust the machine.
 
 The repetitions show the reason. A shift against the relation is found in most samples by $T^2$, but rarely by the separate checks. A shift along the relation is found by both in only about a third of the samples, although it is twice as large.
 $T^2$ is not better for every difference.
@@ -304,7 +305,7 @@ This tutorial uses the method in practice, with a simple and an advanced noteboo
 
 ## References and Further Reading
 
-The NIST handbook gives the statistic and its distribution for normal data. The maximum over combinations and the calculation are derived above.
+The NIST handbook gives the statistic and its F distribution; the usual condition for it is independent, normally distributed observations. The maximum over combinations and the calculation are derived above.
 
 ```{footbibliography}
 ```

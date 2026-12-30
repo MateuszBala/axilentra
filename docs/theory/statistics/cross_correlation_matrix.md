@@ -189,7 +189,9 @@ a deviation in either direction does harm. The speed has no effect. Compute {eq}
 
 *Pressure and defects.* For a symmetric distribution, $\operatorname{Cov}(X, X^2) = \operatorname{E} X^3 = 0$. The true correlation is 0, although the pressure determines the defects completely.
 
-*Chance.* The limit is $1.96/\sqrt{300} = 0.113$ for one number. If six unrelated numbers were independent, at least one would be beyond it with the probability $1 - 0.95^6 = 0.26$.
+*Chance.* The limit is $1.96/\sqrt{300} = 0.113$ for two independent variables. Four of the six pairs are independent. At least one of them is beyond the limit with a probability of about $1 - 0.95^4 = 0.19$.
+
+The limit does not fit pressure and defects: they are uncorrelated but not independent. Their number varies more and is beyond 0.113 in about 38% of all data sets.
 
 ### Reproduction with Python and Axilentra
 
@@ -246,11 +248,11 @@ Two of the six pairs. Left: a relation on a line. Right: a relation on a curve.
 The cross-correlation matrix. The color shows the sign and the size.
 ```
 
-**How to read the figure.** Only one number is large. The number for speed and thickness is −0.14 and beyond the limit 0.113, although the speed has no effect. For six numbers, this happens in about a quarter of all
+**How to read the figure.** Only one number is large. The number for speed and thickness is −0.14 and beyond the limit 0.113, although the speed has no effect. With four independent pairs, this happens in about a fifth of all
 data sets.
 
 **What this means for the decision.** Control the temperature to keep the thickness constant. Control the pressure too: the correlation 0.01 suggests no relation, but the plot and the
-distance correlation 0.54 show a strong one. Do not act on the speed; check it with new data first.
+distance correlation 0.54 show a strong one. Unrelated data of this size give a distance correlation of about 0.1, not 0, so 0.11 and 0.13 mean nothing. Do not act on the speed; check it with new data first.
 
 **Before you use this with your own data:**
 

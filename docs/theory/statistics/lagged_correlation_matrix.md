@@ -65,7 +65,7 @@ $$ (lagged-bound)
 The denominator of {eq}`lagged-definition` uses all times, but the numerator has only $n - h$ terms. In {eq}`lagged-bound`, the first $h$ values of one variable and the last $h$ values of the other are missing. So
 even an exact copy gives less than 1, unless the missing values equal the mean. For $h$ much smaller than $n$, the difference is small.
 
-One could use only the overlapping rows for the means and the denominator: `cross_correlation_matrix(values[h:], values[:-h])`. Then a copy gives 1. But each lag has its own means. Two variables that only rise steadily then have the correlation 1 for
+One could use only the overlapping rows for the means and the denominator: `cross_correlation_matrix(values[h:], values[:-h])` for $h > 0$. Then a copy gives 1. But each lag has its own means. Two variables that only rise in equal steps then have the correlation 1 for
 every lag. With {eq}`lagged-definition`, 20 values on a line and $h = 5$ give 0.28.
 
 ### All lags together
@@ -76,7 +76,7 @@ $$
 \sum_{i,j} a_i^\mathsf{T} R(i - j)\, a_j = \sum_s \Big( \sum_i a_i^\mathsf{T} z_{s+i} \Big)^2 \ge 0 .
 $$ (lagged-psd)
 
-So the matrices of all lags fit together like the correlations of one large table. Methods that predict a series from its past need this. Dividing by $n - h$ instead of $n$ destroys it, and can even give numbers beyond ±1.
+So the matrices of all lags fit together like the correlations of one large table. Methods that predict a series from its past need this. Dividing by $n - h$ instead of $n$ can destroy it, and can even give numbers beyond ±1.
 
 ### False alarms from slow changes
 
@@ -88,7 +88,7 @@ $$ (lagged-variance)
 
 where $\rho_1$ and $\rho_2$ are their autocorrelations. If one of the series has none, this is $1/n$, and 5% of the results lie beyond the common limits $\pm 1.96/\sqrt n$.
 
-If both change slowly, the variance is larger. Suppose each value is $\varphi$ times the previous one plus noise. Then $\rho(j) = \varphi^{\lvert j \rvert}$, and the geometric series gives
+If both change slowly, the variance is larger. Suppose each value is $\varphi$ times the previous one plus independent noise, with $\lvert \varphi \rvert < 1$. Then $\rho(j) = \varphi^{\lvert j \rvert}$, and the geometric series gives
 
 $$
 \sum_{j=-\infty}^{\infty} \varphi^{2 \lvert j \rvert} = \frac{1 + \varphi^2}{1 - \varphi^2} .
@@ -124,7 +124,7 @@ Use it when:
 
 Avoid it, or take care, when:
 
-- the series have a trend or a common daily or yearly pattern. Many lags then give large numbers. Remove the pattern first, for example by using differences;
+- the series have a trend or a common daily or yearly pattern. Many lags then give large numbers. Remove a trend, for example with differences, and a daily pattern by subtracting the mean of each hour of the day. Differences do not remove a daily pattern, and they can create new autocorrelations, so check the diagonal of $R(1)$ again;
 - the series change slowly. Use the second example below;
 - you search many lags. The largest of many numbers is usually too optimistic. Check it with later data;
 - leading is to prove a cause. A third quantity can act on both, at different speeds.

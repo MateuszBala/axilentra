@@ -984,7 +984,7 @@ def draw_lagged_correlation(example: Example) -> None:
     ):
         axes.plot(values, color=color, linewidth=0.9, label=name)
     axes.set(xlabel="time", ylabel="value")
-    axes.legend(loc="upper right")
+    axes.legend(loc="lower right", bbox_to_anchor=(1, 1), ncols=2)
     save(figure, "lagged_correlation_matrix_data")
 
     figure, plots = plt.subplots(1, 2, figsize=(9, 3.6), sharey=True)
