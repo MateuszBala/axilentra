@@ -82,10 +82,10 @@ differs: the expansions take the points first, and `gauss_hermite_series` takes 
 - Choose `dempster_shafer_combination` if several sources point to groups of outcomes, such as "the
   bearing or the electrics". The part of the evidence that points to a group is its {term}`mass`. The
   sources must be independent. Give to the set of all outcomes the part in which a source says nothing. If
-  you know how often a source is wrong, give this part to the other outcomes.
+  you know how often a source is wrong, divide this part among the other single outcomes.
 - Choose `interval_probability_expectation` if you know a lower and an upper limit for the probability
   of each outcome. To compare two decisions that depend on the same outcomes, pass the differences of
-  their values. Subtracting two results gives limits that are too wide.
+  their values. Subtracting two results can give limits that are too wide.
 - Choose `interval_intersection` if several sources give a range for the same number.
 
 **Comparing distributions and describing uncertain inputs**

@@ -212,9 +212,22 @@ down:
 | Belief for the row `[0, 0.5, 0, 0.5]`: otherwise it says nothing | 0.5 | 0.75 | 0.969 | 0.999 |
 | Belief for the row `[0, 0.5, 0.5, 0]`: otherwise it is wrong | 0.5 | 0.5 | 0.5 | 0.5 |
 
-Ten tosses of a coin prove nothing, so only the second row is right here. If you know how often a source
-names a wrong outcome, give this mass to the other outcomes. Give to $X$ only the part in which the source
-is useless, for example because the sensor was switched off.
+Ten tosses of a coin prove nothing, so only the second row is right here. Give to $X$ only the part in
+which the source is useless, for example because the sensor was switched off.
+
+With more than two outcomes, divide the part for wrong answers among the other *single* outcomes. Do not
+give it to their set. For example, sources guess one of four outcomes, so they are right in 25% of the
+cases. All of them name the outcome 0:
+
+| Equal answers | 1 | 5 | 10 |
+| --- | --- | --- | --- |
+| Belief if the set {1, 2, 3} gets 0.75 | 0.25 | 0.0041 | 0.00002 |
+| Belief if the outcomes 1, 2, and 3 get 0.25 each | 0.25 | 0.25 | 0.25 |
+
+In the first row, the wrong answers seem to agree with each other, and pure guessing nearly excludes the
+outcome 0. The second row is right. Equal parts assume that the source confuses the outcome with each
+other one equally often. If this is not true, or if some outcomes are more probable from the start, use
+Bayes' rule instead.
 
 ### The same evidence twice
 
@@ -301,7 +314,7 @@ therefore uses {eq}`ds-three`.
   starts to lose digits.
 - **Conflict of exactly 1.0:** the result can have `conflict == 1.0` without an error. The agreement is
   then below about $10^{-16}$, and $1 - K$ cannot be seen in a `float` near 1. The masses are still
-  exact to nearly all digits.
+  exact to nearly all digits, unless a mass was lost as in the next point.
 - **Many sources and extremely small masses:** a combined mass that falls below about $10^{-300}$ after
   some of the sources can become 0. This does no harm if later sources agree. But if 160 sources give an
   outcome the mass 0.01, and 160 later ones give it 0.99, the lost mass would matter. The function checks
@@ -633,7 +646,7 @@ conflict.
 - Write down where the evidence of each source comes from. If several sources use the same data, keep only
   one of them.
 - Ask for each source: how often is it useless, and how often is it wrong? Discount it by the first share,
-  unless the masses already contain it. Give the second share to the other outcomes.
+  unless the masses already contain it. Divide the second share among the other single outcomes.
 - Repeat the calculation with other doubts and without each source. Report how the result changes.
 - Always report the conflict next to the beliefs.
 
