@@ -388,7 +388,8 @@ def draw_granger_definition() -> None:
         observations = np.linspace(models + 0.2, 12 * models, 500)
         cost = (observations - 1) / (observations - models)
         right.plot(observations / models, cost, style, color=color, label=f"{models} models")
-    right.axvline(3, **LEVEL)
+    for multiple in (3, 10):
+        right.axvline(multiple, **LEVEL)
     right.set(xlabel="observations per model", ylabel="average cost", ylim=(1, 5))
     right.set_title("Price of estimated weights")
     right.legend(fontsize="small")
@@ -420,7 +421,7 @@ def draw_granger_advanced(example: Example) -> None:
     left.legend(fontsize="small")
     worse = [np.mean(rows[:, 1] > 1) for rows in results.values()]
     right.plot(counts, worse, "o-", color=BLUE)
-    for multiple in (2, 3):
+    for multiple in (2, 3, 10):
         right.axvline(5 * multiple, **LEVEL)
         right.text(5 * multiple * 1.04, 0.9, f"{multiple}K")
     right.set(ylabel="share of histories", title="Worse than the best model", ylim=(-0.03, 1))

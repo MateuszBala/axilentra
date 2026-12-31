@@ -136,6 +136,10 @@ This is the *total Sobol index* of the input $j$, equation (77) of Sudret {footc
 value near 0 means that the input hardly matters. A product of two inputs counts for both, so the shares
 can add up to more than 1.
 
+A large total share does **not** say how much variance disappears if only this input is fixed. For this
+question, add up only the parts in which the input appears *alone*. The parts that it shares with other
+inputs can remain, or even grow, depending on the value at which it is fixed.
+
 ### Finding the coefficients
 
 For known values $y$ of the calculation at $n$ points, solve a least-squares problem:
@@ -188,7 +192,8 @@ The number of polynomials grows quickly:
 | 20 | 4 | 10,626 |
 | 50 | 5 | 3,478,761 |
 
-- **Memory:** the last case needs 28 GB for 1000 points. The function calculates the size first and
+- **Memory:** the last case needs 29 GB for 1000 points: 27.8 GB for the values and 1.4 GB for the
+  degrees. The function calculates the size first and
   raises `MemoryError` if the memory cannot be reserved. Some systems promise more memory than they
   have, so check large cases with {eq}`chaos-count` yourself.
 - **Calculation:** the function uses a recursion for the normalized Hermite polynomials, $\psi_{k+1} =
@@ -387,8 +392,12 @@ $Y = (1 + 0.1 X_3^4) \sin X_1 + 7 \sin^2 X_2$.
   $\frac{1}{2} \cdot 0.01 \left( \frac{\pi^8}{9} - \frac{\pi^8}{25} \right) = 3.374$.
 
 The variance is the sum, 13.845. The total shares are $\frac{4.346 + 3.374}{13.845} = 0.558$ for the
-setting 1, $\frac{6.125}{13.845} = 0.442$ for 2, and $\frac{3.374}{13.845} = 0.244$ for 3. The setting 3
-has no effect alone, but it changes the effect of the setting 1.
+setting 1, $\frac{6.125}{13.845} = 0.442$ for 2, and $\frac{3.374}{13.845} = 0.244$ for 3.
+
+*Fixing one setting.* On average, this removes only the part that the setting causes alone: 4.346 for
+the setting 1, 6.125 for 2, and 0 for 3. For a fixed value $x_1$ of the setting 1, the setting 3 still
+causes the variance $\sin^2 x_1 \cdot 0.01 \left( \frac{\pi^8}{9} - \frac{\pi^8}{25} \right) = 6.747
+\sin^2 x_1$. This is between 0 and 6.747, with the mean 3.374.
 
 *Sizes.* By {eq}`chaos-count`, the degrees 4, 6, 8, and 10 have 35, 84, 165, and 286 polynomials.
 
@@ -456,8 +465,7 @@ runs  degree  polynomials   mean  variance  shares of the inputs   error: used  
 exact                         3.50     13.84  [0.558 0.442 0.244]
 ```
 
-The last two columns are mean square errors at the used and at the new points. The [script that draws
-the
+The last two columns are mean square errors at the used and at the new points. The [script that draws the
 figures](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/probability/assets/model_weights.py)
 runs this code, so both use the same data.
 
@@ -493,8 +501,12 @@ and move freely between them. On the right, compare each group of bars with the 
 - The degree 10 looks perfect at the used points, with an error of $10^{-7}$, and is more than ten times
   worse than the degree 8 at new ones. It has 286 polynomials for 300 runs.
 - With 1000 runs, the degree 10 is the best one, and nearly exact.
-- The setting 1 has the largest total share, 56%. The setting 3 matters only together with the setting
-  1. If the setting 1 is kept fixed, the setting 3 is no longer important.
+- The setting 2 should be controlled better first, although the setting 1 has the largest total share,
+  56%. Fixing the setting 2 reduces the variance by 6.125, and fixing the setting 1 only by 4.346 on
+  average.
+- The setting 3 is not harmless. Its effect is multiplied by $\sin X_1$. If the setting 1 is fixed at
+  $\pi / 2$, the setting 3 causes the variance 6.75, even more than the setting 2. Its effect disappears
+  only if the setting 1 is fixed where $\sin X_1 = 0$, for example at 0.
 - The variance alone is no good test. For the degree 10 and 300 runs, it is 13.93 and looks right.
 
 **Before you use this with your own data:**

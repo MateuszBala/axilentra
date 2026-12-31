@@ -208,9 +208,9 @@ Avoid it, or take care, when:
   combination](bates_granger_combination.md);
 - you only have the AIC or the BIC. The [Akaike weights](akaike_weights.md) are enough.
 
-Hoeting and others use the method to predict the course of a liver disease and the share of body fat. In
-the first example, the most probable model has only 17% of the total probability. They call equal prior probabilities a reasonable neutral choice if little is known
-{footcite:p}`hoeting-1999`.
+Hoeting and others use the method to predict the course of a liver disease and the share of body fat.
+In the first example, the most probable model has only 17% of the total probability. They call equal
+prior probabilities a reasonable neutral choice if little is known {footcite:p}`hoeting-1999`.
 
 ## Illustrations of the theory
 
@@ -246,8 +246,8 @@ $\pi = \left( \frac{1}{4}, \frac{3}{4} \right)$.
 
 ### Step-by-step mathematical solution
 
-*Equal prior probabilities.* The products $Z_k \pi_k$ are $\frac{3}{2}$ and $\frac{1}{2}$, with the sum
-2. So
+*Equal prior probabilities.* The products $Z_k \pi_k$ are $\frac{3}{2}$ and $\frac{1}{2}$, and
+their sum is 2. So
 
 $$
 w = \left( \tfrac{3}{4}, \tfrac{1}{4} \right) , \qquad
@@ -307,8 +307,8 @@ The data are the two predictions, multiplied by their weights. The combined pred
 ```
 
 **How to read the figure.** The two dashed curves are the predictions of the models. The solid curve
-adds them. It is not a bell curve: it has a second, low peak at 4 °C. The dot shows the mean and the line the
-standard deviation. They summarize the curve but do not show its shape.
+adds them. It is not a bell curve: it has a second, low peak at 4 °C. The dot shows the mean and the
+line the standard deviation. They summarize the curve but do not show its shape.
 
 ## Advanced example: a prediction outside the data
 
@@ -345,6 +345,9 @@ After the data, the coefficients have a normal distribution with the covariance 
 X^\mathsf{T} X / s^2 + I / \tau^2 \right)^{-1}$ and the mean $A X^\mathsf{T} y / s^2$. For a new setting
 with the powers $g$, the prediction has the mean $g^\mathsf{T} A X^\mathsf{T} y / s^2$ and the variance
 $g^\mathsf{T} A g$.
+
+This is the uncertainty of the *curve*. A new *reading* at this setting also contains noise. To predict
+it, add $s^2 = 0.09$ to the variance of each model. The program below describes the curve.
 
 ### Step-by-step mathematical solution
 

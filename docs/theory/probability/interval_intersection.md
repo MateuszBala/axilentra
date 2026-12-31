@@ -174,6 +174,15 @@ nothing. Do not use `NaN` for it, because `NaN` means "empty or unknown" and mak
 - *"The intersection is narrow, so we know the value precisely."* It is often the opposite.
 - *"The intersection is empty, so one source made a mistake."* It can be chance. For 10 correct
   procedures with the level 95%, it happens in about 15% of the cases.
+- *Passing the intervals as pairs.* For $[14, 18]$ and $[16, 20]$, the call
+  `interval_intersection([14, 18], [16, 20])` is wrong. The function reads the intervals $[14, 16]$ and
+  $[18, 20]$ and returns `NaN`. Pass all lower ends first, then all upper ends:
+  `interval_intersection([14, 16], [18, 20])` gives $[16, 18]$.
+- *Forgetting `axis=1`.* If each row of the tables is a quantity and each column a source, the default
+  compares different quantities. The result is often `NaN`. Check that the result has one entry for each
+  quantity.
+- *Reading `NaN` as disagreement without a check.* Both mistakes above look exactly like sources that
+  contradict each other, and the function cannot notice them.
 - *Intervals for different quantities*, such as the mean of a group and a single member. Their
   intersection has no meaning.
 

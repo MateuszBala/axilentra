@@ -9,7 +9,8 @@ series, the public API may change between releases.
 
 ### Added
 
-- `axilentra.probability`: a new module with methods for probability distributions.
+- `axilentra.probability`: a new module with methods for probability distributions and
+  uncertainty.
 - `axilentra.probability.edgeworth_expansion` and
   `axilentra.probability.gram_charlier_expansion`: an approximate density from cumulants. They
   accept at most 90 cumulants, and raise `ValueError` if rounding errors could spoil the result.
@@ -18,11 +19,15 @@ series, the public API may change between releases.
 - `axilentra.probability.akaike_weights`, `axilentra.probability.inverse_error_weighting`, and
   `axilentra.probability.bates_granger_combination`: weights for a combination of several models.
 - `axilentra.probability.bayesian_model_averaging`: the mean and the variance of several models
-  together. It is also the method for the catalog entry C0050.
-- `axilentra.probability.interval_intersection`: the numbers that belong to all given intervals.
+  together, returned as `axilentra.results.BayesianModelAveraging`. It is also the method for the
+  catalog entry C0050.
+- `axilentra.probability.interval_intersection`: the numbers that belong to all given intervals,
+  returned as `axilentra.results.Interval`.
 - `axilentra.probability.hellinger_distance`: how much two discrete distributions differ.
-- `axilentra.probability.polynomial_chaos_basis`: the polynomials of a polynomial chaos expansion.
-- `axilentra.array_tools.check_distribution`: a check of probabilities that must have the sum 1.
+- `axilentra.probability.polynomial_chaos_basis`: the polynomials of a polynomial chaos expansion,
+  returned as `axilentra.results.PolynomialChaosBasis`.
+- `axilentra.array_tools.check_distribution` and `axilentra.array_tools.PROBABILITY_TOLERANCE`: a
+  check of probabilities that must have the sum 1, and its tolerance.
 - `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and
   the spread of the sample, without overflow.
 

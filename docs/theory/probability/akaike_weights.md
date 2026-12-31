@@ -285,8 +285,8 @@ In the simple example, the criteria were given. Here, they must be computed, and
 The first is to judge the models only by their fit. The second is to take the weight of one sample as
 a fixed fact.
 
-The data are simulated, so the answer is known: the curve is $1 + 0.8 x - 1.2 x^2$ and has the degree
-2. The noise has a normal distribution with the standard deviation 0.3.
+The data are simulated, so the answer is known: the curve is $1 + 0.8 x - 1.2 x^2$, with the
+degree 2. The noise has a normal distribution with the standard deviation 0.3.
 
 ### Mathematical setup
 

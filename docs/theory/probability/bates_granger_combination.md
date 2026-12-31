@@ -13,9 +13,10 @@ is one weight for each model. The weights add up to 1, but can be negative or la
 weight is not a mistake: it subtracts an error that two models have in common.
 
 **The method needs many observations.** "Best for the past" does not mean "best for the future". The
-function requires more observations than models, and usually about **three times as many** are needed
-before the result is useful. With fewer, the best single model or the simpler [inverse error
-weighting](inverse_error_weighting.md) is often better. Read that page first.
+function requires more observations than models. For a useful result, **about three times as many
+observations as models are the minimum, and about ten times as many are better**. With fewer, the best
+single model or the simpler [inverse error weighting](inverse_error_weighting.md) is often better. Read
+that page first.
 
 In Axilentra, the method identifier is `probability.bates_granger_combination` and the source catalog
 entry is [E0143](../../IMPLEMENTATION_PROGRESS.md#e0143).
@@ -70,7 +71,10 @@ more to Newbold and Granger {footcite:p}`wang-2023`.
 
 **Squares around zero.** The mean of the errors is not subtracted in $S$. A model with a constant offset
 therefore gets a smaller weight. The page on [inverse error weighting](inverse_error_weighting.md)
-explains why this is useful.
+explains why this is useful. Wang and others and de Menezes and others write the first formula with the
+covariance matrix of the errors, which subtracts the means, and assume forecasts without a constant
+offset {footcite:p}`wang-2023,menezes-2000`. The mean of each error is then 0, so both matrices and both
+formulas are the same. Only with an offset do they differ.
 
 ## Theory and mathematical reasoning
 
@@ -118,13 +122,68 @@ $$
 \frac{n - 1}{n - K} \text{ times the smallest possible one, for } n > K .
 $$ (bates-granger-cost)
 
-*Reason.* Because the weights add up to 1, the error of the combination is $e_{tK} - \sum_{j<K} w_j
-(e_{tK} - e_{tj})$. Finding the smallest mean square is a least-squares regression of $e_{tK}$ on $K -
-1$ differences. A regression without an intercept and with $r$ normally distributed inputs increases the
-mean square error on new data by the factor $1 + r / (n - r - 1)$, a known result that is not derived
-here. Insert $r = K - 1$.
+The formula follows in five steps. You can skip them and continue with the numbers below.
 
-For $n = K$, the formula has no finite value, and just above it is large. To lose at most 10% on
+*Step 1: the weights are a least-squares fit.* Because the weights add up to 1, the error of the
+combination in one observation is
+
+$$
+e_K - \sum_{j<K} w_j (e_K - e_j) = y - \sum_{j=1}^{r} w_j d_j , \qquad y = e_K , \quad d_j = e_K - e_j , \quad
+r = K - 1 .
+$$
+
+So the weights describe $y$ by the $r$ differences $d_j$, with the smallest mean square of the rest and
+without a constant. De Menezes and others mention this relation in section 2, method (3), and attribute
+it to Granger and Ramanathan {footcite:p}`menezes-2000`.
+
+*Step 2: the error of the fitted weights.* Let $\beta$ contain the ideal weights of the differences, and
+let $u = y - d^\mathsf{T} \beta$ be the error that remains with them. Its mean square $s^2$ is the
+smallest possible one. At this smallest value, $u$ is not correlated with the differences. For normal
+distributions, this means that $u$ is independent of them. Now collect the differences of the $n$ past
+observations in a matrix $D$ with $n$ rows and $r$ columns. The least-squares fit gives
+
+$$
+\hat{\beta} = (D^\mathsf{T} D)^{-1} D^\mathsf{T} y = \beta + (D^\mathsf{T} D)^{-1} D^\mathsf{T} u .
+$$
+
+The second part is the error of the weights. For a given $D$, it has the mean 0. Its covariance
+matrix, which holds the variances and the mean products of its entries, is $s^2 (D^\mathsf{T} D)^{-1}$.
+
+*Step 3: a new observation.* Its error is $u - d^\mathsf{T} (\hat{\beta} - \beta)$, with a new $u$ and
+new differences $d$. Both parts are independent, so their mean squares add up to
+
+$$
+s^2 \left( 1 + E[\, d^\mathsf{T} (D^\mathsf{T} D)^{-1} d \,] \right) ,
+$$ (bates-granger-new)
+
+where $E$ is the mean over all possible histories and new observations.
+
+*Step 4: simple inputs are enough.* Replace the differences by other combinations of them, that is, $D$
+by $D A$ and $d$ by $A^\mathsf{T} d$ with an invertible matrix $A$. All factors $A$ cancel in
+{eq}`bates-granger-new`. Choose $A$ such that the new inputs are independent and have the variance 1.
+Then $E[d_i d_j]$ is 1 for $i = j$ and 0 otherwise. Only the diagonal of the matrix remains, and the mean is
+the sum of the $r$ numbers $E[((D^\mathsf{T} D)^{-1})_{jj}]$.
+
+*Step 5: one number on the diagonal.* The entry $j$ of the diagonal is 1 divided by a sum of squares:
+what remains of column $j$ of $D$ if you fit it by the other $r - 1$ columns. The column has $n$
+independent normal numbers with the variance 1, and the fit uses up $r - 1$ of them. The remaining sum
+behaves like a sum of $m = n - r + 1$ squares of independent standard normal numbers. Its distribution
+is called *chi-square with $m$ degrees of freedom*. The mean of 1 divided by such a sum follows from
+its density, where $\Gamma$ is the gamma function with $\Gamma(a) = (a - 1)\, \Gamma(a - 1)$:
+
+$$
+\int_0^\infty \frac{1}{x} \cdot \frac{x^{m/2 - 1} e^{-x/2}}{2^{m/2}\, \Gamma(m/2)}\, dx
+= \frac{2^{m/2 - 1}\, \Gamma(m/2 - 1)}{2^{m/2}\, \Gamma(m/2)} = \frac{1}{m - 2} \quad \text{for } m > 2 .
+$$
+
+For $m \le 2$, the integral is infinite: sums close to 0 are too frequent.
+
+*Result.* There are $r$ such terms, each with the mean $\frac{1}{m - 2} = \frac{1}{n - r - 1}$. The
+factor is $1 + \frac{r}{n - r - 1} = \frac{n - 1}{n - r - 1}$, and $r = K - 1$ gives
+{eq}`bates-granger-cost`. The condition $m > 2$ is the same as $n > K$. This is exactly the number of
+observations that the function requires.
+
+For $n = K$, the average cost is infinite, and just above it is large. To lose at most 10% on
 average, you need $n \ge 11 K - 10$, that is, 45 observations for 5 models. Real errors are often less
 friendly. With 5 models and 20 observations, the formula gives 1.27. In a simulation with errors that
 were related from day to day (correlation 0.8 between neighboring days), the factor was 1.8.
@@ -132,24 +191,34 @@ were related from day to day (correlation 0.8 between neighboring days), the fac
 ### How many observations are enough?
 
 The following table counts how often the combination was **worse than the best single model** on new
-data. All errors are simulated with a normal distribution, the correlation 0.8 between the models, and
-standard deviations between 1 and 2. Each entry comes from 3000 tables of errors.
+data. All errors are simulated with a normal distribution and the correlation 0.8 between all models.
+The standard deviations have equal steps from 1 to 2, for example 1, 1.25, 1.5, 1.75, and 2 for 5
+models. Each entry comes from 10,000 tables of errors.
 
 | Observations $n$ | Average cost by {eq}`bates-granger-cost` for $K = 5$ | $K = 3$ | $K = 5$ | $K = 10$ |
 | --- | --- | --- | --- | --- |
-| $K$ (refused by the function) | not finite | 80% | 88% | 97% |
-| $K + 1$ | 5.0 | 72% | 81% | 95% |
-| $2K$ | 1.8 | 57% | 50% | 43% |
-| $3K$ | 1.4 | 42% | 24% | 8% |
+| $K$ (refused by the function) | infinite | 80% | 93% | 97% |
+| $K + 1$ | 5.0 | 73% | 87% | 94% |
+| $2K$ | 1.8 | 57% | 64% | 43% |
+| $3K$ | 1.4 | 41% | 37% | 8% |
+| $5K$ | 1.2 | 21% | 11% | below 1% |
+| $10K$ | 1.09 | 4% | below 1% | below 1% |
 
 - With $n = K$, the function raises `ValueError`. The row was calculated with the formula, to show why.
 - With $n = K + 1$, which the function accepts, the result is hardly better.
-- **About three times as many observations as models are usually needed** before the combination beats
-  the best model in most cases. For 3 models, even this is not much: it still loses in 42% of the cases.
+- **About three times as many observations as models are the minimum, and about ten times as many are
+  better.** With $3K$, the combination beats the best model in more than half of the cases, but for 3
+  and 5 models it still loses in about 40%. With $10K$, it hardly ever loses, and the average cost is
+  about 10%.
 
 If the errors are *not* related, [inverse error weighting](inverse_error_weighting.md) is almost always
-the better choice. In the same simulation with the correlation 0 and $K = 5$, it was better in 93% of
-the cases for $n = K + 1$ and in 89% for $n = 3K$.
+the better choice. In the same simulation with the correlation 0 and $K = 5$, it was better in 92% of
+the cases for $n = K + 1$ and in 90% for $n = 3K$.
+
+If the errors are strongly related and the history is short, **neither combination may help**. In
+practice, nobody knows the truly best model, so take the one with the smallest past error. With the
+correlation 0.8 and $K = 5$, it was better than both combinations in 68% of the cases for $n = K + 1$,
+in 54% for $n = 2K$, and in 32% for $n = 3K$.
 
 These limits are experience from simulations, not laws. They depend on the relation between the errors
 and on how different the models are.
@@ -199,16 +268,18 @@ and on how different the models are.
 Use the Bates–Granger combination when:
 
 - the errors of the models are strongly related, and the models differ in quality;
-- there are clearly more observations than models, at least about three times as many;
+- there are enough observations: about three times as many as models are the minimum, and about ten times
+  as many are better;
 - you can test the result on observations that were not used for the weights.
 
 Avoid it, or take care, when:
 
-- there are fewer observations than about $2K$. Use [inverse error
-  weighting](inverse_error_weighting.md), equal weights, or the best model;
-- there are between about $2K$ and $10K$ observations. Use it only if the test on separate data is
-  convincing;
-- the errors are hardly related. The simpler method is then better;
+- there are fewer than about $3K$ observations and the errors are strongly related. The model with the
+  smallest past error is then often better than this method *and* [inverse error
+  weighting](inverse_error_weighting.md);
+- the errors are hardly related. Inverse error weighting is then better, for short and long histories;
+- there are between about $3K$ and $10K$ observations. Use the method only if the test on separate data
+  is convincing;
 - negative weights are not acceptable, or the predictions must stay in a fixed range.
 
 The method comes from economic forecasting. The review by de Menezes and others advises it for large
@@ -219,7 +290,7 @@ forecasts {footcite:p}`wang-2023`.
 ## Illustrations of the theory
 
 ```{figure} assets/bates_granger_combination_definition.svg
-:alt: Two plots. Left, the best weights of two models with the mean square errors 1 and 4 against the correlation of their errors. At 0, they are 0.8 and 0.2. At the correlation 0.5, they are 1 and 0. Beyond, the first weight is above 1 and the second below 0. Right, the average cost of estimated weights against the number of observations per model, for 3, 5, and 10 models. All curves rise steeply near 1. At three observations per model, they are between 1.3 and 1.5.
+:alt: Two plots. Left, the best weights of two models with the mean square errors 1 and 4 against the correlation of their errors. At 0, they are 0.8 and 0.2. At the correlation 0.5, they are 1 and 0. Beyond, the first weight is above 1 and the second below 0. Right, the average cost of estimated weights against the number of observations per model, for 3, 5, and 10 models. All curves rise steeply near 1. At three observations per model, they are between 1.3 and 1.5, and at ten, between 1.07 and 1.1. Dashed lines mark both places.
 
 Left: best weights for two models. Right: the average cost {eq}`bates-granger-cost`.
 ```
@@ -327,8 +398,8 @@ In the simple example, the weights were judged on the same days from which they 
 the past error is always small, and is smallest when the history is much too short.
 
 The errors are simulated, so the exact mean square error on new days can be calculated for any weights.
-The standard deviations of the models are 1, 1.1, 1.2, 1.5, and 2. The best model has the mean square
-error 1.
+The standard deviations of the models are 1, 1.25, 1.5, 1.75, and 2, as in the table above. The best
+model has the mean square error 1.
 
 ### Mathematical setup
 
@@ -349,14 +420,14 @@ $$
 \mathbf{1}^\mathsf{T} T^{-1} \mathbf{1} = \frac{1}{1 - \rho} \left( b - \frac{\rho\, a^2}{1 + (K - 1) \rho} \right) .
 $$
 
-Here $a = 3.9091$ and $b = 3.2153$, so the value is $5 \left( 3.2153 - \frac{0.8 \cdot 15.2810}{4.2}
-\right) = 1.523$, and the smallest error is $1 / 1.523 = 0.656$. The combination can save at most 34%
+Here $a = 3.5381$ and $b = 2.6610$, so the value is $5 \left( 2.6610 - \frac{0.8 \cdot 12.5181}{4.2}
+\right) = 1.383$, and the smallest error is $1 / 1.383 = 0.723$. The combination can save at most 28%
 compared with the best model.
 
-*Expected result.* By {eq}`bates-granger-cost`, the average error for 10 days is $0.656 \cdot
-\frac{9}{5} = 1.18$, worse than the best model. For 15 days, it is $0.656 \cdot \frac{14}{10} = 0.92$,
-only slightly better. The program prints medians, which are smaller than the averages, because a few
-histories give very bad weights.
+*Expected result.* By {eq}`bates-granger-cost`, the average error for 10 days is $0.723 \cdot
+\frac{9}{5} = 1.30$, worse than the best model. For 15 days, it is $0.723 \cdot \frac{14}{10} = 1.01$,
+about the same. For 50 days, it is $0.723 \cdot \frac{49}{45} = 0.79$, clearly better. The program
+prints medians, which are smaller than the averages, because a few histories give very bad weights.
 
 ### Reproduction with Python and Axilentra
 
@@ -366,7 +437,7 @@ import numpy as np
 from axilentra.probability import bates_granger_combination, inverse_error_weighting
 
 models = 5
-spread = np.array([1, 1.1, 1.2, 1.5, 2])
+spread = np.linspace(1, 2, models)
 related = np.full((models, models), 0.8) + 0.2 * np.eye(models)
 matrix = related * np.outer(spread, spread)  # the true mean products of the errors
 factor = np.linalg.cholesky(matrix)
@@ -394,7 +465,7 @@ print(f"ideal weights {ideal.round(2)}, error {new_error(ideal):.3f}")
 
 print("days   past   new   worse than best model   inverse errors, new")
 results = {}
-for count in (5, 6, 10, 15, 30, 60, 150):
+for count in (5, 6, 10, 15, 25, 50, 150):
     rows = []
     for _ in range(2000):
         errors = draw(count)
@@ -413,15 +484,15 @@ for count in (5, 6, 10, 15, 30, 60, 150):
 The program prints:
 
 ```text
-ideal weights [ 0.84  0.49  0.24 -0.17 -0.4 ], error 0.656
+ideal weights [ 1.18  0.36 -0.02 -0.21 -0.31], error 0.723
 days   past   new   worse than best model   inverse errors, new
-   5   0.06  2.09                     88%                  1.25
-   6   0.15  1.57                     80%                  1.25
-  10   0.36  1.00                     50%                  1.25
-  15   0.45  0.85                     26%                  1.25
-  30   0.56  0.74                      2%                  1.25
-  60   0.60  0.69                      0%                  1.24
- 150   0.64  0.67                      0%                  1.24
+   5   0.06  2.32                     91%                  1.51
+   6   0.17  1.73                     87%                  1.51
+  10   0.39  1.11                     63%                  1.50
+  15   0.50  0.93                     38%                  1.49
+  25   0.59  0.84                     13%                  1.49
+  50   0.65  0.78                      0%                  1.49
+ 150   0.70  0.74                      0%                  1.49
 ```
 
 The columns contain medians of 2000 histories. The [script that draws the
@@ -443,28 +514,31 @@ average helps little: it cannot cancel an error that all models share.
 #### Past and new errors
 
 ```{figure} assets/bates_granger_combination_advanced.svg
-:alt: Two plots against the length of the history from 5 to 150 days. Left, the median mean square error. On past days it rises from 0.06 towards 0.66, and on new days it falls from 2.1 towards 0.66. The curve for new days crosses the level of the best model at 10 days. Inverse errors stay at 1.25. Right, the share of histories for which the combination is worse than the best model. It falls from 88% at 5 days to 50% at 10, 26% at 15, and 2% at 30.
+:alt: Two plots against the length of the history from 5 to 150 days. Left, the median mean square error. On past days it rises from 0.06 to 0.70, and on new days it falls from 2.3 to 0.74. The curve for new days crosses the level of the best model between 10 and 15 days. Inverse errors stay at 1.5. Right, the share of histories for which the combination is worse than the best model. It falls from 91% at 5 days to 63% at 10, 38% at 15, 13% at 25, and 0% at 50. Dashed lines mark two, three, and ten times as many days as models.
 
 Left: the same weights on past and on new days. Right: how often the best single model would have been better.
 ```
 
 **How to read the figure.** On the left, the distance between the two curves is the self-deception. With
-5 days, the past error is 0.06 and the new one about 2. Both curves approach the ideal value from
+5 days, the past error is 0.06 and the new one above 2. Both curves approach the ideal value from
 different sides. On the right, look for the point where you find the risk acceptable.
 
 **What this means for the shop.**
 
-- With 5 or 6 days, the combination is nearly always harmful. The function refuses 5 days. It accepts 6,
-  but this is no recommendation.
-- With 10 days, that is $2K$, it is a coin toss.
-- With 15 days, or $3K$, it is better than the best model in about three of four cases. With 30 days or
-  more, it nearly always is.
+- With 5 or 6 days, the combination is usually harmful. The function refuses 5 days. It accepts 6, but
+  this is no recommendation.
+- With 10 days, that is $2K$, it is still worse than the best model in 63% of the cases.
+- With 15 days, or $3K$, it is better in about six of ten cases. This is the minimum. With 25 days, it is
+  better in 87% of the cases.
+- With 50 days, or $10K$, it is practically always better. The shop should wait for about 50 days and use
+  the best model until then.
 - Inverse errors are worse than the best model here, for every length of the history. They ignore the
   strong relation between the errors. For unrelated errors, the result would be the opposite.
 
 **Before you use this with your own data:**
 
-- Count the observations and the models. Below about $3K$, prefer a simpler method, or remove models.
+- Count the observations and the models. About $3K$ observations are the minimum, and about $10K$ are
+  better. With fewer than $3K$, prefer the best model or a simpler method, or remove models.
 - Calculate the weights from the older part of the data, and compare the errors on the newer part with
   the best model, with equal weights, and with inverse errors.
 - Look at the weights. If some are in the hundreds, two models are almost the same.

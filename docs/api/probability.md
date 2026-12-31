@@ -1,8 +1,8 @@
 # axilentra.probability
 
-Methods for probability distributions. The functions are experimental and may change between
-releases. The table lists what each method does, its backends, and the page that explains it. The
-identifier of a method is `probability.` followed by its name.
+Methods for probability distributions, for combining models and intervals, and for uncertain
+inputs. The functions are experimental and may change between releases. The tables list what each
+method does, its backends, and the page that explains it. The identifier of a method is `probability.` followed by its name.
 
 If you do not know which method you need, start with the [table of
 questions](../tutorials/tutorials.md).
@@ -59,10 +59,13 @@ differs: the expansions take the points first, and `gauss_hermite_series` takes 
 
 **Which weights?**
 
-- Choose `inverse_error_weighting` if you have past errors of the models. It is a good first choice.
+- Choose `inverse_error_weighting` if you have past errors of the models and these errors are not
+  strongly related. It is a good first choice.
 - Choose `bates_granger_combination` if the errors of the models are strongly related and there are
-  at least about three times as many observations as models. Compare it with the best single model on
-  new data.
+  many observations: about three for each model is the minimum, and about ten is better. Compare it
+  with the best single model on new data.
+- Use the best single model if the errors are strongly related and there are few observations. Both
+  methods above can then be worse than this model.
 - Choose `akaike_weights` if you have the AIC, AICc, or BIC of models fitted to the same data.
 - Choose `bayesian_model_averaging` if you know the evidence of each model and also need the
   uncertainty of the combined prediction.

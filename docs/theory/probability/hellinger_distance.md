@@ -128,7 +128,9 @@ Cauchy–Schwarz inequality.
 
 So the result depends on the width of the cells. For the normal distributions with the means 0 and 1
 and the standard deviations 1 and 2, the distance without any cells is 0.386. Cells of the width 1
-give 0.375, and cells of the width 4 only 0.225.
+with the limits $\dots, -1, 0, 1, \dots$ give 0.375. Cells of the width 4 with the limits
+$\dots, -4, 0, 4, \dots$ give only 0.225. The position of the cells matters, too: with the limits
+$\dots, -2, 2, 6, \dots$, the same width gives 0.326.
 
 The exact value comes from the formula for two normal distributions with the means $\mu_1, \mu_2$
 and the standard deviations $\sigma_1, \sigma_2$, equation (20) of Kitsos and Nisiotis
@@ -330,7 +332,7 @@ and the standard deviation 0.5 kg.
 ### Mathematical setup
 
 Weights have no natural cells. Choose ten, with limits such that each contains a tenth of the first
-5000 parcels. No cell is then empty by chance. Use the same limits for the new weeks.
+5000 parcels. No cell of the first sample is then empty. Use the same limits for the new weeks.
 
 For each week, calculate two things:
 
@@ -357,8 +359,8 @@ $$
 
 *Expected change.* A shift of 80 g is $0.16$ standard deviations. By {eq}`hellinger-normal`, it gives
 $H = \sqrt{1 - e^{-0.16^2 / 8}} = 0.057$ without cells. This is below the level by chance of the
-holiday week, but far above that of the normal week. With 200 parcels, such a shift would not be
-noticed.
+holiday week, but far above that of the normal week. With 200 parcels, such a shift would usually not
+be noticed: in 1500 simulated weeks, chance could be excluded at the limit of 5% in only 26% of them.
 
 ### Reproduction with Python and Axilentra
 
@@ -448,7 +450,7 @@ Distances of 2000 simulated pairs of histograms without any change, and the dist
 ```
 
 **How to read the figure.** The bars show which distances occur if nothing has changed. The vertical
-line is the distance found. A line inside the bars means that chance explains it.
+line is the distance found. A line inside the bars means that chance can explain it.
 
 **What this means for the courier.**
 
@@ -457,7 +459,8 @@ line is the distance found. A line inside the bars means that chance explains it
 - The normal week has a smaller distance, but chance practically never gives it. The weights have
   changed, and the plan must be checked.
 - The distance does not say *what* changed. For this, look at the shares: the parcels became heavier.
-- "No sign of a change" is not "no change". The holiday week is too small to show a shift of 80 g.
+- "No sign of a change" is not "no change". The holiday week is too small to show a shift of 80 g
+  reliably.
 
 **Before you use this with your own data:**
 
