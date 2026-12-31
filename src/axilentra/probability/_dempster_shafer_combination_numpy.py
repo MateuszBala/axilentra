@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
@@ -12,9 +14,16 @@ from axilentra.array_tools import (
 )
 from axilentra.results import DempsterShaferCombination
 
-# Below this agreement of two sources, double precision starts to lose digits, and an
-# underflow cannot be distinguished from a contradiction.
+# Below this agreement of two sources, the result could depend on masses that lost their
+# digits, or became 0, after the earlier sources.
 _SMALLEST_AGREEMENT = float(np.finfo(np.float64).tiny / np.finfo(np.float64).eps)
+
+# Factor for both sources before they are multiplied, so that products of two small masses
+# stay in the range of double precision. The largest possible sum of the products is about 1.
+_SCALE = 2.0**500
+
+# Largest accepted change of the plausibility of an outcome by masses that became 0.
+_LARGEST_LOSS = 1e-9
 
 # Largest number of outcomes that are expanded at once. The expansion has 3 elements for
 # each outcome, multiplied, so more outcomes would need much more memory.
@@ -52,31 +61,38 @@ def _to_masses(masses: ArrayLike) -> NDArray[np.float64]:
         raise ValueError("masses must have at least one row: give one row for each source")
     if subsets < 2 or subsets.bit_count() != 1:
         raise ValueError(
-            f"masses must have one column for each subset of the outcomes, so 2, 4, 8, 16, ... "
-            f"columns, not {subsets}"
+            "masses must have 2**d columns for d outcomes, one for each set (3 outcomes need 8 "
+            f"columns), not {subsets}: the outcome i alone, counted from 0, has the column 2**i"
         )
     check_finite(table, "masses")
     if (table < 0).any():
         source, position = np.argwhere(table < 0)[0].tolist()
         raise ValueError(
-            f"masses must not be negative: source {source} has {float(table[source, position])} "
-            f"at position {position}. If this is a rounding error, use numpy.maximum(masses, 0)"
+            f"masses must not be negative: source {source}, counted from 0, has "
+            f"{float(table[source, position])} in the column {position}. If this is a rounding "
+            "error, use numpy.maximum(masses, 0)"
         )
     if table[:, 0].any():
         source = int(np.flatnonzero(table[:, 0])[0])
         raise ValueError(
-            f"masses must be 0 at position 0, the empty set, but source {source} has "
-            f"{float(table[source, 0])}: the outcome i alone has the position 2**i, and all "
-            "outcomes together have the last position"
+            f"masses must be 0 in the column 0, the empty set, but source {source}, counted from "
+            f"0, has {float(table[source, 0])}: the outcome i alone, counted from 0, has the "
+            "column 2**i, and all outcomes together have the last column"
         )
     with np.errstate(over="ignore"):
         sums = table.sum(axis=1)
     wrong = np.flatnonzero(~(np.abs(sums - 1) <= PROBABILITY_TOLERANCE))
     if len(wrong) > 0:
+        total = float(sums[wrong[0]])
+        advice = "divide rounded numbers or percentages by their sum"
+        if total < 1:
+            advice = (
+                "give the missing mass to the set of all outcomes, the last column, if it stands "
+                f"for missing knowledge, or {advice}"
+            )
         raise ValueError(
-            f"the masses of each source must have the sum 1, but those of source {wrong[0]} have "
-            f"the sum {sums[wrong[0]]:.9g}: give the missing mass to the set of all outcomes, "
-            "the last position, if it stands for missing knowledge"
+            f"the masses of each source must have the sum 1, but those of source {wrong[0]}, "
+            f"counted from 0, have the sum {total:.9g}: {advice}"
         )
     # Remove the sign of negative zeros, and do not share memory with the input.
     return np.abs(table)
@@ -171,6 +187,42 @@ def _add_overlapping_sets(masses: NDArray[np.float64]) -> NDArray[np.float64]:
     return overlapping
 
 
+def _check_lost_masses(
+    table: NDArray[np.float64], plausibility: NDArray[np.float64], log_agreement: float
+) -> None:
+    """Require that masses below the range of double precision do not matter.
+
+    The plausibility of a single outcome is the product of its plausibilities in all
+    sources, divided by the agreement. Logarithms of these numbers cannot underflow. Each
+    lost mass belongs to at least one outcome and would reduce its plausibility.
+
+    Parameters
+    ----------
+    table : numpy.ndarray
+        Masses with one source per row.
+    plausibility : numpy.ndarray
+        Plausibility of each set after the combination.
+    log_agreement : float
+        Logarithm of the product of the agreements in all steps.
+
+    Raises
+    ------
+    ValueError
+        If the plausibility of an outcome is wrong by more than the accepted loss.
+    """
+    sources, subsets = table.shape
+    for outcome in range(subsets.bit_length() - 1):
+        single = table.reshape(sources, -1, 2, 1 << outcome)[:, :, 1].sum(axis=(1, 2))
+        with np.errstate(divide="ignore", over="ignore", under="ignore"):
+            expected = np.exp(np.log(single).sum() - log_agreement)
+        if not abs(expected - plausibility[1 << outcome]) <= _LARGEST_LOSS:
+            raise ValueError(
+                "some masses fell below the range of double precision, but would matter after "
+                "the later sources: give the sources in another order, so that sources that "
+                "contradict each other are neighbors"
+            )
+
+
 def dempster_shafer_combination(masses: ArrayLike) -> DempsterShaferCombination:
     """Combine the masses of independent sources.
 
@@ -194,22 +246,25 @@ def dempster_shafer_combination(masses: ArrayLike) -> DempsterShaferCombination:
         If a Python integer exceeds the range of double precision.
     """
     table = _to_masses(masses)
-    combined, conflict = table[0], 0.0
+    combined, conflict, log_agreement = table[0], 0.0, 0.0
     with np.errstate(under="ignore"):
         for source in table[1:]:
-            products = _intersect(combined, source)
+            products = _intersect(combined * _SCALE, source * _SCALE)
             agreement = float(products[1:].sum())
-            if agreement < _SMALLEST_AGREEMENT:
+            if agreement < _SMALLEST_AGREEMENT * _SCALE**2:
                 raise ValueError(
                     "the sources contradict each other completely, or too strongly for double "
                     "precision: leave some mass of each source on the set of all outcomes"
                 )
             # With sums that differ slightly from 1, this ratio stays correct.
             conflict += (1 - conflict) * (float(products[0]) / (float(products[0]) + agreement))
+            log_agreement += math.log(agreement / _SCALE**2)
             products[0] = 0
             combined = products / agreement
         belief = np.minimum(_add_subsets(combined), 1.0)
-        plausibility = np.clip(_add_overlapping_sets(combined), belief, 1.0)
+        plausibility = _add_overlapping_sets(combined)
+        _check_lost_masses(table, plausibility, log_agreement)
+        plausibility = np.clip(plausibility, belief, 1.0)
     # The set of all outcomes contains the true one by assumption.
     belief[-1] = plausibility[-1] = 1
-    return DempsterShaferCombination(combined, belief, plausibility, min(conflict, 1.0))
+    return DempsterShaferCombination(combined, belief, plausibility, conflict)

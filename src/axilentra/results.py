@@ -439,7 +439,7 @@ class DempsterShaferCombination:
     ----------
     masses : numpy.ndarray
         Part of the evidence that points to each set and to nothing more precise. The sum
-        is 1, and the empty set has 0.
+        is 1, or that of the input for a single source, and the empty set has 0.
     belief : numpy.ndarray
         Evidence for each set: the sum of the masses of all its subsets.
     plausibility : numpy.ndarray

@@ -35,26 +35,27 @@ def _check_ends(lower: NDArray[np.float64], upper: NDArray[np.float64]) -> None:
         (
             lower < 0,
             "lower must not be negative",
-            "If this is a rounding error, use numpy.maximum(lower, 0)",
+            "Limit a probability minus a margin with numpy.maximum(lower, 0)",
         ),
         (
             upper > 1,
             "upper must be at most 1",
-            "If this is a rounding error, or a probability plus a margin, use "
+            "Divide percentages by 100, and limit a probability plus a margin with "
             "numpy.minimum(upper, 1)",
         ),
         (
             lower > upper,
             "lower must not exceed upper",
-            "If they differ only by rounding, use numpy.maximum(lower, upper) as upper",
+            "Check whether the ends are swapped. If they differ only by rounding, use "
+            "numpy.maximum(lower, upper) as upper",
         ),
     )
     for wrong, rule, advice in checks:
         if wrong.any():
             outcome = int(np.flatnonzero(wrong)[0])
             raise ValueError(
-                f"{rule}: outcome {outcome} has lower {float(lower[outcome])} and upper "
-                f"{float(upper[outcome])}. {advice}"
+                f"{rule}: outcome {outcome}, counted from 0, has lower {float(lower[outcome])} "
+                f"and upper {float(upper[outcome])}. {advice}"
             )
 
 
@@ -135,7 +136,8 @@ def _average(values: NDArray[np.float64], probabilities: NDArray[np.float64]) ->
     # Enlarge small values, but divide large ones only so far that the sum cannot overflow:
     # they must not push small values below the range.
     exponent = min(int(np.frexp(np.abs(values).max())[1]), 2)
-    with np.errstate(under="ignore"):
+    # Rounding can also lift the result above the largest number, which clip corrects.
+    with np.errstate(under="ignore", over="ignore"):
         total = math.fsum((probabilities * np.ldexp(values, -exponent)).tolist())
         return float(np.clip(np.ldexp(total, exponent), values.min(), values.max()))
 
@@ -179,17 +181,19 @@ def interval_probability_expectation(
     for array, name in ((numbers, "values"), (low, "lower"), (high, "upper")):
         check_finite(array, name)
     _check_ends(low, high)
-    for ends, name, sign in ((low, "lower", 1), (high, "upper", -1)):
+    for ends, name, limit, sign in ((low, "lower", "most", 1), (high, "upper", "least", -1)):
         excess = sign * math.fsum(chain((-1.0,), ends.tolist()))
         if excess > PROBABILITY_TOLERANCE:
             raise ValueError(
-                f"no distribution fits, because the sum of {name} is {1 + sign * excess:.9g}: the "
-                "sum of lower must be at most 1, and the sum of upper at least 1"
+                f"no distribution fits: the sum of {name} is {1 + sign * excess:.9g}, but must be "
+                f"at {limit} 1. Use wider intervals, or divide rounded probabilities by their sum"
             )
         if excess > 0:
             # Only rounding prevents a fit. Dividing changes each probability by at most
             # the tolerance, also a small one that belongs to a huge value.
-            result = _average(numbers, ends / math.fsum(ends.tolist()))
+            with np.errstate(under="ignore"):
+                probabilities = ends / math.fsum(ends.tolist())
+            result = _average(numbers, probabilities)
             return Interval(result, result)
     order = np.argsort(numbers, kind="stable")
     smallest, largest = (

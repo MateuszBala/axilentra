@@ -70,9 +70,9 @@ def interval_probability_expectation(
         \text{ and } \sum_i p_i = 1 .
 
     The result is not a confidence interval: it is certain if the given intervals are
-    certain, and its middle is not the best estimate. Do not add or subtract the results for
-    two quantities, because their limits can belong to different distributions. To compare
-    two decisions, give the difference of their values.
+    certain, and its middle is not the best estimate. To compare two decisions that depend on
+    the same outcomes, give the difference of their values. Subtracting two results gives
+    limits that are too wide, because the ends belong to different distributions.
 
     If the lower ends add up to more than 1, or the upper ends to less than 1, by at most
     :math:`10^{-6}`, no distribution fits exactly. The function then divides these ends by

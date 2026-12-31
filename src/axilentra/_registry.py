@@ -2492,7 +2492,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                 ),
                 complexity=Complexity(
                     time="O(n * 3^d)",
-                    auxiliary_space="O(2^d + 3^10)",
+                    auxiliary_space="O(n * 2^d)",
                     variables="n is the number of sources, d the number of possible outcomes.",
                     assumptions="None.",
                 ),

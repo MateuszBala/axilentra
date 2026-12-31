@@ -195,17 +195,27 @@ def test_expectation_is_vectorized() -> None:
 def test_strict_floating_point_settings_have_no_effect() -> None:
     # Arrange: these numbers underflow, or could overflow, in an intermediate step.
     masses = [[0, 1e-200, 1e-200, 1], [0, 1e-200, 1, 1e-200]]
-    intervals = ([1.7e308, -1.7e308, 5e-324], [0.1, 0.2, 0], [0.7, 0.9, 1e-300])
+    largest, p = np.finfo(float).max, [0.8500737920007034, 0.14992620799929665]
+    intervals = [
+        ([1.7e308, -1.7e308, 5e-324], [0.1, 0.2, 0], [0.7, 0.9, 1e-300]),
+        ([1, 2, 3], [1e-310, 1, 5e-7], [1, 1, 1]),
+        ([largest, largest], p, p),
+    ]
+
+    def run() -> list[Any]:
+        limits = [interval_probability_expectation(*case) for case in intervals]
+        return [dempster_shafer_combination(masses), *limits]
 
     # Act
-    expected = dempster_shafer_combination(masses), interval_probability_expectation(*intervals)
+    expected = run()
     with np.errstate(all="raise"):
-        result = dempster_shafer_combination(masses), interval_probability_expectation(*intervals)
+        result = run()
         with pytest.raises(ValueError, match="sum inf"):
             dempster_shafer_combination([[0, 1e308, 1e308, 0]])
 
     # Assert
     assert [flatten(x) for x in result] == [flatten(x) for x in expected]
+    assert result[-1].lower == result[-1].upper == largest
 
 
 # Combination with Dempster's rule.
@@ -342,6 +352,40 @@ def test_order_of_the_sources_does_not_matter() -> None:
     np.testing.assert_allclose(both.masses, expected.masses, rtol=1e-14, atol=0)
 
 
+def test_products_of_tiny_masses_are_not_lost() -> None:
+    # Arrange: the products are far below the range of double precision, but not the result.
+    masses = np.zeros((3, 16))
+    masses[0, [1, 8]] = 1, 1e-64
+    masses[1, [1, 8, 2]] = 1e-162, 1e-130, 1
+    masses[2, [1, 8, 4]] = 1e-162, 1e-130, 1
+
+    # Act & Assert
+    for order in itertools.permutations(range(3)):
+        result = dempster_shafer_combination(masses[list(order)])
+        np.testing.assert_allclose(result.masses[[1, 8]], [0.5, 0.5], rtol=1e-13)
+
+
+@pytest.mark.parametrize("count", [100, 160, 400])
+def test_lost_masses_never_change_the_result_silently(count: int) -> None:
+    # Arrange: many sources for one outcome are followed by as many for the other one.
+    first, second = [0, 0.99, 0.01, 0], [0, 0.01, 0.99, 0]
+    blocks = [first] * count + [second] * count
+
+    # Act
+    mixed = dempster_shafer_combination([first, second] * count)
+
+    # Assert
+    np.testing.assert_allclose(mixed.masses, [0, 0.5, 0.5, 0], rtol=1e-12)
+    if count == 100:
+        result = dempster_shafer_combination(blocks)
+        np.testing.assert_allclose(result.masses, mixed.masses, rtol=1e-12)
+    else:
+        with pytest.raises(ValueError, match="another order"):
+            dempster_shafer_combination(blocks)
+    # An outcome that stays without support can disappear.
+    assert dempster_shafer_combination([first] * count * 5).masses.tolist() == [0, 1, 0, 0]
+
+
 def test_properties_of_the_combination() -> None:
     # Arrange
     generator = np.random.default_rng(3)
@@ -373,6 +417,8 @@ def test_single_source_is_returned_unchanged() -> None:
     assert result.conflict == 0
     np.testing.assert_allclose(result.belief, [0, 0.1, 0.2, 1])
     np.testing.assert_allclose(result.plausibility, [0, 0.8, 0.9, 1], rtol=2e-6)
+    large = dempster_shafer_combination([[0, 0.5, 0, 0.5 + 9e-7, 0, 0, 0, 0]])
+    assert large.belief[3] == large.plausibility[3] == 1
 
 
 @pytest.mark.parametrize("change", [-9e-7, 9e-7])
@@ -410,16 +456,33 @@ def test_strong_contradictions() -> None:
     [
         ([0, 0.5, 0.5, 0], UnsupportedCapabilityError, "one row for each source"),
         (np.ones((0, 4)), ValueError, "at least one row"),
-        ([[0, 0.5, 0.5]], ValueError, "2, 4, 8, 16, ... columns, not 3"),
-        ([[1.0]], ValueError, "columns, not 1"),
-        (np.ones((2, 0)), ValueError, "columns, not 0"),
+        (
+            [[0, 0.5, 0.5]],
+            ValueError,
+            r"2\*\*d columns for d outcomes, .* not 3: .* has the column 2\*\*i",
+        ),
+        ([[1.0]], ValueError, "columns for d outcomes, .* not 1"),
+        (np.ones((2, 0)), ValueError, "columns for d outcomes, .* not 0"),
         ([[0, math.nan, 0, 1]], ValueError, "masses must be finite"),
         ([[0, math.inf, 0, 1]], ValueError, "masses must be finite"),
-        ([[0, 1, 0, 0], [0, 1, 0, -1e-17]], ValueError, "source 1 has -1e-17 at position 3"),
-        ([[0, 1, 0, 0], [0.1, 0.9, 0, 0]], ValueError, "empty set, but source 1 has 0.1"),
-        ([[0, 1, 0, 0], [0, 0.3, 0.3, 0.3]], ValueError, "source 1 have the sum 0.9:"),
-        ([[0, 1, 0, 2e-6]], ValueError, "source 0 have the sum 1.000002"),
-        ([[0, 1], [0]], ValueError, "inhomogeneous"),
+        (
+            [[0, 1, 0, 0], [0, 1, 0, -1e-17]],
+            ValueError,
+            "source 1, counted from 0, has -1e-17 in the column 3",
+        ),
+        (
+            [[0, 1, 0, 0], [0.1, 0.9, 0, 0]],
+            ValueError,
+            "empty set, but source 1, counted from 0, has 0.1",
+        ),
+        (
+            [[0, 1, 0, 0], [0, 0.3, 0.3, 0.3]],
+            ValueError,
+            "source 1, counted from 0, have the sum 0.9: give the missing",
+        ),
+        ([[0, 1, 0, 2e-6]], ValueError, "the sum 1.000002: divide"),
+        ([[0, 50, 0, 50]], ValueError, "sum 100: divide rounded numbers or percentages"),
+        ([[0, 1], [0]], ValueError, "masses must have rows of equal length"),
     ],
 )
 def test_unsuitable_masses_raise(masses: Any, error: type[Exception], message: str) -> None:
@@ -633,6 +696,25 @@ def test_ends_that_miss_the_sum_by_rounding_are_divided() -> None:
     assert result.lower == result.upper == pytest.approx(0.5, rel=1e-6)
 
 
+def test_tolerance_of_the_sum() -> None:
+    # Arrange
+    def combine(change: float) -> object:
+        return dempster_shafer_combination([[0, 0.5, 0.25, 0.25 + change]])
+
+    def limit_lower(change: float) -> object:
+        return interval_probability_expectation([1, 2], [0.5, 0.5 + abs(change)], [1, 1])
+
+    def limit_upper(change: float) -> object:
+        return interval_probability_expectation([1, 2], [0, 0], [0.5, 0.5 - abs(change)])
+
+    # Act & Assert
+    for function in (combine, limit_lower, limit_upper):
+        for sign in (-1, 1):
+            function(sign * 0.999e-6)
+            with pytest.raises(ValueError, match="sum"):
+                function(sign * 1.001e-6)
+
+
 @pytest.mark.parametrize(
     ("values", "lower", "upper", "message"),
     [
@@ -643,13 +725,28 @@ def test_ends_that_miss_the_sum_by_rounding_are_divided() -> None:
         ([1, math.inf], [0, 0], [1, 1], "values must be finite"),
         ([1, 2], [0, math.nan], [1, 1], "lower must be finite"),
         ([1, 2], [0, 0], [1, math.inf], "upper must be finite"),
-        ([1, 2], [0, -1e-17], [1, 1], "lower must not be negative: outcome 1 .*numpy.maximum"),
-        ([1, 2], [0, 0], [1, 1 + 1e-15], "upper must be at most 1: outcome 1 .*numpy.minimum"),
-        ([1, 2], [0, 0.1 + 0.2], [1, 0.3], "lower must not exceed upper: outcome 1 .* as upper"),
-        ([1, 2], [0.6, 0.5], [1, 1], "the sum of lower is 1.1:"),
-        ([1, 2], [0, 0], [0.4, 0.5], "the sum of upper is 0.9:"),
-        ([1, 2], [0.5, 0.500002], [1, 1], "the sum of lower is 1.000002:"),
-        ([1, 2], [0, 0], [0.5, 0.499998], "the sum of upper is 0.999998:"),
+        (
+            [1, 2],
+            [0, -1e-17],
+            [1, 1],
+            "lower must not be negative: outcome 1, counted from 0, .*numpy.maximum",
+        ),
+        (
+            [1, 2],
+            [0, 0],
+            [1, 1 + 1e-15],
+            "upper must be at most 1: outcome 1, .* percentages by 100.*numpy.minimum",
+        ),
+        (
+            [1, 2],
+            [0, 0.1 + 0.2],
+            [1, 0.3],
+            "lower must not exceed upper: outcome 1, .* are swapped.* as upper",
+        ),
+        ([1, 2], [0.6, 0.5], [1, 1], "the sum of lower is 1.1, .* wider intervals, or divide"),
+        ([1, 2], [0, 0], [0.4, 0.5], "the sum of upper is 0.9, but must be at least 1"),
+        ([1, 2], [0.5, 0.500002], [1, 1], "the sum of lower is 1.000002,"),
+        ([1, 2], [0, 0], [0.5, 0.499998], "the sum of upper is 0.999998,"),
     ],
 )
 def test_unsuitable_intervals_raise(values: Any, lower: Any, upper: Any, message: str) -> None:

@@ -28,7 +28,8 @@ def dempster_shafer_combination(
         have the last column. A mass is the part of the evidence that points to this
         subset and to nothing more precise. Masses must not be negative, the column 0, the
         empty set, must be 0, and the sum of each row must be 1, with a tolerance of
-        :math:`10^{-6}`. One source needs a table with one row. Elements are integers or
+        :math:`10^{-6}`. One source needs a table with one row. A pandas ``DataFrame`` is
+        accepted; the order of its columns counts, not their names. Elements are integers or
         floating-point numbers of at most 64 bits; Python integers of any size are
         converted to ``float``. Booleans, masked arrays, and complex, text and object data
         are not accepted.
@@ -46,9 +47,10 @@ def dempster_shafer_combination(
     TypeError
         If the argument has an unsupported type.
     ValueError
-        If there are no sources, the number of columns is not a power of 2 of at least 2,
-        a number is negative, ``NaN`` or infinite, the empty set has a mass, the sum of a
-        row is not 1, or the sources contradict each other completely.
+        If there are no sources, the rows have different lengths, the number of columns is
+        not a power of 2 of at least 2, a number is negative, ``NaN`` or infinite, the empty
+        set has a mass, the sum of a row is not 1, or the sources contradict each other
+        completely, or too strongly for double precision.
     OverflowError
         If a Python integer exceeds the range of double precision.
     axilentra.errors.UnknownBackendError
@@ -78,18 +80,23 @@ def dempster_shafer_combination(
 
     The sources must be independent. If the same evidence is given twice, the result looks
     more certain than it is. An outcome with the plausibility 0 in one source stays
-    impossible, whatever the other sources say. If a source could be wrong, give a part of
-    its mass to the set of all outcomes. A conflict is not a measure of disagreement: it
+    impossible, whatever the other sources say. Give to the set of all outcomes the part in
+    which a source says nothing. If a source is sometimes wrong, give this part to the other
+    outcomes. A conflict is not a measure of disagreement: it
     also grows with the number of sources that agree. A conflict of 1.0 means that the
     agreement is below :math:`10^{-16}`.
 
     The sum of a row can differ from 1 by at most :math:`10^{-6}`. With two or more sources,
     the effect is the same as dividing each row by its sum. The masses of a single source
     are returned unchanged. The order of the sources does not matter, except for rounding
-    errors and for masses below about :math:`10^{-292}`, which can be lost.
+    errors and for extremely small numbers. A combined mass that falls below about
+    :math:`10^{-300}` after some of the sources can become 0. If this would change the
+    plausibility of a single outcome by more than :math:`10^{-9}`, or if the agreement of a
+    source with the earlier ones is below about :math:`10^{-292}`, the function raises
+    ``ValueError``. Another order of the sources can then help.
 
     The calculation takes :math:`O(n \, 3^d)` time, so each additional outcome makes it about
-    three times longer. The result needs :math:`O(2^d)` memory. For sources with masses for
+    three times longer. It needs :math:`O(n \, 2^d)` additional memory. For sources with masses for
     many subsets, use at most about 14 outcomes.
 
     See :doc:`/theory/probability/dempster_shafer_combination` for the theory and worked
