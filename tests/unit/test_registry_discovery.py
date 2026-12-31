@@ -1,5 +1,7 @@
 """Contract tests for the public registry interface."""
 
+import importlib
+import inspect
 import subprocess
 import sys
 import warnings
@@ -120,3 +122,17 @@ def test_registry_access_imports_no_optional_dependency() -> None:
 
     # Assert
     assert result.stdout.strip() == "[]"
+
+
+@pytest.mark.parametrize("method", list_methods(), ids=lambda method: method.id)
+def test_records_name_the_options_of_the_functions(method: MethodInfo) -> None:
+    # Arrange
+    module, name = f"axilentra.{method.id}".rsplit(".", 1)
+    parameters = inspect.signature(getattr(importlib.import_module(module), name)).parameters
+    options = {key for key, value in parameters.items() if value.default is not value.empty}
+
+    # Act
+    declared = {key for info in method.backends for key in info.capabilities.parameters}
+
+    # Assert
+    assert declared == options - {"backend"}

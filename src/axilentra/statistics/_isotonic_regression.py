@@ -12,7 +12,7 @@ from axilentra.array_tools import check_single_variable
 
 
 def isotonic_regression(
-    x: ArrayLike, y: ArrayLike, *, increasing: bool = True, backend: str | None = None
+    x: ArrayLike, y: ArrayLike, *, increasing: bool | np.bool_ = True, backend: str | None = None
 ) -> NDArray[np.float64]:
     r"""Fit values that never decrease when ``x`` increases.
 
@@ -88,5 +88,5 @@ def isotonic_regression(
     check_single_variable(y, "y")
     if not isinstance(increasing, bool | np.bool_):
         raise TypeError("increasing must be True or False")
-    run = resolve_backend("statistics.isotonic_regression", backend)
+    run = resolve_backend("statistics.isotonic_regression", backend, parameters=("increasing",))
     return cast("NDArray[np.float64]", run(x, y, bool(increasing)))

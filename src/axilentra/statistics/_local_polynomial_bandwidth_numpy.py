@@ -24,7 +24,7 @@ def local_polynomial_bandwidth(
     x, y : array_like
         One-dimensional samples of the same length.
     bandwidths : numpy.ndarray
-        Candidates in double precision.
+        Candidates in double precision, with one dimension.
     degree : int
         Degree of the polynomials, at least 0.
 
@@ -43,8 +43,8 @@ def local_polynomial_bandwidth(
     OverflowError
         If a Python integer or a prediction error exceeds the range of double precision.
     """
-    if bandwidths.ndim != 1 or not len(bandwidths):
-        raise ValueError("bandwidths must be a one-dimensional sequence with at least one number")
+    if not len(bandwidths):
+        raise ValueError("bandwidths must contain at least one number")
     check_finite(bandwidths, "bandwidths")
     if (bandwidths <= 0).any():
         raise ValueError("bandwidths must be positive")
@@ -75,7 +75,8 @@ def local_polynomial_bandwidth(
         raise ValueError(
             f"no bandwidth has enough neighbors for every observation: with {bandwidths[widest]}, "
             f"the other observations near x = {place} do not determine a polynomial of degree "
-            f"{degree}; add larger bandwidths, or remove isolated observations on purpose"
+            f"{degree}; add larger bandwidths or lower the degree, or remove isolated "
+            "observations on purpose"
         )
     if np.isinf(result[possible]).any():
         raise OverflowError("a prediction error exceeds the range of double precision")

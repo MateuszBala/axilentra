@@ -12,7 +12,7 @@ from axilentra.array_tools import check_single_variable
 
 
 def convex_regression(
-    x: ArrayLike, y: ArrayLike, *, convex: bool = True, backend: str | None = None
+    x: ArrayLike, y: ArrayLike, *, convex: bool | np.bool_ = True, backend: str | None = None
 ) -> NDArray[np.float64]:
     r"""Fit values on a curve whose slope never decreases.
 
@@ -95,5 +95,5 @@ def convex_regression(
     check_single_variable(y, "y")
     if not isinstance(convex, bool | np.bool_):
         raise TypeError("convex must be True or False")
-    run = resolve_backend("statistics.convex_regression", backend)
+    run = resolve_backend("statistics.convex_regression", backend, parameters=("convex",))
     return cast("NDArray[np.float64]", run(x, y, bool(convex)))

@@ -549,7 +549,7 @@ def test_isolated_observation_excludes_small_bandwidths() -> None:
 
     # Assert
     assert np.isinf(result.prediction_errors).tolist() == [True, False, False]
-    with pytest.raises(ValueError, match=r"with 20\.0, .* near x = 100\.0 .* degree 1"):
+    with pytest.raises(ValueError, match=r"with 20\.0, .* near x = 100\.0 .* lower the degree"):
         local_polynomial_bandwidth(x, range(11), [20, 5])
 
 
@@ -596,8 +596,8 @@ def test_prediction_error_beyond_double_precision_raises() -> None:
     ("widths", "options", "error", "message"),
     [
         ([], {}, ValueError, "at least one number"),
-        (3, {}, ValueError, "one-dimensional sequence"),
-        ([[3]], {}, ValueError, "bandwidths"),
+        (3, {}, TypeError, "bandwidths must be a sequence"),
+        ([[3]], {}, ValueError, "bandwidths must have one dimension, not 2"),
         ([3, 0], {}, ValueError, "bandwidths must be positive"),
         ([3, -1], {}, ValueError, "bandwidths must be positive"),
         ([3, math.nan], {}, ValueError, "bandwidths must be finite"),

@@ -82,6 +82,7 @@ series, the public API may change between releases.
   ones.
 - `axilentra.statistics.local_polynomial_bandwidth`: the window width that best predicts observations from
   their neighbors.
+- `axilentra.array_tools.fit_local_polynomials`: weighted polynomials for the neighbors of many points.
 - The catalog entries Truncated SVD (E0284) and PCA Reconstruction (E0281) are covered by
   `axilentra.statistics.singular_value_decomposition` and
   `axilentra.statistics.principal_component_analysis`

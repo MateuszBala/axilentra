@@ -7,7 +7,7 @@ from typing import SupportsIndex, cast
 from numpy.typing import ArrayLike
 
 from axilentra._dispatch import resolve_backend
-from axilentra.array_tools import check_integer, check_single_variable, to_numbers
+from axilentra.array_tools import check_integer, check_single_variable, count_dimensions, to_numbers
 from axilentra.results import LocalPolynomialBandwidth
 
 
@@ -79,7 +79,9 @@ def local_polynomial_bandwidth(
     kernels.
 
     A candidate with a window that does not determine the polynomial has the error infinity.
-    This needs more than ``degree`` different ``x`` besides the observation itself.
+    This needs more than ``degree`` different ``x`` besides the observation itself. Values
+    that are almost equal, compared with the distances in the window, count as one. High
+    degrees can also fail because of rounding.
     One isolated observation therefore excludes all small bandwidths.
 
     Look at all errors: the minimum can be flat. If the smallest or the largest candidate
@@ -105,7 +107,10 @@ def local_polynomial_bandwidth(
     """
     check_single_variable(x, "x")
     check_single_variable(y, "y")
+    dimensions = count_dimensions(bandwidths, "bandwidths")
+    if dimensions != 1:
+        raise ValueError(f"bandwidths must have one dimension, not {dimensions}")
     candidates = to_numbers(bandwidths, "bandwidths")
     order = check_integer(degree, "degree", minimum=0)
-    run = resolve_backend("statistics.local_polynomial_bandwidth", backend)
+    run = resolve_backend("statistics.local_polynomial_bandwidth", backend, parameters=("degree",))
     return cast("LocalPolynomialBandwidth", run(x, y, candidates, order))
