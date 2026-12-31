@@ -47,10 +47,41 @@ print(round(density.sum() * step, 3))  # 0.149; the exact value is 0.151
 The grid must reach far enough that the density at its end is practically 0. The argument order
 differs: the expansions take the points first, and `gauss_hermite_series` takes the data first.
 
+**Combining models and intervals**
+
+| Method | What it does | Backends | Extra | Theory |
+| --- | --- | --- | --- | --- |
+| `akaike_weights` | Computes weights of models from an information criterion. | `"numpy"` | — | [Akaike weights](../theory/probability/akaike_weights.md) |
+| `inverse_error_weighting` | Weights models in inverse proportion to their mean square errors. | `"numpy"` | — | [Inverse error weighting](../theory/probability/inverse_error_weighting.md) |
+| `bates_granger_combination` | Finds the weights of models with the smallest mean square error together. | `"numpy"` | — | [Bates–Granger combination](../theory/probability/bates_granger_combination.md) |
+| `bayesian_model_averaging` | Combines the predictions of models by their probabilities. | `"numpy"` | — | [Bayesian model averaging](../theory/probability/bayesian_model_averaging.md) |
+| `interval_intersection` | Finds the numbers that belong to all given intervals. | `"numpy"` | — | [Interval intersection](../theory/probability/interval_intersection.md) |
+
+**Which weights?**
+
+- Choose `inverse_error_weighting` if you have past errors of the models. It is a good first choice.
+- Choose `bates_granger_combination` if the errors of the models are strongly related and there are
+  at least about three times as many observations as models. Compare it with the best single model on
+  new data.
+- Choose `akaike_weights` if you have the AIC, AICc, or BIC of models fitted to the same data.
+- Choose `bayesian_model_averaging` if you know the evidence of each model and also need the
+  uncertainty of the combined prediction.
+
+**Comparing distributions and describing uncertain inputs**
+
+| Method | What it does | Backends | Extra | Theory |
+| --- | --- | --- | --- | --- |
+| `hellinger_distance` | Measures how much two discrete distributions differ. | `"numpy"` | — | [Hellinger distance](../theory/probability/hellinger_distance.md) |
+| `polynomial_chaos_basis` | Computes the polynomials of a polynomial chaos expansion. | `"numpy"` | — | [Polynomial chaos basis](../theory/probability/polynomial_chaos_basis.md) |
+
 These rules hold for every function:
 
 - The input is not modified.
-- The results are approximations. They can be negative.
+- `NaN` and masked arrays raise an error. Only `interval_intersection` accepts `NaN`, as an
+  interval that is empty or unknown.
+- The expansions of a density are approximations. They can be negative.
+- Probabilities must have the sum 1, with a tolerance of 0.000001. The functions do not divide by
+  the sum, because a wrong sum is usually a sign of wrong data.
 
 ```{eval-rst}
 .. autofunction:: axilentra.probability.edgeworth_expansion
@@ -58,4 +89,30 @@ These rules hold for every function:
 .. autofunction:: axilentra.probability.gram_charlier_expansion
 
 .. autofunction:: axilentra.probability.gauss_hermite_series
+
+.. autofunction:: axilentra.probability.akaike_weights
+
+.. autofunction:: axilentra.probability.inverse_error_weighting
+
+.. autofunction:: axilentra.probability.bates_granger_combination
+
+.. autofunction:: axilentra.probability.bayesian_model_averaging
+
+.. autofunction:: axilentra.probability.interval_intersection
+
+.. autofunction:: axilentra.probability.hellinger_distance
+
+.. autofunction:: axilentra.probability.polynomial_chaos_basis
+```
+
+## Result types
+
+Methods with several results return one of these objects from `axilentra.results`.
+
+```{eval-rst}
+.. autoclass:: axilentra.results.BayesianModelAveraging
+
+.. autoclass:: axilentra.results.Interval
+
+.. autoclass:: axilentra.results.PolynomialChaosBasis
 ```

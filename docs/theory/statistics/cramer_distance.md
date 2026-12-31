@@ -109,7 +109,9 @@ Avoid it, or take care, when:
 - results in different units are compared;
 - the unit has no meaning, as for school grades. Use the
   [Kolmogorov–Smirnov distance](kolmogorov_smirnov_distance.md);
-- there are several variables. Use the [energy distance](energy_distance.md).
+- there are several variables. Use the [energy distance](energy_distance.md);
+- the data are shares of categories without an order. Use the [Hellinger
+  distance](../probability/hellinger_distance.md).
 
 ## Illustrations of the theory
 

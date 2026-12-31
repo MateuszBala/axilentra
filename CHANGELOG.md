@@ -15,6 +15,14 @@ series, the public API may change between releases.
   accept at most 90 cumulants, and raise `ValueError` if rounding errors could spoil the result.
 - `axilentra.probability.gauss_hermite_series`: an estimate of a density from data by a sum of
   Hermite functions.
+- `axilentra.probability.akaike_weights`, `axilentra.probability.inverse_error_weighting`, and
+  `axilentra.probability.bates_granger_combination`: weights for a combination of several models.
+- `axilentra.probability.bayesian_model_averaging`: the mean and the variance of several models
+  together. It is also the method for the catalog entry C0050.
+- `axilentra.probability.interval_intersection`: the numbers that belong to all given intervals.
+- `axilentra.probability.hellinger_distance`: how much two discrete distributions differ.
+- `axilentra.probability.polynomial_chaos_basis`: the polynomials of a polynomial chaos expansion.
+- `axilentra.array_tools.check_distribution`: a check of probabilities that must have the sum 1.
 - `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and
   the spread of the sample, without overflow.
 
