@@ -1158,7 +1158,10 @@ def integrate_squared_difference(
     if not gaps.any():
         return 0.0, 0
     gaps, exponent = scale_to_unit(gaps)
-    return float(np.sum(np.square(shares) * gaps)), int(exponent.item()) + halved
+    # Terms that underflow do not matter, whatever `numpy.seterr` says.
+    with np.errstate(under="ignore"):
+        integral = float(np.sum(np.square(shares) * gaps))
+    return integral, int(exponent.item()) + halved
 
 
 def fit_local_polynomials(

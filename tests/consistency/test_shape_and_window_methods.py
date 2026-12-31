@@ -286,6 +286,20 @@ def test_convex_data_are_not_changed() -> None:
     np.testing.assert_allclose(convex_regression(x, -np.abs(x), convex=False), -np.abs(x))
 
 
+@pytest.mark.filterwarnings("error")
+def test_distances_of_very_different_magnitudes_give_no_warning() -> None:
+    # Arrange: the share of a neighbor can be 0.
+    x = [-1e-41, -1e172, -1e158, -1e-185, -1e-235]
+
+    # Act
+    result = convex_regression(x, [1, 0, -2, 3, 1])
+
+    # Assert
+    assert np.isfinite(result).all()
+    with pytest.raises(ConvergenceError):
+        convex_regression([1e-66, 1e-60, -1e289], [0, 2, 1])
+
+
 def test_convex_result_beyond_double_precision_raises() -> None:
     # Act & Assert: for (-1, 1, 1), the last fitted value is 4/3.
     np.testing.assert_allclose(convex_regression([0, 1, 2], [-1, 1, 1]), [-2 / 3, 1 / 3, 4 / 3])

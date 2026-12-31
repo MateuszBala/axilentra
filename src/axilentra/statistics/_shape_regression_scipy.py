@@ -464,10 +464,12 @@ def _find_pulls(
     inner = np.ones(len(points), dtype=np.bool_)
     inner[knots] = False
     pulls = np.zeros(len(points))
-    pulls[inner] = before[inner] / right[inner] + after[inner] / left[inner]
-
-    strongest = np.zeros(len(length))
-    np.maximum.at(strongest, segments, -pulls)
+    # A share can only be 0 if the values of x differ by more than 300 orders of magnitude.
+    # The bound is then infinite or NaN, so the line is not accepted.
+    with np.errstate(divide="ignore", invalid="ignore"):
+        pulls[inner] = before[inner] / right[inner] + after[inner] / left[inner]
+        strongest = np.zeros(len(length))
+        np.maximum.at(strongest, segments, -pulls)
     along = np.abs(_add_shares(segments, rest * left, rest * right, len(knots))).sum()
     size = np.sqrt(np.sum(weights * target * target))
     return pulls, float(2 * size * along + 4 * size * strongest.sum())

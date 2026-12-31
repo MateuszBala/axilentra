@@ -205,15 +205,18 @@ def test_counts_of_large_samples_do_not_overflow() -> None:
     assert anderson_darling_criterion(x, y) == pytest.approx(darling, rel=1e-13)
 
 
-def test_settings_for_floating_point_errors_do_not_matter(method: Callable[..., Any]) -> None:
-    # Arrange: the smallest values underflow when the samples are scaled.
-    x, y = SAMPLES["mixed magnitudes"]
-    expected = method(x, y)
+@pytest.mark.parametrize("samples", [SAMPLES["mixed magnitudes"], ([0, 1e-310], [1])])
+def test_settings_for_floating_point_errors_do_not_matter(
+    method: Callable[..., Any], samples: Any
+) -> None:
+    # Arrange: the smallest values underflow when they are scaled or multiplied.
+    x, y = samples
+    expected, energy = method(x, y), energy_distance(x, y)
 
     # Act & Assert
     with np.errstate(all="raise"):
         assert method(x, y) == expected
-        assert energy_distance(x, y) > 0
+        assert energy_distance(x, y) == energy > 0
 
 
 def test_equal_shares_give_exactly_zero(method: Callable[..., Any]) -> None:

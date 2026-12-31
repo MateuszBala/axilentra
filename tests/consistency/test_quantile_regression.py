@@ -282,8 +282,7 @@ def test_values_must_be_finite(bad: float) -> None:
     ("x", "y", "message"),
     [
         ([1, 2, 3], [1, 2], "same number"),
-        ([1, 2, 3], [[1], [2], [3]], "y must have one dimension"),
-        ([1, 2, 3], 5, "y must have one dimension"),
+        ([1, 2, 3], [[1], [2], [3]], "y must have one dimension, not 2"),
         ([2, 2, 2], [1, 2, 3], "vary in every direction"),
         ([[1, 2], [2, 4], [3, 6]], [1, 2, 3], "vary in every direction"),
         ([[1, 2], [2, 5]], [1, 2], "too few observations"),
@@ -301,8 +300,9 @@ def test_unsuitable_data_are_rejected(x: Any, y: Any, message: str) -> None:
 def test_unsupported_types_are_rejected(bad: Any) -> None:
     with pytest.raises(TypeError):
         quantile_regression(bad, [1, 2, 3], 0.5)
-    with pytest.raises((TypeError, ValueError)):
-        quantile_regression([1, 2, 3], bad, 0.5)
+    for y in (bad, 5, None):
+        with pytest.raises(TypeError, match="y"):
+            quantile_regression([1, 2, 3], y, 0.5)
 
 
 def test_more_than_two_dimensions_are_rejected() -> None:

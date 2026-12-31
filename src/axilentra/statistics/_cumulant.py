@@ -87,6 +87,8 @@ def cumulant(
     they are biased for :math:`n \ge 2`; for example, order 2 divides by
     :math:`N` and not by :math:`N - 1`.
 
+    `skewness` and `kurtosis` are the cumulants of order 3 and 4 without units.
+
     Cumulants of high order are small differences of large terms and depend
     strongly on a few extreme values.
 

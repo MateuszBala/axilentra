@@ -227,8 +227,13 @@ def test_execution_error_propagates_without_fallback(
 @pytest.mark.parametrize(
     ("dimensions", "dtype", "parameters", "expected"),
     [
-        (0, None, (), "input with 0 dimension(s)"),
-        (2, None, (), "input with 2 dimension(s); backends that support this call: 'external'"),
+        (0, None, (), "input with 0 dimension(s), only 1"),
+        (
+            2,
+            None,
+            (),
+            "input with 2 dimension(s), only 1; backends that support this call: 'external'",
+        ),
         (1, "complex128", (), "input of type 'complex128'"),
         (1, "float32", (), "input of type 'float32'; backends that support this call: 'external'"),
         (
