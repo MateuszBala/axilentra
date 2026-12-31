@@ -155,3 +155,58 @@ class PolynomialChaosBasis:
     def peakmem_basis(self, polynomials, shape):
         """Measure the peak of the whole process, including input and imports."""
         probability.polynomial_chaos_basis(self.points, shape[1], polynomials=polynomials)
+
+
+class Distributions:
+    """Evaluate a distribution at 100 points for a plot, and at 10,000 for a table of data.
+
+    The backend "scipy" of the last three distributions computes each point separately, so it
+    gets at most 1000 points.
+    """
+
+    distributions = {
+        "student_t": lambda: probability.student_t_distribution(4),
+        "skewed_student_t": lambda: probability.skewed_student_t_distribution(5, -0.3),
+        "generalized_error": lambda: probability.generalized_error_distribution(1.3),
+        "johnson_su": lambda: probability.johnson_su_distribution(0.5, 1.5),
+        "stable": lambda: probability.stable_distribution(1.7, 0.3),
+        "stable (scipy)": lambda: probability.stable_distribution(1.7, 0.3, backend="scipy"),
+        "generalized_hyperbolic": lambda: probability.generalized_hyperbolic_distribution(
+            1, 1.5, 0.3
+        ),
+        "normal_inverse_gaussian": lambda: probability.normal_inverse_gaussian_distribution(
+            1.5, 0.3
+        ),
+    }
+    slow = ("stable (scipy)", "generalized_hyperbolic", "normal_inverse_gaussian")
+    params = [list(distributions), ["density", "cumulative", "quantile"], [100, 1000, 10_000]]
+    param_names = ["distribution", "quantity", "points"]
+
+    def setup(self, distribution, quantity, points):
+        if points > 1000 and distribution in self.slow:
+            raise NotImplementedError  # ASV skips this case.
+        if distribution == "stable (scipy)" and quantity == "quantile":
+            raise NotImplementedError  # SciPy misses some of these quantiles, which is an error.
+        self.distribution = self.distributions[distribution]()
+        self.evaluate = getattr(probability, f"distribution_{quantity}")
+        rng = np.random.default_rng(SEED)
+        self.values = rng.random(points) if quantity == "quantile" else rng.normal(size=points)
+        self.evaluate(self.distribution, self.values[:2])
+
+    def time_evaluation(self, distribution, quantity, points):
+        self.evaluate(self.distribution, self.values)
+
+
+class StableDistributionMemory:
+    """Compute many points in blocks, so that the memory for a block does not grow."""
+
+    params = [10_000, 100_000]
+    param_names = ["points"]
+
+    def setup(self, points):
+        self.points = np.random.default_rng(SEED).normal(size=points)
+        self.distribution = probability.stable_distribution(1.7, 0.3)
+
+    def peakmem_cumulative(self, points):
+        """Measure the peak of the whole process, including input and imports."""
+        probability.distribution_cumulative(self.distribution, self.points)
