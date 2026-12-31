@@ -32,6 +32,9 @@ Axilentra can do. Choose a question:
 | Which uncertain input matters most for my result? | [Combining several models](tutorial-17-combining-models.md) |
 | Which values lie in all of several ranges? | [Combining several models](tutorial-17-combining-models.md) |
 | How different are two sets of shares or probabilities? | [Combining several models](tutorial-17-combining-models.md) |
+| What do several uncertain sources tell me together, and what if one of them may be wrong? | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
+| What profit can I expect if I know the probabilities only as ranges? | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
+| Which of two decisions is better if I do not know the exact probabilities? | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
 
 ```{toctree}
 :hidden:
@@ -54,6 +57,7 @@ tutorial-14-simple-structure-in-tables.md
 tutorial-15-curves-with-known-shape.md
 tutorial-16-sums-of-waiting-times.md
 tutorial-17-combining-models.md
+tutorial-18-incomplete-knowledge.md
 ```
 
 ## Simple and advanced notebooks
@@ -126,6 +130,8 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Bates–Granger combination](../theory/probability/bates_granger_combination.md) | [Combining several models](tutorial-17-combining-models.md) |
 | [Interval intersection](../theory/probability/interval_intersection.md) | [Combining several models](tutorial-17-combining-models.md) |
 | [Polynomial chaos basis](../theory/probability/polynomial_chaos_basis.md) | [Combining several models](tutorial-17-combining-models.md) |
+| [Dempster–Shafer combination](../theory/probability/dempster_shafer_combination.md) | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
+| [Interval probability expectation](../theory/probability/interval_probability_expectation.md) | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
 
 ## Run the notebooks
 
