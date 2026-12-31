@@ -706,7 +706,14 @@ def to_real_array(values: ArrayLike, name: str = "values") -> NDArray[Any]:
     `find_nested_arrays` does not search.
     """
     # Subclasses are kept here to recognize masked arrays.
-    array = np.asanyarray(values)
+    try:
+        array = np.asanyarray(values)
+    except ValueError as error:
+        if "inhomogeneous" not in str(error):
+            raise
+        raise ValueError(
+            f"{name} must have rows of equal length, but the shape is inhomogeneous"
+        ) from error
     nested = find_nested_arrays(values, array.ndim)
     dtypes = []
     # The converted parts are not kept, because they can be large.
