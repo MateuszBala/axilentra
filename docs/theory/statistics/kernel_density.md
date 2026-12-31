@@ -416,10 +416,12 @@ default estimate is good enough.
 
 ## Tutorials
 
-This tutorial uses the method in practice, with a simple and an advanced notebook:
+These tutorials use the method in practice, each with a simple and an advanced notebook:
 
 - [Describing a distribution](../../tutorials/tutorial-05-shape-of-a-distribution.md): the density
   of skewed data, and the choice of the bandwidth.
+- [Sums of waiting times](../../tutorials/tutorial-16-sums-of-waiting-times.md): data with two
+  groups, compared with a Gauss–Hermite series.
 
 ## References and Further Reading
 

@@ -41,7 +41,7 @@ version 0.5.0 and is part of every installation.
 | Python argument or output | Mathematical symbol | Meaning | Domain, shape, or units | Default / effect |
 | --- | --- | --- | --- | --- |
 | `points` | $x$ | Points at which the density is computed | Finite real numbers, shape $(m,)$, in the unit of the data | Required |
-| `cumulants` | $\kappa_1, \dots, \kappa_K$ | Cumulants without gaps, starting with order 1 | $K \ge 2$ finite real numbers with $\kappa_2 > 0$; order $n$ has the unit of the data to the power $n$ | Required; their number $K$ sets the number of corrections |
+| `cumulants` | $\kappa_1, \dots, \kappa_K$ | Cumulants without gaps, starting with order 1 | $2 \le K \le 90$ finite real numbers with $\kappa_2 > 0$; order $n$ has the unit of the data to the power $n$ | Required; their number $K$ sets the number of corrections |
 | `backend` | Not applicable | Implementation that performs the calculation | `"numpy"` | `None`: `"numpy"` |
 | Result | $f_K(x)$ | Approximate density | `float64` array of shape $(m,)$; the inverse of the unit of the data | Not applicable |
 
@@ -127,13 +127,27 @@ Gram–Charlier series is sometimes wrongly called the Edgeworth expansion
 {footcite:p}`blinnikov-1998`. If you compare results with a paper or another program, check whether
 the term $\lambda_3^2 He_6 / 72$ is there.
 
+### Assumptions
+
+The method needs three things:
+
+- **A density.** The formula describes a smooth curve. The sum of the numbers on several dice has
+  only whole values and no density, however many dice there are.
+- **Cumulants up to the order $K$.** They do not exist for every distribution. If a density falls
+  like $1/x^4$ for large $x$, the average of $|x|^3$ is infinite. A sample always gives finite
+  numbers, but they do not settle down when the sample grows.
+- **Independent parts,** if the cumulants of a sum are calculated by adding those of the parts.
+
 ### What the size of the last term shows
 
 For sums of independent quantities, the expansion is *asymptotic*: for a fixed number of terms, the
 error shrinks faster than the last term when $q$ grows. Blinnikov and Moessner report this result of
-Petrov, which holds under certain conditions {footcite:p}`blinnikov-1998`. It says nothing about
-adding more and more terms for a fixed $q$. In that case, the terms first shrink and can then grow
-again.
+Petrov. They say that it holds under certain conditions, which most physically important cases
+fulfill, and refer to his book for them {footcite:p}`blinnikov-1998`. The Encyclopedia of
+Mathematics states it for independent quantities with the same distribution, under fairly general
+conditions {footcite:p}`eom-edgeworth`. This page does not repeat the exact conditions. The result
+says nothing about adding more and more terms for a fixed $q$. In that case, the terms first shrink
+and can then grow again.
 
 The table gives the largest error for the sum of $q$ waiting times, each exponentially distributed
 with the mean 1. The errors are multiplied by $\sigma$, so they can be compared with 0.4, the peak
@@ -146,7 +160,7 @@ of the normal density. They are calculated with the functions in the script of t
 | 6 | 0.024 | 0.00055 | $4.2 \cdot 10^{-6}$ |
 | 8 | 0.020 | 0.00016 | $1.9 \cdot 10^{-7}$ |
 | 14 | 0.085 | $1.8 \cdot 10^{-5}$ | $9.2 \cdot 10^{-11}$ |
-| 19 | 1.0 | $8.3 \cdot 10^{-6}$ | $4.8 \cdot 10^{-13}$ |
+| 19 | 1.2 | $8.9 \cdot 10^{-6}$ | $5.6 \cdot 10^{-13}$ |
 
 For $q = 4$, eight cumulants are the best choice, and 19 give a useless result. For $q = 100$, four
 are already very accurate.
@@ -192,9 +206,9 @@ and the cumulants.
 - **What the estimate rests on:** it uses the inequality $|He_n(z)|\, e^{-z^2/4} \le \sqrt{n!}$,
   which follows from a formula of the Digital Library of Mathematical Functions
   {footcite:p}`dlmf-hermite-bound`, and a factor chosen by trials. It is an estimate, not a proof.
-  Terms of a degree above 280 count in full, because their coefficients can become too small for
-  double precision. The estimate covers only rounding, not the difference between the expansion and
-  the true density.
+  The estimate covers only rounding, not the difference between the expansion and the true density.
+- **At most 90 cumulants:** more raise `ValueError`. Such high orders have no practical use, and a
+  long list is usually a sign that data were passed instead of cumulants.
 - **Accuracy in the tails:** the errors above are absolute. Where the density is very small, the
   relative error can be large. The advanced example shows it.
 - **Cumulants from data:** high orders are very uncertain. For normal data with a known mean and
@@ -209,6 +223,12 @@ and the cumulants.
 
 **Frequent mistakes:**
 
+- *Data and arguments in the wrong order.* The points come first and the cumulants second.
+  `edgeworth_expansion([4, 4, 8, 24], [4, 6])` takes 4 and 6 for the mean and the variance and
+  returns four densities, without an error. The [Gauss–Hermite series](gauss_hermite_series.md) has
+  another order: the data first, then the points. To be safe, write the names:
+  `points=..., cumulants=...`.
+- *Raw data instead of cumulants.* The second argument is a short list of cumulants, not a sample.
 - *Moments instead of cumulants.* The sum of four waiting times has the moments 4, 20, 120, 840 and
   the cumulants 4, 4, 8, 24. With the moments, the function returns 0.0792 at the point 4 instead of 0.1953,
   without an error.
@@ -241,6 +261,12 @@ larger one of $D_{K-1}$ and $D_K$. Stay at $K$ if it is not smaller. Look at pai
 symmetric distribution, all odd cumulants are 0 and every second difference vanishes. For four
 waiting times, the rule selects $K = 8$, the best value in the table. This is a hint, not a
 guarantee.
+
+The rule judges the density as a whole. It does not judge probabilities of rare events, as the
+advanced example shows. Sometimes it does not stop, because the differences shrink as far as you
+have cumulants. Then use the largest $K$ that you could check, or a smaller one if its differences
+are already small enough for your purpose. With cumulants from data, be careful beyond the order 6,
+because higher ones are very uncertain. If the function raises `ValueError` because of too many cumulants, use only the results below that number.
 
 ## Illustrations of the theory
 
@@ -368,7 +394,8 @@ In the simple example, the points and the number of cumulants were given. Here, 
 harder:
 
 - the steps have different distributions, and there is no simple formula for the total;
-- someone has to decide how many cumulants are enough;
+- someone has to decide how many cumulants are enough, and here the cumulants of every order are
+  known;
 - the question is about rare events, where a small error of the density can still be a large error
   of the answer.
 
@@ -382,8 +409,10 @@ The cumulants of the total are the sums of the cumulants of the steps:
   [moment_cumulant_conversion](../statistics/moment_cumulant_conversion.md) turns them into
   cumulants.
 
-The share of batches later than $L$ is the integral of the density from $L$ on. Replace it with a
-sum over a fine grid.
+The share of batches later than $L$ is the integral of the density from $L$ on. Calculate it on a
+fine grid with the trapezoidal rule, in which the first and the last value count half.
+
+The number of cumulants $K$ follows from the rule for pairs given above.
 
 ### Step-by-step mathematical solution
 
@@ -416,8 +445,18 @@ $$
 \end{aligned}
 $$
 
-The corrections are three times as large as the normal share itself. The program repeats this for
-more cumulants.
+The corrections are three times as large as the normal share itself. The program repeats this for up
+to 14 cumulants.
+
+*The rule for pairs.* The column "last change" of the output below contains $D_K$. The larger ones
+of the pairs are:
+
+| $K$ | 4 | 6 | 8 | 10 | 12 |
+| --- | --- | --- | --- | --- | --- |
+| Pair before: $D_{K-1}, D_K$ | 0.05162 | 0.00375 | 0.00142 | 0.00085 | 0.00069 |
+| Next pair: $D_{K+1}, D_{K+2}$ | 0.00375 | 0.00142 | 0.00085 | 0.00069 | 0.00072 |
+
+For $K = 12$, the next pair is not smaller than the pair before. The rule stops there.
 
 *An independent check.* The sum of three exponential times with the same mean has a gamma density,
 and the sum of three equally likely times has a density made of parabolas. The program combines
@@ -433,8 +472,8 @@ import numpy as np
 from axilentra.probability import edgeworth_expansion
 from axilentra.statistics import moment_cumulant_conversion
 
-orders = np.arange(1, 9)
-factorials = np.array([math.factorial(n - 1) for n in orders])
+orders = np.arange(1, 15)
+factorials = np.array([float(math.factorial(n - 1)) for n in orders])
 transport = moment_cumulant_conversion(12.0**orders / (orders + 1), "cumulants")
 cumulants = 3 * factorials * 5.0**orders + 3 * factorials * 3.0**orders + 3 * transport
 print("cumulants:", cumulants[:4].round(1).tolist())
@@ -459,20 +498,40 @@ exact = np.convolve(exact, three_transports)[: len(time)] * step
 
 
 def late(density, limit):
-    return density[time > limit].sum() * step
+    # The small shift keeps the limit itself in the sum, in spite of rounding.
+    return np.trapezoid(density[time >= limit - step / 2], dx=step)
 
 
 deviation = math.sqrt(cumulants[1])
-curves = {count: edgeworth_expansion(time, cumulants[:count]) for count in range(2, 9)}
+curves = {count: edgeworth_expansion(time, cumulants[:count]) for count in orders[1:]}
+changes = {
+    count: np.abs(curves[count] - curves[count - 1]).max() * deviation for count in orders[2:]
+}
 print("cumulants  last change   error   over 75 min   over 100 min")
 for count, curve in curves.items():
-    change = np.abs(curve - curves[count - 1]).max() * deviation if count > 2 else np.nan
     error = np.abs(curve - exact).max() * deviation
     print(
-        f"{count:9} {change:12.4f} {error:7.4f} "
+        f"{count:9} {changes.get(count, np.nan):12.5f} {error:7.4f} "
         f"{late(curve, 75):13.2%} {late(curve, 100):14.4%}"
     )
 print(f"exact {late(exact, 75):38.2%} {late(exact, 100):14.4%}")
+
+# The rule: stay at K if the next pair of changes is not smaller than the last one.
+chosen = next(
+    count
+    for count in range(4, 13, 2)
+    if max(changes[count + 1], changes[count + 2]) >= max(changes[count - 1], changes[count])
+)
+print("cumulants selected by the rule:", chosen)
+
+# Compare with the calculation by hand, written with exact numbers.
+a = (75 - cumulants[0]) / deviation
+third, fourth = cumulants[2] / deviation**3, cumulants[3] / deviation**4
+terms = third / 6 * (a**2 - 1) + fourth / 24 * (a**3 - 3 * a)
+terms += third**2 / 72 * (a**5 - 10 * a**3 + 15 * a)
+normal = math.erfc(a / math.sqrt(2)) / 2
+by_hand = normal + math.exp(-(a**2) / 2) / math.sqrt(2 * math.pi) * terms
+np.testing.assert_allclose(late(curves[4], 75), by_hand, rtol=1e-4)
 ```
 
 ### Results and example visualizations
@@ -483,13 +542,20 @@ The program prints:
 cumulants: [42.0, 138.0, 912.0, 12189.6]
 cumulants  last change   error   over 75 min   over 100 min
         2          nan  0.0561         0.25%        0.0000%
-        3       0.0516  0.0108         0.75%        0.0005%
-        4       0.0101  0.0043         1.01%        0.0027%
-        5       0.0037  0.0027         0.94%        0.0086%
-        6       0.0023  0.0019         0.86%        0.0176%
-        7       0.0014  0.0013         0.91%        0.0231%
-        8       0.0011  0.0009         0.92%        0.0186%
-exact                                  0.90%        0.0167%
+        3      0.05162  0.0108         0.75%        0.0005%
+        4      0.01014  0.0043         1.01%        0.0027%
+        5      0.00375  0.0027         0.94%        0.0086%
+        6      0.00233  0.0019         0.86%        0.0177%
+        7      0.00142  0.0013         0.91%        0.0231%
+        8      0.00113  0.0009         0.92%        0.0186%
+        9      0.00085  0.0008         0.89%        0.0111%
+       10      0.00075  0.0007         0.91%        0.0149%
+       11      0.00069  0.0006         0.91%        0.0234%
+       12      0.00064  0.0006         0.90%        0.0169%
+       13      0.00069  0.0006         0.91%        0.0083%
+       14      0.00072  0.0005         0.91%        0.0212%
+exact                                  0.90%        0.0168%
+cumulants selected by the rule: 12
 ```
 
 The errors and changes are multiplied by $\sigma$; there is no change for the first line, which is
@@ -500,19 +566,19 @@ runs this code, so both use the same data.
 #### The data
 
 ```{figure} assets/edgeworth_expansion_data.svg
-:alt: Two plots. Left, the densities of the three kinds of steps: two exponential curves that start high at 0 and fall, and a flat line from 0 to 12 minutes. Right, bars of the normalized cumulants of the total for orders 3 to 8, growing from 0.56 to 16.5.
+:alt: Two plots. Left, the densities of the three kinds of steps: two exponential curves that start high at 0 and fall, and a flat line from 0 to 12 minutes. Right, bars of the normalized cumulants of the total for the orders 3 to 8, growing from 0.56 to 16.54.
 
-Left: the three kinds of steps, each of which occurs three times. Right: the normalized cumulants of the total.
+Left: the three kinds of steps, each of which occurs three times. Right: the first normalized cumulants of the total.
 ```
 
 **How to read the figure.** None of the nine steps looks like a normal distribution. The method sees
 only the numbers on the right. They grow with the order, but the expansion divides them by
-factorials, for example the last one by $8! = 40{,}320$.
+factorials, for example the one of order 8 by $8! = 40{,}320$.
 
 #### The late batches
 
 ```{figure} assets/edgeworth_expansion_advanced.svg
-:alt: Two plots. Left, the density of the total time. The exact curve and the expansions with 4 and 8 cumulants lie on top of each other, and the normal curve has its peak too far to the right. Right, the share of batches later than a limit between 60 and 110 minutes on a logarithmic scale. The normal curve falls much too fast. The expansion with 4 cumulants follows the exact one up to about 85 minutes and is far too low beyond. The one with 8 cumulants stays closer, but is first below and then above it.
+:alt: Two plots. Left, the density of the total time. The exact curve and the expansions with 4 and 12 cumulants lie on top of each other, and the normal curve has its peak too far to the right. Right, the share of batches later than a limit between 60 and 110 minutes on a logarithmic scale. The normal curve falls much too fast. The expansion with 4 cumulants follows the exact one up to about 85 minutes and is far too low beyond. The one with 12 cumulants stays closer, but swings around it beyond 90 minutes.
 
 Left: densities of the total. Right: share of the batches that take longer than the limit, on a logarithmic scale.
 ```
@@ -526,17 +592,20 @@ the relative error.
 
 - The normal density promises that 0.25% of the batches need more than 75 minutes. The correct share
   is 0.90%, more than three times as many.
-- With 4 to 8 cumulants, the answer varies between 0.86% and 1.01%. The statement "about 0.9%" is
-  justified, more digits are not.
-- For 100 minutes, the answers vary between 0.003% and 0.023%, although each cumulant after the
-  fourth changes the density by less than 0.004, in the units of the table. The expansion does not
-  answer this question reliably. That 8 cumulants come close is not visible without the exact value.
+- The rule selects 12 cumulants. The answer for 75 minutes is then 0.90%. From 9 to 14 cumulants, it
+  stays between 0.89% and 0.91%, so the statement "about 0.9%" is justified. Four cumulants give 1.01%,
+  which is already much better than the normal density.
+- For 100 minutes, the selected 12 cumulants give 0.0169%, almost the exact value. This is luck: 11
+  cumulants give 0.0234% and 13 give 0.0083%. The expansion does not answer this question reliably.
+- The rule cannot show this. It looks at the largest change of the density, which is about 0.0007
+  here, in the units of the table. The share for 100 minutes is itself only 0.00017. A change that
+  is small for the whole curve can be large for the tail.
 
 **Before you use this with your own data:**
 
 - Check that the parts are independent. Otherwise their cumulants do not add up.
 - Calculate the final answer, not only the density, for several numbers of cumulants. Report only
-  the digits that no longer change.
+  the digits that no longer change. The rule for pairs does not replace this step.
 - Look for negative values in the region that matters to you.
 - Do not use the expansion for events so rare that the answers for different $K$ differ by a large
   factor. Simulate them.
@@ -551,9 +620,10 @@ This tutorial uses the method in practice, with a simple and an advanced noteboo
 ## References and Further Reading
 
 Blinnikov and Moessner give the expansion for every order in equation (43), explain in which sense
-it is asymptotic, and compare it with the other two expansions. The NIST Digital Library supports
-the inequality (18.14.9) behind the estimate of the rounding error. The remaining steps are derived
-on this page, and the errors in the tables are calculated.
+it is asymptotic, and compare it with the other two expansions. The Encyclopedia of Mathematics
+confirms this property for sums of quantities with the same distribution. The NIST Digital Library
+supports the inequality (18.14.9) behind the estimate of the rounding error. The remaining steps are
+derived on this page, and the errors in the tables are calculated.
 
 ```{footbibliography}
 ```

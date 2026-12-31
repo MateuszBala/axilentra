@@ -4,7 +4,8 @@
 
 The Gram–Charlier expansion turns a few numbers about a distribution into a curve. You know the
 mean, the variance, the skewness, and the kurtosis, for example from a report, and want to draw the
-density. The expansion starts with the normal density and adds one correction for each number.
+density. The expansion starts with the normal density, which needs the mean and the variance, and
+adds one correction for each further number.
 
 The input is a list of [cumulants](../statistics/cumulant.md), starting with the mean and the
 variance, and the points at which the density is needed. The result is an approximation of the
@@ -40,7 +41,7 @@ version 0.5.0 and is part of every installation.
 | Python argument or output | Mathematical symbol | Meaning | Domain, shape, or units | Default / effect |
 | --- | --- | --- | --- | --- |
 | `points` | $x$ | Points at which the density is computed | Finite real numbers, shape $(m,)$, in the unit of the data | Required |
-| `cumulants` | $\kappa_1, \dots, \kappa_K$ | Cumulants without gaps, starting with order 1 | $K \ge 2$ finite real numbers with $\kappa_2 > 0$; order $n$ has the unit of the data to the power $n$ | Required; their number $K$ is the highest degree of the polynomials |
+| `cumulants` | $\kappa_1, \dots, \kappa_K$ | Cumulants without gaps, starting with order 1 | $2 \le K \le 90$ finite real numbers with $\kappa_2 > 0$; order $n$ has the unit of the data to the power $n$ | Required; their number $K$ is the highest degree of the polynomials |
 | `backend` | Not applicable | Implementation that performs the calculation | `"numpy"` | `None`: `"numpy"` |
 | Result | $g_K(x)$ | Approximate density | `float64` array of shape $(m,)$; the inverse of the unit of the data | Not applicable |
 
@@ -110,13 +111,13 @@ Take the average over the distribution. The logarithm of the average of $e^{tz}$
 as coefficients, and the variance 1 cancels with $-t^2/2$:
 
 $$
-\sum_{n=0}^{\infty} b_n t^n = \exp\left( \sum_{k=3}^{\infty} \frac{\lambda_k}{k!} t^k \right) .
+\sum_{n=0}^{\infty} b_n t^n = \exp\left( \sum_{j=3}^{\infty} \frac{\lambda_j}{j!} t^j \right) .
 $$ (gram-charlier-generating)
 
 The derivative with respect to $t$ gives a short recursion, which the function uses:
 
 $$
-b_0 = 1 , \qquad n\, b_n = \sum_{k=3}^{n} k\, \frac{\lambda_k}{k!}\, b_{n-k} .
+b_0 = 1 , \qquad n\, b_n = \sum_{j=3}^{n} j\, \frac{\lambda_j}{j!}\, b_{n-j} .
 $$ (gram-charlier-recursion)
 
 ### The integral and the cumulants of the result
@@ -149,12 +150,25 @@ For comparison, the peak of the normal density is 0.4.
 | 4 | 0.083 | 0.021 | 0.0033 |
 | 6 | 0.086 | 0.0089 | 0.00052 |
 | 8 | 0.32 | 0.019 | 0.00081 |
-| 19 | 990 | 0.38 | 0.000069 |
+| 19 | 1000 | 0.38 | 0.000069 |
 
 The fourth cumulant makes the result worse than three cumulants, for all three values of $q$. For
 these sums, the Edgeworth expansion is the better choice. This is not a general rule: for the sum of
 four quantities that are equally likely in an interval, the Gram–Charlier expansion becomes more
 accurate if enough terms are used. The second figure below shows both cases.
+
+### Assumptions
+
+The method needs two things:
+
+- **A density.** The formula describes a smooth curve. The sum of the numbers on several dice has
+  only whole values and no density, however many dice there are.
+- **Cumulants up to the order $K$.** They do not exist for every distribution. If a density falls
+  like $1/x^4$ for large $x$, the average of $|x|^3$ is infinite. A sample always gives finite
+  numbers, but they do not settle down when the sample grows.
+
+Independent parts are not required. The parts matter only if you calculate the cumulants of a sum by
+adding those of the parts.
 
 ### More terms do not always help
 
@@ -180,16 +194,16 @@ The values $|z| \ge \sqrt{3}$ give the border. Some points of the region:
 | Skewness $\lvert s \rvert$ | Allowed excess kurtosis $k$ |
 | --- | --- |
 | 0 | 0 to 4 |
-| 0.2 | 0.14 to 3.96 |
-| 0.5 | 0.52 to 3.84 |
-| 0.8 | 1.14 to 3.50 |
-| 1.0 | 1.88 to 2.96 |
+| 0.2 | 0.13 to 3.98 |
+| 0.5 | 0.51 to 3.85 |
+| 0.8 | 1.13 to 3.52 |
+| 1.0 | 1.87 to 2.98 |
 
-The values between 0 and 4 were searched in steps of 0.02. The largest possible skewness is
-$\sqrt{6}/\sqrt{3 + \sqrt{6}} = 1.049$, for $k = \sqrt{6} = 2.449$. The excess kurtosis is never
-negative in this region: a distribution with light tails, $k < 0$, always gives a curve with
-negative values. The region holds only for four cumulants and only for this expansion. That of the
-Edgeworth expansion has another shape.
+The limits follow from {eq}`gram-charlier-border` and are rounded to two digits. The largest
+possible skewness is $\sqrt{6}/\sqrt{3 + \sqrt{6}} = 1.049$, for $k = \sqrt{6} = 2.449$. The excess
+kurtosis is never negative in this region: a distribution with light tails, $k < 0$, always gives a
+curve with negative values. The region holds only for four cumulants and only for this expansion.
+That of the Edgeworth expansion has another shape.
 
 A curve inside the region is a density. It does not have to be close to the right one.
 
@@ -213,9 +227,9 @@ A curve inside the region is a density. It does not have to be close to the righ
 - **What the estimate rests on:** it uses the inequality $|He_n(z)|\, e^{-z^2/4} \le \sqrt{n!}$,
   which follows from a formula of the Digital Library of Mathematical Functions
   {footcite:p}`dlmf-hermite-bound`, and a factor chosen by trials. It is an estimate, not a proof.
-  Terms of a degree above 280 count in full, because their coefficients can become too small for
-  double precision. The estimate covers only rounding, not the difference between the expansion and
-  the true density.
+  The estimate covers only rounding, not the difference between the expansion and the true density.
+- **At most 90 cumulants:** more raise `ValueError`. Such high orders have no practical use, and a
+  long list is usually a sign that data were passed instead of cumulants.
 - **Cumulants from data:** high orders are very uncertain. For normal data with a known mean and
   variance, the average of $He_n(z)$ over $N$ values has the standard deviation $\sqrt{n!/N}$. For
   $N = 1000$, this is 0.08 for $n = 3$ and 0.15 for $n = 4$, but 0.85 for $n = 6$ and 6.3 for
@@ -230,6 +244,12 @@ A curve inside the region is a density. It does not have to be close to the righ
 
 **Frequent mistakes:**
 
+- *Data and arguments in the wrong order.* The points come first and the cumulants second.
+  `gram_charlier_expansion([4, 4, 8, 24], [4, 6])` takes 4 and 6 for the mean and the variance and
+  returns four densities, without an error. The [Gauss–Hermite series](gauss_hermite_series.md) has
+  another order: the data first, then the points. To be safe, write the names:
+  `points=..., cumulants=...`.
+- *Raw data instead of cumulants.* The second argument is a short list of cumulants, not a sample.
 - *Moments instead of cumulants.* For the moments 4, 20, 120, 840 of the example above, the correct
   cumulants are 4, 4, 8, 24. With the moments, the function returns 0.1126 at the point 4 instead of 0.2369,
   without an error.
@@ -265,7 +285,7 @@ what happens.
 ## Illustrations of the theory
 
 ```{figure} assets/gram_charlier_expansion_definition.svg
-:alt: A region in the plane of the skewness, from minus 1.2 to 1.2, and the excess kurtosis, from minus 1.5 to 5. It has the shape of an egg that stands on its tip at the origin, reaches up to 4, and is widest, 1.05 to both sides, at 2.45. A dashed parabola for sums of waiting times passes below the region and does not enter it.
+:alt: A region in the plane of the skewness, from minus 1.3 to 1.3, and the excess kurtosis, from minus 1 to 5. It has the shape of an egg that stands on its tip at the origin, reaches up to 4, and is widest, 1.05 to both sides, at 2.45. A dashed parabola for sums of waiting times passes below the region and does not enter it.
 
 The skewness and the excess kurtosis for which the expansion with four cumulants is never negative. The dashed line shows
 the sums of any number of exponential waiting times.
@@ -278,7 +298,7 @@ cumulants has negative values for every sum of exponential waiting times, althou
 for many parts.
 
 ```{figure} assets/gram_charlier_expansion_terms.svg
-:alt: Two plots of the error against the number of cumulants on logarithmic scales. Left, for 16 waiting times, the Edgeworth error falls steadily to 0.00001. The Gram–Charlier error stays between 0.01 and 0.02 up to 10 cumulants and then rises to 0.6. Right, for four equally likely quantities, both fall at first. The Edgeworth error stays near 0.001. The Gram–Charlier error goes up and down around it and falls clearly below it from 24 cumulants on.
+:alt: Two plots of the error against the number of cumulants on logarithmic scales. Left, for 16 waiting times, the Edgeworth error falls steadily to 0.00001. After the first step, the Gram–Charlier error stays between 0.009 and 0.022 up to 10 cumulants and then rises to 0.6. Right, for four equally likely quantities, both fall at first. The Edgeworth error stays near 0.001. The Gram–Charlier error goes up and down around it and falls clearly below it at 26 cumulants.
 
 The largest error of both expansions, multiplied by $\sigma$. Left: the sum of 16 exponential waiting times. Right: the sum of four
 quantities that are equally likely between 0 and 1.
@@ -286,8 +306,8 @@ quantities that are equally likely between 0 and 1.
 
 The lower a curve, the better. On the left, the Edgeworth expansion wins clearly. On the right, the
 density is 0 outside an interval, so it meets the condition above. The Gram–Charlier error goes up
-and down for a long time, and it is clearly the smaller one only from 24 cumulants on. Such high
-orders can be known only from theory, not from data.
+and down for a long time, and it is clearly the smaller one only at 26 cumulants, the last point of
+the plot. Such high orders can be known only from theory, not from data.
 
 The figures on this page are drawn by a [script that draws
 them](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/probability/assets/density_expansions.py).
@@ -325,7 +345,7 @@ The bracket of {eq}`gram-charlier-four` is $1 + \frac{1}{6} He_3 + \frac{1}{16} 
 | $-2$ | $-3$ | $-18$ | 30 | $1 - 3 + \frac{15}{8} = -\frac{1}{8}$ | 0.00222 | $-0.0003$ | 0 |
 
 The result is off by about a quarter at 4 and 6 hours, and it is negative at $-2$ hours. The table
-of the allowed region predicts this: for the skewness 1, the excess kurtosis must be at least 1.88,
+of the allowed region predicts this: for the skewness 1, the excess kurtosis must be at least 1.87,
 and here it is 1.5. The normal density is closer at 4 hours, 0.1995, and farther away at 6 hours, 0.1210.
 
 ### Reproduction with Python and Axilentra
@@ -469,6 +489,9 @@ for name, grams in lines.items():
             f"{name}  {skewness(grams):8.2f}  {kurtosis(grams):8.2f}  {count:9}  "
             f"{share:7.2%}  {abs(negative):13.2%}  {measured:8.2%}"
         )
+    # Compare four cumulants with the calculation by hand, Q + phi (s He2 / 6 + k He3 / 24).
+    by_hand = 0.0062097 + 0.0175283 * (skewness(grams) * 5.25 / 6 + kurtosis(grams) * 8.125 / 24)
+    np.testing.assert_allclose(curves[name, 4][z > 2.5].sum() * step, by_hand, atol=1e-5)
 ```
 
 ### Results and example visualizations

@@ -69,7 +69,7 @@ $$ (gauss-hermite-definition)
 
 Each coefficient is the average of a Hermite function over the data. This is the estimator described
 by Stephanou and Varughese, also with the standardized data and the division by $\sigma$
-{footcite:p}`stephanou-2023`.
+{footcite:p}`stephanou-2024`.
 
 For a known density $p$ of the standardized quantity, the average becomes an integral,
 $c_n = \int \varphi_n p\, dz$. Blinnikov and Moessner define the Gauss–Hermite expansion in this
@@ -147,7 +147,7 @@ to choose the degree.
 Standardizing is not required by the theory, but the center and the width of the waves should match
 the data. Stephanou and Varughese note that the coefficients are biased if the mean and the standard
 deviation are estimated from the same data, and that the results in their studies were nevertheless
-usually better {footcite:p}`stephanou-2023`.
+usually better {footcite:p}`stephanou-2024`.
 
 If all data are multiplied by $a$ and shifted, the $z_i$ keep their values, or change their sign for
 a negative $a$. The density is then divided by $|a|$, and its shape does not depend on the unit.
@@ -184,6 +184,11 @@ a negative $a$. The density is then divided by $|a|$, and its shape does not dep
 
 **Frequent mistakes:**
 
+- *Arguments in the wrong order.* The data come first, then the points. With the data 4, 4, 6, 6 and
+  the points 5, 6 swapped, the function returns four numbers instead of two, without an error. The
+  [Edgeworth](edgeworth_expansion.md) and the [Gram–Charlier expansion](gram_charlier_expansion.md)
+  have another order: the points first, then the cumulants. To be safe, write the names:
+  `values=..., points=...`.
 - *Expecting the integral 1.* Dividing the curve by its integral is possible, but is not part of the
   method, and does not remove negative values.
 - *A high degree to be safe.* It shows the noise of the sample.
@@ -396,14 +401,16 @@ grid = np.arange(0, 150, step)
 part = np.arange(400) % 5
 
 
-def score(values, degree):
+def score(used, left_out, degree):
     """Estimate the squared distance to the true density, up to a constant."""
-    results = []
-    for number in range(5):
-        used, left_out = values[part != number], values[part == number]
-        integral = (gauss_hermite_series(used, grid, degree) ** 2).sum() * step
-        results.append(integral - 2 * gauss_hermite_series(used, left_out, degree).mean())
-    return np.mean(results)
+    integral = (gauss_hermite_series(used, grid, degree) ** 2).sum() * step
+    return integral - 2 * gauss_hermite_series(used, left_out, degree).mean()
+
+
+# The small instance: compare with the calculation by hand.
+small = [score([4, 6], [4, 6], degree) for degree in (0, 2)]
+print("small instance:", np.round(small, 4).tolist())
+np.testing.assert_allclose(small, [-0.2076, -0.3113], atol=1e-4)
 
 
 def bell(center):
@@ -412,7 +419,10 @@ def bell(center):
 
 exact = 0.35 * bell(55) + 0.65 * bell(80)
 degrees = range(41)
-scores = [score(minutes, degree) for degree in degrees]
+scores = [
+    np.mean([score(minutes[part != n], minutes[part == n], degree) for n in range(5)])
+    for degree in degrees
+]
 best = int(np.argmin(scores))
 print("degree with the lowest score:", best)
 
@@ -437,6 +447,7 @@ print(f"largest error with the wrong entry {np.abs(spoiled - exact).max():.4f}")
 The program prints:
 
 ```text
+small instance: [-0.2076, -0.3113]
 degree with the lowest score: 10
 degree  largest error  integral  smallest value  at 67 minutes
      2         0.0152     1.081          0.0000         0.0213

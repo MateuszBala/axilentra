@@ -74,14 +74,15 @@ def waiting_density(count: int, x: np.ndarray) -> np.ndarray:
 def waiting_error(expansion: Expansion, count: int, orders: int) -> float:
     """Compute the largest error for a sum of exponential times, times the deviation."""
     root = math.sqrt(count)
-    x = np.linspace(count - 5 * root, count + 8 * root, 2601)
+    # With many cumulants, the largest error can lie far outside the bulk of the distribution.
+    x = np.linspace(count - 15 * root, count + 20 * root, 7001)
     cumulants = [count * math.factorial(order - 1) for order in range(1, orders + 1)]
     return np.abs(expansion(x, cumulants) - waiting_density(count, x)).max() * root
 
 
 def uniform_error(expansion: Expansion, orders: int) -> float:
     """Compute the largest error for four equally likely quantities, times the deviation."""
-    x = np.linspace(-1, 5, 2401)
+    x = np.linspace(-6, 10, 6401)
     pieces = [(-1) ** j * math.comb(4, j) * np.maximum(x - j, 0) ** 3 for j in range(5)]
     exact = np.where((x > 0) & (x < 4), sum(pieces) / 6, 0)
     numbers = np.arange(1, orders + 1)
@@ -144,8 +145,8 @@ def draw_edgeworth_advanced(example: Example) -> None:
     left.plot([0, 0, 12, 12, 20], [0, 1 / 12, 1 / 12, 0, 0], ":", color=GRAY, label="transport")
     left.set(xlabel="time of one step (minutes)", ylabel="density (1/minute)", title="Steps")
     left.legend(fontsize="small")
-    orders = example["orders"][2:]
-    normalized = example["cumulants"][2:] / example["deviation"] ** orders
+    orders = example["orders"][2:8]
+    normalized = example["cumulants"][2:8] / example["deviation"] ** orders
     right.bar_label(right.bar(orders, normalized, color=BLUE), fmt="%.2f")
     right.margins(y=0.12)
     right.set(xlabel="order", ylabel="normalized cumulant", title="Total of nine steps")
@@ -154,7 +155,7 @@ def draw_edgeworth_advanced(example: Example) -> None:
     figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4.1))
     limits = np.linspace(60, 110, 101)
     styles = {2: (GRAY, ":", "normal"), 4: (ORANGE, "--", "4 cumulants")}
-    styles[8] = (BLUE, "-", "8 cumulants")
+    styles[example["chosen"]] = (BLUE, "-", f"{example['chosen']} cumulants")
     left.plot(time, exact, **EXACT)
     right.plot(limits, [example["late"](exact, limit) for limit in limits], **EXACT)
     for count, (color, style, label) in styles.items():
@@ -261,7 +262,7 @@ def draw_gauss_hermite_definition() -> None:
     left.set_ylim(-0.75, 1.15)
     left.legend(fontsize="small", ncols=2)
     generator = np.random.default_rng(0)
-    points = np.linspace(-6, 20, 521)
+    points = np.linspace(-26, 34, 1201)
     degrees = [0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]
     for size, repeats, color, style in (
         (100, 50, GRAY, "^:"),
