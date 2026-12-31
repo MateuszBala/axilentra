@@ -64,8 +64,8 @@ differs: the expansions take the points first, and `gauss_hermite_series` takes 
 - Choose `bates_granger_combination` if the errors of the models are strongly related and there are
   many observations: about three for each model is the minimum, and about ten is better. Compare it
   with the best single model on new data.
-- Use the best single model if the errors are strongly related and there are few observations. Both
-  methods above can then be worse than this model.
+- Use the best single model if there are few observations, the errors of all models are strongly
+  related, and the models differ clearly in quality. Both methods above are then often worse.
 - Choose `akaike_weights` if you have the AIC, AICc, or BIC of models fitted to the same data.
 - Choose `bayesian_model_averaging` if you know the evidence of each model and also need the
   uncertainty of the combined prediction.
