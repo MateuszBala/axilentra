@@ -52,6 +52,10 @@ These functions raise an error for unsuitable input.
 
 .. autofunction:: axilentra.array_tools.check_probabilities
 
+.. autofunction:: axilentra.array_tools.check_distribution
+
+.. autodata:: axilentra.array_tools.PROBABILITY_TOLERANCE
+
 .. autofunction:: axilentra.array_tools.check_finite
 
 .. autofunction:: axilentra.array_tools.check_overflow

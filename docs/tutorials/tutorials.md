@@ -27,6 +27,11 @@ Axilentra can do. Choose a question:
 | How do I reduce noise without blurring jumps? | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
 | How long do several tasks take together if I know only the times of single ones? | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 | How do I draw the distribution of a sum, and how far can I trust the curve? | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
+| Should I trust the best forecast, or combine several? | [Combining several models](tutorial-17-combining-models.md) |
+| Which curve describes my data, and how certain is a prediction where nothing was measured? | [Combining several models](tutorial-17-combining-models.md) |
+| Which uncertain input matters most for my result? | [Combining several models](tutorial-17-combining-models.md) |
+| Which values lie in all of several ranges? | [Combining several models](tutorial-17-combining-models.md) |
+| How different are two sets of shares or probabilities? | [Combining several models](tutorial-17-combining-models.md) |
 
 ```{toctree}
 :hidden:
@@ -48,6 +53,7 @@ tutorial-13-relations-with-a-delay.md
 tutorial-14-simple-structure-in-tables.md
 tutorial-15-curves-with-known-shape.md
 tutorial-16-sums-of-waiting-times.md
+tutorial-17-combining-models.md
 ```
 
 ## Simple and advanced notebooks
@@ -113,6 +119,13 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Edgeworth expansion](../theory/probability/edgeworth_expansion.md) | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 | [Gram–Charlier expansion](../theory/probability/gram_charlier_expansion.md) | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 | [Gauss–Hermite series](../theory/probability/gauss_hermite_series.md) | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
+| [Hellinger distance](../theory/probability/hellinger_distance.md) | [Combining several models](tutorial-17-combining-models.md) |
+| [Akaike weights](../theory/probability/akaike_weights.md) | [Combining several models](tutorial-17-combining-models.md) |
+| [Bayesian model averaging](../theory/probability/bayesian_model_averaging.md) | [Combining several models](tutorial-17-combining-models.md) |
+| [Inverse error weighting](../theory/probability/inverse_error_weighting.md) | [Combining several models](tutorial-17-combining-models.md) |
+| [Bates–Granger combination](../theory/probability/bates_granger_combination.md) | [Combining several models](tutorial-17-combining-models.md) |
+| [Interval intersection](../theory/probability/interval_intersection.md) | [Combining several models](tutorial-17-combining-models.md) |
+| [Polynomial chaos basis](../theory/probability/polynomial_chaos_basis.md) | [Combining several models](tutorial-17-combining-models.md) |
 
 ## Run the notebooks
 

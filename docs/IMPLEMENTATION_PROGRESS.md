@@ -458,11 +458,11 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0048)=
   <a name="c0048"></a>
-- [ ] **C0049** — Bayesian Model Averaging — NATIVE? — no candidate identified — `0.5.0`
+- [x] **C0049** — Bayesian Model Averaging — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0049)=
   <a name="c0049"></a>
-- [ ] **C0050** — Bayesian Model Averaging (M models, C model cost) — NATIVE? — no candidate identified — `0.5.0`
+- [x] **C0050** — Bayesian Model Averaging (M models, C model cost) — ALIAS — [C0049](#c0049), as `probability.bayesian_model_averaging` — `0.5.0`
 
   (c0050)=
   <a name="c0050"></a>
@@ -486,7 +486,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0234)=
   <a name="c0234"></a>
-- [ ] **C0258** — Hellinger Distance (histogram) — NATIVE? — no candidate identified — `0.5.0`
+- [x] **C0258** — Hellinger Distance (histogram) — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0258)=
   <a name="c0258"></a>
@@ -522,7 +522,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0468)=
   <a name="c0468"></a>
-- [ ] **C0485** — Polynomial Chaos Expansion (basis evaluation) — ADAPTER? `chaospy` — `0.5.0`
+- [x] **C0485** — Polynomial Chaos Expansion (basis evaluation) — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0485)=
   <a name="c0485"></a>
@@ -582,19 +582,19 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0715)=
   <a name="c0715"></a>
-- [ ] **E0142** — Akaike Weights — AUDIT — select adapter or native — `0.5.0`
+- [x] **E0142** — Akaike Weights — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0142)=
   <a name="e0142"></a>
-- [ ] **E0143** — Bates–Granger Combination — AUDIT — select adapter or native — `0.5.0`
+- [x] **E0143** — Bates–Granger Combination — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0143)=
   <a name="e0143"></a>
-- [ ] **E0144** — Interval Intersection — AUDIT — select adapter or native — `0.5.0`
+- [x] **E0144** — Interval Intersection — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0144)=
   <a name="e0144"></a>
-- [ ] **E0145** — Inverse Error Weighting — AUDIT — select adapter or native — `0.5.0`
+- [x] **E0145** — Inverse Error Weighting — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0145)=
   <a name="e0145"></a>

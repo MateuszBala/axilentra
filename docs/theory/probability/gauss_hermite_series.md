@@ -77,7 +77,8 @@ way, with another normalization of the coefficients {footcite:p}`blinnikov-1998`
 
 **Two kinds of Hermite polynomials.** The $H_n$ here belong to the weight $e^{-z^2}$. The Edgeworth
 and Gram–Charlier expansions use $He_n$, which belong to the weight $e^{-z^2/2}$. They are related
-by $H_n(z) = 2^{n/2} He_n(\sqrt{2}\, z)$. Do not mix formulas from both groups.
+by $H_n(z) = 2^{n/2} He_n(\sqrt{2}\, z)$. Do not mix formulas from both groups. The
+[polynomial chaos basis](polynomial_chaos_basis.md) uses the second kind, too.
 
 ## Theory and mathematical reasoning
 

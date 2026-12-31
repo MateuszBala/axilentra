@@ -22,9 +22,11 @@ from axilentra.errors import UnsupportedCapabilityError
 
 __all__ = [
     "MAX_DIMENSIONS",
+    "PROBABILITY_TOLERANCE",
     "REAL_TYPES",
     "check_axis",
     "check_declared_type",
+    "check_distribution",
     "check_finite",
     "check_integer",
     "check_number",
@@ -63,6 +65,10 @@ __all__ = [
 
 #: Largest number of dimensions of a NumPy array and of nested sequences.
 MAX_DIMENSIONS = 64
+
+#: Largest accepted difference between 1 and the sum of the probabilities of a
+#: distribution. It leaves room for probabilities in single precision.
+PROBABILITY_TOLERANCE = 1e-6
 
 #: Types of supported real numbers: `int`, `float`, and the NumPy scalars of at
 #: most 64 bits. `bool` is a subclass of `int`.
@@ -408,6 +414,58 @@ def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
     return array
 
 
+def check_distribution(
+    probabilities: ArrayLike,
+    name: str,
+    advice: str = "divide counts or rounded numbers by their sum in float64",
+) -> NDArray[np.float64]:
+    """Check the probabilities of a discrete distribution and convert them.
+
+    The function does not divide by the sum, because a wrong sum is usually a sign of
+    wrong data.
+
+    Parameters
+    ----------
+    probabilities : array_like
+        One-dimensional sequence with the probability of each cell.
+    name : str
+        Name of the parameter for error messages.
+    advice : str, default "divide counts or rounded numbers by their sum in float64"
+        What to do if the sum is not 1, for the error message.
+
+    Returns
+    -------
+    numpy.ndarray
+        One-dimensional ``float64`` array. It can share memory with the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are booleans or not supported real numbers.
+    ValueError
+        If there is not exactly one dimension, there are no numbers, a number is
+        negative, ``NaN`` or infinite, or the sum differs from 1 by more than
+        `PROBABILITY_TOLERANCE`.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    array = to_numbers(probabilities, name)
+    if array.ndim != 1 or len(array) == 0:
+        raise ValueError(f"{name} must be a sequence with at least one probability")
+    check_finite(array, name)
+    if (array < 0).any():
+        raise ValueError(
+            f"{name} must not be negative: replace tiny negative numbers from rounding with 0"
+        )
+    with np.errstate(over="ignore"):
+        total = array.sum()
+    if not abs(total - 1) <= PROBABILITY_TOLERANCE:
+        raise ValueError(
+            f"{name} must contain probabilities with the sum 1, not {total:.9g}: {advice}"
+        )
+    return array
+
+
 def check_finite(values: NDArray[Any], name: str = "values") -> None:
     """Require that an array contains neither ``NaN`` nor infinities.
 
@@ -503,7 +561,9 @@ def count_dimensions(values: object, name: str = "values") -> int:
     return dimensions
 
 
-def check_single_variable(values: object, name: str) -> None:
+def check_single_variable(
+    values: object, name: str, advice: str = "select one column of a table"
+) -> None:
     """Require a sample of one variable without converting it.
 
     Parameters
@@ -512,6 +572,8 @@ def check_single_variable(values: object, name: str) -> None:
         Sample given by the caller.
     name : str
         Name of the parameter for error messages.
+    advice : str, default "select one column of a table"
+        What to do with a table, for the error message.
 
     Raises
     ------
@@ -524,7 +586,7 @@ def check_single_variable(values: object, name: str) -> None:
     dimensions = count_dimensions(values, name)
     if dimensions != 1:
         raise UnsupportedCapabilityError(
-            f"{name} must have one dimension, not {dimensions}: select one column of a table"
+            f"{name} must have one dimension, not {dimensions}: {advice}"
         )
 
 

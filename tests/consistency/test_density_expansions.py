@@ -656,6 +656,19 @@ def test_declared_dtypes_give_double_precision(identifier: str) -> None:
         np.testing.assert_array_equal(result, expected)
 
 
+def test_strict_floating_point_settings_have_no_effect(method: Callable[..., Any]) -> None:
+    # Arrange: far points overflow or underflow in an intermediate step.
+    points = [-1.7e308, 1e200, 80.0, 0.0, 1.7e308]
+    expected = method(points)
+
+    # Act
+    with np.errstate(all="raise"):
+        result = method(points)
+
+    # Assert
+    np.testing.assert_array_equal(result, expected)
+
+
 def test_cumulants_and_values_can_have_every_type() -> None:
     # Arrange
     pd = pytest.importorskip("pandas")

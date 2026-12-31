@@ -27,6 +27,11 @@ catalog entry
     IDs identify extensions. An entry is not necessarily a distinct or
     implemented algorithm.
 
+confidence interval
+    A range computed from data by a procedure that contains the true value in a chosen share
+    of all repetitions, for example 95%. See
+    [interval intersection](theory/probability/interval_intersection.md).
+
 cumulant
     A number that describes a distribution, like a moment. The first two are the
     mean and the variance. The cumulants of independent quantities add up.
@@ -45,15 +50,29 @@ empirical distribution function
     For each number, the share of the values of a sample that are at most as large. See
     [Kolmogorov–Smirnov distance](theory/statistics/kolmogorov_smirnov_distance.md).
 
+evidence
+    The probability of the data under a model, averaged over all values of its parameters. It
+    is not the largest likelihood. See
+    [Bayesian model averaging](theory/probability/bayesian_model_averaging.md).
+
 Hermite polynomials
     A sequence of polynomials that belongs to the normal distribution. Two forms are
     common, usually written $He_n$ and $H_n$. See
     [Edgeworth expansion](theory/probability/edgeworth_expansion.md) and
     [Gauss–Hermite series](theory/probability/gauss_hermite_series.md).
 
+information criterion
+    A number that judges a fitted model by its fit and by the number of its parameters, such as
+    AIC and BIC. Lower is better. See [Akaike weights](theory/probability/akaike_weights.md).
+
 kurtosis
     A measure of heavy tails. Axilentra gives the *excess* kurtosis, which is 0
     for a normal distribution. See [kurtosis](theory/statistics/kurtosis.md).
+
+mean square error
+    The average of the squared errors of predictions. An error is the prediction minus the
+    observed value. See
+    [inverse error weighting](theory/probability/inverse_error_weighting.md).
 
 moment
     The average of a power of the values. A *central* moment uses the deviations
@@ -73,6 +92,10 @@ numerical tolerance
     An allowed difference when comparing computed and reference values.
     Absolute tolerances use the units of the values being compared; relative
     tolerances scale with their magnitude.
+
+polynomial chaos expansion
+    A description of an uncertain result by a sum of polynomials of its uncertain inputs. See
+    [polynomial chaos basis](theory/probability/polynomial_chaos_basis.md).
 
 skewness
     A measure of asymmetry. It is 0 for symmetric distributions and usually

@@ -65,6 +65,13 @@ statistics/distance_correlation_matrix.md
 probability/edgeworth_expansion.md
 probability/gram_charlier_expansion.md
 probability/gauss_hermite_series.md
+probability/akaike_weights.md
+probability/inverse_error_weighting.md
+probability/bates_granger_combination.md
+probability/bayesian_model_averaging.md
+probability/interval_intersection.md
+probability/hellinger_distance.md
+probability/polynomial_chaos_basis.md
 ```
 
 Theory pages cite verified sources from the shared BibTeX database at
