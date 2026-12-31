@@ -14,7 +14,7 @@ See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A dispo
 - [0.2.1 (released, 2026-12-29)](#021-released-2026-12-29)
 - [0.2.2 (released, 2026-12-29)](#022-released-2026-12-29)
 - [0.3.0 (released, 2026-12-30)](#030-released-2026-12-30)
-- [0.4.0 (planned, —)](#040-planned-)
+- [0.4.0 (released, 2026-12-31)](#040-released-2026-12-31)
 - [0.5.0 (planned, —)](#050-planned-)
 - [0.6.0 (planned, —)](#060-planned-)
 - [0.7.0 (planned, —)](#070-planned-)
@@ -281,29 +281,38 @@ The release is published as
 - [x] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [x] Common Definition of Done satisfied.
 
-## 0.4.0 (planned, —)
+## 0.4.0 (released, 2026-12-31)
 
 **Scope:** axilentra.statistics — catalog and extensions — part 2.
 
 ### TODO
 
-- [ ] Audit and deliver the 23 assigned catalog entries: [C0088](IMPLEMENTATION_PROGRESS.md#c0088), [C0092](IMPLEMENTATION_PROGRESS.md#c0092), [E0274](IMPLEMENTATION_PROGRESS.md#e0274), [C0169](IMPLEMENTATION_PROGRESS.md#c0169), [C0275](IMPLEMENTATION_PROGRESS.md#c0275), [E0275](IMPLEMENTATION_PROGRESS.md#e0275), [C0305](IMPLEMENTATION_PROGRESS.md#c0305), [C0316](IMPLEMENTATION_PROGRESS.md#c0316), [E0276](IMPLEMENTATION_PROGRESS.md#e0276), [E0277](IMPLEMENTATION_PROGRESS.md#e0277), [E0278](IMPLEMENTATION_PROGRESS.md#e0278), [C0345](IMPLEMENTATION_PROGRESS.md#c0345), [C0349](IMPLEMENTATION_PROGRESS.md#c0349), [E0279](IMPLEMENTATION_PROGRESS.md#e0279), [C0427](IMPLEMENTATION_PROGRESS.md#c0427), [E0280](IMPLEMENTATION_PROGRESS.md#e0280), [E0281](IMPLEMENTATION_PROGRESS.md#e0281), [C0502](IMPLEMENTATION_PROGRESS.md#c0502), [C0573](IMPLEMENTATION_PROGRESS.md#c0573), [C0575](IMPLEMENTATION_PROGRESS.md#c0575), [E0282](IMPLEMENTATION_PROGRESS.md#e0282), [E0283](IMPLEMENTATION_PROGRESS.md#e0283), [E0284](IMPLEMENTATION_PROGRESS.md#e0284).
-- [ ] Add `skewness` and `kurtosis` to `axilentra.statistics`. Define the result for constant data, the bias correction, and whether the kurtosis of a normal distribution is 0 or 3. Entries: [E0359](IMPLEMENTATION_PROGRESS.md#e0359), [E0360](IMPLEMENTATION_PROGRESS.md#e0360).
-- [ ] Add the normalized cumulants of orders 5 to 8 to `axilentra.statistics` as `pentosis`, `hexosis`, `heptosis`, and `octosis`. The names come from Ladrem et al., Eur. Phys. J. C 75, 431 (2015), [doi:10.1140/epjc/s10052-015-3658-4](https://doi.org/10.1140/epjc/s10052-015-3658-4), which gives several definitions for each. Proposed definition: the cumulant of order n divided by the variance to the power n/2, as for `skewness` and `kurtosis`. Document that the names are uncommon and that the values need a lot of data. Entries: [E0361](IMPLEMENTATION_PROGRESS.md#e0361), [E0362](IMPLEMENTATION_PROGRESS.md#e0362), [E0363](IMPLEMENTATION_PROGRESS.md#e0363), [E0364](IMPLEMENTATION_PROGRESS.md#e0364).
-- [ ] Add the conversion between moments and cumulants, in both directions, to `axilentra.statistics`. Explain its relation to the Bell polynomials on the theory page. Entry: [E0365](IMPLEMENTATION_PROGRESS.md#e0365).
-- [ ] Add the comparisons of distribution functions to `axilentra.statistics`: the Kolmogorov–Smirnov, Cramér, and Lévy distances, and the Cramér–von Mises and Anderson–Darling criteria. They take samples of one variable, like `energy_distance`. Document that the energy distance is the Cramér distance times the square root of 2, and that the two criteria depend on the reference distribution. Significance tests are not part of this item. References: [Gibbs and Su, 2002](https://doi.org/10.1111/j.1751-5823.2002.tb00178.x); [Anderson and Darling, 1952](https://doi.org/10.1214/aoms/1177729437). Entries: [E0366](IMPLEMENTATION_PROGRESS.md#e0366), [E0367](IMPLEMENTATION_PROGRESS.md#e0367), [E0368](IMPLEMENTATION_PROGRESS.md#e0368), [E0369](IMPLEMENTATION_PROGRESS.md#e0369), [E0370](IMPLEMENTATION_PROGRESS.md#e0370).
-- [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
-- [ ] Expose canonical names and aliases through the registry; add documentation and examples.
+- [x] Audit and deliver the 23 assigned catalog entries: [C0088](IMPLEMENTATION_PROGRESS.md#c0088), [C0092](IMPLEMENTATION_PROGRESS.md#c0092), [E0274](IMPLEMENTATION_PROGRESS.md#e0274), [C0169](IMPLEMENTATION_PROGRESS.md#c0169), [C0275](IMPLEMENTATION_PROGRESS.md#c0275), [E0275](IMPLEMENTATION_PROGRESS.md#e0275), [C0305](IMPLEMENTATION_PROGRESS.md#c0305), [C0316](IMPLEMENTATION_PROGRESS.md#c0316), [E0276](IMPLEMENTATION_PROGRESS.md#e0276), [E0277](IMPLEMENTATION_PROGRESS.md#e0277), [E0278](IMPLEMENTATION_PROGRESS.md#e0278), [C0345](IMPLEMENTATION_PROGRESS.md#c0345), [C0349](IMPLEMENTATION_PROGRESS.md#c0349), [E0279](IMPLEMENTATION_PROGRESS.md#e0279), [C0427](IMPLEMENTATION_PROGRESS.md#c0427), [E0280](IMPLEMENTATION_PROGRESS.md#e0280), [E0281](IMPLEMENTATION_PROGRESS.md#e0281), [C0502](IMPLEMENTATION_PROGRESS.md#c0502), [C0573](IMPLEMENTATION_PROGRESS.md#c0573), [C0575](IMPLEMENTATION_PROGRESS.md#c0575), [E0282](IMPLEMENTATION_PROGRESS.md#e0282), [E0283](IMPLEMENTATION_PROGRESS.md#e0283), [E0284](IMPLEMENTATION_PROGRESS.md#e0284).
+- [x] Add `skewness` and `kurtosis` to `axilentra.statistics`. Define the result for constant data, the bias correction, and whether the kurtosis of a normal distribution is 0 or 3. Entries: [E0359](IMPLEMENTATION_PROGRESS.md#e0359), [E0360](IMPLEMENTATION_PROGRESS.md#e0360).
+- [x] Add the normalized cumulants of orders 5 to 8 to `axilentra.statistics` as `pentosis`, `hexosis`, `heptosis`, and `octosis`. The names come from Ladrem et al., Eur. Phys. J. C 75, 431 (2015), [doi:10.1140/epjc/s10052-015-3658-4](https://doi.org/10.1140/epjc/s10052-015-3658-4), which gives several definitions for each. Proposed definition: the cumulant of order n divided by the variance to the power n/2, as for `skewness` and `kurtosis`. Document that the names are uncommon and that the values need a lot of data. Entries: [E0361](IMPLEMENTATION_PROGRESS.md#e0361), [E0362](IMPLEMENTATION_PROGRESS.md#e0362), [E0363](IMPLEMENTATION_PROGRESS.md#e0363), [E0364](IMPLEMENTATION_PROGRESS.md#e0364).
+- [x] Add the conversion between moments and cumulants, in both directions, to `axilentra.statistics`. Explain its relation to the Bell polynomials on the theory page. Entry: [E0365](IMPLEMENTATION_PROGRESS.md#e0365).
+- [x] Add the comparisons of distribution functions to `axilentra.statistics`: the Kolmogorov–Smirnov, Cramér, and Lévy distances, and the Cramér–von Mises and Anderson–Darling criteria. They take samples of one variable, like `energy_distance`. Document that the energy distance is the Cramér distance times the square root of 2, and that the two criteria depend on the reference distribution. Significance tests are not part of this item. References: [Gibbs and Su, 2002](https://doi.org/10.1111/j.1751-5823.2002.tb00178.x); [Anderson and Darling, 1952](https://doi.org/10.1214/aoms/1177729437). Entries: [E0366](IMPLEMENTATION_PROGRESS.md#e0366), [E0367](IMPLEMENTATION_PROGRESS.md#e0367), [E0368](IMPLEMENTATION_PROGRESS.md#e0368), [E0369](IMPLEMENTATION_PROGRESS.md#e0369), [E0370](IMPLEMENTATION_PROGRESS.md#e0370).
+- [x] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
+- [x] Expose canonical names and aliases through the registry; add documentation and examples.
+
+The methods were delivered in [#41](https://github.com/MateuszBala/axilentra/pull/41), [#42](https://github.com/MateuszBala/axilentra/pull/42), [#43](https://github.com/MateuszBala/axilentra/pull/43), [#44](https://github.com/MateuszBala/axilentra/pull/44), [#45](https://github.com/MateuszBala/axilentra/pull/45), and
+[#46](https://github.com/MateuszBala/axilentra/pull/46). The corrections after the review of the whole release are in
+[#47](https://github.com/MateuszBala/axilentra/pull/47). Of the 35 entries, 30 are implemented and 5 are aliases; see the
+[catalog status](CATALOG_STATUS.md).
+
+The release is published as
+[v0.4.0](https://github.com/MateuszBala/axilentra/releases/tag/v0.4.0) and on
+[PyPI](https://pypi.org/project/axilentra/0.4.0/).
 
 ### DoD
 
-- [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
-- [ ] `skewness`, `kurtosis`, `pentosis`, `hexosis`, `heptosis`, and `octosis` are delivered under their extension IDs, or explicitly dispositioned with rationale.
-- [ ] The conversion between moments and cumulants is delivered under its extension ID, or explicitly dispositioned with rationale.
-- [ ] The five comparisons of distribution functions are delivered under their extension IDs, or explicitly dispositioned with rationale.
-- [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
-- [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
-- [ ] Common Definition of Done satisfied.
+- [x] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
+- [x] `skewness`, `kurtosis`, `pentosis`, `hexosis`, `heptosis`, and `octosis` are delivered under their extension IDs, or explicitly dispositioned with rationale.
+- [x] The conversion between moments and cumulants is delivered under its extension ID, or explicitly dispositioned with rationale.
+- [x] The five comparisons of distribution functions are delivered under their extension IDs, or explicitly dispositioned with rationale.
+- [x] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
+- [x] Registry metadata, user documentation and changelog updated; no unrecorded API break.
+- [x] Common Definition of Done satisfied.
 
 ## 0.5.0 (planned, —)
 

@@ -7,6 +7,13 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
+This release adds 30 statistical methods for the shape of data, comparisons of two samples, robust and
+conditional summaries, relations with a delay, simple structure in tables, and curves with a known shape.
+Three of them need an optional extra: `isotonic_regression` and `convex_regression` need `scipy`, and
+`nonnegative_matrix_factorization` needs `scikit-learn`. Existing functions keep their signatures.
+
 ### Added
 
 - `axilentra.statistics.skewness` and `axilentra.statistics.kurtosis`: the asymmetry of data
