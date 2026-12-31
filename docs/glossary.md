@@ -21,6 +21,11 @@ backend
     The implementation used to execute a method. In Axilentra's design, this
     can be a native implementation or a route through an adapter.
 
+belief
+    In the Dempster–Shafer theory, the part of the evidence that proves a set of outcomes. See
+    [Dempster–Shafer combination](theory/probability/dempster_shafer_combination.md) and
+    {term}`plausibility`.
+
 catalog entry
     A planned method, variant, or item to audit in the implementation
     checklist. `C` IDs identify entries from the original catalog and `E`
@@ -51,9 +56,13 @@ empirical distribution function
     [Kolmogorov–Smirnov distance](theory/statistics/kolmogorov_smirnov_distance.md).
 
 evidence
-    The probability of the data under a model, averaged over all values of its parameters. It
-    is not the largest likelihood. See
+    In Bayesian statistics, the probability of the data under a model, averaged over all values
+    of its parameters. It is not the largest likelihood. See
     [Bayesian model averaging](theory/probability/bayesian_model_averaging.md).
+
+expected value
+    The average of the values of all possible outcomes, weighted by their probabilities. See
+    [interval probability expectation](theory/probability/interval_probability_expectation.md).
 
 Hermite polynomials
     A sequence of polynomials that belongs to the normal distribution. Two forms are
@@ -68,6 +77,11 @@ information criterion
 kurtosis
     A measure of heavy tails. Axilentra gives the *excess* kurtosis, which is 0
     for a normal distribution. See [kurtosis](theory/statistics/kurtosis.md).
+
+mass
+    In the Dempster–Shafer theory, the part of the evidence that points to a set of outcomes and
+    to nothing more precise. See
+    [Dempster–Shafer combination](theory/probability/dempster_shafer_combination.md).
 
 mean square error
     The average of the squared errors of predictions. An error is the prediction minus the
@@ -92,6 +106,11 @@ numerical tolerance
     An allowed difference when comparing computed and reference values.
     Absolute tolerances use the units of the values being compared; relative
     tolerances scale with their magnitude.
+
+plausibility
+    In the Dempster–Shafer theory, the part of the evidence that does not exclude a set of
+    outcomes. It is never smaller than the {term}`belief`. See
+    [Dempster–Shafer combination](theory/probability/dempster_shafer_combination.md).
 
 polynomial chaos expansion
     A description of an uncertain result by a sum of polynomials of its uncertain inputs. See

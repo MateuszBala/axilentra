@@ -70,6 +70,8 @@ probability/inverse_error_weighting.md
 probability/bates_granger_combination.md
 probability/bayesian_model_averaging.md
 probability/interval_intersection.md
+probability/dempster_shafer_combination.md
+probability/interval_probability_expectation.md
 probability/hellinger_distance.md
 probability/polynomial_chaos_basis.md
 ```

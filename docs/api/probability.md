@@ -70,6 +70,23 @@ differs: the expansions take the points first, and `gauss_hermite_series` takes 
 - Choose `bayesian_model_averaging` if you know the evidence of each model and also need the
   uncertainty of the combined prediction.
 
+**Deciding with incomplete knowledge of probabilities**
+
+| Method | What it does | Backends | Extra | Theory |
+| --- | --- | --- | --- | --- |
+| `dempster_shafer_combination` | Combines the evidence of independent sources about sets of outcomes. | `"numpy"` | — | [Dempster–Shafer combination](../theory/probability/dempster_shafer_combination.md) |
+| `interval_probability_expectation` | Finds the limits of an expected value if probabilities are known only as intervals. | `"numpy"` | — | [Interval probability expectation](../theory/probability/interval_probability_expectation.md) |
+
+**Which knowledge do you have?**
+
+- Choose `dempster_shafer_combination` if several sources point to groups of outcomes, such as "the
+  bearing or the electrics". The sources must be independent. If a source could be wrong, give a part
+  of its mass to the set of all outcomes.
+- Choose `interval_probability_expectation` if you know a lower and an upper limit for the probability
+  of each outcome. To compare two decisions, pass the differences of their values. Do not subtract two
+  results.
+- Choose `interval_intersection` if several sources give a range for the same number.
+
 **Comparing distributions and describing uncertain inputs**
 
 | Method | What it does | Backends | Extra | Theory |
@@ -83,8 +100,13 @@ These rules hold for every function:
 - `NaN` and masked arrays raise an error. Only `interval_intersection` accepts `NaN`, as an
   interval that is empty or unknown.
 - The expansions of a density are approximations. They can be negative.
-- Probabilities must have the sum 1, with a tolerance of 0.000001. The functions do not divide by
-  the sum, because a wrong sum is usually a sign of wrong data.
+- Probabilities must have the sum 1, with a tolerance of 0.000001. A larger difference raises an error,
+  because a wrong sum is usually a sign of wrong data. Within the tolerance, most functions use the
+  numbers as they are. `dempster_shafer_combination` with two or more sources, and
+  `interval_probability_expectation` if no distribution fits exactly, divide by the sum.
+- Contradictory data raise an error in `dempster_shafer_combination` and
+  `interval_probability_expectation`. In `interval_intersection`, they give `NaN`, so that the other
+  columns of a table still have a result.
 
 ```{eval-rst}
 .. autofunction:: axilentra.probability.edgeworth_expansion
@@ -103,6 +125,10 @@ These rules hold for every function:
 
 .. autofunction:: axilentra.probability.interval_intersection
 
+.. autofunction:: axilentra.probability.dempster_shafer_combination
+
+.. autofunction:: axilentra.probability.interval_probability_expectation
+
 .. autofunction:: axilentra.probability.hellinger_distance
 
 .. autofunction:: axilentra.probability.polynomial_chaos_basis
@@ -114,6 +140,8 @@ Methods with several results return one of these objects from `axilentra.results
 
 ```{eval-rst}
 .. autoclass:: axilentra.results.BayesianModelAveraging
+
+.. autoclass:: axilentra.results.DempsterShaferCombination
 
 .. autoclass:: axilentra.results.Interval
 
