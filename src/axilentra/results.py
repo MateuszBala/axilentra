@@ -463,7 +463,8 @@ class Distribution:
 
     This result type is experimental and may change between releases. Create a distribution
     with a function such as `axilentra.probability.student_t_distribution`, which checks the
-    parameters. This class checks only the structure of its fields. Pass the distribution to
+    parameters. This class checks only the structure of its fields: if you create it yourself,
+    wrong parameters can give wrong results without an error. Pass the distribution to
     `axilentra.probability.distribution_density`, `axilentra.probability.distribution_cumulative`,
     or `axilentra.probability.distribution_quantile`.
 

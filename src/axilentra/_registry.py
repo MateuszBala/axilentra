@@ -2688,7 +2688,11 @@ _METHODS: tuple[MethodInfo, ...] = (
                     parameters=("location", "scale"),
                     devices=("cpu",),
                     streaming=False,
-                    domain="Orders from -10 to 10 and tail parameters from 0.01 to 10,000.",
+                    domain=(
+                        "Orders from -10 to 10, tail parameters from 0.01 to 10,000, a skewness up to "
+                        "99% of the tail parameter, and a standard deviation up to 5,000 times the "
+                        "scale."
+                    ),
                 ),
                 complexity=Complexity(
                     time="O(n k)",
@@ -2717,7 +2721,10 @@ _METHODS: tuple[MethodInfo, ...] = (
                     parameters=("location", "scale"),
                     devices=("cpu",),
                     streaming=False,
-                    domain="Tail parameters from 0.01 to 10,000.",
+                    domain=(
+                        "Tail parameters from 0.01 to 10,000, a skewness up to 99% of the tail "
+                        "parameter, and a standard deviation up to 5,000 times the scale."
+                    ),
                 ),
                 complexity=Complexity(
                     time="O(n k)",

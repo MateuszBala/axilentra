@@ -2,11 +2,23 @@
 
 from __future__ import annotations
 
+from typing import overload
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from axilentra.probability._distribution_tools import evaluate_points
 from axilentra.results import Distribution
+
+
+@overload
+def distribution_density(distribution: Distribution, points: float) -> float: ...
+
+
+@overload
+def distribution_density(
+    distribution: Distribution, points: ArrayLike
+) -> float | NDArray[np.float64]: ...
 
 
 def distribution_density(
@@ -46,6 +58,10 @@ def distribution_density(
         If the backend stored in the distribution does not exist in this version.
     axilentra.errors.BackendUnavailableError
         If the package of the backend is not installed.
+    axilentra.errors.UnsupportedCapabilityError
+        If the backend cannot compute this quantity, or does not support the parameters.
+    axilentra.errors.UnknownMethodError
+        If the function named in the distribution does not exist in this version.
 
     See Also
     --------

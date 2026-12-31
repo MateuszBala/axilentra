@@ -2,11 +2,23 @@
 
 from __future__ import annotations
 
+from typing import overload
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from axilentra.probability._distribution_tools import evaluate_points
 from axilentra.results import Distribution
+
+
+@overload
+def distribution_cumulative(distribution: Distribution, points: float) -> float: ...
+
+
+@overload
+def distribution_cumulative(
+    distribution: Distribution, points: ArrayLike
+) -> float | NDArray[np.float64]: ...
 
 
 def distribution_cumulative(
@@ -47,6 +59,10 @@ def distribution_cumulative(
         If the backend stored in the distribution does not exist in this version.
     axilentra.errors.BackendUnavailableError
         If the package of the backend is not installed.
+    axilentra.errors.UnsupportedCapabilityError
+        If the backend cannot compute this quantity, or does not support the parameters.
+    axilentra.errors.UnknownMethodError
+        If the function named in the distribution does not exist in this version.
 
     See Also
     --------
@@ -59,8 +75,8 @@ def distribution_cumulative(
     :math:`b` is :math:`F(b) - F(a)`.
 
     For the small probability of a value above a high point, ``1 - F(x)`` loses digits. Use
-    the mirrored distribution at ``-x`` instead. It has the location and the skewness with
-    the opposite sign, and the other parameters stay the same.
+    the mirrored distribution at ``-x`` instead. For all distributions of this version, it has
+    the location and the skewness with the opposite sign, and the same other parameters.
 
     The calculation uses the backend that was selected when the distribution was created.
 

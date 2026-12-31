@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import overload
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
@@ -9,6 +11,16 @@ from axilentra.array_tools import to_real_array
 from axilentra.errors import ConvergenceError
 from axilentra.probability._distribution_tools import check_type, evaluate_distribution
 from axilentra.results import Distribution
+
+
+@overload
+def distribution_quantile(distribution: Distribution, probabilities: float) -> float: ...
+
+
+@overload
+def distribution_quantile(
+    distribution: Distribution, probabilities: ArrayLike
+) -> float | NDArray[np.float64]: ...
 
 
 def distribution_quantile(
@@ -49,6 +61,10 @@ def distribution_quantile(
         If the backend stored in the distribution does not exist in this version.
     axilentra.errors.BackendUnavailableError
         If the package of the backend is not installed.
+    axilentra.errors.UnsupportedCapabilityError
+        If the backend cannot compute this quantity, or does not support the parameters.
+    axilentra.errors.UnknownMethodError
+        If the function named in the distribution does not exist in this version.
 
     See Also
     --------
@@ -61,8 +77,8 @@ def distribution_quantile(
 
     A probability very close to 1 loses digits: ``1 - 1e-17`` is stored as 1. For such a high
     quantile, use the small probability with the mirrored distribution, and change the sign
-    of the result. The mirrored distribution has the location and the skewness with the
-    opposite sign, and the other parameters stay the same.
+    of the result. For all distributions of this version, the mirrored distribution has the
+    location and the skewness with the opposite sign, and the same other parameters.
 
     The calculation uses the backend that was selected when the distribution was created.
 
