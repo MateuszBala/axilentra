@@ -590,7 +590,11 @@ def check_single_variable(
         )
 
 
-def check_table(values: object, name: str = "values") -> None:
+def check_table(
+    values: object,
+    name: str = "values",
+    advice: str = "give a table with one observation per row, also for one variable",
+) -> None:
     """Require a table without converting it.
 
     Parameters
@@ -599,6 +603,8 @@ def check_table(values: object, name: str = "values") -> None:
         Table given by the caller.
     name : str, default "values"
         Name of the parameter for error messages.
+    advice : str, default "give a table with one observation per row, also for one variable"
+        What to do with another number of dimensions, for the error message.
 
     Raises
     ------
@@ -611,8 +617,7 @@ def check_table(values: object, name: str = "values") -> None:
     dimensions = count_dimensions(values, name)
     if dimensions != 2:
         raise UnsupportedCapabilityError(
-            f"{name} must have two dimensions, not {dimensions}: give a table with one "
-            "observation per row, also for one variable"
+            f"{name} must have two dimensions, not {dimensions}: {advice}"
         )
 
 

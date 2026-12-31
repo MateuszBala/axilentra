@@ -26,6 +26,10 @@ series, the public API may change between releases.
 - `axilentra.probability.hellinger_distance`: how much two discrete distributions differ.
 - `axilentra.probability.polynomial_chaos_basis`: the polynomials of a polynomial chaos expansion,
   returned as `axilentra.results.PolynomialChaosBasis`.
+- `axilentra.probability.dempster_shafer_combination`: the combined evidence of independent
+  sources about sets of outcomes, returned as `axilentra.results.DempsterShaferCombination`.
+- `axilentra.probability.interval_probability_expectation`: the limits of an expected value if
+  probabilities are known only as intervals.
 - `axilentra.array_tools.check_distribution` and `axilentra.array_tools.PROBABILITY_TOLERANCE`: a
   check of probabilities that must have the sum 1, and its tolerance.
 - `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and

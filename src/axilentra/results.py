@@ -421,3 +421,36 @@ class PolynomialChaosBasis:
 
     values: NDArray[np.float64]
     degrees: NDArray[np.int64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class DempsterShaferCombination:
+    """Hold the combined evidence of several sources about the possible outcomes.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the fields, not the
+    results: two results are equal only if they are the same object.
+
+    The position ``j`` in each array stands for a set of outcomes: the outcome ``i`` belongs
+    to it if the bit ``i`` of ``j`` is 1. For the outcome ``i`` alone, use the position
+    ``2**i``.
+
+    Parameters
+    ----------
+    masses : numpy.ndarray
+        Part of the evidence that points to each set and to nothing more precise. The sum
+        is 1, and the empty set has 0.
+    belief : numpy.ndarray
+        Evidence for each set: the sum of the masses of all its subsets.
+    plausibility : numpy.ndarray
+        Evidence that does not exclude each set: the sum of the masses of all sets with a
+        common outcome.
+    conflict : float
+        Part of the evidence, from 0 to 1, that was removed because the sources contradict
+        each other.
+    """
+
+    masses: NDArray[np.float64]
+    belief: NDArray[np.float64]
+    plausibility: NDArray[np.float64]
+    conflict: float
