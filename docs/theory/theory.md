@@ -58,6 +58,15 @@ statistics/distance_correlation.md
 statistics/distance_correlation_matrix.md
 ```
 
+```{toctree}
+:maxdepth: 1
+:caption: Probability
+
+probability/edgeworth_expansion.md
+probability/gram_charlier_expansion.md
+probability/gauss_hermite_series.md
+```
+
 Theory pages cite verified sources from the shared BibTeX database at
 `docs/theory/theory.bib`. Contributors should follow the
 [theory documentation standard](../AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md)

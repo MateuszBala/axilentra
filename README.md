@@ -61,8 +61,9 @@ Axilentra is designed for researchers, scientists, quantitative analysts, data s
 
 ## Quick Start
 
-Axilentra is pre-alpha. It provides its first
-[statistical methods](https://github.com/MateuszBala/axilentra/blob/main/docs/api/statistics.md):
+Axilentra is pre-alpha. It provides
+[statistical methods](https://github.com/MateuszBala/axilentra/blob/main/docs/api/statistics.md) and its first
+[methods for probability distributions](https://github.com/MateuszBala/axilentra/blob/main/docs/api/probability.md):
 
 ```python
 from axilentra.statistics import mean, quantile

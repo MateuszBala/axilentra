@@ -10,12 +10,14 @@
 Axilentra is an open-source project building a unified Python API for
 mathematical, scientific, and numerical computing.
 
-**Project status: pre-alpha.** The [statistical methods](api/statistics.md) are available. They
+**Project status: pre-alpha.** The [statistical methods](api/statistics.md) and the first
+[methods for probability distributions](api/probability.md) are available. They
 
 - describe one quantity: averages, quantiles, spread, shape, and density;
 - compare samples and measure relations between variables, also with a delay;
 - find a simple structure in tables: patterns, noise, wrong readings, groups, and sources;
-- estimate curves, limits, and probabilities under a condition.
+- estimate curves, limits, and probabilities under a condition;
+- approximate a density from a few numbers or from data.
 
 Other methods are planned. Start
 with the [user guide](guide/guide.md), work through the
