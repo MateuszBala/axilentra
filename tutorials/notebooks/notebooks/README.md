@@ -36,6 +36,7 @@ Start here. These notebooks give the basic intuition for each topic.
 | [Cleaning A Table That Follows A Few Patterns](simple/tutorial-14-simple-structure-in-tables.ipynb) | Find the number of patterns in a noisy table, reduce the noise, and repair wrong readings |
 | [Drawing A Curve Through Noisy Measurements](simple/tutorial-15-curves-with-known-shape.ipynb) | Fit curves from their direction, their shape, or their smoothness, and see what wrong knowledge does (needs the `scipy` extra) |
 | [Finding How Long Several Requests Take Together](simple/tutorial-16-sums-of-waiting-times.ipynb) | Draw the density of a total from the cumulants of its parts, compare three methods, and handle negative values |
+| [Combining Three Weather Forecasts](simple/tutorial-17-combining-models.ipynb) | Weight forecasts by their past errors, judge them on new days, and find where several ranges agree |
 
 ### Advanced
 
@@ -60,6 +61,7 @@ problems whose interpretation is less obvious.
 | [Finding The Sources Behind Air Pollution](advanced/tutorial-14-simple-structure-in-tables-advanced.ipynb) | Repair wrong readings and unequal errors, count the sources of a mixture, and find them without negative numbers (needs the `scikit-learn` extra) |
 | [Removing Noise But Keeping Jumps](advanced/tutorial-15-curves-with-known-shape-advanced.ipynb) | Estimate the noise, choose a window for each minute, and find a threshold by simulation |
 | [Choosing The Number Of Cumulants For Measured Times](advanced/tutorial-16-sums-of-waiting-times-advanced.ipynb) | Choose the number of measured cumulants without knowing the truth, and draw data with two groups (needs the `scipy` extra) |
+| [Choosing Between Curves, Or Using All Of Them](advanced/tutorial-17-combining-models-advanced.ipynb) | Weight models of different complexity, combine their predictions with an honest uncertainty, and find which input matters most |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a
