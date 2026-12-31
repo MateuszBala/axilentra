@@ -10,10 +10,21 @@ Axilentra can do. Choose a question:
 | Which measurements change together, and which only seem to? | [Relating measurements](tutorial-03-related-measurements.md) |
 | How many independent quantities do my sensors measure? | [Summarizing many sensors](tutorial-04-principal-components.md) |
 | How much time or money should I plan? | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
-| Did a machine change? | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
-| Which delivery time can a shop promise? | [Predicting limits](tutorial-07-quantile-regression.md) |
-| Which sensors influence each other directly? | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
-| In which state was a machine that nobody watched? | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
+| Did a machine change? Are two quantities related although their correlation is near 0? | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
+| Which limit is kept in 90% of cases, if it grows along a line or depends on several quantities? | [Predicting limits](tutorial-07-quantile-regression.md) |
+| Which sensors influence each other directly? Which whole rows of my table are unusual? | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
+| Which groups are in my data if nobody labeled them? | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
+| Do my data look like a normal distribution? Do two data sets with the same mean and spread really behave alike? | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
+| How do I measure the difference between two samples? | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| What is the usual value if some readings are wrong? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
+| Which limit is kept in 90% of similar cases, if the relation can have any shape? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
+| How likely is a value under similar conditions? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
+| How long does a reaction take? | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
+| Do several related quantities still meet their targets? | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
+| What would my table look like without noise and wrong readings? | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| Which sources are mixed in my measurements? | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| How do I draw a curve through noisy points if I know its direction or its shape? | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
+| How do I reduce noise without blurring jumps? | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
 
 ```{toctree}
 :hidden:
@@ -28,6 +39,12 @@ tutorial-06-distances-between-observations.md
 tutorial-07-quantile-regression.md
 tutorial-08-covariance-estimates.md
 tutorial-09-hidden-groups-and-sources.md
+tutorial-10-measuring-shape.md
+tutorial-11-comparing-distributions.md
+tutorial-12-robust-and-local-summaries.md
+tutorial-13-relations-with-a-delay.md
+tutorial-14-simple-structure-in-tables.md
+tutorial-15-curves-with-known-shape.md
 ```
 
 ## Simple and advanced notebooks
@@ -46,21 +63,48 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Quantiles](../theory/statistics/quantile.md) | [Finding unusual readings](tutorial-02-unusual-readings.md) |
 | [Interquartile range](../theory/statistics/interquartile_range.md) | [Finding unusual readings](tutorial-02-unusual-readings.md) |
 | [Median absolute deviation](../theory/statistics/median_absolute_deviation.md) | [Finding unusual readings](tutorial-02-unusual-readings.md) |
+| [Trimmed mean](../theory/statistics/trimmed_mean.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
+| [Rolling median absolute deviation](../theory/statistics/rolling_median_absolute_deviation.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 | [Z-score](../theory/statistics/zscore.md) | [Finding unusual readings](tutorial-02-unusual-readings.md), [Summarizing many sensors](tutorial-04-principal-components.md) |
 | [Covariance matrix](../theory/statistics/covariance_matrix.md) | [Relating measurements](tutorial-03-related-measurements.md), [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
 | [Correlation matrix](../theory/statistics/correlation_matrix.md) | [Relating measurements](tutorial-03-related-measurements.md) |
+| [Cross-correlation matrix](../theory/statistics/cross_correlation_matrix.md) | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
+| [Lagged correlation matrix](../theory/statistics/lagged_correlation_matrix.md) | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
+| [Hotelling's T-squared](../theory/statistics/hotelling_t_squared.md) | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
 | [Singular value decomposition](../theory/statistics/singular_value_decomposition.md) | [Summarizing many sensors](tutorial-04-principal-components.md) |
 | [Principal component analysis](../theory/statistics/principal_component_analysis.md) | [Summarizing many sensors](tutorial-04-principal-components.md), [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
+| [Low-rank approximation](../theory/statistics/low_rank_approximation.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| [Optimal singular value threshold](../theory/statistics/optimal_singular_value_threshold.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| [Singular value shrinkage](../theory/statistics/singular_value_shrinkage.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| [Robust principal component analysis](../theory/statistics/robust_principal_component_analysis.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| [Nonnegative matrix factorization](../theory/statistics/nonnegative_matrix_factorization.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| [Isotonic regression](../theory/statistics/isotonic_regression.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
+| [Convex regression](../theory/statistics/convex_regression.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
+| [Bandwidth for local polynomial regression](../theory/statistics/local_polynomial_bandwidth.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
+| [Lepski's selection](../theory/statistics/lepski_selection.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
 | [Cumulants](../theory/statistics/cumulant.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
+| [Skewness](../theory/statistics/skewness.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
+| [Kurtosis](../theory/statistics/kurtosis.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
+| [Pentosis, hexosis, heptosis, and octosis](../theory/statistics/higher_normalized_cumulants.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
+| [Conversion between moments and cumulants](../theory/statistics/moment_cumulant_conversion.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Expectiles](../theory/statistics/expectile.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
 | [Kernel density estimation](../theory/statistics/kernel_density.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
 | [Quantile regression](../theory/statistics/quantile_regression.md) | [Predicting limits](tutorial-07-quantile-regression.md) |
+| [Conditional empirical distribution](../theory/statistics/conditional_distribution.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
+| [Conditional empirical quantile](../theory/statistics/conditional_quantile.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 | [Ledoit–Wolf covariance](../theory/statistics/ledoit_wolf_covariance.md) | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
 | [Minimum covariance determinant](../theory/statistics/minimum_covariance_determinant.md) | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
 | [Graphical LASSO](../theory/statistics/graphical_lasso.md) | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
 | [Gaussian mixture model](../theory/statistics/gaussian_mixture.md) | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
 | [Independent component analysis](../theory/statistics/independent_component_analysis.md) | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
 | [Energy distance](../theory/statistics/energy_distance.md) | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
+| [Kolmogorov–Smirnov distance](../theory/statistics/kolmogorov_smirnov_distance.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Cramér distance](../theory/statistics/cramer_distance.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Lévy distance](../theory/statistics/levy_distance.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Cramér–von Mises criterion](../theory/statistics/cramer_von_mises_criterion.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Anderson–Darling criterion](../theory/statistics/anderson_darling_criterion.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Empirical characteristic function](../theory/statistics/empirical_characteristic_function.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
+| [Kernel mean embedding](../theory/statistics/kernel_mean_embedding.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
 | [Distance correlation](../theory/statistics/distance_correlation.md) | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
 | [Distance correlation matrix](../theory/statistics/distance_correlation_matrix.md) | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
 

@@ -21,6 +21,9 @@ often the limit is kept, and compare the effect of an extreme value with least s
 A promise can be kept on average and still fail in the rush hour. You check it for each group, let a
 second variable change the slope, and see where such a model has too little data.
 
+This method needs a formula for the limit, such as a straight line. If you do not know one, but have many similar cases, see
+[Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md).
+
 ## Theory
 
 The theory pages explain the methods, their limits, and further examples:

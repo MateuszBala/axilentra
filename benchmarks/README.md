@@ -6,7 +6,12 @@ configuration in [`asv.conf.json`](asv.conf.json) and the
 
 | File | What it measures |
 | --- | --- |
-| [`bench_statistics.py`](benchmarks/bench_statistics.py) | Time and peak memory of `axilentra.statistics.mean` for each backend, container and size; time and peak memory of the methods that work along an axis for each size, of the kernel density estimation, of the quantile regression, of the robust and regularized covariance estimates, of the methods based on distances, of the Gaussian mixtures and independent components, and of the covariance, correlation and decomposition methods for each table shape |
+| [`bench_statistics.py`](benchmarks/bench_statistics.py) | Time, and in most cases peak memory, of the methods in `axilentra.statistics` |
+
+Each class in this file covers one group of methods, for several sizes of the data. Its
+docstring says what it measures. `mean` is measured for each backend and container.
+Methods that share their code with another one, such as `kurtosis` with `skewness`, have
+no benchmark of their own.
 
 ## Run the benchmarks
 

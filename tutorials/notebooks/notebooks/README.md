@@ -29,6 +29,12 @@ Start here. These notebooks give the basic intuition for each topic.
 | [Predicting Limits With Quantile Regression](simple/tutorial-07-quantile-regression.ipynb) | Fit a delivery time that is kept in 90% of cases, check it on new data, and see what an extreme value does (needs the `scipy` extra) |
 | [Covariance Matrices For Faulty, Few, And Many Measurements](simple/tutorial-08-covariance-estimates.ipynb) | Find faulty rows, estimate from few rows, and separate direct from indirect relations (needs the `scipy` and `scikit-learn` extras) |
 | [Finding Hidden Groups And Separating Mixed Signals](simple/tutorial-09-hidden-groups-and-sources.ipynb) | Find groups without labels, choose their number, and separate two mixed signals (needs the `scikit-learn` extra) |
+| [Measuring The Shape Of Data With Skewness And Kurtosis](simple/tutorial-10-measuring-shape.ipynb) | Measure asymmetry and heavy tails, make skewed data symmetric, and use the moments in a report |
+| [Choosing How To Compare Two Samples](simple/tutorial-11-comparing-distributions.ipynb) | Compare five measures of the difference between two samples, and test a small slowdown with random divisions |
+| [Describing Measurements With Errors](simple/tutorial-12-robust-and-local-summaries.ipynb) | Average readings that contain errors, follow a changing noise level, and find the errors |
+| [Finding How Long A Reaction Takes](simple/tutorial-13-relations-with-a-delay.ipynb) | Relate two tables, search for a delay with lagged correlations, and check it |
+| [Cleaning A Table That Follows A Few Patterns](simple/tutorial-14-simple-structure-in-tables.ipynb) | Find the number of patterns in a noisy table, reduce the noise, and repair wrong readings |
+| [Drawing A Curve Through Noisy Measurements](simple/tutorial-15-curves-with-known-shape.ipynb) | Fit curves from their direction, their shape, or their smoothness, and see what wrong knowledge does (needs the `scipy` extra) |
 
 ### Advanced
 
@@ -46,6 +52,12 @@ problems whose interpretation is less obvious.
 | [Promising Delivery Times For Different Situations](advanced/tutorial-07-quantile-regression-advanced.ipynb) | Check a promise for every group, let one variable change the slope of another, and find crossing lines (needs the `scipy` extra) |
 | [From Faulty Readings To A Monitoring Rule](advanced/tutorial-08-covariance-estimates-advanced.ipynb) | Combine three estimates in the right order: clean, find connections, and monitor with few readings (needs the `scipy` and `scikit-learn` extras) |
 | [Finding The States Of A Machine Behind Mixed Sensors](advanced/tutorial-09-hidden-groups-and-sources-advanced.ipynb) | Separate the sources of five sensors before looking for groups, and apply the model to new readings (needs the `scikit-learn` extra) |
+| [Judging The Filling Of Bottles From Several Nozzles](advanced/tutorial-10-measuring-shape-advanced.ipynb) | Recognize that a mixture hides the shape of its groups, state uncertainties, and correct a limit for the skewness |
+| [Checking A Replacement For A River Sensor](advanced/tutorial-11-comparing-distributions-advanced.ipynb) | Find hidden rounding, test the tails, and use a second variable to tell a faulty sensor from a changed river |
+| [Planning Waiting Times From The Number Of Patients](advanced/tutorial-12-robust-and-local-summaries-advanced.ipynb) | Estimate probabilities and quantiles under a condition, choose the radius with later data, and combine forecasts |
+| [Checking Relations In Slowly Changing Data](advanced/tutorial-13-relations-with-a-delay-advanced.ipynb) | Avoid false alarms from slow changes, confirm a delay, and compare several means with targets (needs the `scipy` extra) |
+| [Finding The Sources Behind Air Pollution](advanced/tutorial-14-simple-structure-in-tables-advanced.ipynb) | Repair wrong readings and unequal errors, count the sources of a mixture, and find them without negative numbers (needs the `scikit-learn` extra) |
+| [Removing Noise But Keeping Jumps](advanced/tutorial-15-curves-with-known-shape-advanced.ipynb) | Estimate the noise, choose a window for each minute, and find a threshold by simulation |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a

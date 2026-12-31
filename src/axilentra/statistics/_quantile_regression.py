@@ -8,7 +8,12 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from axilentra._dispatch import resolve_backend
-from axilentra.array_tools import check_declared_type, check_number, count_dimensions
+from axilentra.array_tools import (
+    check_declared_type,
+    check_number,
+    check_single_variable,
+    count_dimensions,
+)
 from axilentra.results import QuantileRegression
 
 
@@ -96,8 +101,10 @@ def quantile_regression(
     >>> round(result.intercept, 6), result.coefficients.round(6).tolist()
     (1.0, [2.0])
     """
-    for values in (x, y):
-        check_declared_type(values)
+    check_declared_type(x, "x")
+    check_single_variable(y, "y")
     level = check_number(level, "level", above=0, below=1)
-    run = resolve_backend("statistics.quantile_regression", backend, dimensions=count_dimensions(x))
+    run = resolve_backend(
+        "statistics.quantile_regression", backend, dimensions=count_dimensions(x, "x")
+    )
     return cast("QuantileRegression", run(x, y, level))

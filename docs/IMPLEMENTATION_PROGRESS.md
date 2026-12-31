@@ -75,11 +75,15 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.statistics (60)
 
-- [ ] **C0088** — Conditional Empirical Distribution — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0088** — Conditional Empirical Distribution — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.conditional_distribution`; callable [`axilentra.statistics.conditional_distribution`](api/statistics.md); [theory](theory/statistics/conditional_distribution.md).
 
   (c0088)=
   <a name="c0088"></a>
-- [ ] **C0092** — Conditional Quantiles (empirical) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0092** — Conditional Quantiles (empirical) — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.conditional_quantile`; callable [`axilentra.statistics.conditional_quantile`](api/statistics.md); [theory](theory/statistics/conditional_quantile.md).
 
   (c0092)=
   <a name="c0092"></a>
@@ -95,7 +99,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0127)=
   <a name="c0127"></a>
-- [ ] **C0169** — Empirical Characteristic Function (O(nk)) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0169** — Empirical Characteristic Function (O(nk)) — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.empirical_characteristic_function`; callable [`axilentra.statistics.empirical_characteristic_function`](api/statistics.md); [theory](theory/statistics/empirical_characteristic_function.md).
 
   (c0169)=
   <a name="c0169"></a>
@@ -141,7 +147,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0243)=
   <a name="c0243"></a>
-- [ ] **C0275** — Hotelling T² (O(nd²+d³) fit) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0275** — Hotelling T² (O(nd²+d³) fit) — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.hotelling_t_squared`; callable [`axilentra.statistics.hotelling_t_squared`](api/statistics.md); [theory](theory/statistics/hotelling_t_squared.md).
 
   (c0275)=
   <a name="c0275"></a>
@@ -169,7 +177,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0303)=
   <a name="c0303"></a>
-- [ ] **C0305** — Kernel Mean Embedding (Gram matrix) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0305** — Kernel Mean Embedding (Gram matrix) — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.kernel_mean_embedding`; callable [`axilentra.statistics.kernel_mean_embedding`](api/statistics.md); [theory](theory/statistics/kernel_mean_embedding.md). It returns the embedding at given points, the means of the rows of a Gram matrix, not the matrix.
 
   (c0305)=
   <a name="c0305"></a>
@@ -179,7 +189,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0313)=
   <a name="c0313"></a>
-- [ ] **C0316** — Lagged Correlation Matrix — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0316** — Lagged Correlation Matrix — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.lagged_correlation_matrix`; callable [`axilentra.statistics.lagged_correlation_matrix`](api/statistics.md); [theory](theory/statistics/lagged_correlation_matrix.md).
 
   (c0316)=
   <a name="c0316"></a>
@@ -195,7 +207,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0344)=
   <a name="c0344"></a>
-- [ ] **C0345** — Cross-Correlation Matrix — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0345** — Cross-Correlation Matrix — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.cross_correlation_matrix`; callable [`axilentra.statistics.cross_correlation_matrix`](api/statistics.md); [theory](theory/statistics/cross_correlation_matrix.md).
 
   (c0345)=
   <a name="c0345"></a>
@@ -205,7 +219,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0348)=
   <a name="c0348"></a>
-- [ ] **C0349** — Lagged Correlation Matrix (single lag) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0349** — Lagged Correlation Matrix (single lag) — ALIAS — [C0316](#c0316), as `statistics.lagged_correlation_matrix` — `0.4.0`
+
+  One integer as `lag` gives one matrix.
 
   (c0349)=
   <a name="c0349"></a>
@@ -221,7 +237,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0391)=
   <a name="c0391"></a>
-- [ ] **C0427** — NMF — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0427** — NMF — IMPLEMENTED — `scikit-learn` — `0.4.0`
+
+  Identifier `statistics.nonnegative_matrix_factorization`; callable [`axilentra.statistics.nonnegative_matrix_factorization`](api/statistics.md); [theory](theory/statistics/nonnegative_matrix_factorization.md).
 
   (c0427)=
   <a name="c0427"></a>
@@ -231,7 +249,9 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0466)=
   <a name="c0466"></a>
-- [ ] **C0502** — Quantile Regression (1D uproszczona) — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0502** — Quantile Regression (1D uproszczona) — ALIAS — [C0536](#c0536), as `statistics.quantile_regression` — `0.4.0`
+
+  The function accepts one variable as a one-dimensional sequence; the model and the loss are the same.
 
   (c0502)=
   <a name="c0502"></a>
@@ -247,11 +267,15 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0569)=
   <a name="c0569"></a>
-- [ ] **C0573** — Robust PCA — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0573** — Robust PCA — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.robust_principal_component_analysis`; callable [`axilentra.statistics.robust_principal_component_analysis`](api/statistics.md); [theory](theory/statistics/robust_principal_component_analysis.md).
 
   (c0573)=
   <a name="c0573"></a>
-- [ ] **C0575** — Rolling MAD — NATIVE? — no candidate identified — `0.4.0`
+- [x] **C0575** — Rolling MAD — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.rolling_median_absolute_deviation`; callable [`axilentra.statistics.rolling_median_absolute_deviation`](api/statistics.md); [theory](theory/statistics/rolling_median_absolute_deviation.md).
 
   (c0575)=
   <a name="c0575"></a>
@@ -273,107 +297,153 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (e0273)=
   <a name="e0273"></a>
-- [ ] **E0274** — Convex Regression — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0274** — Convex Regression — IMPLEMENTED — `scipy` — `0.4.0`
+
+  Identifier `statistics.convex_regression`; callable [`axilentra.statistics.convex_regression`](api/statistics.md); [theory](theory/statistics/convex_regression.md).
 
   (e0274)=
   <a name="e0274"></a>
-- [ ] **E0275** — Isotonic Regression — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0275** — Isotonic Regression — IMPLEMENTED — `scipy` — `0.4.0`
+
+  Identifier `statistics.isotonic_regression`; callable [`axilentra.statistics.isotonic_regression`](api/statistics.md); [theory](theory/statistics/isotonic_regression.md).
 
   (e0275)=
   <a name="e0275"></a>
-- [ ] **E0276** — Lepski Method — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0276** — Lepski Method — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.lepski_selection`; callable [`axilentra.statistics.lepski_selection`](api/statistics.md); [theory](theory/statistics/lepski_selection.md).
 
   (e0276)=
   <a name="e0276"></a>
-- [ ] **E0277** — Local Polynomial Bandwidth Selection — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0277** — Local Polynomial Bandwidth Selection — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.local_polynomial_bandwidth`; callable [`axilentra.statistics.local_polynomial_bandwidth`](api/statistics.md); [theory](theory/statistics/local_polynomial_bandwidth.md).
 
   (e0277)=
   <a name="e0277"></a>
-- [ ] **E0278** — Low-Rank Approximation — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0278** — Low-Rank Approximation — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.low_rank_approximation`; callable [`axilentra.statistics.low_rank_approximation`](api/statistics.md); [theory](theory/statistics/low_rank_approximation.md).
 
   (e0278)=
   <a name="e0278"></a>
-- [ ] **E0279** — Median Ensemble — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0279** — Median Ensemble — ALIAS — [C0172](#c0172), as `statistics.quantile` — `0.4.0`
+
+  The median of the forecasts of several models is the quantile at 0.5 along the axis of the models.
 
   (e0279)=
   <a name="e0279"></a>
-- [ ] **E0280** — Optimal Singular Value Thresholding — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0280** — Optimal Singular Value Thresholding — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.optimal_singular_value_threshold`; callable [`axilentra.statistics.optimal_singular_value_threshold`](api/statistics.md); [theory](theory/statistics/optimal_singular_value_threshold.md).
 
   (e0280)=
   <a name="e0280"></a>
-- [ ] **E0281** — PCA Reconstruction — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0281** — PCA Reconstruction — ALIAS — [C0466](#c0466), as `statistics.principal_component_analysis` — `0.4.0`
+
+  The data from the first `k` components; the theory page gives the formula.
 
   (e0281)=
   <a name="e0281"></a>
-- [ ] **E0282** — Singular Value Shrinkage — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0282** — Singular Value Shrinkage — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.singular_value_shrinkage`; callable [`axilentra.statistics.singular_value_shrinkage`](api/statistics.md); [theory](theory/statistics/singular_value_shrinkage.md).
 
   (e0282)=
   <a name="e0282"></a>
-- [ ] **E0283** — Trimmed Mean — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0283** — Trimmed Mean — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.trimmed_mean`; callable [`axilentra.statistics.trimmed_mean`](api/statistics.md); [theory](theory/statistics/trimmed_mean.md).
 
   (e0283)=
   <a name="e0283"></a>
-- [ ] **E0284** — Truncated SVD — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0284** — Truncated SVD — ALIAS — [C0659](#c0659), as `statistics.singular_value_decomposition` — `0.4.0`
+
+  The first `k` singular values and vectors of the result.
 
   (e0284)=
   <a name="e0284"></a>
 
-- [ ] **E0359** — Skewness — ADAPTER? `scipy` — `0.4.0`
+- [x] **E0359** — Skewness — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.skewness`; callable [`axilentra.statistics.skewness`](api/statistics.md); [theory](theory/statistics/skewness.md).
 
   (e0359)=
   <a name="e0359"></a>
 
-- [ ] **E0360** — Kurtosis — ADAPTER? `scipy` — `0.4.0`
+- [x] **E0360** — Kurtosis — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.kurtosis`; callable [`axilentra.statistics.kurtosis`](api/statistics.md); [theory](theory/statistics/kurtosis.md).
 
   (e0360)=
   <a name="e0360"></a>
 
-- [ ] **E0361** — Pentosis — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0361** — Pentosis — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.pentosis`; callable [`axilentra.statistics.pentosis`](api/statistics.md); [theory](theory/statistics/higher_normalized_cumulants.md).
 
   (e0361)=
   <a name="e0361"></a>
 
-- [ ] **E0362** — Hexosis — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0362** — Hexosis — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.hexosis`; callable [`axilentra.statistics.hexosis`](api/statistics.md); [theory](theory/statistics/higher_normalized_cumulants.md).
 
   (e0362)=
   <a name="e0362"></a>
 
-- [ ] **E0363** — Heptosis — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0363** — Heptosis — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.heptosis`; callable [`axilentra.statistics.heptosis`](api/statistics.md); [theory](theory/statistics/higher_normalized_cumulants.md).
 
   (e0363)=
   <a name="e0363"></a>
 
-- [ ] **E0364** — Octosis — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0364** — Octosis — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.octosis`; callable [`axilentra.statistics.octosis`](api/statistics.md); [theory](theory/statistics/higher_normalized_cumulants.md).
 
   (e0364)=
   <a name="e0364"></a>
 
-- [ ] **E0365** — Moment–Cumulant Conversion — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0365** — Moment–Cumulant Conversion — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.moment_cumulant_conversion`; callable [`axilentra.statistics.moment_cumulant_conversion`](api/statistics.md); [theory](theory/statistics/moment_cumulant_conversion.md).
 
   (e0365)=
   <a name="e0365"></a>
 
-- [ ] **E0366** — Kolmogorov–Smirnov Distance — ADAPTER? `scipy` — `0.4.0`
+- [x] **E0366** — Kolmogorov–Smirnov Distance — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.kolmogorov_smirnov_distance`; callable [`axilentra.statistics.kolmogorov_smirnov_distance`](api/statistics.md); [theory](theory/statistics/kolmogorov_smirnov_distance.md).
 
   (e0366)=
   <a name="e0366"></a>
 
-- [ ] **E0367** — Cramér Distance — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0367** — Cramér Distance — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.cramer_distance`; callable [`axilentra.statistics.cramer_distance`](api/statistics.md); [theory](theory/statistics/cramer_distance.md).
 
   (e0367)=
   <a name="e0367"></a>
 
-- [ ] **E0368** — Lévy Distance — NATIVE? — no candidate identified — `0.4.0`
+- [x] **E0368** — Lévy Distance — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.levy_distance`; callable [`axilentra.statistics.levy_distance`](api/statistics.md); [theory](theory/statistics/levy_distance.md).
 
   (e0368)=
   <a name="e0368"></a>
 
-- [ ] **E0369** — Cramér–von Mises Criterion — ADAPTER? `scipy` — `0.4.0`
+- [x] **E0369** — Cramér–von Mises Criterion — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.cramer_von_mises_criterion`; callable [`axilentra.statistics.cramer_von_mises_criterion`](api/statistics.md); [theory](theory/statistics/cramer_von_mises_criterion.md).
 
   (e0369)=
   <a name="e0369"></a>
 
-- [ ] **E0370** — Anderson–Darling Criterion — ADAPTER? `scipy` — `0.4.0`
+- [x] **E0370** — Anderson–Darling Criterion — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.anderson_darling_criterion`; callable [`axilentra.statistics.anderson_darling_criterion`](api/statistics.md); [theory](theory/statistics/anderson_darling_criterion.md).
 
   (e0370)=
   <a name="e0370"></a>

@@ -156,6 +156,8 @@ number of groups: a group with another shape needs several components.
   `ConvergenceError`. Too many components are the usual reason.
 - **Execution:** the calculation runs on the CPU and needs all data in memory. There is no
   streaming interface.
+- **Threads:** several threads run the steps in scikit-learn one after another. Use separate processes to calculate at
+  the same time.
 
 ## When, where, and why to use the method
 

@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import math
-import warnings
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from sklearn.mixture import GaussianMixture as Estimator
 
+from axilentra._warnings import hide_warnings
 from axilentra.array_tools import (
     check_finite,
     check_overflow,
@@ -88,9 +88,7 @@ def gaussian_mixture(values: ArrayLike, components: int, seed: int) -> GaussianM
     searched = data
     if count > _SEARCHED_ROWS:
         searched = data[generator.permutation(count)[:_SEARCHED_ROWS]]
-    with warnings.catch_warnings(), np.errstate(all="ignore"):
-        # Convergence and collapsed components are checked below.
-        warnings.simplefilter("ignore")
+    with np.errstate(all="ignore"):
         starts: list[tuple[float, Estimator]] = []
         for number in seeds.tolist():
             model = Estimator(
@@ -162,7 +160,9 @@ def _add_solution(
         Finite table with one observation per row.
     """
     try:
-        model.fit(data)
+        # Convergence is checked at the end, and collapsed components below.
+        with hide_warnings():
+            model.fit(data)
     except ValueError:
         # scikit-learn reports variances of 0 in this way.
         return

@@ -18,6 +18,8 @@ from typing import Any, cast
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from axilentra.errors import UnsupportedCapabilityError
+
 __all__ = [
     "MAX_DIMENSIONS",
     "REAL_TYPES",
@@ -29,22 +31,33 @@ __all__ = [
     "check_overflow",
     "check_probabilities",
     "check_real_elements",
+    "check_single_variable",
+    "check_table",
+    "compare_distribution_functions",
     "count_dimensions",
+    "cumulants_to_moments",
     "declares_objects",
     "find_nested_arrays",
+    "fit_local_polynomials",
+    "integrate_squared_difference",
     "is_masked_array",
     "is_plain_sequence",
     "is_real_dtype",
     "is_real_scalar_array",
     "is_real_type",
+    "moments_of_deviations",
+    "moments_to_cumulants",
+    "normalize_deviations",
     "pairwise_distances",
     "scale_deviations",
     "scale_to_unit",
     "sum_real_array",
     "sum_real_numbers",
+    "to_numbers",
     "to_observations",
     "to_real_array",
     "to_sample",
+    "to_sample_and_points",
 ]
 
 #: Largest number of dimensions of a NumPy array and of nested sequences.
@@ -168,7 +181,7 @@ def declares_objects(values: object) -> bool:
     return isinstance(kind, str) and kind == "O"
 
 
-def check_declared_type(values: object) -> None:
+def check_declared_type(values: object, name: str = "values") -> None:
     """Reject masked arrays and input whose dtype does not hold real numbers.
 
     This checks the container only, so it takes constant time. Input without a
@@ -178,6 +191,8 @@ def check_declared_type(values: object) -> None:
     ----------
     values : object
         Input to check.
+    name : str, default "values"
+        Name of the parameter for error messages.
 
     Raises
     ------
@@ -185,13 +200,13 @@ def check_declared_type(values: object) -> None:
         If the input is a masked array or declares another kind of data.
     """
     if is_masked_array(values):
-        raise TypeError("masked arrays are not supported")
+        raise TypeError(f"{name}: masked arrays are not supported")
     dtype = getattr(values, "dtype", None)
     if isinstance(getattr(dtype, "kind", None), str) and not is_real_dtype(dtype):
-        raise TypeError(f"values must be real numbers of at most 64 bits, not {dtype}")
+        raise TypeError(f"{name} must be real numbers of at most 64 bits, not {dtype}")
 
 
-def check_real_elements(values: Sequence[object] | NDArray[Any]) -> None:
+def check_real_elements(values: Sequence[object] | NDArray[Any], name: str = "values") -> None:
     """Reject elements that are not supported real numbers.
 
     Zero-dimensional arrays of one real number are accepted. The function works
@@ -201,6 +216,8 @@ def check_real_elements(values: Sequence[object] | NDArray[Any]) -> None:
     ----------
     values : sequence of object
         One-dimensional sequence or array to check.
+    name : str, default "values"
+        Name of the parameter for error messages.
 
     Raises
     ------
@@ -209,12 +226,12 @@ def check_real_elements(values: Sequence[object] | NDArray[Any]) -> None:
         which this check would use up.
     """
     if isinstance(values, Iterator):
-        raise TypeError("values must be a sequence or an array, not an iterator")
+        raise TypeError(f"{name} must be a sequence or an array, not an iterator")
     for element_type in set(map(type, values)):
         if is_real_type(element_type):
             continue
         if not all(is_real_scalar_array(value) for value in values if type(value) is element_type):
-            raise TypeError(f"values must be real numbers, not {element_type.__name__}")
+            raise TypeError(f"{name} must be real numbers, not {element_type.__name__}")
 
 
 def check_axis(axis: object, dimensions: int) -> int:
@@ -279,7 +296,14 @@ def check_integer(value: object, name: str, *, minimum: int) -> int:
     return number
 
 
-def check_number(value: object, name: str, *, above: float, below: float = math.inf) -> float:
+def check_number(
+    value: object,
+    name: str,
+    *,
+    above: float = -math.inf,
+    minimum: float | None = None,
+    below: float = math.inf,
+) -> float:
     """Check a real parameter and convert it to a Python float.
 
     Parameters
@@ -288,8 +312,10 @@ def check_number(value: object, name: str, *, above: float, below: float = math.
         Parameter given by the caller.
     name : str
         Name of the parameter for error messages.
-    above : float
+    above : float, default minus infinity
         The number must be larger than this limit.
+    minimum : float or None, default None
+        Smallest allowed value; it replaces ``above``.
     below : float, default infinity
         The number must be smaller than this limit.
 
@@ -303,17 +329,52 @@ def check_number(value: object, name: str, *, above: float, below: float = math.
     TypeError
         If ``value`` is not a real number. Booleans are not accepted.
     ValueError
-        If ``value`` is ``NaN`` or outside the open interval.
+        If ``value`` is ``NaN``, infinite or outside the limits.
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
     if isinstance(value, bool | np.bool_) or not is_real_type(type(value)):
         raise TypeError(f"{name} must be a real number")
     number = float(cast(Any, value))
-    if not above < number < below:
-        limits = f"above {above:g}" + ("" if below == math.inf else f" and below {below:g}")
-        raise ValueError(f"{name} must be finite and {limits}, not {number}")
+    inside = (above < number if minimum is None else minimum <= number) and number < below
+    if not (inside and math.isfinite(number)):
+        limits = [f"above {above:g}" if minimum is None else f"at least {minimum:g}"]
+        limits += [] if below == math.inf else [f"below {below:g}"]
+        raise ValueError(f"{name} must be finite and {' and '.join(limits)}, not {number}")
     return number
+
+
+def to_numbers(values: ArrayLike, name: str) -> NDArray[np.float64]:
+    """Convert one number or a sequence of numbers to a NumPy array.
+
+    Parameters
+    ----------
+    values : array_like
+        One real number or a one-dimensional sequence of them. It can be empty.
+    name : str
+        Name of the parameter for error messages.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``float64`` array with zero or one dimension. It can share memory with
+        the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are booleans or not supported real numbers.
+    ValueError
+        If there is more than one dimension.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    numbers = to_real_array(values, name)
+    if numbers.dtype == np.bool_:
+        raise TypeError(f"{name} must be real numbers, not booleans")
+    if numbers.ndim > 1:
+        raise ValueError(f"{name} must be one number or a one-dimensional sequence")
+    return np.asarray(numbers, dtype=np.float64)
 
 
 def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
@@ -340,12 +401,7 @@ def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    numbers = to_real_array(probabilities)
-    if numbers.dtype == np.bool_:
-        raise TypeError("probabilities must be real numbers, not booleans")
-    array = np.asarray(numbers, dtype=np.float64)
-    if array.ndim > 1:
-        raise ValueError("probabilities must be one number or a one-dimensional sequence")
+    array = to_numbers(probabilities, "probabilities")
     if not np.all((array >= 0) & (array <= 1)):
         raise ValueError("probabilities must be between 0 and 1")
     return array
@@ -395,7 +451,7 @@ def check_overflow(results: ArrayLike, values: NDArray[Any], axis: int | None = 
         raise OverflowError("result of finite values exceeds the range of double precision")
 
 
-def count_dimensions(values: object) -> int:
+def count_dimensions(values: object, name: str = "values") -> int:
     """Count the dimensions of a sequence or an array.
 
     This does not convert the input. For nested sequences the depth follows the
@@ -405,6 +461,8 @@ def count_dimensions(values: object) -> int:
     ----------
     values : object
         Input to check.
+    name : str, default "values"
+        Name of the parameter for error messages.
 
     Returns
     -------
@@ -424,21 +482,72 @@ def count_dimensions(values: object) -> int:
         if isinstance(array_dimensions, int):
             dimensions += array_dimensions
             if dimensions > MAX_DIMENSIONS:
-                raise TypeError("values are nested too deeply")
+                raise TypeError(f"{name}: nested too deeply")
             break
         if isinstance(current, (str, bytes, bytearray, UserString)):
-            raise TypeError(f"values must be real numbers, not {type(current).__name__}")
+            raise TypeError(f"{name} must be real numbers, not {type(current).__name__}")
         if not isinstance(current, Sequence):
             break
         dimensions += 1
         if dimensions > MAX_DIMENSIONS:
-            raise TypeError("values are nested too deeply")
+            raise TypeError(f"{name}: nested too deeply")
         if len(current) == 0:
             break
         current = current[0]
     if dimensions == 0:
-        raise TypeError("values must be a sequence or an array with at least one dimension")
+        raise TypeError(f"{name} must be a sequence or an array with at least one dimension")
     return dimensions
+
+
+def check_single_variable(values: object, name: str) -> None:
+    """Require a sample of one variable without converting it.
+
+    Parameters
+    ----------
+    values : object
+        Sample given by the caller.
+    name : str
+        Name of the parameter for error messages.
+
+    Raises
+    ------
+    TypeError
+        If the type of the sample is not supported.
+    axilentra.errors.UnsupportedCapabilityError
+        If the sample does not have exactly one dimension.
+    """
+    check_declared_type(values, name)
+    dimensions = count_dimensions(values, name)
+    if dimensions != 1:
+        raise UnsupportedCapabilityError(
+            f"{name} must have one dimension, not {dimensions}: select one column of a table"
+        )
+
+
+def check_table(values: object, name: str = "values") -> None:
+    """Require a table without converting it.
+
+    Parameters
+    ----------
+    values : object
+        Table given by the caller.
+    name : str, default "values"
+        Name of the parameter for error messages.
+
+    Raises
+    ------
+    TypeError
+        If the type of the table is not supported.
+    axilentra.errors.UnsupportedCapabilityError
+        If the table does not have exactly two dimensions.
+    """
+    check_declared_type(values, name)
+    dimensions = count_dimensions(values, name)
+    if dimensions != 2:
+        raise UnsupportedCapabilityError(
+            f"{name} must have two dimensions, not {dimensions}: give a table with one "
+            "observation per row, also for one variable"
+        )
 
 
 def find_nested_arrays(values: object, depth: int) -> list[Any]:
@@ -490,7 +599,7 @@ def find_nested_arrays(values: object, depth: int) -> list[Any]:
     return arrays
 
 
-def to_real_array(values: ArrayLike) -> NDArray[Any]:
+def to_real_array(values: ArrayLike, name: str = "values") -> NDArray[Any]:
     """Convert input to a NumPy array of real numbers.
 
     Unlike `numpy.asarray`, this rejects masked arrays and times inside
@@ -501,6 +610,8 @@ def to_real_array(values: ArrayLike) -> NDArray[Any]:
     ----------
     values : array_like
         Input to convert.
+    name : str, default "values"
+        Name of the parameter for error messages.
 
     Returns
     -------
@@ -530,7 +641,7 @@ def to_real_array(values: ArrayLike) -> NDArray[Any]:
     # The converted parts are not kept, because they can be large.
     for part in chain([array], map(np.asanyarray, nested)):
         if is_masked_array(part):
-            raise TypeError("masked arrays are not supported")
+            raise TypeError(f"{name}: masked arrays are not supported")
         dtypes.append(part.dtype)
     array = np.asarray(array)
     if array.dtype == object and not any(map(declares_objects, [values, *nested])):
@@ -540,10 +651,10 @@ def to_real_array(values: ArrayLike) -> NDArray[Any]:
             # NumPy turns times in nanoseconds into integers without a unit
             # when it combines them with objects, so check them before that.
             if dtype.kind != "O" and not is_real_dtype(dtype):
-                raise TypeError(f"values must be real numbers of at most 64 bits, not {dtype}")
-        check_real_elements(array.ravel())
+                raise TypeError(f"{name} must be real numbers of at most 64 bits, not {dtype}")
+        check_real_elements(array.ravel(), name)
         return array.astype(np.float64)
-    check_declared_type(array)
+    check_declared_type(array, name)
     return array
 
 
@@ -660,7 +771,7 @@ def to_observations(values: ArrayLike, name: str = "values") -> NDArray[np.float
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    array = np.asarray(to_real_array(values), dtype=np.float64)
+    array = np.asarray(to_real_array(values, name), dtype=np.float64)
     if array.ndim != 2:
         raise ValueError(f"{name} must have two dimensions, not {array.ndim}")
     if 0 in array.shape:
@@ -696,8 +807,49 @@ def to_sample(values: ArrayLike, name: str = "values") -> NDArray[np.float64]:
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    array = np.asarray(to_real_array(values), dtype=np.float64)
+    array = np.asarray(to_real_array(values, name), dtype=np.float64)
     return to_observations(array[:, np.newaxis] if array.ndim == 1 else array, name)
+
+
+def to_sample_and_points(
+    values: ArrayLike, points: ArrayLike
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Convert a sample, and points at which a function of it is computed.
+
+    Parameters
+    ----------
+    values : array_like
+        Sample of one or several variables; see `to_sample`.
+    points : array_like
+        Points with the same number of dimensions as ``values`` and, for a table,
+        the same columns. There can be no points.
+
+    Returns
+    -------
+    sample, targets : numpy.ndarray
+        Two-dimensional ``float64`` arrays with one observation or point per row.
+
+    Raises
+    ------
+    TypeError
+        If the elements are not supported real numbers.
+    ValueError
+        If ``values`` does not have one or two dimensions, there are no observations or
+        no variables, the shapes do not match, or nested sequences have unequal lengths.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    array = np.asarray(to_real_array(values), dtype=np.float64)
+    targets = np.asarray(to_real_array(points, "points"), dtype=np.float64)
+    if targets.ndim != array.ndim:
+        plural = "" if array.ndim == 1 else "s"
+        raise ValueError(f"points must have {array.ndim} dimension{plural}, like the values")
+    if array.ndim == 1:
+        array, targets = array[:, np.newaxis], targets[:, np.newaxis]
+    sample = to_observations(array)
+    if targets.shape[1] != sample.shape[1]:
+        raise ValueError(f"points must have {sample.shape[1]} columns, like the values")
+    return sample, targets
 
 
 def scale_to_unit(
@@ -728,7 +880,9 @@ def scale_to_unit(
         ``numpy.ldexp(scaled, exponent)`` undoes the scaling.
     """
     _, exponent = np.frexp(np.abs(values).max(axis=axis, keepdims=True))
-    return np.ldexp(values, -exponent), exponent
+    # Values far below the largest one may underflow, whatever `numpy.seterr` says.
+    with np.errstate(under="ignore"):
+        return np.ldexp(values, -exponent), exponent
 
 
 def pairwise_distances(
@@ -791,9 +945,9 @@ def scale_deviations(
         If a sum or a deviation of finite values exceeds the range of double
         precision.
     """
-    mean = np.expand_dims(sum_real_array(values, axis) / values.shape[axis], axis)
+    total = sum_real_array(values, axis)
     with np.errstate(all="ignore"):
-        deviations = values - mean
+        deviations = values - np.expand_dims(total / values.shape[axis], axis)
         scale = np.abs(deviations).max(axis=axis, keepdims=True)
         check_overflow(scale.squeeze(axis), values, axis)
         deviations /= np.where(scale == 0, 1.0, scale)
@@ -802,3 +956,262 @@ def scale_deviations(
         # now equal to 0, 1 or -1, so they become exactly 0.
         deviations -= deviations.mean(axis=axis, keepdims=True)
     return deviations, scale
+
+
+def normalize_deviations(table: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Compute deviations from the mean of each column, with unit length.
+
+    The product of two columns of the results is their Pearson correlation.
+
+    Parameters
+    ----------
+    table : numpy.ndarray
+        Table in double precision with one observation per row, and at least one row.
+
+    Returns
+    -------
+    numpy.ndarray
+        Deviations with the shape of ``table``. The squares of each column add up to
+        1. A column is ``NaN`` if its values are equal, or one of them is ``NaN`` or
+        infinite.
+
+    Raises
+    ------
+    OverflowError
+        If a sum or a deviation of finite values exceeds the range of double
+        precision.
+    """
+    deviations, _ = scale_deviations(table, axis=0)
+    with np.errstate(all="ignore"):
+        deviations /= np.sqrt(np.square(deviations).sum(axis=0))
+    return deviations
+
+
+def moments_of_deviations(
+    deviations: NDArray[np.float64], order: int, axis: int
+) -> list[NDArray[np.float64]]:
+    """Average the powers of deviations from the mean.
+
+    The function does not subtract the mean. For deviations, the results are the
+    central moments.
+
+    Parameters
+    ----------
+    deviations : numpy.ndarray
+        Deviations from the mean in double precision, with at least one value
+        along ``axis``. Magnitudes of at most 1 exclude overflow; see
+        `scale_deviations`.
+    order : int
+        Largest exponent, at least 2.
+    axis : int
+        Axis along which the values form one sample.
+
+    Returns
+    -------
+    list of numpy.ndarray
+        Central moments without ``axis``; the index is the exponent, from 0 to
+        ``order``. Moment 0 is 1 and moment 1 is 0. The others are ``NaN`` for a
+        sample with ``NaN``.
+    """
+    ones = np.asarray(np.ones_like(deviations.sum(axis=axis)))
+    moments = [ones, np.zeros_like(ones)]
+    power = deviations
+    for _ in range(2, order + 1):
+        power = power * deviations
+        moments.append(np.asarray(power.mean(axis=axis)))
+    return moments
+
+
+def moments_to_cumulants(moments: Sequence[NDArray[np.float64]]) -> list[NDArray[np.float64]]:
+    """Compute cumulants from moments with a recursion.
+
+    The lists include order 0, unlike in
+    `axilentra.statistics.moment_cumulant_conversion`, which starts with order 1
+    and checks its input.
+
+    Parameters
+    ----------
+    moments : sequence of numpy.ndarray
+        Moments of one distribution, or arrays with those of several. The index
+        is the order, starting with moment 0, which is 1. For central moments,
+        moment 1 is 0.
+
+    Returns
+    -------
+    list of numpy.ndarray
+        Cumulants; the index is the order. Item 0 is 0.
+    """
+    cumulants = [np.asarray(0 * moments[0])]
+    for n in range(1, len(moments)):
+        lower = sum(
+            float(math.comb(n - 1, k - 1)) * cumulants[k] * moments[n - k] for k in range(1, n)
+        )
+        cumulants.append(np.asarray(moments[n] - lower))
+    return cumulants
+
+
+def cumulants_to_moments(cumulants: Sequence[NDArray[np.float64]]) -> list[NDArray[np.float64]]:
+    """Compute moments from cumulants with a recursion.
+
+    The lists include order 0, unlike in
+    `axilentra.statistics.moment_cumulant_conversion`, which starts with order 1
+    and checks its input.
+
+    Parameters
+    ----------
+    cumulants : sequence of numpy.ndarray
+        Cumulants of one distribution, or arrays with those of several. The index
+        is the order, starting with item 0, which is 0.
+
+    Returns
+    -------
+    list of numpy.ndarray
+        Moments; the index is the order. Moment 0 is 1.
+    """
+    moments = [np.asarray(1 + 0 * cumulants[0])]
+    for n in range(1, len(cumulants)):
+        moments.append(
+            np.asarray(
+                sum(
+                    float(math.comb(n - 1, k - 1)) * cumulants[k] * moments[n - k]
+                    for k in range(1, n + 1)
+                )
+            )
+        )
+    return moments
+
+
+def compare_distribution_functions(
+    first: NDArray[np.float64], second: NDArray[np.float64]
+) -> tuple[
+    NDArray[np.float64],
+    NDArray[np.integer[Any]],
+    NDArray[np.integer[Any]],
+    NDArray[np.integer[Any]],
+]:
+    """Compare the empirical distribution functions of two samples.
+
+    The empirical distribution function is the share of the values that are at
+    most as large as its argument. All results are exact integers, and equal
+    values are treated as one place.
+
+    Parameters
+    ----------
+    first, second : numpy.ndarray
+        One-dimensional samples in double precision with at least one value and
+        without ``NaN``. Infinite values count as the smallest or largest ones.
+
+    Returns
+    -------
+    places : numpy.ndarray
+        Different values of both samples in ascending order.
+    counts : numpy.ndarray
+        Number of values of both samples at each place.
+    differences : numpy.ndarray
+        Difference between the functions of ``first`` and ``second`` at each
+        place, times the product of the sample sizes. The last one is 0. From one
+        place to the next, the difference does not change.
+    below : numpy.ndarray
+        Number of values of both samples that are at most as large as each place.
+    """
+    pooled = np.concatenate((first, second))
+    order = np.argsort(pooled, kind="stable")
+    ordered = pooled[order]
+    steps = np.concatenate((np.full(len(first), len(second)), np.full(len(second), -len(first))))
+    # Not the difference of neighbors, which is NaN for two infinite values.
+    last = np.flatnonzero(np.append(ordered[1:] != ordered[:-1], True))
+    below = last + 1
+    return ordered[last], np.diff(below, prepend=0), np.cumsum(steps[order])[last], below
+
+
+def integrate_squared_difference(
+    first: NDArray[np.float64], second: NDArray[np.float64]
+) -> tuple[float, int]:
+    """Integrate the squared difference of two empirical distribution functions.
+
+    All terms are positive, so nothing cancels.
+
+    Parameters
+    ----------
+    first, second : numpy.ndarray
+        One-dimensional samples of finite numbers in double precision with at
+        least one value.
+
+    Returns
+    -------
+    fraction : float
+        Integral divided by a power of two, which excludes overflow and underflow.
+    exponent : int
+        Exponent of this power. The integral is ``fraction * 2**exponent``, which can be
+        outside the range of ``float``.
+    """
+    places, _, differences, _ = compare_distribution_functions(first, second)
+    shares = differences[:-1] / (len(first) * len(second))
+    halved = 0
+    with np.errstate(over="ignore"):
+        gaps = np.diff(places)
+    if not np.isfinite(gaps).all():
+        # The bits that small values lose here do not matter next to such a gap.
+        gaps, halved = np.diff(places / 2), 1
+    # A gap in which the functions agree must not determine the scale.
+    gaps = np.where(shares == 0, 0.0, gaps)
+    if not gaps.any():
+        return 0.0, 0
+    gaps, exponent = scale_to_unit(gaps)
+    # Terms that underflow do not matter, whatever `numpy.seterr` says.
+    with np.errstate(under="ignore"):
+        integral = float(np.sum(np.square(shares) * gaps))
+    return integral, int(exponent.item()) + halved
+
+
+def fit_local_polynomials(
+    offsets: NDArray[np.float64],
+    weights: NDArray[np.float64],
+    responses: NDArray[np.float64],
+    degree: int,
+) -> tuple[NDArray[np.float64], NDArray[np.bool_]]:
+    """Fit a weighted polynomial to the neighbors of each point.
+
+    Parameters
+    ----------
+    offsets : numpy.ndarray
+        Differences between the neighbors and their point. Rows are points and columns are
+        neighbors.
+    weights : numpy.ndarray
+        Weights with the shape of ``offsets``, not negative. Use 0 for unused elements;
+        their offsets and responses must still be finite.
+    responses : numpy.ndarray
+        Values at the neighbors, with the shape of ``offsets``.
+    degree : int
+        Degree of the polynomials, at least 0.
+
+    Returns
+    -------
+    values : numpy.ndarray
+        Value of each polynomial at its point, or ``NaN`` if it is not determined.
+    determined : numpy.ndarray
+        Whether the neighbors with a positive weight determine the polynomial. This needs
+        more than ``degree`` different offsets that are not almost equal.
+    """
+    points, neighbors = offsets.shape
+    values = np.full(points, np.nan)
+    if neighbors <= degree:
+        return values, np.zeros(points, dtype=np.bool_)
+    largest = weights.max(axis=1, keepdims=True)
+    roots = np.sqrt(weights / np.where(largest == 0, 1.0, largest))
+    # Powers of offsets relative to the farthest neighbor have magnitudes of at most 1.
+    used = np.where(roots > 0, offsets, 0.0)
+    radius = np.abs(used).max(axis=1, keepdims=True)
+    used = used / np.where(radius == 0, 1.0, radius)
+    design = np.empty((points, neighbors, degree + 2))
+    design[..., 0] = roots
+    for power in range(1, degree + 1):
+        design[..., power] = design[..., power - 1] * used
+    design[..., -1] = roots * responses
+    # Unlike the normal equations, this does not square the condition number.
+    triangle = np.linalg.qr(design, mode="r")[:, : degree + 1]
+    diagonal = np.abs(np.diagonal(triangle, axis1=1, axis2=2))
+    determined = (diagonal > 2.0**-26 * diagonal[:, :1]).all(axis=1)
+    chosen = triangle[determined]
+    values[determined] = np.linalg.solve(chosen[..., :-1], chosen[..., -1:])[:, 0, 0]
+    return values, determined

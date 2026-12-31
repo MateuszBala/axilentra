@@ -15,6 +15,7 @@ import pandas as pd
 import pytest
 
 from axilentra import array_tools
+from axilentra.errors import UnsupportedCapabilityError
 
 MASKED = np.ma.array([1.0, 999.0], mask=[False, True])
 TIMES = np.array([10, 20], dtype="m8[ns]")
@@ -503,6 +504,28 @@ def test_scale_deviations_of_undefined_samples() -> None:
         array_tools.scale_deviations(np.array([[-1.6e308, -1.6e308, 1.6e308], [1, 2, math.inf]]), 1)
 
 
+def test_normalize_deviations_have_unit_length() -> None:
+    # Arrange
+    table = np.array([[1e200, 0.1, 1.0, math.nan], [3e200, 0.1, 5.0, 1.0], [2e200, 0.1, 0.0, 2.0]])
+
+    # Act
+    deviations = array_tools.normalize_deviations(table)
+
+    # Assert
+    root = math.sqrt(0.5)
+    np.testing.assert_allclose(deviations[:, 0], [-root, root, 0], rtol=1e-15, atol=1e-16)
+    np.testing.assert_allclose(deviations[:, 2], np.array([-1, 3, -2]) / math.sqrt(14), rtol=1e-15)
+    assert np.isnan(deviations[:, [1, 3]]).all()
+
+
+@pytest.mark.parametrize("value", [1.0, [1.0, 2.0], np.zeros((1, 1, 1))])
+def test_check_table_names_the_argument(value: Any) -> None:
+    # Act & Assert
+    array_tools.check_table([[1.0]])
+    with pytest.raises((TypeError, UnsupportedCapabilityError), match="x must have two|sequence"):
+        array_tools.check_table(value, "x")
+
+
 def test_check_finite() -> None:
     # Act & Assert
     array_tools.check_finite(np.array([[1.0, -1.7e308]]))
@@ -534,6 +557,48 @@ def test_check_number_rejects_other_types(value: Any) -> None:
     # Act & Assert
     with pytest.raises(TypeError, match="size must be a real number"):
         array_tools.check_number(value, "size", above=0)
+
+
+def test_check_number_can_include_the_lower_limit() -> None:
+    # Act & Assert
+    assert array_tools.check_number(0, "radius", minimum=0) == 0
+    for value in (-5e-324, math.nan, math.inf):
+        with pytest.raises(ValueError, match="radius must be finite and at least 0, not"):
+            array_tools.check_number(value, "radius", minimum=0)
+    with pytest.raises(ValueError, match="finite"):
+        array_tools.check_number(-math.inf, "radius", minimum=-math.inf)
+    with pytest.raises(ValueError, match=r"at least 0 and below 0\.5"):
+        array_tools.check_number(0.5, "proportion", minimum=0, below=0.5)
+
+
+@pytest.mark.parametrize(("values", "shape"), [(3, ()), ([1, 2.5], (2,)), ([], (0,))])
+def test_to_numbers_keeps_the_shape(values: Any, shape: tuple[int, ...]) -> None:
+    # Act
+    result = array_tools.to_numbers(values, "points")
+
+    # Assert
+    assert result.dtype == np.float64
+    assert result.shape == shape
+    np.testing.assert_array_equal(result, values)
+
+
+@pytest.mark.parametrize(
+    ("values", "error"),
+    [([[1.0]], ValueError), (True, TypeError), ([False], TypeError), ("1", TypeError)],
+)
+def test_to_numbers_rejects_other_input(values: Any, error: type[Exception]) -> None:
+    # Act & Assert
+    with pytest.raises(error, match=r"points must|real number"):
+        array_tools.to_numbers(values, "points")
+
+
+def test_check_single_variable_names_the_argument() -> None:
+    # Act & Assert
+    array_tools.check_single_variable([], "y")
+    with pytest.raises(UnsupportedCapabilityError, match="y must have one dimension, not 2"):
+        array_tools.check_single_variable([[1.0]], "y")
+    with pytest.raises(TypeError):
+        array_tools.check_single_variable("12", "y")
 
 
 def test_to_sample_makes_a_column_of_one_dimension() -> None:
@@ -618,3 +683,148 @@ def test_error_messages_name_the_given_parameter() -> None:
         array_tools.to_observations([1.0], "y")
     with pytest.raises(ValueError, match="^y must contain at least one"):
         array_tools.to_sample([], "y")
+
+
+def test_moments_of_deviations_of_each_sample() -> None:
+    # Arrange
+    deviations = np.array([[-1.0, 1.0], [-0.5, math.nan], [0.0, 0.0]])
+
+    # Act
+    moments = array_tools.moments_of_deviations(deviations, 3, axis=1)
+
+    # Assert
+    np.testing.assert_array_equal(
+        moments, [[1, 1, 1], [0, 0, 0], [1, math.nan, 0], [0, math.nan, 0]]
+    )
+
+
+def test_moments_and_cumulants_of_several_distributions() -> None:
+    # Arrange: a Poisson distribution with mean 1, and a standard normal one.
+    moments = [np.array(row, dtype=float) for row in ([1, 1], [1, 0], [2, 1], [5, 0], [15, 3])]
+    cumulants = [np.array(row, dtype=float) for row in ([0, 0], [1, 0], [1, 1], [1, 0], [1, 0])]
+
+    # Act & Assert
+    np.testing.assert_array_equal(array_tools.moments_to_cumulants(moments), cumulants)
+    np.testing.assert_array_equal(array_tools.cumulants_to_moments(cumulants), moments)
+
+
+def test_moment_tools_return_arrays_for_one_distribution() -> None:
+    # Arrange
+    moments = [np.asarray(value) for value in (1.0, 1.0, 2.0)]
+    deviations = np.array([-1.0, 1.0])
+
+    # Act
+    results = [
+        *array_tools.moments_of_deviations(deviations, 3, axis=0),
+        *array_tools.moments_to_cumulants(moments),
+        *array_tools.cumulants_to_moments([np.asarray(0.0), *moments[1:]]),
+    ]
+
+    # Assert
+    assert all(type(result) is np.ndarray for result in results)
+
+
+def test_distribution_functions_are_compared_at_different_values() -> None:
+    # Arrange
+    first, second = np.array([4.0, 1.0, 2.0]), np.array([3.0, 2.0])
+
+    # Act
+    places, counts, differences, below = array_tools.compare_distribution_functions(first, second)
+
+    # Assert: the differences are 1/3, 1/6, -1/3 and 0, times 6.
+    np.testing.assert_array_equal(places, [1, 2, 3, 4])
+    np.testing.assert_array_equal(counts, [1, 2, 1, 1])
+    np.testing.assert_array_equal(differences, [2, 1, -2, 0])
+    np.testing.assert_array_equal(below, [1, 3, 4, 5])
+
+
+def test_equal_infinite_values_are_one_place() -> None:
+    # Arrange
+    infinite = np.array([np.inf, -np.inf, np.inf])
+
+    # Act
+    places, counts, differences, _ = array_tools.compare_distribution_functions(infinite, infinite)
+
+    # Assert
+    np.testing.assert_array_equal(places, [-np.inf, np.inf])
+    np.testing.assert_array_equal(counts, [2, 4])
+    np.testing.assert_array_equal(differences, [0, 0])
+
+
+def test_integral_of_the_squared_difference() -> None:
+    # Act
+    integral = math.ldexp(
+        *array_tools.integrate_squared_difference(np.array([1.0, 2.0, 4.0]), np.array([2.0, 3.0]))
+    )
+    zero = array_tools.integrate_squared_difference(np.array([1e308]), np.array([1e308, 1e308]))
+    fraction, exponent = array_tools.integrate_squared_difference(
+        np.array([1.7e308]), np.array([-1.7e308])
+    )
+
+    # Assert
+    assert integral == pytest.approx(1 / 4, rel=1e-15)
+    assert zero == (0.0, 0)
+    assert math.ldexp(fraction, exponent - 1) == pytest.approx(1.7e308, rel=1e-15)
+
+
+def test_sample_and_points_become_tables() -> None:
+    # Act
+    sample, targets = array_tools.to_sample_and_points([1, 2, 3], [])
+    table, points = array_tools.to_sample_and_points([[1, 2]], [[3, 4], [5, 6]])
+
+    # Assert
+    assert (sample.shape, targets.shape) == ((3, 1), (0, 1))
+    np.testing.assert_array_equal(table, [[1, 2]])
+    np.testing.assert_array_equal(points, [[3, 4], [5, 6]])
+    with pytest.raises(ValueError, match="1 dimension,"):
+        array_tools.to_sample_and_points([1, 2], [[1]])
+    with pytest.raises(ValueError, match="2 columns"):
+        array_tools.to_sample_and_points([[1, 2]], [[1]])
+
+
+def test_fit_local_polynomials_by_hand() -> None:
+    # Arrange: the line 2 + 3t, two different values at the same place, one single neighbor,
+    # and no neighbor. An unused element does not matter.
+    offsets = np.array([[-1.0, 1, 2, 1e300], [1, 1, 1, 1], [4, 0, 0, 0], [1, 2, 3, 4]])
+    weights = np.array([[1.0, 5, 2, 0], [1, 3, 0, 0], [2, 0, 0, 0], [0, 0, 0, 0]])
+    responses = np.array([[-1.0, 5, 8, 1e6], [0, 4, 9, 9], [7, 1, 1, 1], [1, 1, 1, 1]])
+
+    # Act
+    means, some = array_tools.fit_local_polynomials(offsets, weights, responses, 0)
+    lines, few = array_tools.fit_local_polynomials(offsets, weights, responses, 1)
+
+    # Assert
+    np.testing.assert_allclose(means, [5, 3, 7, np.nan], rtol=1e-14)
+    np.testing.assert_allclose(lines, [2, np.nan, np.nan, np.nan], rtol=1e-14)
+    assert some.tolist() == [True, True, True, False]
+    assert few.tolist() == [True, False, False, False]
+
+
+@pytest.mark.parametrize(("difference", "expected"), [(1e-6, True), (1e-9, False)])
+def test_almost_equal_offsets_do_not_determine_a_line(difference: float, expected: bool) -> None:
+    # Arrange
+    offsets = np.array([[1, 1 + difference, 1]])
+
+    # Act
+    _, determined = array_tools.fit_local_polynomials(offsets, np.ones((1, 3)), offsets, 1)
+
+    # Assert
+    assert determined.tolist() == [expected]
+
+
+@pytest.mark.parametrize("scale", [1e-300, 1e-9, 1, 1e300])
+def test_fit_local_polynomials_does_not_depend_on_units(scale: float) -> None:
+    # Arrange: the parabola 1 + t + t^2 through more neighbors than needed.
+    offsets = np.array([[-2.0, -1, 1, 3]])
+    responses = 1 + offsets + offsets**2
+
+    # Act
+    values, determined = array_tools.fit_local_polynomials(
+        offsets * scale, np.full((1, 4), scale), responses, 2
+    )
+
+    # Assert
+    assert determined.all()
+    np.testing.assert_allclose(values, [1], rtol=1e-13)
+    # A polynomial needs more neighbors than its degree.
+    assert not array_tools.fit_local_polynomials(offsets, offsets**2, responses, 4)[1].any()

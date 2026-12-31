@@ -25,6 +25,10 @@ descriptions say so.
 .. autofunction:: axilentra.array_tools.to_observations
 
 .. autofunction:: axilentra.array_tools.to_sample
+
+.. autofunction:: axilentra.array_tools.to_sample_and_points
+
+.. autofunction:: axilentra.array_tools.to_numbers
 ```
 
 ## Check input
@@ -41,6 +45,10 @@ These functions raise an error for unsuitable input.
 .. autofunction:: axilentra.array_tools.check_integer
 
 .. autofunction:: axilentra.array_tools.check_number
+
+.. autofunction:: axilentra.array_tools.check_single_variable
+
+.. autofunction:: axilentra.array_tools.check_table
 
 .. autofunction:: axilentra.array_tools.check_probabilities
 
@@ -87,11 +95,33 @@ These functions raise an error for unsuitable input.
 ```{eval-rst}
 .. autofunction:: axilentra.array_tools.scale_deviations
 
+.. autofunction:: axilentra.array_tools.normalize_deviations
+
 .. autofunction:: axilentra.array_tools.scale_to_unit
+```
+
+## Combine moments
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.moments_of_deviations
+
+.. autofunction:: axilentra.array_tools.moments_to_cumulants
+
+.. autofunction:: axilentra.array_tools.cumulants_to_moments
 ```
 
 ## Measure distances
 
 ```{eval-rst}
 .. autofunction:: axilentra.array_tools.pairwise_distances
+
+.. autofunction:: axilentra.array_tools.compare_distribution_functions
+
+.. autofunction:: axilentra.array_tools.integrate_squared_difference
+```
+
+## Fit polynomials
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.fit_local_polynomials
 ```

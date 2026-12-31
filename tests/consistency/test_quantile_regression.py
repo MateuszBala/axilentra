@@ -282,8 +282,7 @@ def test_values_must_be_finite(bad: float) -> None:
     ("x", "y", "message"),
     [
         ([1, 2, 3], [1, 2], "same number"),
-        ([1, 2, 3], [[1], [2], [3]], "y must have one dimension"),
-        ([1, 2, 3], 5, "y must have one dimension"),
+        ([1, 2, 3], [[1], [2], [3]], "y must have one dimension, not 2"),
         ([2, 2, 2], [1, 2, 3], "vary in every direction"),
         ([[1, 2], [2, 4], [3, 6]], [1, 2, 3], "vary in every direction"),
         ([[1, 2], [2, 5]], [1, 2], "too few observations"),
@@ -301,8 +300,9 @@ def test_unsuitable_data_are_rejected(x: Any, y: Any, message: str) -> None:
 def test_unsupported_types_are_rejected(bad: Any) -> None:
     with pytest.raises(TypeError):
         quantile_regression(bad, [1, 2, 3], 0.5)
-    with pytest.raises((TypeError, ValueError)):
-        quantile_regression([1, 2, 3], bad, 0.5)
+    for y in (bad, 5, None):
+        with pytest.raises(TypeError, match="y"):
+            quantile_regression([1, 2, 3], y, 0.5)
 
 
 def test_more_than_two_dimensions_are_rejected() -> None:
@@ -360,7 +360,7 @@ def test_backend_is_selected_by_name() -> None:
     assert parameters(result) == parameters(quantile_regression([1, 2, 3], [1, 2, 4], 0.5))
     with pytest.raises(UnknownBackendError):
         quantile_regression([1, 2, 3], [1, 2, 4], 0.5, backend="numpy")
-    assert get_method("statistics.quantile_regression").catalog_ids == ("C0536",)
+    assert get_method("statistics.quantile_regression").catalog_ids == ("C0536", "C0502")
 
 
 def test_missing_scipy_gives_an_actionable_error(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -517,3 +517,30 @@ def test_powers_of_a_centered_year_are_accepted() -> None:
 
     # Assert
     np.testing.assert_allclose(result.coefficients, [1, 0.5, 0, 0], atol=1e-9)
+
+
+def test_one_predictor_is_the_simplified_catalog_entry() -> None:
+    # Arrange: an optimal line passes through two observations, so all pairs are compared.
+    x, y, level = [0, 1, 2, 3, 4], [1, 2, 4, 4, 20], Fraction(1, 4)
+
+    def loss(intercept: Fraction, slope: Fraction) -> Fraction:
+        residuals = [b - intercept - slope * a for a, b in zip(x, y, strict=True)]
+        return sum((max(level * r, (level - 1) * r) for r in residuals), Fraction(0))
+
+    lines = []
+    for i in range(5):
+        for j in range(i):
+            slope = Fraction(y[i] - y[j], x[i] - x[j])
+            lines.append((loss(y[i] - slope * x[i], slope), y[i] - slope * x[i], slope))
+    smallest, intercept, slope = min(lines)
+
+    # Act
+    result = quantile_regression(x, y, 0.25)
+    table = quantile_regression([[value] for value in x], y, 0.25)
+
+    # Assert
+    assert (smallest, intercept, slope) == (4, 1, 1)
+    assert result.coefficients.shape == (1,)
+    assert result.intercept == pytest.approx(1, abs=1e-6)
+    np.testing.assert_allclose(result.coefficients, [1], atol=1e-6)
+    np.testing.assert_array_equal(table.coefficients, result.coefficients)

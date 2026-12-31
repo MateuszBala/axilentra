@@ -15,6 +15,8 @@
 
 [![CI](https://github.com/MateuszBala/axilentra/actions/workflows/ci.yaml/badge.svg)](https://github.com/MateuszBala/axilentra/actions/workflows/ci.yaml)
 [![Version](https://img.shields.io/badge/version-0.3.0-informational)](https://github.com/MateuszBala/axilentra/releases)
+[![Implemented methods](https://img.shields.io/badge/methods-51-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
+[![Implementation progress](https://img.shields.io/badge/progress-4.3%25-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
 [![Standard Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)]()
 [![Standard Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)]()
 [![Standard Python](https://img.shields.io/badge/Python-3.14-blue?logo=python&logoColor=white)]()
@@ -78,6 +80,12 @@ With Python 3.12 or later:
 python -m pip install axilentra
 ```
 
+Some methods need SciPy or scikit-learn. To install them too:
+
+```bash
+python -m pip install "axilentra[scipy,scikit-learn]"
+```
+
 To try unreleased changes, install from source.
 
 ### Install From Source
@@ -92,7 +100,8 @@ uv run --no-dev python -c "import axilentra; print(axilentra.__version__)"
 
 See the [installation guide](https://github.com/MateuszBala/axilentra/blob/main/docs/guide/installation.md) for pip and Conda
 environments, or the [user guide](https://github.com/MateuszBala/axilentra/blob/main/docs/guide/guide.md) for next steps. The
-[notebook tutorials](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/README.md) solve practical problems step by step.
+[notebook tutorials](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/README.md) solve practical problems step by step;
+[choose one by your question](https://github.com/MateuszBala/axilentra/blob/main/docs/tutorials/tutorials.md).
 
 ## Core Vision
 

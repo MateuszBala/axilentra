@@ -13,7 +13,9 @@ The result is an intercept and one coefficient per variable.
 You need the [quantile](quantile.md) and the equation of a line.
 
 In Axilentra, the method identifier is `statistics.quantile_regression` and the source
-catalog entry is [C0536](../../IMPLEMENTATION_PROGRESS.md#c0536).
+catalog entry is [C0536](../../IMPLEMENTATION_PROGRESS.md#c0536). The function also covers the simplified entry
+[C0502](../../IMPLEMENTATION_PROGRESS.md#c0502) with one variable: pass `x` as a one-dimensional sequence. If the relation is not a
+straight line, see the [conditional quantile](conditional_quantile.md).
 
 ## Axilentra usage
 

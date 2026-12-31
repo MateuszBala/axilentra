@@ -63,6 +63,9 @@ def correlation_matrix(values: ArrayLike, *, backend: str | None = None) -> NDAr
     affected. ``pandas.NA`` gives ``NaN`` or raises `TypeError`, depending on how
     pandas converts it.
 
+    `cross_correlation_matrix` compares the columns of two tables, and
+    `lagged_correlation_matrix` looks for relations with a delay.
+
     Rows are observations. `numpy.corrcoef` expects them in columns by default.
 
     For :math:`n` observations of :math:`d` variables, the calculation takes

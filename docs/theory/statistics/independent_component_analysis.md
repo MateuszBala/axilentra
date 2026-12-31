@@ -212,8 +212,8 @@ We simulated 200 mixtures for each row with up to 100 observations, and 100 for 
 - **Many symmetric sources and few observations:** with 1000 observations of 50 uniform or 100 two-sided
   exponential sources, `"numpy"` did not reach a maximum within its 1000 steps and raised `ConvergenceError`. `"picard"`
   returned a result. With 10,000 observations of 50 uniform sources, or 1000 of 50 exponential ones, both worked.
-- **Time:** it depends on the data, and neither is always faster. In one measurement, both needed
-  less than 1 second for 100,000 observations of 3 variables. The benchmarks of the project measure both.
+- **Time:** it depends on the data, and neither is always faster. In our measurements, both needed
+  about 0.5 to 2 seconds for 100,000 observations of 3 variables. The benchmarks of the project measure both.
 
 Which one should you use?
 
@@ -249,9 +249,8 @@ Which one should you use?
   the data instead, as in the advanced example.
 - **Execution:** the calculation runs on the CPU and needs all data in memory. There is no
   streaming interface.
-- **Threads:** `"picard"` hides a warning of its package during the calculation. If several threads call it at the
-  same time, the warning filters of your program can remain changed. The results are not affected.
-  Use `"numpy"` or separate processes to avoid this.
+- **Threads:** `"picard"` hides the warnings of its package during the calculation. Therefore, several threads run it
+  one after another. Use `"numpy"` or separate processes to calculate at the same time.
 
 ## When, where, and why to use the method
 
@@ -265,6 +264,8 @@ Avoid it, or take care, when:
 
 - you want to reduce the number of variables. [Principal component
   analysis](principal_component_analysis.md) keeps the most variance;
+- the amounts cannot be negative, such as concentrations. [Nonnegative matrix
+  factorization](nonnegative_matrix_factorization.md) uses this;
 - the sources depend on each other, for example because one machine controls the other;
 - sources reach the sensors with different delays or echoes. The model contains only
   simultaneous effects;

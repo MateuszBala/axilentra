@@ -268,6 +268,23 @@ def test_small_energy_distance_of_one_variable_is_accurate() -> None:
         assert energy_distance(x, y) == pytest.approx(reference_energy(x, y), rel=1e-13, abs=0)
 
 
+@pytest.mark.parametrize(
+    ("x", "y"),
+    [
+        ([1e-20, 1e308], [2e-20, 1e308]),
+        ([1e-200, 1e150], [2e-200, 1e150]),
+        ([5e-324, 1.7e308], [0.0, 1.7e308]),
+        ([-1.7e308, 1.0], [1.7e308, 1.0]),
+    ],
+)
+def test_small_differences_next_to_huge_values(
+    x: list[float], y: list[float], recwarn: pytest.WarningsRecorder
+) -> None:
+    # Act & Assert
+    assert energy_distance(x, y) == pytest.approx(reference_energy(x, y), rel=1e-13, abs=0)
+    assert not recwarn
+
+
 def test_rounding_does_not_leave_the_range() -> None:
     # Arrange
     generator = np.random.default_rng(9)
@@ -548,3 +565,13 @@ def test_pandas_tables_are_accepted(method: Callable[..., Any], dtypes: tuple[st
 
     # Act & Assert
     np.testing.assert_array_equal(method(frame), method(table))
+
+
+def test_one_column_is_compared_as_accurately_as_one_dimension() -> None:
+    # Arrange: pairs of distances would lose most digits of this small difference.
+    x = 1e8 + np.arange(50.0)
+    y = x.copy()
+    y[20] += 1e-7
+
+    # Act & Assert
+    assert energy_distance(x[:, np.newaxis], y[:, np.newaxis]) == energy_distance(x, y) > 0

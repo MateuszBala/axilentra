@@ -10,26 +10,13 @@
 Axilentra is an open-source project building a unified Python API for
 mathematical, scientific, and numerical computing.
 
-**Project status: pre-alpha.** The first numerical methods are available: the
-[arithmetic mean](theory/statistics/arithmetic_mean.md), [quantiles](theory/statistics/quantile.md), the
-[interquartile range](theory/statistics/interquartile_range.md), the
-[median absolute deviation](theory/statistics/median_absolute_deviation.md),
-[z-scores](theory/statistics/zscore.md), the
-[covariance](theory/statistics/covariance_matrix.md) and
-[correlation](theory/statistics/correlation_matrix.md) matrices, the
-[singular value decomposition](theory/statistics/singular_value_decomposition.md),
-[principal component analysis](theory/statistics/principal_component_analysis.md),
-[cumulants](theory/statistics/cumulant.md), [expectiles](theory/statistics/expectile.md),
-[kernel density estimation](theory/statistics/kernel_density.md),
-[quantile regression](theory/statistics/quantile_regression.md),
-[Ledoit–Wolf](theory/statistics/ledoit_wolf_covariance.md),
-[robust](theory/statistics/minimum_covariance_determinant.md) and
-[sparse](theory/statistics/graphical_lasso.md) covariance estimates,
-[Gaussian mixtures](theory/statistics/gaussian_mixture.md),
-[independent components](theory/statistics/independent_component_analysis.md),
-[energy distance](theory/statistics/energy_distance.md), and
-[distance correlation](theory/statistics/distance_correlation.md) with its
-[matrix](theory/statistics/distance_correlation_matrix.md).
+**Project status: pre-alpha.** The [statistical methods](api/statistics.md) are available. They
+
+- describe one quantity: averages, quantiles, spread, shape, and density;
+- compare samples and measure relations between variables, also with a delay;
+- find a simple structure in tables: patterns, noise, wrong readings, groups, and sources;
+- estimate curves, limits, and probabilities under a condition.
+
 Other methods are planned. Start
 with the [user guide](guide/guide.md), work through the
 [tutorials](tutorials/tutorials.md),

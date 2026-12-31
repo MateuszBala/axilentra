@@ -136,12 +136,16 @@ Use the correlation matrix when:
 
 Avoid it, or take care, when:
 
-- the relation may be curved. Plot the data first;
+- the relation may be curved. Plot the data first, or use the
+  [distance correlation](distance_correlation.md);
 - the data contain extreme values. One point can create or hide a correlation;
 - there are few observations and many variables. Some correlations are then large
   by chance;
 - you want to draw conclusions about causes. Two variables can be correlated
   because a third one influences both;
+- one variable reacts later than another. Use the
+  [lagged correlation matrix](lagged_correlation_matrix.md). For two separate
+  tables, use the [cross-correlation matrix](cross_correlation_matrix.md);
 - you need the variance of a sum. Use the
   [covariance matrix](covariance_matrix.md).
 

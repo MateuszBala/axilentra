@@ -63,6 +63,9 @@ def singular_value_decomposition(
     magnitude is positive. The vectors of equal singular values, and those of
     singular values that are zero up to rounding, are not unique.
 
+    The truncated decomposition keeps the first columns of both arrays of vectors and the
+    first singular values. `low_rank_approximation` returns the matrix that belongs to it.
+
     The calculation takes :math:`O(m n k)` time and :math:`O(m n)` memory.
 
     See :doc:`/theory/statistics/singular_value_decomposition` for the theory and a

@@ -10,8 +10,7 @@ from axilentra.array_tools import (
     check_finite,
     scale_deviations,
     sum_real_array,
-    to_observations,
-    to_real_array,
+    to_sample_and_points,
 )
 
 # The density is 0 in double precision long before a point is this far away.
@@ -55,15 +54,7 @@ def kernel_density(
     OverflowError
         If a density or an intermediate result exceeds double precision.
     """
-    sample = np.asarray(to_real_array(values), dtype=np.float64)
-    targets = np.asarray(to_real_array(points), dtype=np.float64)
-    if targets.ndim != sample.ndim:
-        raise ValueError(f"points must have {sample.ndim} dimensions, like the values")
-    if sample.ndim == 1:
-        sample, targets = sample[:, np.newaxis], targets[:, np.newaxis]
-    sample = to_observations(sample)
-    if targets.shape[1] != sample.shape[1]:
-        raise ValueError(f"points must have {sample.shape[1]} columns, like the values")
+    sample, targets = to_sample_and_points(values, points)
     check_finite(sample)
     check_finite(targets, "points")
 

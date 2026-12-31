@@ -7,6 +7,132 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Added
+
+- `axilentra.statistics.skewness` and `axilentra.statistics.kurtosis`: the asymmetry of data
+  and the weight of their tails. The kurtosis of a normal distribution is 0
+  (#41).
+- `axilentra.statistics.pentosis`, `axilentra.statistics.hexosis`,
+  `axilentra.statistics.heptosis`, and `axilentra.statistics.octosis`: the normalized cumulants
+  of the orders 5 to 8. They need a lot of data (#41).
+- `axilentra.statistics.moment_cumulant_conversion`: cumulants from moments, and moments from
+  cumulants (#41).
+- `axilentra.array_tools.moments_of_deviations`, `axilentra.array_tools.moments_to_cumulants`, and
+  `axilentra.array_tools.cumulants_to_moments`: the shared calculations of these methods
+  (#41).
+- `axilentra.statistics.kolmogorov_smirnov_distance`, `axilentra.statistics.cramer_distance`, and
+  `axilentra.statistics.levy_distance`: distances between the distributions of two samples of one
+  variable
+  (#42).
+- `axilentra.statistics.cramer_von_mises_criterion` and
+  `axilentra.statistics.anderson_darling_criterion`: two-sample criteria that depend only on the
+  order of the values. They return no p-value
+  (#42).
+- `axilentra.statistics.empirical_characteristic_function`: the characteristic function of a sample
+  (#42).
+- `axilentra.statistics.kernel_mean_embedding`: the mean similarity between a sample and given
+  points, with a Gaussian or Laplacian kernel
+  (#42).
+- `axilentra.statistics.trimmed_mean`: the mean without the smallest and largest values. A product of the
+  proportion and the number of values that is an integer except for rounding counts as this integer, unlike
+  in `scipy.stats.trim_mean`
+  (#43).
+- `axilentra.statistics.rolling_median_absolute_deviation`: the median absolute deviation of each full window
+  of a series
+  (#43).
+- `axilentra.statistics.conditional_distribution` and `axilentra.statistics.conditional_quantile`: the
+  distribution and the quantiles of `y` among observations with a similar `x`
+  (#43).
+- The catalog entries Median Ensemble (E0279) and one-variable quantile regression (C0502) are covered by
+  `axilentra.statistics.quantile` and `axilentra.statistics.quantile_regression`
+  (#43).
+- `axilentra.array_tools.to_numbers` and `axilentra.array_tools.check_single_variable`: shared checks of
+  points and samples. `axilentra.array_tools.check_number` accepts a smallest allowed value
+  (#43).
+- `axilentra.statistics.cross_correlation_matrix`: the Pearson correlations between the columns of two
+  tables
+  (#44).
+- `axilentra.statistics.lagged_correlation_matrix`: correlations between the columns of a table with one or
+  several time lags. It also covers the catalog entry for a single lag (C0349)
+  (#44).
+- `axilentra.statistics.hotelling_t_squared`: a comparison of the mean of several variables with given
+  numbers. It returns the statistic, not a p-value
+  (#44).
+- `axilentra.array_tools.normalize_deviations` and `axilentra.array_tools.check_table`: shared parts of
+  these methods
+  (#44).
+- `axilentra.statistics.low_rank_approximation`: the closest matrix of a given rank
+  (#45).
+- `axilentra.statistics.optimal_singular_value_threshold`: the smallest singular value worth keeping in noisy
+  data. The noise level is estimated if it is not given
+  (#45).
+- `axilentra.statistics.singular_value_shrinkage`: an estimate of a matrix of low rank from noisy data
+  (#45).
+- `axilentra.statistics.robust_principal_component_analysis` and
+  `axilentra.results.RobustPrincipalComponentAnalysis`: a matrix split into a part of low rank and a
+  part with few errors
+  (#45).
+- `axilentra.statistics.nonnegative_matrix_factorization` and
+  `axilentra.results.NonnegativeMatrixFactorization`: a table as a sum of parts without negative numbers.
+  It needs the `scikit-learn` extra
+  (#45).
+- `axilentra.statistics.isotonic_regression`: a curve through noisy data that never falls, or never rises.
+  It needs the `scipy` extra
+  (#46).
+- `axilentra.statistics.convex_regression`: a curve that bends in only one direction. It needs the `scipy`
+  extra
+  (#46).
+- `axilentra.statistics.lepski_selection`: the widest window up to which all estimates agree
+  (#46).
+- `axilentra.statistics.local_polynomial_bandwidth` and
+  `axilentra.results.LocalPolynomialBandwidth`: the window width that best predicts observations from
+  their neighbors
+  (#46).
+- `axilentra.array_tools.fit_local_polynomials`: weighted polynomials for the neighbors of many points
+  (#46).
+- The catalog entries Truncated SVD (E0284) and PCA Reconstruction (E0281) are covered by
+  `axilentra.statistics.singular_value_decomposition` and
+  `axilentra.statistics.principal_component_analysis`
+  (#45).
+- `axilentra.array_tools.compare_distribution_functions`,
+  `axilentra.array_tools.integrate_squared_difference`, and
+  `axilentra.array_tools.to_sample_and_points`: the shared calculations and checks of these methods
+  (#42).
+
+### Changed
+
+- Errors about an unsupported number of dimensions name the supported numbers
+  (#47).
+- Errors about an unsupported type name the wrong argument, such as `mean` or `y`, instead of `values`, in the
+  methods with several inputs. `axilentra.array_tools.check_declared_type`,
+  `axilentra.array_tools.check_real_elements`, `axilentra.array_tools.count_dimensions`, and
+  `axilentra.array_tools.to_real_array` accept this name
+  (#44).
+
+### Fixed
+
+- `axilentra.statistics.correlation_matrix` and `axilentra.statistics.covariance_matrix` no longer raise
+  `FloatingPointError` for numbers near the smallest double after `numpy.seterr(all="raise")`
+  (#44).
+- `axilentra.statistics.energy_distance` of one variable gave 0 or an inaccurate result if the samples
+  differed only in values about 300 orders of magnitude smaller than the largest one.
+  Other results change by at most a few units in the last digit. One call takes about 0.02 ms longer, and
+  large samples without equal values take about 10% more time and 40% more memory
+  (#42).
+- `axilentra.statistics.quantile_regression` raises `TypeError` instead of `ValueError` if `y` is `None`, an iterator, or
+  another unsupported type, as documented
+  (#47).
+- `axilentra.statistics.cumulant` of order 1 no longer raises `FloatingPointError` for numbers near the smallest
+  double after `numpy.seterr(under="raise")`
+  (#47).
+- `axilentra.statistics.gaussian_mixture`, `axilentra.statistics.graphical_lasso`, and
+  `axilentra.statistics.independent_component_analysis` with `"picard"` no longer leave the warning filters of
+  the program changed if several threads call them. The threads now wait for each other in these steps
+  (#47).
+- `axilentra.statistics.energy_distance` no longer raises `FloatingPointError` for valid samples after
+  `numpy.seterr(under="raise")`
+  (#42).
+
 ## [0.3.0] - 2026-12-30
 
 This release adds 20 statistical methods, from quantiles to independent component analysis.

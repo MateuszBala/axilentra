@@ -108,7 +108,12 @@ def _find_unsupported(
     if dimensions is not None:
         limit = capabilities.max_dimensions
         if dimensions < capabilities.min_dimensions or (limit is not None and dimensions > limit):
-            return f"input with {dimensions} dimension(s)"
+            least = capabilities.min_dimensions
+            if limit == least:
+                needed = str(least)
+            else:
+                needed = f"at least {least}" if limit is None else f"{least} to {limit}"
+            return f"input with {dimensions} dimension(s), only {needed}"
     if dtype is not None and dtype not in capabilities.dtypes:
         return f"input of type {dtype!r}"
     for parameter in parameters:
