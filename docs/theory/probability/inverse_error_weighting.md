@@ -12,7 +12,8 @@ weight for each model. The weights are never negative and add up to 1.
 
 An average helps because errors in different directions partly cancel. The weights are the best
 possible ones if the errors of the models are not related. The method does not check this. If the
-errors are strongly related, the result can be worse than the best single model.
+errors of all models are strongly related and the models clearly differ in quality, the result can be
+worse than the best single model.
 
 You need the ideas of a mean and a square. The [Bates–Granger combination](bates_granger_combination.md)
 also uses the relations between the errors, but needs many more observations.
@@ -164,17 +165,18 @@ unless you also correct its future predictions. The advanced example does this.
 Use inverse error weighting when:
 
 - you have past errors of several models for the same observations;
-- the history is short, and the errors are not strongly related. Only one number per model is estimated;
+- the history is short. Only one number per model is estimated;
 - the models work in different ways, so that their errors are hardly related;
 - the weights must be easy to explain and never negative. It is a good first choice.
 
 Avoid it, or take care, when:
 
-- the errors are strongly related and the models differ in quality. With a short history, the best
-  single model is then often better than this method *and* the [Bates–Granger
-  combination](bates_granger_combination.md). In a simulation with 5 models, standard deviations from 1
-  to 2, the correlation 0.8, and 10 observations, the model with the smallest past error was better
-  than both in 54% of the cases. With a long history, try the Bates–Granger combination;
+- the errors of *all* models are strongly related *and* the models clearly differ in quality. With a
+  short history, the model with the smallest past error is then often better than this method and the
+  [Bates–Granger combination](bates_granger_combination.md). In 200,000 simulated histories with 5 models,
+  10 observations, the correlation 0.8, and standard deviations from 1 to 2, it was better than both in
+  53% of the cases. With standard deviations from 1 to 1.2, this fell to 12%. With a long history, try the
+  Bates–Granger combination;
 - all models are about equally good. Equal weights are then as good and need no history;
 - one model has an offset. Correct it first, as in the advanced example;
 - you have no past errors, but an information criterion. Use [Akaike weights](akaike_weights.md).

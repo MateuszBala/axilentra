@@ -14,9 +14,10 @@ weight is not a mistake: it subtracts an error that two models have in common.
 
 **The method needs many observations.** "Best for the past" does not mean "best for the future". The
 function requires more observations than models. For a useful result, **about three times as many
-observations as models are the minimum, and about ten times as many are better**. With fewer, the best
-single model or the simpler [inverse error weighting](inverse_error_weighting.md) is often better. Read
-that page first.
+observations as models are the minimum, and about ten times as many are better**. With fewer, the simpler
+[inverse error weighting](inverse_error_weighting.md) is often better, so read that page first. If the
+errors of all models are strongly related and the models clearly differ in quality, a single model can be
+better than both.
 
 In Axilentra, the method identifier is `probability.bates_granger_combination` and the source catalog
 entry is [E0143](../../IMPLEMENTATION_PROGRESS.md#e0143).
@@ -193,14 +194,14 @@ were related from day to day (correlation 0.8 between neighboring days), the fac
 The following table counts how often the combination was **worse than the best single model** on new
 data. All errors are simulated with a normal distribution and the correlation 0.8 between all models.
 The standard deviations have equal steps from 1 to 2, for example 1, 1.25, 1.5, 1.75, and 2 for 5
-models. Each entry comes from 10,000 tables of errors.
+models. Each percentage in this section comes from at least 200,000 simulated tables of errors.
 
 | Observations $n$ | Average cost by {eq}`bates-granger-cost` for $K = 5$ | $K = 3$ | $K = 5$ | $K = 10$ |
 | --- | --- | --- | --- | --- |
-| $K$ (refused by the function) | infinite | 80% | 93% | 97% |
-| $K + 1$ | 5.0 | 73% | 87% | 94% |
-| $2K$ | 1.8 | 57% | 64% | 43% |
-| $3K$ | 1.4 | 41% | 37% | 8% |
+| $K$ (refused by the function) | infinite | 80% | 92% | 97% |
+| $K + 1$ | 5.0 | 72% | 87% | 94% |
+| $2K$ | 1.8 | 57% | 63% | 42% |
+| $3K$ | 1.4 | 41% | 38% | 8% |
 | $5K$ | 1.2 | 21% | 11% | below 1% |
 | $10K$ | 1.09 | 4% | below 1% | below 1% |
 
@@ -213,12 +214,19 @@ models. Each entry comes from 10,000 tables of errors.
 
 If the errors are *not* related, [inverse error weighting](inverse_error_weighting.md) is almost always
 the better choice. In the same simulation with the correlation 0 and $K = 5$, it was better in 92% of
-the cases for $n = K + 1$ and in 90% for $n = 3K$.
+the cases for $n = K + 1$ and in 89% for $n = 3K$.
 
-If the errors are strongly related and the history is short, **neither combination may help**. In
-practice, nobody knows the truly best model, so take the one with the smallest past error. With the
-correlation 0.8 and $K = 5$, it was better than both combinations in 68% of the cases for $n = K + 1$,
-in 54% for $n = 2K$, and in 32% for $n = 3K$.
+With a short history, **a single model can be better than both combinations**. In practice, nobody knows
+the truly best model, so take the one with the smallest past error. In the simulation of the table with
+$K = 5$, it was better than both combinations in 70% of the cases for $n = K + 1$, in 53% for $n = 2K$,
+and in 33% for $n = 3K$. This advice needs two conditions:
+
+- **The errors of all models are strongly related.** If only the models 1 and 2 and the models 3 and 4 had
+  related errors, the single model was practically never better, because the independent errors cancel.
+- **The models clearly differ in quality.** With standard deviations from 1 to 1.2 instead of 1 to 2, the
+  single model was better than both in only 9% of the cases for $n = K + 1$. With equal ones, it never was.
+
+If one of the conditions is not met, use inverse error weighting for a short history.
 
 These limits are experience from simulations, not laws. They depend on the relation between the errors
 and on how different the models are.
@@ -274,9 +282,10 @@ Use the Bates–Granger combination when:
 
 Avoid it, or take care, when:
 
-- there are fewer than about $3K$ observations and the errors are strongly related. The model with the
-  smallest past error is then often better than this method *and* [inverse error
-  weighting](inverse_error_weighting.md);
+- there are fewer than about $3K$ observations. Use [inverse error
+  weighting](inverse_error_weighting.md) instead. Only if the errors of *all* models are strongly related
+  *and* the models clearly differ in quality, the model with the smallest past error is often better than
+  both methods;
 - the errors are hardly related. Inverse error weighting is then better, for short and long histories;
 - there are between about $3K$ and $10K$ observations. Use the method only if the test on separate data
   is convincing;
@@ -530,15 +539,19 @@ different sides. On the right, look for the point where you find the risk accept
 - With 10 days, that is $2K$, it is still worse than the best model in 63% of the cases.
 - With 15 days, or $3K$, it is better in about six of ten cases. This is the minimum. With 25 days, it is
   better in 87% of the cases.
-- With 50 days, or $10K$, it is practically always better. The shop should wait for about 50 days and use
-  the best model until then.
-- Inverse errors are worse than the best model here, for every length of the history. They ignore the
-  strong relation between the errors. For unrelated errors, the result would be the opposite.
+- With 50 days, or $10K$, it is practically always better.
+- So the shop should use the model with the smallest past error for about the first 15 days. Between 15 and
+  50 days, it should use the combination if a test on separate days confirms it. From about 50 days on,
+  there is little risk.
+- Inverse errors are worse than the best model here, for every length of the history. The errors of all
+  models are strongly related, and the models clearly differ in quality. If one of the two were not true,
+  inverse errors would be a good choice for the first days.
 
 **Before you use this with your own data:**
 
 - Count the observations and the models. About $3K$ observations are the minimum, and about $10K$ are
-  better. With fewer than $3K$, prefer the best model or a simpler method, or remove models.
+  better. With fewer than $3K$, use inverse error weighting, or remove models. Use the best model
+  only if the errors of all models are strongly related and the models clearly differ in quality.
 - Calculate the weights from the older part of the data, and compare the errors on the newer part with
   the best model, with equal weights, and with inverse errors.
 - Look at the weights. If some are in the hundreds, two models are almost the same.
