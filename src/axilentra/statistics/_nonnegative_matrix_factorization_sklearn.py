@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import warnings
-
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from sklearn.decomposition import NMF
 
+from axilentra._warnings import hide_warnings
 from axilentra.array_tools import check_finite, check_overflow, scale_to_unit, to_observations
 from axilentra.errors import ConvergenceError
 from axilentra.results import NonnegativeMatrixFactorization
@@ -80,8 +79,7 @@ def nonnegative_matrix_factorization(
     # The starts of scikit-learn depend on the units, so the largest value becomes 1.
     scaled, exponent = scale_to_unit(table)
     # The result is checked below, whatever the solver reports.
-    with warnings.catch_warnings(), np.errstate(all="ignore"):
-        warnings.simplefilter("ignore")
+    with np.errstate(all="ignore"):
         peak = scaled.max()
         scaled = scaled / (peak if peak > 0 else 1.0)
         if not table.any():
@@ -144,7 +142,9 @@ def _search(table: NDArray[np.float64], components: int, seed: int) -> _Factors:
             max_iter=_SHORT_RUN,
             random_state=random_state,
         )
-        scores, rows = model.fit_transform(tall), model.components_
+        # Short runs usually end before convergence, and scikit-learn warns about it.
+        with hide_warnings():
+            scores, rows = model.fit_transform(tall), model.components_
         if wide:
             scores, rows = np.ascontiguousarray(rows.T), np.ascontiguousarray(scores.T)
         runs.append((scores, rows))
@@ -279,15 +279,14 @@ def _reproduces_small_values(table: NDArray[np.float64], factors: _Factors) -> b
         ``True`` if the errors of all rows and columns are small.
     """
     difference = table - factors[0] @ factors[1]
-    return all(
-        bool(
-            np.all(
-                np.linalg.norm(difference, axis=axis)
-                <= _LARGEST_LOSS * np.linalg.norm(table, axis=axis)
-            )
-        )
-        for axis in (0, 1)
-    )
+    for axis in (0, 1):
+        # Without this scaling, the squares of very small values would vanish.
+        peaks = table.max(axis=axis, keepdims=True)
+        peaks[peaks == 0] = 1.0
+        errors = np.linalg.norm(difference / peaks, axis=axis)
+        if not (errors <= _LARGEST_LOSS * np.linalg.norm(table / peaks, axis=axis)).all():
+            return False
+    return True
 
 
 def _normalize(factors: _Factors) -> _Factors:

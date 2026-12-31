@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import warnings
-
 import numpy as np
 import sklearn.covariance
 from numpy.typing import ArrayLike, NDArray
 
+from axilentra._warnings import hide_warnings
 from axilentra.array_tools import (
     check_finite,
     check_overflow,
@@ -111,9 +110,8 @@ def _solve(
         "increase the penalty or standardize the variables"
     )
     try:
-        with warnings.catch_warnings(), np.errstate(all="ignore"):
-            # The result is checked below, whatever the solver reports.
-            warnings.simplefilter("ignore")
+        # The result is checked below, whatever the solver reports.
+        with hide_warnings(), np.errstate(all="ignore"):
             _, precision = sklearn.covariance.graphical_lasso(
                 sample, penalty, tol=_GAP, enet_tol=_GAP, max_iter=_ROUNDS
             )

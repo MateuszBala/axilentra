@@ -953,3 +953,16 @@ def test_pandas_columns_are_accepted(method: Callable[..., Any]) -> None:
     # Act & Assert
     np.testing.assert_array_equal(method(table["x"], table["y"]), method(X, Y))
     np.testing.assert_array_equal(method(table["x"].convert_dtypes(), table["y"]), method(X, Y))
+
+
+def test_bandwidth_selection_tolerates_strict_settings_for_tiny_values() -> None:
+    # Arrange: the median of the responses is close to the smallest double.
+    data = [0, 1, 2, 3], [3, -3, 5e-309, 2e-308], [9.0]
+    expected = local_polynomial_bandwidth(*data, degree=0)
+
+    # Act
+    with np.errstate(all="raise"):
+        result = local_polynomial_bandwidth(*data, degree=0)
+
+    # Assert
+    np.testing.assert_array_equal(result.prediction_errors, expected.prediction_errors)

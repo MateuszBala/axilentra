@@ -674,6 +674,17 @@ def test_an_exact_solution_keeps_columns_with_small_values(seed: int, turned: bo
     np.testing.assert_allclose(result.scores @ result.components.T, table, atol=1e-5)
 
 
+def test_an_exact_solution_keeps_columns_whose_squares_vanish() -> None:
+    # Arrange
+    table = np.array([[1, 0, 1], [0, 1, 1], [1, 1, 1.0]]) * [1e-170, 1e-170, 1]
+
+    # Act
+    result = nonnegative_matrix_factorization(table, 3)
+
+    # Assert
+    np.testing.assert_allclose(result.scores @ result.components.T, table, rtol=1e-6)
+
+
 @pytest.mark.parametrize("components", [1, 2, 12])
 def test_factorization_does_not_depend_on_the_handling_of_underflow(components: int) -> None:
     # Arrange: the products of the smallest elements are below the range.

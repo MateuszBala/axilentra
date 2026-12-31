@@ -249,9 +249,8 @@ Which one should you use?
   the data instead, as in the advanced example.
 - **Execution:** the calculation runs on the CPU and needs all data in memory. There is no
   streaming interface.
-- **Threads:** `"picard"` hides a warning of its package during the calculation. If several threads call it at the
-  same time, the warning filters of your program can remain changed. The results are not affected.
-  Use `"numpy"` or separate processes to avoid this.
+- **Threads:** `"picard"` hides the warnings of its package during the calculation. Therefore, several threads run it
+  one after another. Use `"numpy"` or separate processes to calculate at the same time.
 
 ## When, where, and why to use the method
 

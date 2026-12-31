@@ -125,6 +125,10 @@ series, the public API may change between releases.
 - `axilentra.statistics.cumulant` of order 1 no longer raises `FloatingPointError` for numbers near the smallest
   double after `numpy.seterr(under="raise")`
   (#47).
+- `axilentra.statistics.gaussian_mixture`, `axilentra.statistics.graphical_lasso`, and
+  `axilentra.statistics.independent_component_analysis` with `"picard"` no longer leave the warning filters of
+  the program changed if several threads call them. The threads now wait for each other in these steps
+  (#47).
 - `axilentra.statistics.energy_distance` no longer raises `FloatingPointError` for valid samples after
   `numpy.seterr(under="raise")`
   (#42).
