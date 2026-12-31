@@ -611,17 +611,17 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   (e0148)=
   <a name="e0148"></a>
 
-- [ ] **E0371** — Edgeworth Expansion — NATIVE? — no candidate identified — `0.5.0`
+- [x] **E0371** — Edgeworth Expansion — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0371)=
   <a name="e0371"></a>
 
-- [ ] **E0372** — Gram–Charlier Expansion (type A) — NATIVE? — no candidate identified — `0.5.0`
+- [x] **E0372** — Gram–Charlier Expansion (type A) — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0372)=
   <a name="e0372"></a>
 
-- [ ] **E0373** — Gauss–Hermite Series — NATIVE? — no candidate identified — `0.5.0`
+- [x] **E0373** — Gauss–Hermite Series — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0373)=
   <a name="e0373"></a>
