@@ -22,6 +22,8 @@ Axilentra can do. Choose a question:
 | Do several related quantities still meet their targets? | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
 | What would my table look like without noise and wrong readings? | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
 | Which sources are mixed in my measurements? | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| How do I draw a curve through noisy points if I know its direction or its shape? | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
+| How do I reduce noise without blurring jumps? | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
 
 ```{toctree}
 :hidden:
@@ -41,6 +43,7 @@ tutorial-11-comparing-distributions.md
 tutorial-12-robust-and-local-summaries.md
 tutorial-13-relations-with-a-delay.md
 tutorial-14-simple-structure-in-tables.md
+tutorial-15-curves-with-known-shape.md
 ```
 
 ## Simple and advanced notebooks
@@ -74,6 +77,10 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Singular value shrinkage](../theory/statistics/singular_value_shrinkage.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
 | [Robust principal component analysis](../theory/statistics/robust_principal_component_analysis.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
 | [Nonnegative matrix factorization](../theory/statistics/nonnegative_matrix_factorization.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| [Isotonic regression](../theory/statistics/isotonic_regression.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
+| [Convex regression](../theory/statistics/convex_regression.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
+| [Bandwidth for local polynomial regression](../theory/statistics/local_polynomial_bandwidth.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
+| [Lepski's selection](../theory/statistics/lepski_selection.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
 | [Cumulants](../theory/statistics/cumulant.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
 | [Skewness](../theory/statistics/skewness.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Kurtosis](../theory/statistics/kurtosis.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |

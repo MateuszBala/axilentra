@@ -34,6 +34,7 @@ Start here. These notebooks give the basic intuition for each topic.
 | [Describing Measurements With Errors](simple/tutorial-12-robust-and-local-summaries.ipynb) | Average readings that contain errors, follow a changing noise level, and find the errors |
 | [Finding How Long A Reaction Takes](simple/tutorial-13-relations-with-a-delay.ipynb) | Relate two tables, search for a delay with lagged correlations, and check it |
 | [Cleaning A Table That Follows A Few Patterns](simple/tutorial-14-simple-structure-in-tables.ipynb) | Find the number of patterns in a noisy table, reduce the noise, and repair wrong readings |
+| [Drawing A Curve Through Noisy Measurements](simple/tutorial-15-curves-with-known-shape.ipynb) | Fit curves from their direction, their shape, or their smoothness, and see what wrong knowledge does (needs the `scipy` extra) |
 
 ### Advanced
 
@@ -56,6 +57,7 @@ problems whose interpretation is less obvious.
 | [Planning Waiting Times From The Number Of Patients](advanced/tutorial-12-robust-and-local-summaries-advanced.ipynb) | Estimate probabilities and quantiles under a condition, choose the radius with later data, and combine forecasts |
 | [Checking Relations In Slowly Changing Data](advanced/tutorial-13-relations-with-a-delay-advanced.ipynb) | Avoid false alarms from slow changes, confirm a delay, and compare several means with targets |
 | [Finding The Sources Behind Air Pollution](advanced/tutorial-14-simple-structure-in-tables-advanced.ipynb) | Repair wrong readings and unequal errors, count the sources of a mixture, and find them without negative numbers (needs the `scikit-learn` extra) |
+| [Removing Noise But Keeping Jumps](advanced/tutorial-15-curves-with-known-shape-advanced.ipynb) | Estimate the noise, choose a window for each minute, and find a threshold by simulation |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a
