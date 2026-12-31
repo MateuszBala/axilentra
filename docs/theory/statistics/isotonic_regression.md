@@ -46,7 +46,7 @@ For equal $x$, the condition holds in both directions, so their fitted values ar
 
 ### One solution
 
-The allowed vectors $(f_1, \dots, f_n)$ form a closed convex set. The result is the point of this set that is closest to $(y_1, \dots, y_n)$, and there is exactly one {footcite:p}`guntuboyina-2018`.
+The allowed vectors $(f_1, \dots, f_n)$ form a closed convex set: it contains its border and all points on a straight line between two of its points. The result is the point of this set that is closest to $(y_1, \dots, y_n)$, and there is exactly one {footcite:p}`guntuboyina-2018`.
 
 ### Equal values of x
 

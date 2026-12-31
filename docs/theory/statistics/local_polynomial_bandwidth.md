@@ -281,13 +281,15 @@ The error that the method can calculate (orange) and the true one (blue), which 
 
 **What this means for the decision.** Use a bandwidth of about 0.1. The method found the best candidate here, although it did not know the true curve. The prediction error is flat between 0.07 and 0.14, so any of these values is fine.
 
-With related errors, the method fails: it usually took the smallest candidate, although a bandwidth twice as large was best. The curve then follows the noise, and the prediction errors give no warning. The selected smallest candidate is a hint, but it can have other reasons.
+With related errors, the method fails: it usually took the smallest candidate, although a bandwidth twice as large was best. The curve then follows the noise. The prediction errors alone give no warning; you would have to know the size of the noise. The selected smallest candidate is a hint, but it can have other reasons.
 
 **Before you use this with your own data:**
 
-- Plot all prediction errors. If the best candidate is the first or the last one, extend the list.
-- Compare the smallest error with the noise you expect. If it is much smaller, neighbors probably have related errors.
-- For time series, check whether the residuals of neighbors are related, for example with [lagged correlations](lagged_correlation_matrix.md).
+- Plot all prediction errors. If the largest candidate wins, add larger ones. Stop when they are several times as large as the range of `x`: one polynomial then fits all data.
+- If the smallest candidate wins, first check for related errors, and only then add smaller ones.
+- If you know the size of the noise, compare it with the smallest prediction error. If the error is much smaller, neighbors probably have related errors.
+- For time series, check whether the residuals of neighbors are related, for example with [lagged correlations](lagged_correlation_matrix.md). Use a curve with a clearly larger bandwidth for this. A curve that follows the noise hides the relation.
+- The function `smooth` above fits lines, so it belongs to `degree=1`. Its result is `nan` where the window contains fewer than two different `x`.
 
 ## Tutorials
 

@@ -207,6 +207,8 @@ fitted = convex_regression(size, cost)
 for name, values in (("data", cost), ("fitted", fitted)):
     error = np.sqrt(np.mean((values - true) ** 2))
     print(f"{name:7} typical error {error:.3f}, cheapest size {size[values.argmin()]:.1f}")
+near = size[fitted <= fitted.min() + 0.05]
+print(f"fitted cost at most 0.05 above the lowest: sizes from {near[0]:.1f} to {near[-1]:.1f}")
 
 # Repeat the measurements at the same sizes.
 found = {"data": [], "fitted": []}
@@ -234,6 +236,7 @@ The program prints:
 ```text
 data    typical error 0.116, cheapest size 2.9
 fitted  typical error 0.049, cheapest size 2.8
+fitted cost at most 0.05 above the lowest: sizes from 2.7 to 5.2
 data    90% of the answers from 2.7 to 5.4, extra cost 0.061
 fitted  90% of the answers from 2.7 to 4.7, extra cost 0.029
 typical error of the fit: first 0.125, middle 0.064, last 0.121
@@ -260,7 +263,9 @@ The measured costs (blue), the fit (orange), and the true cost (black, dashed).
 The size with the smallest value in 500 repetitions, for the data and for the fit. The dashed line marks the true answer.
 ```
 
-**What this means for the decision.** Take a size of about 300 to 400 pieces. The fit reduces the error of the costs to less than half. The extra cost of its answer is on average 0.03, half as much as with the cheapest single
+**What this means for the decision.** The fit has its lowest point at 280 pieces, but its cost is at most 0.05 higher for all sizes from about 270 to 520 pieces. Any of them is a reasonable choice. The factory decides which extra cost it accepts.
+
+The fit reduces the error of the costs to less than half. The extra cost of its answer is on average 0.03, half as much as with the cheapest single
 measurement.
 
 The exact size remains uncertain, because the valley is flat. This does not matter: within it, all sizes cost almost the same.
@@ -268,7 +273,8 @@ The exact size remains uncertain, because the valley is flat. This does not matt
 **Before you use this with your own data:**
 
 - Make sure that the shape is known. The method shows a valley even if there is none.
-- Do not report the lowest point as an exact number. Give the range in which the cost is almost the same.
+- Do not report the lowest point as an exact number. Give the range in which the cost is almost the same, as above.
+- If the lowest point lies at or near an end of the data, they do not show that the curve rises again.
 - Do not trust the first and the last values. In this example, their typical error is about twice that in the middle.
 
 ## Tutorials

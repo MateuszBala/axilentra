@@ -81,6 +81,9 @@ def lepski_selection(
     confidence intervals*. Other variants compare pairs of estimates and need other
     thresholds.
 
+    If even the narrowest window contains a change, all estimates can be wrong and agree. The
+    function does not notice this and can select a wide window there.
+
     The function cannot check the order of the candidates. If it is reversed, the result has
     no meaning.
 

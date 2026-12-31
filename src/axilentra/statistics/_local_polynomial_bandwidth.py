@@ -44,7 +44,8 @@ def local_polynomial_bandwidth(
     Returns
     -------
     axilentra.results.LocalPolynomialBandwidth
-        Selected bandwidth and the prediction error of every candidate.
+        Selected bandwidth and the prediction error of every candidate. The curve itself is
+        not returned; the theory page shows how to calculate it.
 
     Raises
     ------
@@ -84,9 +85,10 @@ def local_polynomial_bandwidth(
     degrees can also fail because of rounding.
     One isolated observation therefore excludes all small bandwidths.
 
-    Look at all errors: the minimum can be flat. If the smallest or the largest candidate
-    is selected, extend the list. Observations whose errors are related to those of their
-    neighbors, as in many time series, lead to a bandwidth that is too small.
+    Look at all errors: the minimum can be flat. If the largest candidate is selected, add
+    larger ones, up to several times the range of ``x``. Observations whose errors are
+    related to those of their neighbors, as in many time series, lead to a bandwidth that is
+    too small. Check this first if the smallest candidate is selected.
 
     For :math:`n` observations, :math:`m` observations in the largest window, the degree
     :math:`p` and :math:`k` candidates, the calculation takes :math:`O(k n m (p + 1)^2)` time.

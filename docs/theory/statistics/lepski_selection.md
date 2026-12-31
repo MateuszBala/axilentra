@@ -5,7 +5,7 @@
 An average over a wide window has little noise, but it blurs changes. A narrow window shows changes, but it is noisy. Lepski's method chooses the window separately for each place: it takes the widest one whose result still agrees with those of all
 narrower windows.
 
-The input is a list of estimates of the same quantity, from the narrowest to the widest window, with their standard errors. The result is the position of the chosen one. The method works with averages, local lines, and any other
+The input is a list of estimates of the same quantity, from the narrowest to the widest window, with their standard errors, which describe how much an estimate varies by chance. The result is the position of the chosen one. The method works with averages, local lines, and any other
 estimates with known standard errors.
 
 In Axilentra, the method identifier is `statistics.lepski_selection`. The source catalog entry is
@@ -57,6 +57,8 @@ This rule is called the *intersection of confidence intervals*. Intervals that o
 A narrow window has a small *bias*, which is the systematic error due to blurring, and a large standard error. With a wider window, the noise falls and the bias grows. As long as the bias is small compared with the noise, the estimates differ only by chance, and their intervals overlap. When a wide window
 includes a change, its estimate leaves the range allowed by the narrower ones.
 
+This needs narrow windows with a small bias. If even the narrowest window includes the change, all estimates can be wrong in a similar way. They then agree, and the method notices nothing.
+
 ### The same rule with pairs
 
 Intervals on a line have a common point if and only if each pair of them has one. So position $i$ is allowed if and only if, for all $j < k \le i$,
@@ -90,6 +92,7 @@ For $N$ numbers in `estimates`:
 | Processes arrays in bulk | Yes |
 
 - **Always a result:** the narrowest window is always allowed.
+- **Directly at a jump:** windows on both sides contain both levels, so the estimates are wrong but agree. The chosen window can be very wide there. Separate windows on the left and on the right avoid this; the advanced tutorial shows how.
 - **Threshold:** a larger one never chooses a narrower window.
 - **Units:** multiplying the estimates and the standard errors by the same positive number, or adding a constant to the estimates, changes nothing apart from rounding.
 - **Order:** the function cannot detect a reversed order. The result would then have no meaning.
@@ -106,7 +109,7 @@ Use it when:
 
 Avoid it, or take care, when:
 
-- one window fits everywhere. Then a [bandwidth chosen by prediction errors](local_polynomial_bandwidth.md) is simpler and needs neither standard errors nor a threshold;
+- the signal changes at a similar speed everywhere. One window is then simpler and can be clearly better. Choose it by [prediction errors](local_polynomial_bandwidth.md), which needs neither standard errors nor a threshold;
 - the size of the noise is unknown or changes, and you cannot estimate it;
 - neighboring observations have related errors. The usual formula $\sigma/\sqrt{n}$ is then too small.
 
@@ -186,7 +189,7 @@ The noise has the known standard deviation $\sigma = 0.5$. Around each time, ave
 
 *Near the jump.* Two times before the jump, the window with 8 neighbors on each side covers 17 measurements, and 7 of them come after the jump of size 2. Its bias is $2 \cdot 7/17 = 0.82$, much more than its standard error 0.12. Only windows with 1 neighbor on each side are free of bias.
 
-*Choosing the threshold without the truth.* Simulate pure noise with the same windows. The widest window is then right everywhere. A useful threshold chooses it at most places, but it should not be larger than necessary, because this hides changes.
+*Choosing the threshold without the truth.* Simulate pure noise with the same windows. The widest window is then right everywhere. A small threshold rarely chooses it, and a large one hides changes. As a starting point, take the smallest threshold that chooses it at about 80 to 90% of the places. This range works in the examples here; it is not a general rule.
 
 ### Reproduction with Python and Axilentra
 
@@ -268,12 +271,12 @@ runs this code, so both use the same data.
 #### The data
 
 ```{figure} assets/lepski_selection_data.svg
-:alt: Top, 400 noisy points with a jump and a later rise; the estimate follows both. Bottom, the number of neighbors: large in calm parts, falling to one or a few near the jump.
+:alt: Top, 400 noisy points with a jump and a later rise; the estimate follows both. Bottom, the number of neighbors: large in calm parts, falling to two to eight near the jump, with a narrow peak of 64 directly at the jump.
 
 Top: the measurements (gray), the estimate with the threshold 1.5 (orange), and the true flow (black, dashed). Bottom: the chosen number of neighbors.
 ```
 
-**How to read the figure.** Far from the jump, the windows are wide and the estimate is calm. Near the jump, they are narrow and the estimate is noisy but not blurred.
+**How to read the figure.** Far from the jump, the windows are wide and the estimate is calm. A few steps away from the jump, they are narrower. Directly at the jump, they are the widest again. This is a failure, not a calm place: even the narrowest window contains both levels, so all means are wrong in a similar way and agree. The jump is blurred there.
 
 #### Thresholds and fixed windows
 
@@ -283,16 +286,17 @@ Top: the measurements (gray), the estimate with the threshold 1.5 (orange), and 
 Typical error in 200 repetitions. The dashed line belongs to the best fixed window, with 8 neighbors.
 ```
 
-**What this means for the decision.** Use the method with a threshold of about 1.5. The typical error is about 15% smaller than with the best fixed window, which you could not know without the truth.
+**What this means for the decision.** Use the method with a threshold of about 1.5. The typical error is about 15% smaller than with the best fixed window. A window chosen by [prediction errors](local_polynomial_bandwidth.md) comes close to that one without the truth.
 
 The method is not perfect. At the time 148, it chose too many neighbors, and the estimate is 0.8 too high: a moderate disagreement is still accepted. With the threshold 3, the method is worse than several fixed windows.
 
-With pure noise, the threshold 1.5 chooses the widest window at more than 80% of the places, and 1 only at about half. This can be calculated without the truth. It gives a reasonable range, but not the best value.
+With pure noise, the threshold 1.5 chooses the widest window at 84% of the places, and 1 only at about half. This can be calculated without the truth. It gives a starting point, but not the best value.
 
 **Before you use this with your own data:**
 
 - Estimate the noise first, for example from a calm part.
 - Simulate pure noise with your own windows to find a threshold. Try smaller and larger ones and look at the chosen windows.
+- Compare the result with one fixed window in a simulation with a signal similar to yours. If the signal changes everywhere, the fixed window can win, whatever the threshold.
 - Check the places with sudden changes of the window. The estimate can jump there without a jump of the signal.
 
 ## Tutorials
