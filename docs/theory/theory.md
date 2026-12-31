@@ -35,6 +35,10 @@ statistics/moment_cumulant_conversion.md
 statistics/expectile.md
 statistics/kernel_density.md
 statistics/quantile_regression.md
+statistics/isotonic_regression.md
+statistics/convex_regression.md
+statistics/local_polynomial_bandwidth.md
+statistics/lepski_selection.md
 statistics/conditional_distribution.md
 statistics/conditional_quantile.md
 statistics/ledoit_wolf_covariance.md

@@ -29,6 +29,10 @@ its [robust version](theory/statistics/robust_principal_component_analysis.md),
 [moment conversion](theory/statistics/moment_cumulant_conversion.md), [expectiles](theory/statistics/expectile.md),
 [kernel density estimation](theory/statistics/kernel_density.md),
 [quantile regression](theory/statistics/quantile_regression.md),
+[isotonic](theory/statistics/isotonic_regression.md) and
+[convex regression](theory/statistics/convex_regression.md),
+the choice of a [bandwidth](theory/statistics/local_polynomial_bandwidth.md) and
+[Lepski's selection](theory/statistics/lepski_selection.md) of windows,
 [Ledoit–Wolf](theory/statistics/ledoit_wolf_covariance.md),
 [robust](theory/statistics/minimum_covariance_determinant.md) and
 [sparse](theory/statistics/graphical_lasso.md) covariance estimates,

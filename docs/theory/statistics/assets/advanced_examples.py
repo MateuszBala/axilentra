@@ -1148,6 +1148,104 @@ def draw_nonnegative(example: Example) -> None:
     save(figure, "nonnegative_matrix_factorization_advanced")
 
 
+def draw_isotonic(example: Example) -> None:
+    """Show the patients with the fit, and the typical errors."""
+    doses = example["doses"]
+    figure, axes = plt.subplots(figsize=(7, 4))
+    places = np.linspace(0, 10, 200)
+    axes.plot(example["dose"], example["effect"], ".", color=GRAY, alpha=0.6, label="patients")
+    axes.plot(places, 1 - np.exp(-places / 2), "--", color="black", label="true effect")
+    axes.plot(doses, example["means"], "o", color=BLUE, label="means")
+    axes.plot(doses, example["fitted"], "s", color=ORANGE, label="fitted", fillstyle="none")
+    axes.set(xlabel="dose (mg)", ylabel="effect")
+    axes.legend(loc="lower right")
+    save(figure, "isotonic_regression_data")
+
+    figure, axes = plt.subplots(figsize=(7, 3.6))
+    order = np.arange(len(doses))
+    for shift, color, name, values in zip(
+        (-0.2, 0.2), (BLUE, ORANGE), ("means", "fitted"), example["errors"], strict=True
+    ):
+        axes.bar(order + shift, values, 0.4, color=color, label=name)
+    axes.set_xticks(order, [str(dose) for dose in doses])
+    axes.set(xlabel="dose (mg)", ylabel="typical error")
+    axes.legend(loc="upper left")
+    save(figure, "isotonic_regression_advanced")
+
+
+def draw_convex(example: Example) -> None:
+    """Show the costs with the fit, and the sizes found in repetitions."""
+    size = example["size"]
+    figure, axes = plt.subplots(figsize=(7, 4))
+    axes.plot(size, example["cost"], "o", color=LIGHT, label="measured")
+    axes.plot(size, example["true"], "--", color="black", label="true cost")
+    axes.plot(size, example["fitted"], color=ORANGE, label="fit")
+    axes.set(xlabel="batch size (hundreds of pieces)", ylabel="cost per piece")
+    axes.legend()
+    save(figure, "convex_regression_data")
+
+    figure, plots = plt.subplots(2, 1, figsize=(7, 4.4), sharex=True, sharey=True)
+    for axes, (name, color) in zip(plots, (("data", BLUE), ("fitted", ORANGE)), strict=True):
+        axes.hist(example["found"][name], bins=np.arange(1.5, 7.6, 0.25), color=color)
+        axes.axvline((4 / 0.3) ** 0.5, color="black", linestyle="--")
+        axes.set(title=name, ylabel="repetitions")
+    axes.set_xlabel("size with the smallest value (hundreds of pieces)")
+    save(figure, "convex_regression_advanced")
+
+
+def draw_selection(example: Example) -> None:
+    """Show the flow with the chosen windows, and the errors of thresholds."""
+    time = example["time"]
+    figure, (top, bottom) = plt.subplots(2, 1, figsize=(9, 5), sharex=True, height_ratios=(2.2, 1))
+    top.plot(time, example["flow"], ".", color=GRAY, alpha=0.5, label="measured")
+    top.plot(time, example["smooth"], color=ORANGE, label="estimate")
+    top.plot(time, example["true"], "--", color="black", label="true")
+    top.set_ylabel("flow")
+    top.legend(loc="upper left")
+    neighbors = example["neighbors"]
+    bottom.step(time, neighbors[example["selected"]], where="mid", color=BLUE)
+    bottom.set_yscale("log", base=2)
+    bottom.set_yticks(neighbors, [str(k) for k in neighbors])
+    bottom.set(xlabel="time", ylabel="neighbors")
+    save(figure, "lepski_selection_data")
+
+    figure, axes = plt.subplots(figsize=(7, 3.8))
+    axes.plot(example["thresholds"], np.sqrt(example["adaptive"]), "o-", color=ORANGE)
+    axes.axhline(
+        np.sqrt(example["fixed"].min()), color=BLUE, linestyle="--", label="best fixed window"
+    )
+    axes.set(xlabel="threshold", ylabel="typical error", ylim=(0, None))
+    axes.legend(loc="lower right")
+    save(figure, "lepski_selection_advanced")
+
+
+def draw_bandwidth(example: Example) -> None:
+    """Show curves for two bandwidths, and both kinds of errors."""
+    x, y, smooth = example["x"], example["y"], example["smooth"]
+    bandwidths = example["bandwidths"]
+    places = np.linspace(x[0], x[-1], 300)
+    figure, axes = plt.subplots(figsize=(8, 4.2))
+    axes.plot(x, y, "o", color=LIGHT, label="measured")
+    axes.plot(places, np.sin(6 * places), "--", color="black", label="true curve")
+    selected = example["result"].bandwidth
+    axes.plot(places, smooth(x, y, places, selected), color=ORANGE, label="bandwidth 0.10")
+    axes.plot(places, smooth(x, y, places, bandwidths[7]), color=GRAY, label="bandwidth 0.52")
+    axes.set(xlabel="x", ylabel="y")
+    axes.legend(loc="lower left")
+    save(figure, "local_polynomial_bandwidth_data")
+
+    figure, axes = plt.subplots(figsize=(7, 3.8))
+    errors = example["result"].prediction_errors
+    axes.plot(bandwidths, errors, "o-", color=ORANGE, label="prediction error")
+    axes.plot(bandwidths, example["true_errors"], "s--", color=BLUE, label="true error")
+    axes.axvline(selected, color=GRAY, linestyle=":")
+    axes.set(xscale="log", xlabel="bandwidth", ylabel="error", ylim=(0, None))
+    axes.set_xticks([0.05, 0.1, 0.2, 0.5, 1, 2], ["0.05", "0.1", "0.2", "0.5", "1", "2"])
+    axes.minorticks_off()
+    axes.legend()
+    save(figure, "local_polynomial_bandwidth_advanced")
+
+
 FIGURES: dict[str, Callable[[Example], None]] = {
     "arithmetic_mean": draw_mean,
     "quantile": draw_quantile,
@@ -1188,6 +1286,10 @@ FIGURES: dict[str, Callable[[Example], None]] = {
     "singular_value_shrinkage": draw_shrinkage,
     "robust_principal_component_analysis": draw_robust,
     "nonnegative_matrix_factorization": draw_nonnegative,
+    "isotonic_regression": draw_isotonic,
+    "convex_regression": draw_convex,
+    "lepski_selection": draw_selection,
+    "local_polynomial_bandwidth": draw_bandwidth,
 }
 
 
