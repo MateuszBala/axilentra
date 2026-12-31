@@ -105,7 +105,8 @@ uses the established SciPy library. Here, SciPy 1.18.1 returns wrong numbers for
 without a warning: the cumulative probability is wrong by up to 0.002 near the center, and can drop to 0
 far in the tail, so that very large losses seem impossible. Choose `backend="scipy"` to compare results
 with other software that uses SciPy. This backend raises an error when it detects a wrong result, but it
-cannot detect all of them. The [theory page](../theory/probability/stable_distribution.md) compares both
+cannot detect all of them. One wrong result stops the calculation for the whole array, which is likely
+for hundreds of quantiles. The [theory page](../theory/probability/stable_distribution.md) compares both
 backends with numbers.
 
 The functions do not estimate the parameters from data. Except for `skewed_student_t_distribution`, the

@@ -97,7 +97,9 @@ def stable_distribution(
     warning: the cumulative probability is wrong by up to 0.002 near the center, and can drop
     to 0 far in the tail. Choose ``"scipy"`` to compare results with other software that uses
     SciPy. That backend raises `axilentra.errors.ConvergenceError` when it detects a wrong
-    result, but it cannot detect all of them.
+    result, but it cannot detect all of them. One wrong result stops the calculation for the
+    whole array. This is likely for hundreds of quantiles, because about one in several
+    hundred lies so close to the center that SciPy misses it.
 
     With the default backend, 100,000 points take about five to ten seconds, and 1,000
     quantiles less than one second.
