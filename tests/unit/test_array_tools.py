@@ -629,6 +629,32 @@ def test_scale_to_unit_can_be_undone(axis: int | None) -> None:
         np.testing.assert_array_equal(np.ldexp(scaled, exponent), values)
 
 
+@pytest.mark.parametrize("unit", [1e-300, 1.0, 1e308])
+def test_scale_sample_and_points_does_not_depend_on_the_unit(unit: float) -> None:
+    # Arrange: the mean is -0.4, and the largest deviation is 1.7.
+    sample = np.array([[-1.7], [1.3], [-0.8]]) * unit
+    points = np.array([[1.7], [-0.4], [-1.7]]) * unit
+
+    # Act: the difference of the first point and the mean overflows for the largest unit.
+    deviations, positions, scale = array_tools.scale_sample_and_points(sample, points)
+
+    # Assert
+    np.testing.assert_allclose(deviations.ravel() * 1.7, [-1.3, 1.7, -0.4], rtol=1e-14)
+    np.testing.assert_allclose(positions.ravel() * 1.7, [2.1, 0, -1.3], rtol=1e-14, atol=1e-15)
+    np.testing.assert_allclose(scale, [[1.7 * unit]], rtol=1e-15)
+
+
+@pytest.mark.parametrize("value", [0.0, 0.1, 1e308])
+def test_scale_sample_and_points_gives_zeros_for_equal_values(value: float) -> None:
+    # Act: the mean of three times 0.1 has a rounding error.
+    deviations, _, _ = array_tools.scale_sample_and_points(
+        np.array([[value]] * 3) / 3, np.array([[2.1]])
+    )
+
+    # Assert
+    assert deviations.tolist() == [[0], [0], [0]]
+
+
 def test_pairwise_distances_of_one_variable_do_not_underflow() -> None:
     # Act & Assert: the square of the distance is below the smallest number.
     result = array_tools.pairwise_distances(np.array([[1e-200]]), np.array([[0.0]]))

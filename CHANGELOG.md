@@ -7,6 +7,16 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Added
+
+- `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and
+  the spread of the sample, without overflow.
+
+### Fixed
+
+- `axilentra.statistics.kernel_density` returned 0 at a point whose difference from the mean
+  exceeds double precision, although the density is larger than 0.
+
 ## [0.4.0] - 2026-12-31
 
 This release adds 30 statistical methods for the shape of data, comparisons of two samples, robust and
