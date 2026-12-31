@@ -75,13 +75,18 @@ series, the public API may change between releases.
   It needs the `scikit-learn` extra
   (#45).
 - `axilentra.statistics.isotonic_regression`: a curve through noisy data that never falls, or never rises.
-  It needs the `scipy` extra.
+  It needs the `scipy` extra
+  (#46).
 - `axilentra.statistics.convex_regression`: a curve that bends in only one direction. It needs the `scipy`
-  extra.
-- `axilentra.statistics.lepski_selection`: the widest window up to which all estimates agree.
+  extra
+  (#46).
+- `axilentra.statistics.lepski_selection`: the widest window up to which all estimates agree
+  (#46).
 - `axilentra.statistics.local_polynomial_bandwidth`: the window width that best predicts observations from
-  their neighbors.
-- `axilentra.array_tools.fit_local_polynomials`: weighted polynomials for the neighbors of many points.
+  their neighbors
+  (#46).
+- `axilentra.array_tools.fit_local_polynomials`: weighted polynomials for the neighbors of many points
+  (#46).
 - The catalog entries Truncated SVD (E0284) and PCA Reconstruction (E0281) are covered by
   `axilentra.statistics.singular_value_decomposition` and
   `axilentra.statistics.principal_component_analysis`
