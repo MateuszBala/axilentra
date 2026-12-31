@@ -11,8 +11,8 @@ from numpy.typing import ArrayLike, NDArray
 from axilentra.array_tools import check_finite, to_real_array
 from axilentra.results import PolynomialChaosBasis
 
-# Number of elements that are multiplied at once, so that only a small part is copied.
-_BLOCK_SIZE = 2**17
+# Number of elements that are calculated at once, so that the other arrays stay small.
+_BLOCK_SIZE = 2**18
 
 
 def _allocate(
@@ -167,10 +167,10 @@ def polynomial_chaos_basis(
     rows = max(1, _BLOCK_SIZE // len(degrees))
     with np.errstate(all="ignore"):
         for number in range(variables):
-            factors = _evaluate(table[:, number], degree, polynomials)
             for start in range(0, len(table), rows):
                 block = slice(start, start + rows)
-                values[block] *= factors[block][:, degrees[:, number]]
+                factors = _evaluate(table[block, number], degree, polynomials)
+                values[block] *= factors[:, degrees[:, number]]
     if not np.isfinite(values).all():
         raise OverflowError(
             "a value of a polynomial or an intermediate result exceeds double precision"

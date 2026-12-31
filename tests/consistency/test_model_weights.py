@@ -361,7 +361,7 @@ def test_hellinger_accepts_rounded_sums_only() -> None:
     [
         ([], ValueError, "at least one probability"),
         ([1 + 1e-17, -1e-17], ValueError, "not be negative: replace tiny .* rounding with 0"),
-        ([1, 1], ValueError, "sum 1, not 2: divide counts"),
+        ([1, 1], ValueError, "sum 1, not 2: divide counts .* densities, first"),
         ([math.nan, 1], ValueError, "finite"),
         ([math.inf, 0], ValueError, "finite"),
         ([True, False], TypeError, "not booleans"),
@@ -549,6 +549,16 @@ def test_rounded_dependent_errors_raise() -> None:
             bates_granger_combination(errors.astype(np.float32))
 
 
+def test_limit_of_the_linear_dependence() -> None:
+    # Act & Assert: the ratio of the singular values of these tables is just above and below
+    # the limit.
+    accepted, rejected = 2.0**-21.9, 2.0**-22.1
+    weights = bates_granger_combination([[1, 1], [accepted, -accepted], [0, 0]])
+    np.testing.assert_allclose(weights, [0.5, 0.5], rtol=1e-3)
+    with pytest.raises(ValueError, match="linearly dependent"):
+        bates_granger_combination([[1, 1], [rejected, -rejected], [0, 0]])
+
+
 def test_strongly_related_errors_are_accepted() -> None:
     # Arrange: the models differ only by about 1e-5 of their errors.
     generator = np.random.default_rng(2)
@@ -720,7 +730,7 @@ def test_large_evidence_keeps_the_digits_of_the_prior() -> None:
         (([0, 0], [0, math.nan], [1, 1]), None, ValueError, "means must be finite"),
         (([0, 0], [0, 0], [1, math.inf]), None, ValueError, "variances must be finite"),
         (([0, 0], [0, 0], [1, -1e-9]), None, ValueError, "not be negative"),
-        (([0, 0], [0, 0], [1, 1]), [1, 1], ValueError, "prior must contain .* sum 1"),
+        (([0, 0], [0, 0], [1, 1]), [1, 1], ValueError, "sum 1, not 2: divide .* in float64$"),
         (([0, 0], [0, 0], [1, 1]), [1], ValueError, "prior must have one number"),
         (([0, 0], [0, 0], [1, 1]), [True, False], TypeError, "prior"),
         (([0, 0], [0, 0], [1, 1]), [[0.5, 0.5]], UnsupportedCapabilityError, "prior"),
@@ -922,25 +932,39 @@ def test_basis_that_is_too_large_raises_quickly(size: int) -> None:
         polynomial_chaos_basis(np.zeros((1, size)), size)
 
 
-@pytest.mark.parametrize(("points", "variables", "degree"), [(0, 30, 4), (300, 10, 5)])
+@pytest.mark.parametrize("polynomials", ["hermite", "legendre"])
+@pytest.mark.parametrize(
+    ("points", "variables", "degree"), [(0, 30, 4), (300, 10, 5), (200_000, 1, 10), (200_000, 2, 2)]
+)
 def test_calculation_needs_little_more_memory_than_the_results(
-    points: int, variables: int, degree: int
+    points: int, variables: int, degree: int, polynomials: str
 ) -> None:
     # Arrange
-    table = np.random.default_rng(13).normal(size=(points, variables))
-    polynomial_chaos_basis(table[:1], 1)
+    table = np.random.default_rng(13).uniform(-1, 1, size=(points, variables))
+    polynomial_chaos_basis(table[:1], 1, polynomials=polynomials)
 
     # Act
     tracemalloc.start()
-    basis = polynomial_chaos_basis(table, degree)
+    basis = polynomial_chaos_basis(table, degree, polynomials=polynomials)
     _, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
 
     # Assert
     assert peak < 1.5 * (basis.values.nbytes + basis.degrees.nbytes)
-    for i in range(0, points, 50):
-        single = polynomial_chaos_basis(table[[i]], degree).values[0]
-        np.testing.assert_array_equal(basis.values[i], single)
+
+
+@pytest.mark.parametrize("size", [1, 40, 100, 2**18])
+def test_blocks_do_not_change_the_result(size: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: the 20 polynomials need more than the smallest block.
+    monkeypatch.setattr("axilentra.probability._polynomial_chaos_basis_numpy._BLOCK_SIZE", size)
+    table = np.random.default_rng(13).normal(size=(13, 3))
+
+    # Act
+    values = polynomial_chaos_basis(table, 3).values
+
+    # Assert
+    for point, row in zip(table, values, strict=True):
+        np.testing.assert_array_equal(row, polynomial_chaos_basis([point], 3).values[0])
 
 
 def test_refused_memory_is_explained(monkeypatch: pytest.MonkeyPatch) -> None:

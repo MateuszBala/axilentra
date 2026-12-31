@@ -67,8 +67,10 @@ def inverse_error_weighting(
 
     The squares are not taken relative to the mean error, so a model that is always wrong
     by the same amount gets a small weight. The weights are the best possible ones if the
-    errors of the models are not related. Errors from the data on which the models were
-    fitted favor models that are too complex; use errors of predictions for new data.
+    errors of the models are not related. If the errors of all models are strongly related
+    and the models differ clearly in quality, the best single model is often better. Errors
+    from the data on which the models were fitted favor models that are too complex; use
+    errors of predictions for new data.
 
     The calculation takes :math:`O(n K)` time and memory for :math:`n` observations and
     :math:`K` models.

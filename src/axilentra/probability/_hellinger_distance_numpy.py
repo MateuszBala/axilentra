@@ -32,7 +32,11 @@ def hellinger_distance(p: ArrayLike, q: ArrayLike) -> float:
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    first, second = check_distribution(p, "p"), check_distribution(q, "q")
+    advice = (
+        "divide counts or rounded numbers by their sum in float64. If they are densities, first "
+        "multiply them by the widths of the cells"
+    )
+    first, second = check_distribution(p, "p", advice), check_distribution(q, "q", advice)
     if len(first) != len(second):
         raise ValueError(
             f"p and q must describe the same cells, but have {len(first)} and {len(second)} numbers"

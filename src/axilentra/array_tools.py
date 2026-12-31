@@ -414,7 +414,11 @@ def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
     return array
 
 
-def check_distribution(probabilities: ArrayLike, name: str) -> NDArray[np.float64]:
+def check_distribution(
+    probabilities: ArrayLike,
+    name: str,
+    advice: str = "divide counts or rounded numbers by their sum in float64",
+) -> NDArray[np.float64]:
     """Check the probabilities of a discrete distribution and convert them.
 
     The function does not divide by the sum, because a wrong sum is usually a sign of
@@ -426,6 +430,8 @@ def check_distribution(probabilities: ArrayLike, name: str) -> NDArray[np.float6
         One-dimensional sequence with the probability of each cell.
     name : str
         Name of the parameter for error messages.
+    advice : str, default "divide counts or rounded numbers by their sum in float64"
+        What to do if the sum is not 1, for the error message.
 
     Returns
     -------
@@ -455,9 +461,7 @@ def check_distribution(probabilities: ArrayLike, name: str) -> NDArray[np.float6
         total = array.sum()
     if not abs(total - 1) <= PROBABILITY_TOLERANCE:
         raise ValueError(
-            f"{name} must contain probabilities with the sum 1, not {total:.9g}: divide counts "
-            "or rounded numbers by their sum in float64. If they are densities, first multiply "
-            "them by the widths of the cells"
+            f"{name} must contain probabilities with the sum 1, not {total:.9g}: {advice}"
         )
     return array
 
