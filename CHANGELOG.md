@@ -7,6 +7,26 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Added
+
+- `axilentra.probability`: a new module with methods for probability distributions.
+- `axilentra.probability.edgeworth_expansion` and
+  `axilentra.probability.gram_charlier_expansion`: an approximate density from cumulants. They
+  accept at most 90 cumulants, and raise `ValueError` if rounding errors could spoil the result.
+- `axilentra.probability.gauss_hermite_series`: an estimate of a density from data by a sum of
+  Hermite functions.
+- `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and
+  the spread of the sample, without overflow.
+
+### Changed
+
+- The error messages for an empty sample and for a single number instead of a sequence are clearer.
+
+### Fixed
+
+- `axilentra.statistics.kernel_density` returned 0 at a point whose difference from the mean
+  exceeds double precision, although the density is larger than 0.
+
 ## [0.4.0] - 2026-12-31
 
 This release adds 30 statistical methods for the shape of data, comparisons of two samples, robust and

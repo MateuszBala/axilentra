@@ -3,7 +3,8 @@
 The top-level package exposes version information. Experimental method
 discovery, error, result, and vectorization diagnostic APIs are available from
 the submodules below. The [input tools](array_tools.md) and the numerical
-methods, starting with [axilentra.statistics](statistics.md), have their own pages.
+methods in [axilentra.statistics](statistics.md) and
+[axilentra.probability](probability.md) have their own pages.
 
 ## Package version
 

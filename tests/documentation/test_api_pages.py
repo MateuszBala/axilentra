@@ -5,14 +5,18 @@ from pathlib import Path
 
 import pytest
 
-from axilentra import array_tools, results, statistics
+from axilentra import array_tools, probability, results, statistics
 
 API = Path(__file__).resolve().parents[2] / "docs/api"
 
 
 @pytest.mark.parametrize(
     ("page", "names"),
-    [("array_tools", array_tools.__all__), ("statistics", statistics.__all__)],
+    [
+        ("array_tools", array_tools.__all__),
+        ("probability", probability.__all__),
+        ("statistics", statistics.__all__),
+    ],
 )
 def test_page_lists_all_public_names(page: str, names: list[str]) -> None:
     # Act

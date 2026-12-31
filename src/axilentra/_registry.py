@@ -2219,6 +2219,90 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="probability.edgeworth_expansion",
+        catalog_ids=("E0371",),
+        summary="Approximates a density from its cumulants, with the terms ordered by size.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._cumulant_expansions_numpy:edgeworth_expansion",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite points, and finite cumulants with a positive variance.",
+                ),
+                complexity=Complexity(
+                    time="O(K^3 + m K)",
+                    auxiliary_space="O(K^2 + m)",
+                    variables="K is the number of cumulants and m of points.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.gram_charlier_expansion",
+        catalog_ids=("E0372",),
+        summary="Approximates a density from its cumulants, with the terms ordered by degree.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._cumulant_expansions_numpy:gram_charlier_expansion",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite points, and finite cumulants with a positive variance.",
+                ),
+                complexity=Complexity(
+                    time="O(K^2 + m K)",
+                    auxiliary_space="O(K + m)",
+                    variables="K is the number of cumulants and m of points.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.gauss_hermite_series",
+        catalog_ids=("E0373",),
+        summary="Estimates a density from data by a sum of Hermite functions.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._gauss_hermite_series_numpy:gauss_hermite_series",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values that are not all equal, and finite points.",
+                ),
+                complexity=Complexity(
+                    time="O((n + m) (d + 1))",
+                    auxiliary_space="O(n + m)",
+                    variables="n is the number of values, m of points, and d is the degree.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()

@@ -72,6 +72,11 @@ def cumulant(
     axilentra.errors.UnknownBackendError
         If the backend does not exist.
 
+    See Also
+    --------
+    axilentra.probability.edgeworth_expansion : Approximate a density from cumulants.
+    axilentra.probability.gram_charlier_expansion : Approximate a density from cumulants.
+
     Notes
     -----
     The cumulants :math:`\kappa_n` follow from the central moments

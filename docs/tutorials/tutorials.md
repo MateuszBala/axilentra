@@ -25,6 +25,8 @@ Axilentra can do. Choose a question:
 | Which sources are mixed in my measurements? | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
 | How do I draw a curve through noisy points if I know its direction or its shape? | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
 | How do I reduce noise without blurring jumps? | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
+| How long do several tasks take together if I know only the times of single ones? | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
+| How do I draw the distribution of a sum, and how far can I trust the curve? | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 
 ```{toctree}
 :hidden:
@@ -45,6 +47,7 @@ tutorial-12-robust-and-local-summaries.md
 tutorial-13-relations-with-a-delay.md
 tutorial-14-simple-structure-in-tables.md
 tutorial-15-curves-with-known-shape.md
+tutorial-16-sums-of-waiting-times.md
 ```
 
 ## Simple and advanced notebooks
@@ -82,13 +85,13 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Convex regression](../theory/statistics/convex_regression.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
 | [Bandwidth for local polynomial regression](../theory/statistics/local_polynomial_bandwidth.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
 | [Lepski's selection](../theory/statistics/lepski_selection.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
-| [Cumulants](../theory/statistics/cumulant.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
+| [Cumulants](../theory/statistics/cumulant.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md), [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 | [Skewness](../theory/statistics/skewness.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Kurtosis](../theory/statistics/kurtosis.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Pentosis, hexosis, heptosis, and octosis](../theory/statistics/higher_normalized_cumulants.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Conversion between moments and cumulants](../theory/statistics/moment_cumulant_conversion.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Expectiles](../theory/statistics/expectile.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
-| [Kernel density estimation](../theory/statistics/kernel_density.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
+| [Kernel density estimation](../theory/statistics/kernel_density.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md), [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 | [Quantile regression](../theory/statistics/quantile_regression.md) | [Predicting limits](tutorial-07-quantile-regression.md) |
 | [Conditional empirical distribution](../theory/statistics/conditional_distribution.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 | [Conditional empirical quantile](../theory/statistics/conditional_quantile.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
@@ -107,6 +110,9 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Kernel mean embedding](../theory/statistics/kernel_mean_embedding.md) | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
 | [Distance correlation](../theory/statistics/distance_correlation.md) | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
 | [Distance correlation matrix](../theory/statistics/distance_correlation_matrix.md) | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
+| [Edgeworth expansion](../theory/probability/edgeworth_expansion.md) | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
+| [Gram–Charlier expansion](../theory/probability/gram_charlier_expansion.md) | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
+| [Gauss–Hermite series](../theory/probability/gauss_hermite_series.md) | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 
 ## Run the notebooks
 

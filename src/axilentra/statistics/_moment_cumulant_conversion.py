@@ -52,6 +52,11 @@ def moment_cumulant_conversion(
     axilentra.errors.UnsupportedCapabilityError
         If the values do not have exactly one dimension.
 
+    See Also
+    --------
+    axilentra.probability.edgeworth_expansion : Approximate a density from cumulants.
+    axilentra.probability.gram_charlier_expansion : Approximate a density from cumulants.
+
     Notes
     -----
     The moments are :math:`m'_n = \operatorname{E}[x^n]`. They belong to the cumulants

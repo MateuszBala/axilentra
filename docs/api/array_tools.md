@@ -95,6 +95,8 @@ These functions raise an error for unsuitable input.
 ```{eval-rst}
 .. autofunction:: axilentra.array_tools.scale_deviations
 
+.. autofunction:: axilentra.array_tools.scale_sample_and_points
+
 .. autofunction:: axilentra.array_tools.normalize_deviations
 
 .. autofunction:: axilentra.array_tools.scale_to_unit

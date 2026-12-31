@@ -50,6 +50,7 @@ __all__ = [
     "normalize_deviations",
     "pairwise_distances",
     "scale_deviations",
+    "scale_sample_and_points",
     "scale_to_unit",
     "sum_real_array",
     "sum_real_numbers",
@@ -495,7 +496,10 @@ def count_dimensions(values: object, name: str = "values") -> int:
             break
         current = current[0]
     if dimensions == 0:
-        raise TypeError(f"{name} must be a sequence or an array with at least one dimension")
+        raise TypeError(
+            f"{name} must be a sequence or an array with at least one dimension, "
+            f"such as a list, not {type(values).__name__}"
+        )
     return dimensions
 
 
@@ -775,7 +779,9 @@ def to_observations(values: ArrayLike, name: str = "values") -> NDArray[np.float
     if array.ndim != 2:
         raise ValueError(f"{name} must have two dimensions, not {array.ndim}")
     if 0 in array.shape:
-        raise ValueError(f"{name} must contain at least one observation and one variable")
+        raise ValueError(
+            f"{name} must not be empty: give at least one observation and one variable"
+        )
     return array
 
 
@@ -843,7 +849,11 @@ def to_sample_and_points(
     targets = np.asarray(to_real_array(points, "points"), dtype=np.float64)
     if targets.ndim != array.ndim:
         plural = "" if array.ndim == 1 else "s"
-        raise ValueError(f"points must have {array.ndim} dimension{plural}, like the values")
+        advice = ": put a single point into a list" if targets.ndim == 0 else ""
+        raise ValueError(
+            f"points must have {array.ndim} dimension{plural}, like the values, "
+            f"not {targets.ndim}{advice}"
+        )
     if array.ndim == 1:
         array, targets = array[:, np.newaxis], targets[:, np.newaxis]
     sample = to_observations(array)
@@ -956,6 +966,53 @@ def scale_deviations(
         # now equal to 0, 1 or -1, so they become exactly 0.
         deviations -= deviations.mean(axis=axis, keepdims=True)
     return deviations, scale
+
+
+def scale_sample_and_points(
+    sample: NDArray[np.float64], points: NDArray[np.float64]
+) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+    """Express a sample and points relative to the mean and spread of the sample.
+
+    Parameters
+    ----------
+    sample : numpy.ndarray
+        Finite real numbers in double precision, with at least one observation per
+        row and one variable per column.
+    points : numpy.ndarray
+        Finite points with the same columns.
+
+    Returns
+    -------
+    deviations : numpy.ndarray
+        Deviations of the sample from its mean, divided by the scale. They are exactly 0
+        for a variable whose values are equal. Its positions and scale have no meaning
+        then, because the scale can be a rounding error.
+    positions : numpy.ndarray
+        The same for the points. They are infinite if a point is too far away for double
+        precision.
+    scale : numpy.ndarray
+        Largest magnitude of the deviations of each variable, as one row.
+
+    Raises
+    ------
+    OverflowError
+        If a sum or a deviation of the sample exceeds the range of double precision.
+    """
+    # This also checks the overflow. The mean, which the points need too, is not returned.
+    _, scale = scale_deviations(sample, axis=0)
+    scale = np.where(scale == 0, 1.0, scale)
+    mean = sum_real_array(sample, axis=0) / len(sample)
+    with np.errstate(all="ignore"):
+        deviations = (sample - mean) / scale
+        differences = points - mean
+        # A difference of very large numbers can overflow although its ratio does not.
+        positions = np.where(
+            np.isfinite(differences), differences / scale, points / scale - mean / scale
+        )
+        # Remove the rounding error of the mean from both. For equal values, the
+        # deviations become exactly 0.
+        shift = deviations.mean(axis=0)
+        return deviations - shift, positions - shift, scale
 
 
 def normalize_deviations(table: NDArray[np.float64]) -> NDArray[np.float64]:
