@@ -87,7 +87,7 @@ For $n$ observations, $k$ candidates, and at most $m$ observations in a window:
 | Input dimensions | 1 |
 | Processes arrays in bulk | Yes |
 
-- **Speed:** one bandwidth with 10 000 observations took about a second with 2000 neighbors and 4 seconds with all of them in one measurement. For larger samples, a random part of the data gives a first idea of the range. The best bandwidth becomes smaller with more data, so the one chosen for a part is usually too large for all of them.
+- **Speed:** one bandwidth with 10 000 observations took about a second with 2000 neighbors and 4 seconds with all of them in one measurement on a laptop. For larger samples, a random part of the data gives a first idea of the range. The best bandwidth becomes smaller with more data, so the one chosen for a part is usually too large for all of them.
 - **Isolated observations:** a single one excludes all bandwidths that do not reach enough neighbors. Look for it if many errors are infinite.
 - **Repeated `x`:** only one observation is left out. If the others at the same place have related errors, small bandwidths get an advantage.
 - **Units:** the bandwidths have the unit of `x`. Neither adding a constant to `y` nor multiplying it by a positive number changes the choice.

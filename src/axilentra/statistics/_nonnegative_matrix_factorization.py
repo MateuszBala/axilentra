@@ -92,9 +92,10 @@ def nonnegative_matrix_factorization(
     columns completely, without an error. Divide each column by its largest value first.
 
     One step takes :math:`O(n p k)` time for :math:`n` rows, :math:`p` columns and
-    :math:`k` components. The many starts make the method slow. Depending on the data,
-    it takes from one to more than ten seconds for 200 x 100 values and 10 components, and
-    more than a minute for 2000 x 200 values and 20 components. It needs
+    :math:`k` components. The many starts make the method slow. Depending on the data and
+    the computer, it takes from less than one second to more than ten for 200 x 100 values
+    and 10 components, and from a few seconds to several minutes for 2000 x 200 values and
+    20 components. It needs
     :math:`O(n p + (n + p) k)` memory.
 
     See :doc:`/theory/statistics/nonnegative_matrix_factorization` for the theory and a

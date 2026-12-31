@@ -8,8 +8,8 @@ import numpy as np
 
 from axilentra import statistics
 
-# Look up each method when it runs. So the other benchmarks also work for older
-# versions, which have fewer methods.
+# Look up each method when it runs, not during the import. So the other benchmarks also
+# work for older versions, which have fewer methods.
 SEED = 20261229
 
 
@@ -196,11 +196,11 @@ class DistributionComparisons:
     """Compare two samples of one variable by their distribution functions."""
 
     methods = {
-        "kolmogorov_smirnov_distance": statistics.kolmogorov_smirnov_distance,
-        "cramer_distance": statistics.cramer_distance,
-        "levy_distance": statistics.levy_distance,
-        "cramer_von_mises_criterion": statistics.cramer_von_mises_criterion,
-        "anderson_darling_criterion": statistics.anderson_darling_criterion,
+        "kolmogorov_smirnov_distance": lambda x, y: statistics.kolmogorov_smirnov_distance(x, y),
+        "cramer_distance": lambda x, y: statistics.cramer_distance(x, y),
+        "levy_distance": lambda x, y: statistics.levy_distance(x, y),
+        "cramer_von_mises_criterion": lambda x, y: statistics.cramer_von_mises_criterion(x, y),
+        "anderson_darling_criterion": lambda x, y: statistics.anderson_darling_criterion(x, y),
     }
     params = [list(methods), [10, 10_000, 1_000_000]]
     param_names = ["method", "size"]
@@ -223,7 +223,9 @@ class SampleFunctions:
     """Compute functions of a sample at 200 points, as for a plot."""
 
     methods = {
-        "empirical_characteristic_function": statistics.empirical_characteristic_function,
+        "empirical_characteristic_function": lambda values, points: (
+            statistics.empirical_characteristic_function(values, points)
+        ),
         "kernel_mean_embedding": lambda values, points: statistics.kernel_mean_embedding(
             values, points, 0.5
         ),
@@ -267,8 +269,12 @@ class ConditionalMethods:
     """Describe y at as many points as observations, with about 10 or 1000 neighbors."""
 
     methods = {
-        "conditional_distribution": statistics.conditional_distribution,
-        "conditional_quantile": statistics.conditional_quantile,
+        "conditional_distribution": lambda *data, **options: statistics.conditional_distribution(
+            *data, **options
+        ),
+        "conditional_quantile": lambda *data, **options: statistics.conditional_quantile(
+            *data, **options
+        ),
     }
     params = [list(methods), [10_000, 100_000], [10, 1000]]
     param_names = ["method", "size", "neighbors"]
@@ -401,6 +407,26 @@ class LowRank:
     def peakmem_method(self, method, shape):
         """Measure the peak of the whole process, including input and imports."""
         self.method(self.table)
+
+
+class NonnegativeParts:
+    """Divide data with noise into 10 parts, where one run takes a second or longer."""
+
+    params = [["random", "low rank"]]
+    param_names = ["data"]
+    timeout = 300
+
+    def setup(self, data):
+        generator = np.random.default_rng(SEED)
+        self.table = generator.random((200, 100))
+        if data == "low rank":
+            parts = generator.random((200, 10)) @ generator.random((10, 100))
+            self.table = parts + 0.1 * self.table
+        # Load the backend now, so that the import is not measured.
+        statistics.nonnegative_matrix_factorization(self.table[:10, :5], 2)
+
+    def time_factorization(self, data):
+        statistics.nonnegative_matrix_factorization(self.table, 10)
 
 
 class ConstrainedRegression:

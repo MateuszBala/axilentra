@@ -89,7 +89,7 @@ A table of rank $r$ can need more than $r$ nonnegative parts. An exact factoriza
 
 | Property | Value |
 | --- | --- |
-| Time | $O(npk)$ per step, for 20 starts; from one to more than ten seconds for $200 \times 100$ values and 10 components, depending on the data, more than a minute for $2000 \times 200$ values and 20 components |
+| Time | $O(npk)$ per step, for 20 starts; depending on the data and the computer, from less than one second to more than ten for $200 \times 100$ values and 10 components, and from a few seconds to several minutes for $2000 \times 200$ values and 20 components |
 | Auxiliary memory | $O(np + (n + p) k)$ |
 | Input dimensions | Exactly 2 |
 | Processes arrays in bulk | Yes |

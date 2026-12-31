@@ -116,7 +116,8 @@ series, the public API may change between releases.
   (#44).
 - `axilentra.statistics.energy_distance` of one variable gave 0 or an inaccurate result if the samples
   differed only in values about 300 orders of magnitude smaller than the largest one.
-  Other results change by at most a few units in the last digit
+  Other results change by at most a few units in the last digit. One call takes about 0.02 ms longer, and
+  large samples without equal values take about 10% more time and 40% more memory
   (#42).
 - `axilentra.statistics.quantile_regression` raises `TypeError` instead of `ValueError` if `y` is `None`, an iterator, or
   another unsupported type, as documented

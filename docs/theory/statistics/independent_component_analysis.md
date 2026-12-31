@@ -212,8 +212,8 @@ We simulated 200 mixtures for each row with up to 100 observations, and 100 for 
 - **Many symmetric sources and few observations:** with 1000 observations of 50 uniform or 100 two-sided
   exponential sources, `"numpy"` did not reach a maximum within its 1000 steps and raised `ConvergenceError`. `"picard"`
   returned a result. With 10,000 observations of 50 uniform sources, or 1000 of 50 exponential ones, both worked.
-- **Time:** it depends on the data, and neither is always faster. In one measurement, both needed
-  less than 1 second for 100,000 observations of 3 variables. The benchmarks of the project measure both.
+- **Time:** it depends on the data, and neither is always faster. In our measurements, both needed
+  about 0.5 to 2 seconds for 100,000 observations of 3 variables. The benchmarks of the project measure both.
 
 Which one should you use?
 

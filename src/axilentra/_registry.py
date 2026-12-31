@@ -1789,7 +1789,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                     time="O(n log n + s n)",
                     auxiliary_space="O(n)",
                     variables="n is the number of observations and s of steps.",
-                    assumptions="The number of steps depends on the data.",
+                    assumptions="The data determine the steps. Excludes the knots of all steps.",
                 ),
                 dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
             ),
@@ -1844,7 +1844,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                 ),
                 complexity=Complexity(
                     time="O(k n m (p + 1)^2)",
-                    auxiliary_space="O(n + m p)",
+                    auxiliary_space="O(k n + m p)",
                     variables="n observations, m in the largest window, k bandwidths, degree p.",
                     assumptions="Excludes blocks of a limited size.",
                 ),
@@ -1931,7 +1931,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                     domain="x is finite, and each point has an observation; NaN in y propagates.",
                 ),
                 complexity=Complexity(
-                    time="O(n log n + s)",
+                    time="O((n + m) log(n + m) + s)",
                     auxiliary_space="O(n + m)",
                     variables="n observations, m points and s observations of all points together.",
                     assumptions="The number of probabilities is fixed. Excludes the output.",
