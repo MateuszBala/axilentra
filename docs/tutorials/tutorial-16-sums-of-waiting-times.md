@@ -30,3 +30,5 @@ The theory pages explain the methods, their limits, and further examples:
 - [Gram–Charlier expansion](../theory/probability/gram_charlier_expansion.md): the same cumulants in a different
   order, and why more of them can make the curve worse.
 - [Gauss–Hermite series](../theory/probability/gauss_hermite_series.md): a density directly from data.
+- [Cumulants](../theory/statistics/cumulant.md): the numbers that describe the parts and add up for a sum.
+- [Kernel density estimation](../theory/statistics/kernel_density.md): a density from data that is never negative.

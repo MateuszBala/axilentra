@@ -85,13 +85,13 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Convex regression](../theory/statistics/convex_regression.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
 | [Bandwidth for local polynomial regression](../theory/statistics/local_polynomial_bandwidth.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
 | [Lepski's selection](../theory/statistics/lepski_selection.md) | [Fitting curves with known shape or chosen smoothness](tutorial-15-curves-with-known-shape.md) |
-| [Cumulants](../theory/statistics/cumulant.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
+| [Cumulants](../theory/statistics/cumulant.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md), [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 | [Skewness](../theory/statistics/skewness.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Kurtosis](../theory/statistics/kurtosis.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Pentosis, hexosis, heptosis, and octosis](../theory/statistics/higher_normalized_cumulants.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Conversion between moments and cumulants](../theory/statistics/moment_cumulant_conversion.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Expectiles](../theory/statistics/expectile.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
-| [Kernel density estimation](../theory/statistics/kernel_density.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
+| [Kernel density estimation](../theory/statistics/kernel_density.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md), [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 | [Quantile regression](../theory/statistics/quantile_regression.md) | [Predicting limits](tutorial-07-quantile-regression.md) |
 | [Conditional empirical distribution](../theory/statistics/conditional_distribution.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 | [Conditional empirical quantile](../theory/statistics/conditional_quantile.md) | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
