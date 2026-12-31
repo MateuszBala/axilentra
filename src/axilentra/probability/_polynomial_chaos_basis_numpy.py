@@ -11,6 +11,9 @@ from numpy.typing import ArrayLike, NDArray
 from axilentra.array_tools import check_finite, to_real_array
 from axilentra.results import PolynomialChaosBasis
 
+# Number of elements that are multiplied at once, so that only a small part is copied.
+_BLOCK_SIZE = 2**17
+
 
 def _allocate(
     points: int, variables: int, degree: int
@@ -77,9 +80,11 @@ def _fill_degrees(degrees: NDArray[np.int64], degree: int) -> None:
         counts = variables - last
         ends = np.cumsum(counts)
         raised = np.repeat(last - ends + counts, counts) + np.arange(ends[-1])
-        rows = np.arange(stop, stop + len(raised))
-        degrees[rows] = degrees[np.repeat(np.arange(start, stop), counts)]
-        degrees[rows, raised] += 1
+        origins = np.repeat(np.arange(stop - start), counts)
+        new = degrees[stop : stop + len(raised)]
+        # The mode "raise" would need a copy of all new rows.
+        np.take(degrees[start:stop], origins, axis=0, out=new, mode="clip")
+        new[np.arange(len(raised)), raised] += 1
         start, stop, last = stop, stop + len(raised), raised
 
 
@@ -159,9 +164,15 @@ def polynomial_chaos_basis(
     values, degrees = _allocate(len(table), variables, degree)
     _fill_degrees(degrees, degree)
     values[...] = 1
+    rows = max(1, _BLOCK_SIZE // len(degrees))
     with np.errstate(all="ignore"):
         for number in range(variables):
-            values *= _evaluate(table[:, number], degree, polynomials)[:, degrees[:, number]]
+            factors = _evaluate(table[:, number], degree, polynomials)
+            for start in range(0, len(table), rows):
+                block = slice(start, start + rows)
+                values[block] *= factors[block][:, degrees[:, number]]
     if not np.isfinite(values).all():
-        raise OverflowError("a value of a polynomial exceeds the range of double precision")
+        raise OverflowError(
+            "a value of a polynomial or an intermediate result exceeds double precision"
+        )
     return PolynomialChaosBasis(values, degrees)

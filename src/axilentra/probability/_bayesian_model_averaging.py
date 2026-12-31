@@ -30,8 +30,9 @@ def bayesian_model_averaging(
         The evidence is the probability of the data given the model, averaged over its
         parameters. It is not the largest likelihood. A constant can be left out only if
         it is the same for all models. Minus infinity gives the weight 0. Elements are
-        booleans, integers or floating-point numbers of at most 64 bits. Masked arrays,
-        and complex, text and object data are not accepted.
+        booleans, integers or floating-point numbers of at most 64 bits; Python integers
+        of any size are converted to ``float``. Masked arrays, and complex, text and
+        object data are not accepted.
     means : array_like
         Mean of the prediction of each model: one number for each model, or a table with
         one predicted point per row and one model per column. Numbers must be finite.
@@ -90,6 +91,9 @@ def bayesian_model_averaging(
     rounds to 0 has no effect. If the table of means has as many rows as models, the
     function cannot detect swapped rows and columns.
 
+    Integers above :math:`2^{53}` are rounded to double precision, which can hide the
+    differences of ``log_evidences``. Subtract the largest value from such integers first.
+
     The calculation takes :math:`O(m K)` time and memory for :math:`m` points and
     :math:`K` models.
 
@@ -113,5 +117,10 @@ def bayesian_model_averaging(
     count_dimensions(variances, "variances")
     if prior is not None:
         check_single_variable(prior, "prior")
-    run = resolve_backend("probability.bayesian_model_averaging", backend, dimensions=dimensions)
+    run = resolve_backend(
+        "probability.bayesian_model_averaging",
+        backend,
+        dimensions=dimensions,
+        parameters=("prior",) if prior is not None else (),
+    )
     return cast("BayesianModelAveraging", run(log_evidences, means, variances, prior))

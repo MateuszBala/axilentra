@@ -1,4 +1,4 @@
-"""Methods for probability distributions."""
+"""Methods for probability distributions, combined models, and uncertain inputs."""
 
 from axilentra.probability._akaike_weights import akaike_weights
 from axilentra.probability._bates_granger_combination import bates_granger_combination

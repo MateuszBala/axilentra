@@ -21,8 +21,9 @@ def hellinger_distance(p: ArrayLike, q: ArrayLike, *, backend: str | None = None
         Two one-dimensional sequences with the probabilities of the same cells, in the
         same order. Each needs at least one number, no negative numbers, and the sum 1,
         with a tolerance of :math:`10^{-6}`. Elements are integers or floating-point
-        numbers of at most 64 bits. Booleans, masked arrays, and complex, text and
-        object data are not accepted. Counts and densities are not suitable: divide
+        numbers of at most 64 bits; Python integers of any size are converted to
+        ``float``. Booleans, masked arrays, and complex, text and object data are not
+        accepted. Counts and densities are not suitable: divide
         counts by their sum, and multiply densities by the widths of the cells first.
     backend : str or None, default None
         ``"numpy"``, or ``None`` for the same. It is part of every installation.
@@ -78,7 +79,8 @@ def hellinger_distance(p: ArrayLike, q: ArrayLike, *, backend: str | None = None
     >>> round(hellinger_distance([0.36, 0.64], [0.64, 0.36]), 12)
     0.2
     """
-    check_single_variable(p, "p")
-    check_single_variable(q, "q")
+    advice = "flatten a table with numpy.ravel"
+    check_single_variable(p, "p", advice)
+    check_single_variable(q, "q", advice)
     run = resolve_backend("probability.hellinger_distance", backend)
     return cast("float", run(p, q))

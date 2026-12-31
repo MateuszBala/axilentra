@@ -23,8 +23,9 @@ def akaike_weights(criteria: ArrayLike, *, backend: str | None = None) -> NDArra
         for each model, where a lower value is better. Values of similar criteria, such
         as AICc or BIC, are also suitable. All values must come from the same criterion
         and the same observations. Infinity gives the weight 0. Elements are booleans,
-        integers or floating-point numbers of at most 64 bits. Masked arrays, and
-        complex, text and object data are not accepted.
+        integers or floating-point numbers of at most 64 bits; Python integers of any
+        size are converted to ``float``. Masked arrays, and complex, text and object data
+        are not accepted.
     backend : str or None, default None
         ``"numpy"``, or ``None`` for the same. It is part of every installation.
 
@@ -64,6 +65,9 @@ def akaike_weights(criteria: ArrayLike, *, backend: str | None = None) -> NDArra
 
     The weights compare only the given models. The best of several bad models also gets a
     large weight. A log-likelihood is not suitable, because a higher value of it is better.
+
+    Integers above :math:`2^{53}` are rounded to double precision, which can hide their
+    differences. Subtract the smallest value from such integers first.
 
     The calculation takes :math:`O(K)` time and memory for :math:`K` models.
 

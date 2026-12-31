@@ -7,7 +7,7 @@ from typing import SupportsIndex, cast
 from numpy.typing import ArrayLike
 
 from axilentra._dispatch import resolve_backend
-from axilentra.array_tools import check_declared_type, count_dimensions
+from axilentra.array_tools import check_axis, check_declared_type, count_dimensions
 from axilentra.results import Interval
 
 
@@ -26,7 +26,8 @@ def interval_intersection(
     ----------
     lower, upper : array_like
         Lower and upper ends of closed intervals, with the same shape and at least one
-        dimension. For one quantity, give one number per interval. Infinite ends are
+        dimension. Give first all lower ends and then all upper ends: for the intervals
+        from 14 to 18 and from 16 to 20, these are ``[14, 16]`` and ``[18, 20]``. Infinite ends are
         allowed for intervals without a limit on one side or both. ``NaN`` marks an
         interval that is empty or unknown. Elements are booleans, integers or
         floating-point numbers of at most 64 bits; Python integers of any size are
@@ -34,8 +35,9 @@ def interval_intersection(
         accepted.
     axis : int, default 0
         Axis along which the intervals of the same quantity follow each other. With the
-        default, each row of a table holds one interval for each quantity. Negative values
-        count from the last axis.
+        default, each row of a table holds one interval for each quantity. Use 1 if each
+        row holds all intervals of one quantity. A wrong axis often gives ``NaN``, as if
+        the intervals had no common number. Negative values count from the last axis.
     backend : str or None, default None
         ``"numpy"``, or ``None`` for the same. It is part of every installation.
 
@@ -93,5 +95,8 @@ def interval_intersection(
     check_declared_type(upper, "upper")
     dimensions = count_dimensions(lower, "lower")
     count_dimensions(upper, "upper")
-    run = resolve_backend("probability.interval_intersection", backend, dimensions=dimensions)
+    axis = check_axis(axis, dimensions)
+    run = resolve_backend(
+        "probability.interval_intersection", backend, dimensions=dimensions, parameters=("axis",)
+    )
     return cast("Interval", run(lower, upper, axis))

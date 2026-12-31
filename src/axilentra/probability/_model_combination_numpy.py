@@ -87,8 +87,8 @@ def _to_scaled_errors(errors: ArrayLike) -> tuple[NDArray[np.float64], NDArray[n
     perfect = np.flatnonzero(~table.any(axis=0))
     if len(perfect) > 0:
         raise ValueError(
-            f"all errors in column {perfect[0]} are 0, so its weight is not defined: "
-            "check the data, or use this model alone"
+            f"all errors in column {perfect[0]} (counted from 0) are 0, so its weight is not "
+            "defined: check the data, or use this model alone"
         )
     scaled, exponents = scale_to_unit(table, axis=0)
     with np.errstate(under="ignore"):
@@ -155,7 +155,8 @@ def bates_granger_combination(errors: ArrayLike) -> NDArray[np.float64]:
     if observations <= models:
         raise ValueError(
             f"errors must have more rows than columns, not {observations} rows for {models} "
-            "models: give one observation per row, or use inverse_error_weighting"
+            "models: give one observation per row, or use inverse_error_weighting or the best "
+            "single model"
         )
     with np.errstate(under="ignore"):
         lengths = np.sqrt(np.square(scaled).sum(axis=0))
@@ -218,7 +219,8 @@ def bayesian_model_averaging(
         )
     if centers.shape[-1] != count:
         raise ValueError(
-            f"means must have one column for each of the {count} models, not {centers.shape[-1]}"
+            f"means must have one column for each of the {count} models, not "
+            f"{centers.shape[-1]}: rows are points, and columns are models"
         )
     check_finite(centers, "means")
     check_finite(spreads, "variances")

@@ -446,15 +446,18 @@ def check_distribution(probabilities: ArrayLike, name: str) -> NDArray[np.float6
     array = to_numbers(probabilities, name)
     if array.ndim != 1 or len(array) == 0:
         raise ValueError(f"{name} must be a sequence with at least one probability")
-    if not (np.isfinite(array) & (array >= 0)).all():
-        raise ValueError(f"{name} must contain finite numbers that are not negative")
+    check_finite(array, name)
+    if (array < 0).any():
+        raise ValueError(
+            f"{name} must not be negative: replace tiny negative numbers from rounding with 0"
+        )
     with np.errstate(over="ignore"):
         total = array.sum()
     if not abs(total - 1) <= PROBABILITY_TOLERANCE:
         raise ValueError(
-            f"{name} must contain probabilities with the sum 1, not {total:.9g}: multiply "
-            "densities by the widths of the cells, then divide densities, counts, or rounded "
-            "numbers by their sum in float64"
+            f"{name} must contain probabilities with the sum 1, not {total:.9g}: divide counts "
+            "or rounded numbers by their sum in float64. If they are densities, first multiply "
+            "them by the widths of the cells"
         )
     return array
 
@@ -554,7 +557,9 @@ def count_dimensions(values: object, name: str = "values") -> int:
     return dimensions
 
 
-def check_single_variable(values: object, name: str) -> None:
+def check_single_variable(
+    values: object, name: str, advice: str = "select one column of a table"
+) -> None:
     """Require a sample of one variable without converting it.
 
     Parameters
@@ -563,6 +568,8 @@ def check_single_variable(values: object, name: str) -> None:
         Sample given by the caller.
     name : str
         Name of the parameter for error messages.
+    advice : str, default "select one column of a table"
+        What to do with a table, for the error message.
 
     Raises
     ------
@@ -575,7 +582,7 @@ def check_single_variable(values: object, name: str) -> None:
     dimensions = count_dimensions(values, name)
     if dimensions != 1:
         raise UnsupportedCapabilityError(
-            f"{name} must have one dimension, not {dimensions}: select one column of a table"
+            f"{name} must have one dimension, not {dimensions}: {advice}"
         )
 
 

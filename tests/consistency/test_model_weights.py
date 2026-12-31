@@ -7,6 +7,7 @@ without the scaling and the decompositions of the code under test.
 import itertools
 import math
 import sys
+import tracemalloc
 from collections.abc import Callable
 from decimal import Decimal, localcontext
 from fractions import Fraction
@@ -32,18 +33,42 @@ pytestmark = pytest.mark.consistency
 
 ERRORS = [[1, 2], [-1, -1], [1, 1], [-1, -2]]
 
-# Each method as a function of one argument, with a valid value of it.
-METHODS: dict[str, tuple[Callable[..., Any], Any]] = {
-    "hellinger_distance": (lambda p, **o: hellinger_distance(p, [0, 1], **o), [1, 0]),
-    "akaike_weights": (akaike_weights, [2, 0, 4]),
-    "inverse_error_weighting": (inverse_error_weighting, ERRORS),
-    "bates_granger_combination": (bates_granger_combination, ERRORS),
-    "bayesian_model_averaging": (
+# Each method as a function of one argument, with a valid value of this argument. All
+# values stay valid if they are replaced by zeros and ones.
+INPUTS: dict[tuple[str, str], tuple[Callable[..., Any], Any]] = {
+    ("hellinger_distance", "p"): (lambda p, **o: hellinger_distance(p, [0, 1], **o), [1, 0]),
+    ("hellinger_distance", "q"): (lambda q, **o: hellinger_distance([0, 1], q, **o), [1, 0]),
+    ("akaike_weights", "criteria"): (akaike_weights, [2, 0, 4]),
+    ("inverse_error_weighting", "errors"): (inverse_error_weighting, ERRORS),
+    ("bates_granger_combination", "errors"): (bates_granger_combination, ERRORS),
+    ("bayesian_model_averaging", "log_evidences"): (
+        lambda e, **o: bayesian_model_averaging(e, [0, 4], [1, 3], **o),
+        [1, 0],
+    ),
+    ("bayesian_model_averaging", "means"): (
         lambda m, **o: bayesian_model_averaging([1, 0], m, [1, 3], **o),
         [0, 4],
     ),
-    "interval_intersection": (lambda x, **o: interval_intersection(x, [5, 6], **o), [1, 2]),
-    "polynomial_chaos_basis": (lambda x, **o: polynomial_chaos_basis(x, 3, **o), [1, 2]),
+    ("bayesian_model_averaging", "variances"): (
+        lambda v, **o: bayesian_model_averaging([1, 0], [0, 4], v, **o),
+        [1, 3],
+    ),
+    ("bayesian_model_averaging", "prior"): (
+        lambda p, **o: bayesian_model_averaging([1, 0], [0, 4], [1, 3], prior=p, **o),
+        [1, 0],
+    ),
+    ("interval_intersection", "lower"): (
+        lambda x, **o: interval_intersection(x, [5, 6], **o),
+        [1, 2],
+    ),
+    ("interval_intersection", "upper"): (
+        lambda x, **o: interval_intersection([0, 0], x, **o),
+        [6, 5],
+    ),
+    ("polynomial_chaos_basis", "points"): (
+        lambda x, **o: polynomial_chaos_basis(x, 3, **o),
+        [1, 2],
+    ),
 }
 
 
@@ -54,7 +79,7 @@ def flatten(result: Any) -> list[Any]:
     return [np.asarray(result).tolist()]
 
 
-@pytest.fixture(params=METHODS.values(), ids=METHODS.keys())
+@pytest.fixture(params=INPUTS.values(), ids=map(".".join, INPUTS))
 def method(request: pytest.FixtureRequest) -> tuple[Callable[..., Any], Any]:
     return request.param
 
@@ -89,23 +114,42 @@ def test_every_real_type_gives_the_same_result(method: tuple[Callable[..., Any],
         assert flatten(function(array.astype(dtype))) == expected
 
 
-def test_unsupported_types_raise(method: tuple[Callable[..., Any], Any]) -> None:
+@pytest.mark.parametrize(("name", "argument"), INPUTS)
+def test_declared_dtypes_give_the_same_result(name: str, argument: str) -> None:
     # Arrange
-    function, argument = method
-    array = np.asarray(argument, dtype=float)
+    function, value = INPUTS[name, argument]
+    binary = np.array([[1, 0], [0, 1], [1, 1]] if np.ndim(value) == 2 else [1, 0], dtype=float)
+    expected = flatten(function(binary))
+    (backend,) = get_method(f"probability.{name}").backends
+
+    # Act & Assert
+    assert {"int16", "uint64", "float32"} <= set(backend.capabilities.dtypes)
+    for dtype in backend.capabilities.dtypes:
+        if (argument, dtype) != ("prior", "bool"):
+            assert flatten(function(binary.astype(dtype))) == expected
+
+
+@pytest.mark.parametrize(("name", "argument"), INPUTS)
+def test_unsupported_types_raise(name: str, argument: str) -> None:
+    # Arrange
+    function, value = INPUTS[name, argument]
+    array = np.asarray(value, dtype=float)
+    mixed = array.astype(object)
+    mixed.flat[-1] = "1"
 
     # Act & Assert
     unsuitable = [
+        mixed.tolist(),
         array.astype(complex),
         array.astype(str),
+        array.astype(str).tolist(),
         array.astype(object),
         np.ma.masked_array(array, np.ones_like(array)),
         "12",
-        None,
         3,
     ]
-    for values in unsuitable:
-        with pytest.raises(TypeError):
+    for values in unsuitable if argument == "prior" else [*unsuitable, None]:
+        with pytest.raises(TypeError, match=rf"^{argument}\b"):
             function(values)
     with pytest.raises((UnsupportedCapabilityError, ValueError)):
         function(np.ones((2, 2, 2)))
@@ -139,7 +183,7 @@ def test_registered_metadata() -> None:
         "interval_intersection": ("E0144",),
         "polynomial_chaos_basis": ("C0485",),
     }
-    assert identifiers.keys() == METHODS.keys()
+    assert identifiers.keys() == {name for name, _ in INPUTS} == VECTORIZATION.keys()
     for name, expected in identifiers.items():
         assert get_method(f"probability.{name}").catalog_ids == expected
 
@@ -200,7 +244,35 @@ VECTORIZATION: dict[str, tuple[Callable[..., Any], Callable[..., Any], Callable[
 }
 
 
-@pytest.mark.parametrize("name", METHODS)
+def test_strict_floating_point_settings_have_no_effect() -> None:
+    # Arrange: these numbers overflow or underflow in an intermediate step.
+    errors = [[1e-300, 1.7e308], [1e-300, -1.7e308], [-1e-300, 1.7e308]]
+    calls: list[Callable[[], Any]] = [
+        lambda: hellinger_distance([1, 0, 1e-310], [0, 1, 0]),
+        lambda: akaike_weights([0, 1e308, -1e308]),
+        lambda: inverse_error_weighting(errors),
+        lambda: bates_granger_combination(errors),
+        lambda: inverse_error_weighting(np.multiply(ERRORS, [1e-200, 1])),
+        lambda: bates_granger_combination(np.multiply(ERRORS, [1e-160, 1e150])),
+        lambda: bayesian_model_averaging([-1e308, 1e308, 0], [0, 1e-300, 1], [1, 1e-300, 1]),
+        lambda: polynomial_chaos_basis([[1e-200, 1e-200]], 2),
+    ]
+
+    # Act & Assert
+    for call in calls:
+        expected = flatten(call())
+        with np.errstate(all="raise"):
+            assert flatten(call()) == expected
+    with np.errstate(all="raise"):
+        with pytest.raises(ValueError, match="sum 1, not inf"):
+            hellinger_distance([1e308, 1e308], [0.5, 0.5])
+        with pytest.raises(OverflowError, match="exceeds"):
+            bayesian_model_averaging([0, 0], [-1.7e308, 1.7e308], [1, 1])
+        with pytest.raises(OverflowError, match="exceeds"):
+            polynomial_chaos_basis([1e200], 2)
+
+
+@pytest.mark.parametrize("name", VECTORIZATION)
 def test_methods_are_vectorized(name: str) -> None:
     # Arrange
     function, make_arguments, reference = VECTORIZATION[name]
@@ -215,7 +287,7 @@ def test_methods_are_vectorized(name: str) -> None:
 
 
 def exact_hellinger(p: Any, q: Any) -> float:
-    """Follow the definition with 60 digits."""
+    """Follow the definition with 400 digits, enough for the smallest numbers."""
     with localcontext() as context:
         context.prec = 400
         terms = [
@@ -287,22 +359,27 @@ def test_hellinger_accepts_rounded_sums_only() -> None:
 @pytest.mark.parametrize(
     ("p", "error", "message"),
     [
-        ([1.0], ValueError, "same cells, but have 1 and 2"),
         ([], ValueError, "at least one probability"),
-        ([1 + 1e-17, -1e-17], ValueError, "not negative"),
+        ([1 + 1e-17, -1e-17], ValueError, "not be negative: replace tiny .* rounding with 0"),
+        ([1, 1], ValueError, "sum 1, not 2: divide counts"),
         ([math.nan, 1], ValueError, "finite"),
         ([math.inf, 0], ValueError, "finite"),
         ([True, False], TypeError, "not booleans"),
-        ([[0.5, 0.5]], UnsupportedCapabilityError, "one dimension"),
+        ([[0.5, 0.5]], UnsupportedCapabilityError, "one dimension, not 2: .*numpy.ravel"),
     ],
 )
 def test_unsuitable_distributions_raise(p: Any, error: type[Exception], message: str) -> None:
     # Act & Assert
-    with pytest.raises(error, match=message):
+    with pytest.raises(error, match=f"^p must .*{message}"):
         hellinger_distance(p, [0.5, 0.5])
-    if message != "same cells, but have 1 and 2":
-        with pytest.raises(error, match=message.replace("p ", "q ")):
-            hellinger_distance([0.5, 0.5], p)
+    with pytest.raises(error, match=f"^q must .*{message}"):
+        hellinger_distance([0.5, 0.5], p)
+
+
+def test_different_numbers_of_cells_raise() -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match="same cells, but have 1 and 2"):
+        hellinger_distance([1.0], [0.5, 0.5])
 
 
 # Akaike weights.
@@ -459,6 +536,19 @@ def test_dependent_errors_raise(dtype: type) -> None:
             bates_granger_combination(table)
 
 
+def test_rounded_dependent_errors_raise() -> None:
+    # Arrange: rounding to single precision hides the dependence partly.
+    generator = np.random.default_rng(12)
+    for _ in range(300):
+        models = int(generator.integers(2, 17))
+        errors = generator.normal(size=(3 * models, models))
+        errors[:, -1] = errors[:, :-1] @ generator.normal(size=models - 1)
+
+        # Act & Assert
+        with pytest.raises(ValueError, match="linearly dependent"):
+            bates_granger_combination(errors.astype(np.float32))
+
+
 def test_strongly_related_errors_are_accepted() -> None:
     # Arrange: the models differ only by about 1e-5 of their errors.
     generator = np.random.default_rng(2)
@@ -475,8 +565,8 @@ def test_strongly_related_errors_are_accepted() -> None:
     ("errors", "error", "message"),
     [
         ([1, 2, 3], UnsupportedCapabilityError, "two dimensions"),
-        ([[0], [0]], ValueError, "column 0 are 0"),
-        ([[1, 0], [2, 0], [3, 0]], ValueError, "column 1 are 0"),
+        ([[0], [0]], ValueError, r"column 0 \(counted from 0\) are 0"),
+        ([[1, 0], [2, 0], [3, 0]], ValueError, r"column 1 \(counted from 0\) are 0"),
         ([[1, math.nan], [2, 1], [3, 1]], ValueError, "finite"),
         ([[1, math.inf], [2, 1], [3, 1]], ValueError, "finite"),
         (np.ones((0, 2)), ValueError, "errors must not be empty"),
@@ -495,7 +585,7 @@ def test_unsuitable_errors_raise(
 def test_combination_needs_more_observations_than_models() -> None:
     # Act & Assert
     for errors in ([[1, 2]], [[1, 2], [2, 1]]):
-        with pytest.raises(ValueError, match="more rows than columns"):
+        with pytest.raises(ValueError, match="more rows than columns.* or the best single model"):
             bates_granger_combination(errors)
         assert inverse_error_weighting(errors).sum() == pytest.approx(1)
 
@@ -531,6 +621,8 @@ def test_averaging_of_several_points_equals_single_calls() -> None:
         single = bayesian_model_averaging(evidences, means[i], variances[i], prior=prior)
         assert table.mean[i] == pytest.approx(single.mean, rel=1e-14)
         assert table.variance[i] == pytest.approx(single.variance, rel=1e-14)
+    point = bayesian_model_averaging(evidences, means[:1], variances[:1], prior=prior)
+    assert np.shape(point.mean) == np.shape(point.variance) == (1,)
     empty = bayesian_model_averaging(evidences, np.ones((0, 3)), np.ones((0, 3)))
     assert empty.weights.shape == (3,)
     assert empty.mean.shape == empty.variance.shape == (0,)
@@ -576,11 +668,14 @@ def test_weights_match_the_akaike_weights() -> None:
 def test_rejected_models_have_no_influence() -> None:
     # Act: huge numbers of a model with the weight 0 would spoil the variance.
     result = bayesian_model_averaging([-math.inf, 0, 0], [1e200, 1, 2], [1e300, 0, 0])
+    opposite = [-1.7e308, 1.7e308, 1.7e308]
+    huge = bayesian_model_averaging([-math.inf, 0, 0], opposite, [1, 0, 0])
     excluded = bayesian_model_averaging([5000, 0, 1], [9, 0, 0], [9, 1, 1], prior=[0, 0.5, 0.5])
 
     # Assert
     assert result.weights.tolist() == [0, 0.5, 0.5]
     assert (result.mean, result.variance) == pytest.approx((1.5, 0.25), rel=1e-15)
+    assert (huge.mean, huge.variance) == (1.7e308, 0)
     np.testing.assert_allclose(excluded.weights, [0, 0.2689414213699951, 0.7310585786300049])
     assert (excluded.mean, excluded.variance) == (0, 1)
 
@@ -588,11 +683,14 @@ def test_rejected_models_have_no_influence() -> None:
 def test_disagreement_is_accurate_for_large_and_equal_means() -> None:
     # Act
     close = bayesian_model_averaging([0, 0], [1e8, 1e8 + 1], [1, 1])
-    equal = bayesian_model_averaging([0, 0.3, 0.7], [0.1, 0.1, 0.1], [0, 0, 0])
 
     # Assert: the squares of the means would lose every digit of the first result.
     assert close.variance == 1.25
-    assert equal.variance == 0
+    generator = np.random.default_rng(10)
+    for _ in range(100):
+        value = float(generator.normal())
+        equal = bayesian_model_averaging(generator.normal(size=4), [value] * 4, [0] * 4)
+        assert (equal.mean, equal.variance) == (value, 0)
 
 
 def test_large_evidence_keeps_the_digits_of_the_prior() -> None:
@@ -611,7 +709,12 @@ def test_large_evidence_keeps_the_digits_of_the_prior() -> None:
         (([math.inf, 0], [0, 0], [1, 1]), None, ValueError, "NaN or plus infinity"),
         (([-math.inf] * 2, [0, 0], [1, 1]), None, ValueError, "at least one model"),
         (([0, -math.inf], [0, 0], [1, 1]), [0, 1], ValueError, "at least one model"),
-        (([0, 0], [0, 0, 0], [1, 1, 1]), None, ValueError, "each of the 2 models, not 3"),
+        (
+            ([0, 0], [0, 0, 0], [1, 1, 1]),
+            None,
+            ValueError,
+            "each of the 2 models, not 3: rows are points",
+        ),
         (([0, 0], [0, 0], [1]), None, ValueError, "same shape"),
         (([0, 0], [[0, 0]], [1, 1]), None, ValueError, "same shape"),
         (([0, 0], [0, math.nan], [1, 1]), None, ValueError, "means must be finite"),
@@ -620,6 +723,7 @@ def test_large_evidence_keeps_the_digits_of_the_prior() -> None:
         (([0, 0], [0, 0], [1, 1]), [1, 1], ValueError, "prior must contain .* sum 1"),
         (([0, 0], [0, 0], [1, 1]), [1], ValueError, "prior must have one number"),
         (([0, 0], [0, 0], [1, 1]), [True, False], TypeError, "prior"),
+        (([0, 0], [0, 0], [1, 1]), [[0.5, 0.5]], UnsupportedCapabilityError, "prior"),
         (([[0, 0]], [0, 0], [1, 1]), None, UnsupportedCapabilityError, "log_evidences"),
         (([0, 0], [[[0, 0]]], [[[1, 1]]]), None, UnsupportedCapabilityError, "dimension"),
         (([0, 0], [-1.7e308, 1.7e308], [1, 1]), None, OverflowError, "exceeds"),
@@ -690,6 +794,7 @@ def test_intersection_follows_the_axis() -> None:
     ("lower", "upper", "options", "error", "message"),
     [
         ([2, 0], [1, 5], {}, ValueError, "swapped"),
+        ([0.1 + 0.2], [0.3], {}, ValueError, "differ only by rounding"),
         ([math.inf], [math.inf], {}, ValueError, "infinity"),
         ([-math.inf], [-math.inf], {}, ValueError, "infinity"),
         ([1, 2], [3], {}, ValueError, "same shape"),
@@ -815,6 +920,27 @@ def test_basis_that_is_too_large_raises_quickly(size: int) -> None:
     assert math.comb(2 * size, size) > sys.maxsize
     with pytest.raises(MemoryError, match="more elements than an array can hold"):
         polynomial_chaos_basis(np.zeros((1, size)), size)
+
+
+@pytest.mark.parametrize(("points", "variables", "degree"), [(0, 30, 4), (300, 10, 5)])
+def test_calculation_needs_little_more_memory_than_the_results(
+    points: int, variables: int, degree: int
+) -> None:
+    # Arrange
+    table = np.random.default_rng(13).normal(size=(points, variables))
+    polynomial_chaos_basis(table[:1], 1)
+
+    # Act
+    tracemalloc.start()
+    basis = polynomial_chaos_basis(table, degree)
+    _, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+
+    # Assert
+    assert peak < 1.5 * (basis.values.nbytes + basis.degrees.nbytes)
+    for i in range(0, points, 50):
+        single = polynomial_chaos_basis(table[[i]], degree).values[0]
+        np.testing.assert_array_equal(basis.values[i], single)
 
 
 def test_refused_memory_is_explained(monkeypatch: pytest.MonkeyPatch) -> None:

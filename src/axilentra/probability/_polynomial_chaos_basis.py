@@ -54,8 +54,8 @@ def polynomial_chaos_basis(
         negative, ``polynomials`` is unknown, or a point is outside -1 to 1 for
         ``"legendre"``.
     OverflowError
-        If a Python integer or a value of a polynomial exceeds the range of double
-        precision.
+        If a Python integer, a value of a polynomial, or an intermediate result exceeds
+        the range of double precision.
     MemoryError
         If the results need more memory than is available.
     axilentra.errors.UnknownBackendError

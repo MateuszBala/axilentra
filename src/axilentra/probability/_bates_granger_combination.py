@@ -23,12 +23,12 @@ def bates_granger_combination(
     errors : array_like
         Table of past errors with two dimensions: each row is an observation and each
         column a model. An error is the prediction minus the observed value. It needs
-        more rows than columns, and gives useful results from about three times as many.
-        All models need errors for the same observations. Elements are booleans,
-        integers or floating-point numbers of at most 64 bits; Python integers of any
-        size are converted to ``float``. Masked arrays, and complex, text and object
-        data are not accepted. A pandas ``DataFrame`` is accepted if every value is such
-        a number.
+        more rows than columns. For useful results, about three times as many are the
+        minimum, and about ten times as many are better. All models need errors for the
+        same observations. Elements are booleans, integers or floating-point numbers of at
+        most 64 bits; Python integers of any size are converted to ``float``. Masked
+        arrays, and complex, text and object data are not accepted. A pandas
+        ``DataFrame`` is accepted if every value is such a number.
     backend : str or None, default None
         ``"numpy"``, or ``None`` for the same. It is part of every installation.
 
@@ -78,7 +78,8 @@ def bates_granger_combination(
     double precision for the predictions, because rounded predictions can hide such a
     dependence.
 
-    The calculation takes :math:`O(n K^2)` time and :math:`O(n K)` memory.
+    The calculation takes :math:`O(n K^2)` time and :math:`O(n K)` memory. The last digits
+    can depend on the number of threads.
 
     See :doc:`/theory/probability/bates_granger_combination` for the theory and worked
     examples.
