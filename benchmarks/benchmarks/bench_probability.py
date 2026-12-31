@@ -58,3 +58,74 @@ class GaussHermiteSeries:
     def peakmem_series(self, size, degree):
         """Measure the peak of the whole process, including input and imports."""
         probability.gauss_hermite_series(self.values, self.points, degree)
+
+
+class ModelWeights:
+    """Combine 5 or 50 models with a short and a very long history of errors.
+
+    The last method combines as many predicted points instead of past errors.
+    """
+
+    methods = {
+        "inverse_error_weighting": lambda e: probability.inverse_error_weighting(e),
+        "bates_granger_combination": lambda e: probability.bates_granger_combination(e),
+        "bayesian_model_averaging": lambda e: probability.bayesian_model_averaging(
+            np.arange(e.shape[1]), e, np.abs(e)
+        ),
+    }
+    params = [list(methods), [200, 100_000], [5, 50]]
+    param_names = ["method", "rows", "models"]
+
+    def setup(self, method, rows, models):
+        generator = np.random.default_rng(SEED)
+        self.errors = generator.normal(size=(rows, models)) + generator.normal(size=(rows, 1))
+        self.run = self.methods[method]
+        self.run(self.errors)
+
+    def time_method(self, method, rows, models):
+        self.run(self.errors)
+
+    def peakmem_method(self, method, rows, models):
+        """Measure the peak of the whole process, including input and imports."""
+        self.run(self.errors)
+
+
+class DistributionsAndIntervals:
+    """Process cells or intervals: 100 for a histogram, and a million for a large table."""
+
+    methods = {
+        "hellinger_distance": lambda p, q: probability.hellinger_distance(p, q),
+        "akaike_weights": lambda p, q: probability.akaike_weights(p),
+        "interval_intersection": lambda p, q: probability.interval_intersection(p - 1, q),
+    }
+    params = [list(methods), [100, 1_000_000]]
+    param_names = ["method", "size"]
+
+    def setup(self, method, size):
+        self.p, self.q = np.random.default_rng(SEED).dirichlet(np.ones(size), size=2)
+        self.run = self.methods[method]
+        self.run(self.p, self.q)
+
+    def time_method(self, method, size):
+        self.run(self.p, self.q)
+
+
+class PolynomialChaosBasis:
+    """Compute the basis at 1000 points for few and many variables.
+
+    The three cases have 286, 1771, and 10,626 polynomials.
+    """
+
+    params = [["hermite", "legendre"], [(3, 10), (20, 3), (20, 4)]]
+    param_names = ["polynomials", "variables and degree"]
+
+    def setup(self, polynomials, shape):
+        self.points = np.random.default_rng(SEED).uniform(-1, 1, (1000, shape[0]))
+        probability.polynomial_chaos_basis(self.points[:1], shape[1], polynomials=polynomials)
+
+    def time_basis(self, polynomials, shape):
+        probability.polynomial_chaos_basis(self.points, shape[1], polynomials=polynomials)
+
+    def peakmem_basis(self, polynomials, shape):
+        """Measure the peak of the whole process, including input and imports."""
+        probability.polynomial_chaos_basis(self.points, shape[1], polynomials=polynomials)
