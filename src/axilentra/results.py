@@ -354,3 +354,70 @@ class LocalPolynomialBandwidth:
 
     bandwidth: float
     prediction_errors: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class BayesianModelAveraging:
+    """Hold the weights of models and their combined prediction.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the fields, not the
+    results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    weights : numpy.ndarray
+        Probability of each model after the data, with the sum 1.
+    mean : float or numpy.ndarray
+        Mean of the combined prediction: one number, or one number for each row of a
+        table of means.
+    variance : float or numpy.ndarray
+        Variance of the combined prediction, in the same form.
+    """
+
+    weights: NDArray[np.float64]
+    mean: float | NDArray[np.float64]
+    variance: float | NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class Interval:
+    """Hold the ends of one closed interval or of several.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but arrays are mutable. Compare the fields, not the
+    results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    lower : float or numpy.ndarray
+        Lower end of the interval, or of each interval. ``NaN`` in both fields marks an
+        interval without any number.
+    upper : float or numpy.ndarray
+        Upper end, in the same form.
+    """
+
+    lower: float | NDArray[np.float64]
+    upper: float | NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class PolynomialChaosBasis:
+    """Hold the polynomials of a polynomial chaos expansion.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not the
+    results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    values : numpy.ndarray
+        Value of each polynomial at each point, with one row per point and one column
+        per polynomial.
+    degrees : numpy.ndarray
+        Degrees of each polynomial, with one row per polynomial, in the order of the
+        columns of ``values``, and one column per variable. The elements are integers.
+    """
+
+    values: NDArray[np.float64]
+    degrees: NDArray[np.int64]

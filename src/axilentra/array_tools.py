@@ -22,9 +22,11 @@ from axilentra.errors import UnsupportedCapabilityError
 
 __all__ = [
     "MAX_DIMENSIONS",
+    "PROBABILITY_TOLERANCE",
     "REAL_TYPES",
     "check_axis",
     "check_declared_type",
+    "check_distribution",
     "check_finite",
     "check_integer",
     "check_number",
@@ -63,6 +65,10 @@ __all__ = [
 
 #: Largest number of dimensions of a NumPy array and of nested sequences.
 MAX_DIMENSIONS = 64
+
+#: Largest accepted difference between 1 and the sum of the probabilities of a
+#: distribution. It leaves room for probabilities in single precision.
+PROBABILITY_TOLERANCE = 1e-6
 
 #: Types of supported real numbers: `int`, `float`, and the NumPy scalars of at
 #: most 64 bits. `bool` is a subclass of `int`.
@@ -405,6 +411,50 @@ def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
     array = to_numbers(probabilities, "probabilities")
     if not np.all((array >= 0) & (array <= 1)):
         raise ValueError("probabilities must be between 0 and 1")
+    return array
+
+
+def check_distribution(probabilities: ArrayLike, name: str) -> NDArray[np.float64]:
+    """Check the probabilities of a discrete distribution and convert them.
+
+    The function does not divide by the sum, because a wrong sum is usually a sign of
+    wrong data.
+
+    Parameters
+    ----------
+    probabilities : array_like
+        One-dimensional sequence with the probability of each cell.
+    name : str
+        Name of the parameter for error messages.
+
+    Returns
+    -------
+    numpy.ndarray
+        One-dimensional ``float64`` array. It can share memory with the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are booleans or not supported real numbers.
+    ValueError
+        If there is not exactly one dimension, there are no numbers, a number is
+        negative, ``NaN`` or infinite, or the sum differs from 1 by more than
+        `PROBABILITY_TOLERANCE`.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    array = to_numbers(probabilities, name)
+    if array.ndim != 1 or len(array) == 0:
+        raise ValueError(f"{name} must be a sequence with at least one probability")
+    if not (np.isfinite(array) & (array >= 0)).all():
+        raise ValueError(f"{name} must contain finite numbers that are not negative")
+    with np.errstate(over="ignore"):
+        total = array.sum()
+    if not abs(total - 1) <= PROBABILITY_TOLERANCE:
+        raise ValueError(
+            f"{name} must contain probabilities with the sum 1, not {total:.9g}: for counts or "
+            "rounded numbers, convert them to float64 and divide them by their sum"
+        )
     return array
 
 

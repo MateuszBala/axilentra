@@ -39,8 +39,9 @@ def test_every_function_is_public_and_listed() -> None:
     functions = [node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)]
 
     # Assert
+    constants = ["MAX_DIMENSIONS", "PROBABILITY_TOLERANCE", "REAL_TYPES"]
     assert not [name for name in functions if name.startswith("_")]
-    assert sorted([*functions, "MAX_DIMENSIONS", "REAL_TYPES"]) == array_tools.__all__
+    assert sorted([*functions, *constants]) == array_tools.__all__
 
 
 @pytest.mark.parametrize(
@@ -697,6 +698,16 @@ def test_check_probabilities_reports_huge_integers() -> None:
     # Act and Assert: the conversion fails with OverflowError.
     with pytest.raises(OverflowError):
         array_tools.check_probabilities(huge)
+
+
+def test_check_distribution() -> None:
+    # Act & Assert
+    assert array_tools.check_distribution([1, 0], "p").tolist() == [1.0, 0.0]
+    for values in ([], 1.0, [0.5, 0.4], [1.5, -0.5], [math.nan, 1], [[1.0]]):
+        with pytest.raises(ValueError, match="^p must"):
+            array_tools.check_distribution(values, "p")
+    with pytest.raises(TypeError, match="^p must be real numbers, not booleans"):
+        array_tools.check_distribution([True, False], "p")
 
 
 def test_error_messages_name_the_given_parameter() -> None:
