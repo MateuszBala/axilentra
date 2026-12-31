@@ -20,6 +20,8 @@ Axilentra can do. Choose a question:
 | Which time can I promise under these conditions? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 | How long does a reaction take? | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
 | Do several related quantities still meet their targets? | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
+| What would my table look like without noise and wrong readings? | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| Which sources are mixed in my measurements? | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
 
 ```{toctree}
 :hidden:
@@ -38,6 +40,7 @@ tutorial-10-measuring-shape.md
 tutorial-11-comparing-distributions.md
 tutorial-12-robust-and-local-summaries.md
 tutorial-13-relations-with-a-delay.md
+tutorial-14-simple-structure-in-tables.md
 ```
 
 ## Simple and advanced notebooks
@@ -66,6 +69,11 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Hotelling's T-squared](../theory/statistics/hotelling_t_squared.md) | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
 | [Singular value decomposition](../theory/statistics/singular_value_decomposition.md) | [Summarizing many sensors](tutorial-04-principal-components.md) |
 | [Principal component analysis](../theory/statistics/principal_component_analysis.md) | [Summarizing many sensors](tutorial-04-principal-components.md), [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
+| [Low-rank approximation](../theory/statistics/low_rank_approximation.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| [Optimal singular value threshold](../theory/statistics/optimal_singular_value_threshold.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| [Singular value shrinkage](../theory/statistics/singular_value_shrinkage.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| [Robust principal component analysis](../theory/statistics/robust_principal_component_analysis.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
+| [Nonnegative matrix factorization](../theory/statistics/nonnegative_matrix_factorization.md) | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
 | [Cumulants](../theory/statistics/cumulant.md) | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
 | [Skewness](../theory/statistics/skewness.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | [Kurtosis](../theory/statistics/kurtosis.md) | [Measuring the shape of data](tutorial-10-measuring-shape.md) |

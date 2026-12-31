@@ -61,6 +61,23 @@ series, the public API may change between releases.
 - `axilentra.array_tools.normalize_deviations` and `axilentra.array_tools.check_table`: shared parts of
   these methods
   (#44).
+- `axilentra.statistics.low_rank_approximation`: the closest matrix of a given rank
+  (#45).
+- `axilentra.statistics.optimal_singular_value_threshold`: the smallest singular value worth keeping in noisy
+  data. The noise level is estimated if it is not given
+  (#45).
+- `axilentra.statistics.singular_value_shrinkage`: an estimate of a matrix of low rank from noisy data
+  (#45).
+- `axilentra.statistics.robust_principal_component_analysis`: a matrix split into a part of low rank and a
+  part with few errors
+  (#45).
+- `axilentra.statistics.nonnegative_matrix_factorization`: a table as a sum of parts without negative numbers.
+  It needs the `scikit-learn` extra
+  (#45).
+- The catalog entries Truncated SVD (E0284) and PCA Reconstruction (E0281) are covered by
+  `axilentra.statistics.singular_value_decomposition` and
+  `axilentra.statistics.principal_component_analysis`
+  (#45).
 - `axilentra.array_tools.compare_distribution_functions`,
   `axilentra.array_tools.integrate_squared_difference`, and
   `axilentra.array_tools.to_sample_and_points`: the shared calculations and checks of these methods

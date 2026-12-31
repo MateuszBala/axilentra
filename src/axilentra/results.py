@@ -202,6 +202,52 @@ class MinimumCovarianceDeterminant:
 
 
 @dataclass(frozen=True, slots=True, eq=False)
+class RobustPrincipalComponentAnalysis:
+    """Hold a matrix as the sum of a part of low rank and a sparse part.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    low_rank : numpy.ndarray
+        Part of low rank, with the shape of the data.
+    sparse : numpy.ndarray
+        Errors in single elements, with the shape of the data. Elements without an
+        error are exactly 0.
+    """
+
+    low_rank: NDArray[np.float64]
+    sparse: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class NonnegativeMatrixFactorization:
+    """Hold a table as a sum of nonnegative parts.
+
+    For ``n`` observations of ``p`` variables and ``k`` components, the table is
+    approximately ``scores @ components.T``.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the arrays are mutable. Compare the arrays, not
+    the results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    scores : numpy.ndarray
+        Amount of each component in each observation, with shape ``(n, k)`` and
+        the units of the data.
+    components : numpy.ndarray
+        Components as the columns of an array with shape ``(p, k)``. Each has
+        length 1. Rarely, an unused one contains only zeros.
+    """
+
+    scores: NDArray[np.float64]
+    components: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
 class GraphicalLasso:
     """Hold a covariance matrix whose inverse contains zeros.
 

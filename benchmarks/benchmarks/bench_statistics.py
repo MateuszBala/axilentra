@@ -368,6 +368,41 @@ class Dependence:
         self.method(self.table)
 
 
+class LowRank:
+    """Describe a matrix of rank 3 with noise by few components."""
+
+    methods = {
+        "low_rank_approximation": lambda table: statistics.low_rank_approximation(table, 3),
+        "optimal_singular_value_threshold": lambda table: (
+            statistics.optimal_singular_value_threshold(table)
+        ),
+        "singular_value_shrinkage": lambda table: statistics.singular_value_shrinkage(table),
+        "robust_principal_component_analysis": lambda table: (
+            statistics.robust_principal_component_analysis(table)
+        ),
+        "nonnegative_matrix_factorization": lambda table: (
+            statistics.nonnegative_matrix_factorization(table, 3)
+        ),
+    }
+    params = [list(methods), [(50, 20), (200, 100), (2000, 20)]]
+    param_names = ["method", "shape"]
+
+    def setup(self, method, shape):
+        generator = np.random.default_rng(SEED)
+        self.table = generator.random((shape[0], 3)) @ generator.random((3, shape[1]))
+        self.table += 0.1 * generator.random(shape)
+        self.method = self.methods[method]
+        # Load the backend now, so that the import is not measured.
+        self.method(self.table[:10, :5])
+
+    def time_method(self, method, shape):
+        self.method(self.table)
+
+    def peakmem_method(self, method, shape):
+        """Measure the peak of the whole process, including input and imports."""
+        self.method(self.table)
+
+
 class LatentStructure:
     """Fit two groups or separate the variables of a table with uniform values."""
 

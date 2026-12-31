@@ -18,6 +18,11 @@ correlations [between two tables](theory/statistics/cross_correlation_matrix.md)
 [Hotelling's T-squared](theory/statistics/hotelling_t_squared.md), the
 [singular value decomposition](theory/statistics/singular_value_decomposition.md),
 [principal component analysis](theory/statistics/principal_component_analysis.md),
+its [robust version](theory/statistics/robust_principal_component_analysis.md),
+[low-rank approximation](theory/statistics/low_rank_approximation.md) with an
+[optimal threshold](theory/statistics/optimal_singular_value_threshold.md) and
+[shrinkage](theory/statistics/singular_value_shrinkage.md),
+[nonnegative matrix factorization](theory/statistics/nonnegative_matrix_factorization.md),
 [cumulants](theory/statistics/cumulant.md), [skewness](theory/statistics/skewness.md),
 [kurtosis](theory/statistics/kurtosis.md), their
 [higher orders](theory/statistics/higher_normalized_cumulants.md),
