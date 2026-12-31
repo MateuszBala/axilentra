@@ -29,6 +29,16 @@ commit may span multiple files when they must change together. Keep each
 commit buildable and passing the checks relevant to that step. Do not create
 a commit per file if that would split a single working change.
 
+A commit that adds or removes a method also updates the two method badges at the
+top of `README.md`, in the same commit:
+
+- **methods:** the number of implemented methods in the
+  [delivery status](CATALOG_STATUS.md#delivery-status). Aliases do not count.
+- **progress:** the implemented methods as a share of the implemented and
+  deferred entries, in percent with one decimal place.
+
+A test compares both badges with the catalog and names the expected values.
+
 For a new implementation, use this sequence:
 
 1. **Code and tests:** commit the implementation and its unit, reference, or

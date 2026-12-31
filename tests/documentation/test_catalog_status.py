@@ -7,6 +7,7 @@ from axilentra.registry import list_methods
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = (ROOT / "docs/CATALOG_STATUS.md").read_text(encoding="utf-8")
+README = (ROOT / "README.md").read_text(encoding="utf-8")
 BACKLOG = (ROOT / "docs/IMPLEMENTATION_PROGRESS.md").read_text(encoding="utf-8")
 TOTAL = 1194
 
@@ -47,6 +48,19 @@ def test_delivery_status_matches_backlog_and_registry() -> None:
     assert counts["Rejected"] == len(excluded)
     assert counts["Deferred"] == len(open_entries)
     assert sum(counts.values()) == TOTAL
+
+
+def test_readme_badges_match_the_delivery_status() -> None:
+    # Arrange
+    counts = _counts("Delivery status")
+    implemented = counts["Implemented"]
+    progress = 100 * implemented / (implemented + counts["Deferred"])
+
+    # Act
+    badges = re.findall(r"img\.shields\.io/badge/((?:methods|progress)-[^-]+)-", README)
+
+    # Assert: "%25" is the percent sign in a URL.
+    assert badges == [f"methods-{implemented}", f"progress-{progress:.1f}%25"]
 
 
 def test_classification_counts_match_the_listed_entries() -> None:

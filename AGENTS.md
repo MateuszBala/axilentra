@@ -48,6 +48,8 @@ the linked project documents remain the source of truth.
   [implementation checklist](docs/IMPLEMENTATION_CHECKLIST.md). Follow the
   [numerical validation standard](docs/NUMERICAL_VALIDATION_STANDARD.md);
   explain any inapplicable checklist items and report unmet requirements.
+- In each commit that adds or removes a method, update the
+  [method badges](docs/COMMIT_CONVENTIONS.md#commit-granularity) in `README.md`.
 - Follow the
   [theory documentation standard](docs/AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md),
   [tutorial conventions](docs/TUTORIALS_CONVENTIONS.md), and
