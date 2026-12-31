@@ -88,15 +88,18 @@ all of these distributions. They use the backend that was selected when the dist
 - Choose `skewed_student_t_distribution` if one side has longer tails than the other, for example for
   returns of shares.
 - Choose `generalized_error_distribution` if the tails can also be lighter than those of the normal
-  distribution.
+  distribution. For the normal distribution with the standard deviation `s`, use
+  `generalized_error_distribution(2, scale=s * 2**0.5)`. The scale is not the standard deviation.
 - Choose `johnson_su_distribution` if you also want to transform the data into normally distributed
-  values. A positive `skew` makes the left tail longer here, unlike in the other distributions.
+  values. A positive `skew` makes the left tail longer here, unlike in the other distributions. The order
+  of the arguments also differs: `skew` comes before `tail`.
 - Choose `normal_inverse_gaussian_distribution` if you add up independent values, for example daily
   returns to monthly ones.
 - Choose `generalized_hyperbolic_distribution` if you need a member of this family with another order,
   or have to reproduce results that were calculated with it.
 - Choose `stable_distribution` for sums of many independent values with such heavy tails that the variance
-  does not exist.
+  does not exist. The location has two common meanings, `parameterization="S1"` and `"S0"`. The default,
+  `"S1"`, is right for sums.
 
 **Which backend for the stable distribution?**
 
@@ -109,11 +112,17 @@ than 2, and for a stability close to 1, SciPy calculates another distribution.
 Choose `backend="scipy"` to compare results with other software that uses SciPy. This backend raises an
 error when it detects a wrong result, but it cannot detect all of them, and it never checks a density. One
 wrong result stops the calculation for the whole array, which is common for quantiles of small
-probabilities. The
-[theory page](../theory/probability/stable_distribution.md) compares both backends with numbers.
+probabilities. The [theory page](../theory/probability/stable_distribution.md) compares both backends with
+numbers.
 
-The functions do not estimate the parameters from data. Except for `skewed_student_t_distribution`, the
-scale is not the standard deviation. The theory pages give the formula for each distribution.
+**Before you use the results**
+
+- The functions do not estimate the parameters from data.
+  [Tutorial 19](../tutorials/tutorial-19-distributions-with-heavy-tails.md) shows a simple way.
+  `akaike_weights` compares distributions that were fitted to the same data.
+- The scale is not the standard deviation, except for `skewed_student_t_distribution`. The theory pages give
+  the formula for each distribution.
+- Give a probability as a number from 0 to 1, also if your data are percentages: 1% is `0.01`, not `1`.
 
 **Combining models and intervals**
 
