@@ -356,6 +356,25 @@ def test_bound_of_the_loss_covers_the_distance_to_the_minimum() -> None:
     assert 1 <= min(ratios) < 20
 
 
+def test_knots_are_removed_one_after_another_if_the_quick_way_fails() -> None:
+    # Arrange: a rare sample for which removing all concave knots at once is not enough.
+    x = np.arange(300) / 300
+    y = 5 * (x - 0.5) ** 2 + 0.1 * np.random.default_rng(715).normal(size=300)
+
+    # Act
+    result = convex_regression(x, y)
+
+    # Assert: the conditions of the minimum. The residuals are perpendicular to the result
+    # and to straight lines, and no hinge function improves the fit.
+    residuals = y - result
+    hinges = np.maximum(np.subtract.outer(x, x), 0)
+    assert np.diff(result, 2).min() > -1e-12
+    assert abs(residuals @ result) < 1e-10
+    assert abs(residuals.sum()) < 1e-10
+    assert abs(residuals @ x) < 1e-10
+    assert (residuals @ hinges).max() < 1e-10
+
+
 @pytest.mark.parametrize("unit", [1, 5e-324])
 def test_removing_knots_one_after_another_gives_the_same_result(
     monkeypatch: pytest.MonkeyPatch, unit: float

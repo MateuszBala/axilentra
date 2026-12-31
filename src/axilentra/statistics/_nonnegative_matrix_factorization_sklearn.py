@@ -29,6 +29,9 @@ _LARGEST_VIOLATION = 1e-5
 _SMALLEST_ERROR = 1e-4
 # Errors that differ by a smaller share count as equal, so that rounding does not choose.
 _EQUAL_ERRORS = 1e-9
+# Largest accepted error of a row or column, relative to its length, if an exact solution
+# is known.
+_LARGEST_LOSS = 1e-6
 
 _Factors = tuple[NDArray[np.float64], NDArray[np.float64]]
 
@@ -91,6 +94,7 @@ def nonnegative_matrix_factorization(
             factors = _search(scaled, components, seed)
             if components == min(table.shape) and not (
                 _measure_violation(scaled, factors) <= _LARGEST_VIOLATION
+                and _reproduces_small_values(scaled, factors)
             ):
                 # The table itself is a factor of an exact solution.
                 identity = np.eye(components)
@@ -254,6 +258,36 @@ def _measure_error(table: NDArray[np.float64], factors: _Factors) -> float:
         Square root of the sum of the squared errors.
     """
     return float(np.linalg.norm(table - factors[0] @ factors[1]))
+
+
+def _reproduces_small_values(table: NDArray[np.float64], factors: _Factors) -> bool:
+    """Check the error of each row and column relative to its own length.
+
+    The error of the whole table hides a lost column if its values are much smaller than
+    those of the other columns.
+
+    Parameters
+    ----------
+    table : numpy.ndarray
+        Table of finite values.
+    factors : tuple of numpy.ndarray
+        Scores and components, the latter in rows.
+
+    Returns
+    -------
+    bool
+        ``True`` if the errors of all rows and columns are small.
+    """
+    difference = table - factors[0] @ factors[1]
+    return all(
+        bool(
+            np.all(
+                np.linalg.norm(difference, axis=axis)
+                <= _LARGEST_LOSS * np.linalg.norm(table, axis=axis)
+            )
+        )
+        for axis in (0, 1)
+    )
 
 
 def _normalize(factors: _Factors) -> _Factors:

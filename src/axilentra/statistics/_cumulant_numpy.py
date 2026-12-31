@@ -50,7 +50,8 @@ def cumulant(values: ArrayLike, order: int, axis: int | None = None) -> float | 
     if count == 0:
         raise ValueError("at least one value is required")
     if order == 1:
-        result = np.asarray(sum_real_array(array, axis) / count)
+        with np.errstate(under="ignore"):
+            result = np.asarray(sum_real_array(array, axis) / count)
     else:
         deviations, scale = scale_deviations(array, axis)
         scale = scale.squeeze(axis)

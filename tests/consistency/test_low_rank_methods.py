@@ -660,6 +660,20 @@ def test_as_many_components_as_columns_give_an_exact_solution(turned: bool) -> N
     assert (result.components >= 0).all()
 
 
+@pytest.mark.parametrize("turned", [False, True])
+@pytest.mark.parametrize("seed", range(4))
+def test_an_exact_solution_keeps_columns_with_small_values(seed: int, turned: bool) -> None:
+    # Arrange: flags next to amounts. The total error does not show that the flags are lost.
+    table = np.array([[1, 0, 2e4], [0, 1, 3e4], [1, 1, 1e4], [0, 0, 2.5e4], [1, 0, 5e3]])
+    table = table.T if turned else table
+
+    # Act
+    result = nonnegative_matrix_factorization(table, 3, seed=seed)
+
+    # Assert
+    np.testing.assert_allclose(result.scores @ result.components.T, table, atol=1e-5)
+
+
 @pytest.mark.parametrize("components", [1, 2, 12])
 def test_factorization_does_not_depend_on_the_handling_of_underflow(components: int) -> None:
     # Arrange: the products of the smallest elements are below the range.

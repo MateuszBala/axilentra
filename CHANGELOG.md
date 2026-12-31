@@ -121,6 +121,9 @@ series, the public API may change between releases.
 - `axilentra.statistics.quantile_regression` raises `TypeError` instead of `ValueError` if `y` is `None`, an iterator, or
   another unsupported type, as documented
   (#47).
+- `axilentra.statistics.cumulant` of order 1 no longer raises `FloatingPointError` for numbers near the smallest
+  double after `numpy.seterr(under="raise")`
+  (#47).
 - `axilentra.statistics.energy_distance` no longer raises `FloatingPointError` for valid samples after
   `numpy.seterr(under="raise")`
   (#42).

@@ -87,6 +87,10 @@ def nonnegative_matrix_factorization(
     The mean is not subtracted, because this would give negative numbers. If a large
     constant part hides the variation, subtract the minimum of each column first.
 
+    Columns with small values hardly count, because the squares are added up. If the sizes
+    of the columns differ by a factor of about 1000 or more, the result can miss the small
+    columns completely, without an error. Divide each column by its largest value first.
+
     One step takes :math:`O(n p k)` time for :math:`n` rows, :math:`p` columns and
     :math:`k` components. The many starts make the method slow. Depending on the data,
     it takes from one to more than ten seconds for 200 x 100 values and 10 components, and
