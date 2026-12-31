@@ -16,8 +16,8 @@ second, because probabilities must have the sum 1. If one becomes smaller, anoth
 theory section shows how to respect this rule.
 
 The result is easy to misread. It is not a confidence interval, and its middle is not the best estimate.
-And if you want to compare two decisions, you must not subtract their results. The advanced example shows
-the right way.
+And if two decisions depend on the same outcomes, subtracting their results hides which one is better. The
+advanced example shows the right way.
 
 You need averages and probabilities. The page explains everything else.
 
@@ -186,7 +186,7 @@ result here has no such share. It is certain, *if* the given intervals are certa
 
 If each of the given intervals is itself a confidence interval with the level 95%, all $n$ of them are
 right together with a probability of at least $1 - 0.05 \, n$. For five outcomes, this is only 75%, and
-only this level holds for the result. Use wider intervals from the start: the level $1 - 0.05 / n$ for each
+only this level is guaranteed for the result. Use wider intervals from the start: the level $1 - 0.05 / n$ for each
 gives 95% together.
 
 ### The middle is not the best estimate
@@ -196,18 +196,24 @@ The result is $[0, 1]$ with the middle $1/2$. But if you treat the four outcomes
 is $1/4$. The interval says which expected values are possible. It does not say which one is likely. A
 best estimate needs more knowledge, namely a best estimate of the probabilities.
 
-### Do not add or subtract two results
+### Do not add or subtract results for the same outcomes
 
 Each end belongs to its own distribution. The best case of one decision and the worst case of another one
 can need different distributions, but only one of them is true.
 
 Take two outcomes with the intervals $[0.2, 0.8]$. A bet pays 1 for the first outcome, and another bet pays
 1 for the second one. Each bet has the result $[0.2, 0.8]$. Adding the ends gives $[0.4, 1.6]$. But both
-bets together always pay exactly 1.
+bets together always pay exactly 1. The limits $[0.4, 1.6]$ are not wrong, but much too wide.
 
 The right way is to calculate with the *values* first and to call the function once. For two decisions with
 the values $v_i$ and $w_i$, pass the differences $v_i - w_i$. If the lower end is above 0, the first
 decision has the larger expected value for *every* distribution that agrees with the intervals.
+
+This needs the *same* outcomes with the same unknown probabilities. If two decisions depend on separate
+questions that have nothing to do with each other, such as two projects in different markets, the two
+distributions are free. Then subtract the opposite ends: the results $[40, 60]$ and $[45, 55]$ give a
+difference from $40 - 55 = -15$ to $60 - 45 = 15$. Do not pass the differences of the values in this case,
+because the probabilities belong to different outcomes.
 
 The same holds for other quantities. For the expected value of the square, pass the squares. The variance
 is not such an average of fixed values, so you cannot build its limits from two results.
@@ -237,12 +243,14 @@ is not such an average of fixed values, so you cannot build its limits from two 
 
 - *Multiplying each value by its own ends.* For the values $-10, 5, 20$ above, this gives $[1.5, 12]$
   instead of $[2, 11]$. It ignores that the sum of the probabilities must be 1.
-- *Subtracting two results to compare two decisions.* Pass the differences of the values.
+- *Subtracting two results to compare two decisions about the same outcomes.* Pass the differences of the
+  values.
 - *Reading the middle as the best estimate*, or the result as a confidence interval.
 - *Giving the outcomes in another order in one of the arguments.* The function cannot notice this. The
   same position must mean the same outcome in `values`, `lower`, and `upper`.
 - *Forgetting an outcome.* The function assumes that exactly one of the given outcomes happens. If one is
-  missing, its probability is given to the others without a warning.
+  missing, its probability is often given to the others without a warning.
+- *Letting two outcomes happen together.* Exactly one outcome must happen. Add an outcome for "both".
 - *Taking intervals that are too narrow.* The result looks certain, but it is only as good as the
   intervals.
 
@@ -508,7 +516,7 @@ is better in every case. Only the bar for the order 150 crosses the line.
 - Check that the list of outcomes is complete, and that exactly one of them happens.
 - Ask where the intervals come from. If they are confidence intervals, choose their level for all outcomes
   together.
-- Compare decisions by the differences of their values, in one call for each pair.
+- Compare decisions about the same outcomes by the differences of their values, in one call for each pair.
 - An expected value is an average over many cases. For a single decision, also look at the worst outcome:
   even the order 100 loses 600 if nobody buys.
 

@@ -22,7 +22,8 @@ backend
     can be a native implementation or a route through an adapter.
 
 belief
-    In the Dempster–Shafer theory, the part of the evidence that proves a set of outcomes. See
+    In the Dempster–Shafer theory, the part of the evidence that points to a set of outcomes and to
+    nothing outside it. See
     [Dempster–Shafer combination](theory/probability/dempster_shafer_combination.md) and
     {term}`plausibility`.
 
@@ -37,6 +38,11 @@ confidence interval
     of all repetitions, for example 95%. See
     [interval intersection](theory/probability/interval_intersection.md).
 
+conflict
+    In the Dempster–Shafer theory, the part of the evidence that is removed because the sources
+    contradict each other. It does not measure how much they disagree. See
+    [Dempster–Shafer combination](theory/probability/dempster_shafer_combination.md).
+
 cumulant
     A number that describes a distribution, like a moment. The first two are the
     mean and the variance. The cumulants of independent quantities add up.
@@ -47,6 +53,11 @@ density
     between two numbers is the probability of a value between them. See
     [kernel density estimation](theory/statistics/kernel_density.md).
 
+discounting
+    In the Dempster–Shafer theory, moving a part of the mass of a source to the set of all
+    outcomes, because the source could be useless. See
+    [Dempster–Shafer combination](theory/probability/dempster_shafer_combination.md).
+
 dtype
     The data type of the elements in an array, such as `float32` or
     `float64`. It is separate from the shape of the array.
@@ -56,8 +67,9 @@ empirical distribution function
     [Kolmogorov–Smirnov distance](theory/statistics/kolmogorov_smirnov_distance.md).
 
 evidence
-    In Bayesian statistics, the probability of the data under a model, averaged over all values
-    of its parameters. It is not the largest likelihood. See
+    In the Dempster–Shafer theory and in ordinary language, information that supports one or
+    several answers. In Bayesian statistics, the probability of the data under a model, averaged
+    over all values of its parameters. It is not the largest likelihood. See
     [Bayesian model averaging](theory/probability/bayesian_model_averaging.md).
 
 expected value

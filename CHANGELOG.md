@@ -29,7 +29,7 @@ series, the public API may change between releases.
 - `axilentra.probability.dempster_shafer_combination`: the combined evidence of independent
   sources about sets of outcomes, returned as `axilentra.results.DempsterShaferCombination`.
 - `axilentra.probability.interval_probability_expectation`: the limits of an expected value if
-  probabilities are known only as intervals.
+  probabilities are known only as intervals, returned as `axilentra.results.Interval`.
 - `axilentra.array_tools.check_distribution` and `axilentra.array_tools.PROBABILITY_TOLERANCE`: a
   check of probabilities that must have the sum 1, and its tolerance.
 - `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and
@@ -37,7 +37,10 @@ series, the public API may change between releases.
 
 ### Changed
 
-- The error messages for an empty sample and for a single number instead of a sequence are clearer.
+- The error messages for an empty sample, for a single number instead of a sequence, and for rows of
+  different lengths are clearer.
+- `axilentra.array_tools.check_single_variable` and `axilentra.array_tools.check_table` have the new
+  optional parameter `advice` for the error message.
 
 ### Fixed
 

@@ -75,7 +75,7 @@ source. Its masses are returned unchanged.
 | `masses` | $m_1, \dots, m_n$ | Evidence of the $n$ sources for each set | Table with $n \ge 1$ rows and $2^d$ columns for $d \ge 1$ outcomes. Not negative, column 0 is 0, and each row has the sum 1 | Required |
 | `backend` | Not applicable | Implementation that performs the calculation | `"numpy"` | `None`: `"numpy"` |
 | `result.masses` | $m(A)$ | Combined evidence for exactly this set | Array with $2^d$ numbers from 0 to 1, with the sum 1 | Not applicable |
-| `result.belief` | $\text{Bel}(A)$ | Evidence that proves the set | As `result.masses`, but the sum is not 1 | Not applicable |
+| `result.belief` | $\text{Bel}(A)$ | Evidence that points to the set and to nothing outside it | As `result.masses`, but the sum is not 1 | Not applicable |
 | `result.plausibility` | $\text{Pl}(A)$ | Evidence that does not exclude the set | As `result.belief` | Not applicable |
 | `result.conflict` | $K$ | Removed part of the evidence | `float` from 0 to 1 | Not applicable |
 
@@ -136,7 +136,10 @@ without any knowledge, $m(X) = 1$, changes nothing, because $B \cap X = B$.
 
 If all masses belong to single outcomes, only equal outcomes have a common part. The rule then
 multiplies the probabilities of each outcome and divides by the sum. This is the calculation of Bayes'
-rule.
+rule if all outcomes are equally probable before the sources speak. Otherwise, the two rules differ. For
+example, a disease has a frequency of 1%, and two independent tests with this knowledge give it the
+probability 0.5 each. Dempster's rule gives 0.5 again. Bayes' rule gives 0.99, because each test alone
+has raised the probability from 0.01 to 0.5.
 
 ### What belief and plausibility tell
 
@@ -145,7 +148,7 @@ gives an ordinary probability of $A$. It is at least $\text{Bel}(A)$, because th
 inside. It is at most $\text{Pl}(A)$, because only sets that touch $A$ can contribute. So the two numbers
 are the limits of all probabilities that agree with the masses.
 
-- $\text{Bel}(A) = 0$ does not mean "$A$ is false". It means "nothing proves $A$".
+- $\text{Bel}(A) = 0$ does not mean "$A$ is false". It means "nothing points only to $A$".
 - $\text{Pl}(A) = 0$ means "$A$ is excluded".
 - The beliefs of the single outcomes usually do not have the sum 1. The rest is missing knowledge.
 
@@ -177,7 +180,8 @@ meningitis. If both are always right, only the tumor is left. The input is the p
 right.
 
 The remedy is *discounting*. Multiply all masses of a source by $1 - \alpha$ and add $\alpha$ to the
-mass of $X$. The number $\alpha$ is the doubt about the source. Then the belief in every set except $X$
+mass of $X$. The number $\alpha$ is the doubt: the probability that the source is useless and says
+nothing about the truth. Then the belief in every set except $X$
 is multiplied by $1 - \alpha$, which is the equation (14) of Sentz and Ferson. With the same doubt
 about both doctors:
 
@@ -195,6 +199,22 @@ reason, Axilentra returns the conflict together with the masses. Sentz and Ferso
 might be justified if all sources are reliable and the conflict is small or not relevant for the question
 (page 48). They also
 describe other rules, which Axilentra does not contain.
+
+### A source that knows nothing, and a source that is wrong
+
+The mass of $X$ means "this source says nothing". It does not mean "this source points to the wrong
+outcome". The difference matters. Take a question with two outcomes and sources that are right in only half
+of the cases, like the toss of a coin. All of them name the outcome 0. There are two ways to write this
+down:
+
+| Equal answers | 1 | 2 | 5 | 10 |
+| --- | --- | --- | --- | --- |
+| Belief for the row `[0, 0.5, 0, 0.5]`: otherwise it says nothing | 0.5 | 0.75 | 0.969 | 0.999 |
+| Belief for the row `[0, 0.5, 0.5, 0]`: otherwise it is wrong | 0.5 | 0.5 | 0.5 | 0.5 |
+
+Ten tosses of a coin prove nothing, so only the second row is right here. If you know how often a source
+names a wrong outcome, give this mass to the other outcomes. Give to $X$ only the part in which the source
+is useless, for example because the sensor was switched off.
 
 ### The same evidence twice
 
@@ -264,7 +284,7 @@ therefore uses {eq}`ds-three`.
 | Property | Value |
 | --- | --- |
 | Time | Proportional to $n \, 3^d$ for $n$ sources and $d$ outcomes |
-| Auxiliary memory | Proportional to $2^d$ |
+| Auxiliary memory | Proportional to $n \, 2^d$, like the input |
 | Input dimensions | 2 |
 | Processes arrays in bulk | All sets at once, but the sources one after the other |
 
@@ -282,10 +302,18 @@ therefore uses {eq}`ds-three`.
 - **Conflict of exactly 1.0:** the result can have `conflict == 1.0` without an error. The agreement is
   then below about $10^{-16}$, and $1 - K$ cannot be seen in a `float` near 1. The masses are still
   exact to nearly all digits.
-- **Very small masses:** masses below about $10^{-292}$ can be lost. In this range, the order of the
-  sources can change the result.
+- **Many sources and extremely small masses:** a combined mass that falls below about $10^{-300}$ after
+  some of the sources can become 0. This does no harm if later sources agree. But if 160 sources give an
+  outcome the mass 0.01, and 160 later ones give it 0.99, the lost mass would matter. The function checks
+  this with {eq}`ds-single` in logarithms. It raises `ValueError` if the plausibility of an outcome would
+  be wrong by more than $10^{-9}$. Then give the sources in another order, with contradicting ones next to
+  each other.
 - **Missing outcomes:** the true outcome must be in the list. If it is not, the result still points to
-  an outcome of the list. Add an outcome such as "another cause" if you are not sure.
+  an outcome of the list. If you are not sure, add an outcome such as "another cause". This doubles the
+  number of columns. Move the mass for missing knowledge to the new last column. Otherwise, each source
+  excludes the new outcome.
+- **Several true outcomes:** exactly one outcome must be true. If two faults can occur together, add an
+  outcome for both, such as "bearing and electrics".
 - **Execution:** the calculation runs on the CPU. There is no streaming interface, but you can combine
   the result with a new source later. Then $1 - K$ is the product of the values $1 - K_j$ of the steps.
 
@@ -295,6 +323,10 @@ therefore uses {eq}`ds-three`.
 - *Passing probabilities of the outcomes instead of masses of the sets.* For four outcomes, the row
   needs 16 numbers, not 4. The function usually notices it, because the column 0 is not 0. But a row such
   as `[0, 0.5, 0.3, 0.2]` is accepted: it is read as two outcomes, and 0.2 belongs to both together.
+- *Using probabilities that already contain a common base rate.* If every doctor includes the frequency of
+  the disease, the rule counts this frequency once for each doctor.
+- *Giving the share of wrong answers to the last column.* The belief then grows with every source, even if
+  all of them only guess.
 - *Numbering the outcomes from the left.* Some texts, and also Dempster, write "100" for the first of
   three outcomes. In Axilentra, the first outcome has the column 1, not 4. A mistake here gives a wrong
   result without an error.
@@ -310,17 +342,21 @@ Use the combination when:
 
 - the sources give their evidence for groups of outcomes and cannot divide it further;
 - the sources are independent, and you can say how reliable each one is;
-- you want to see what is proved, what is possible, and what is unknown.
+- you want to see what the evidence supports, what is still possible, and what is unknown.
 
 Avoid it, or take care, when:
 
-- the sources share data, experts, or equipment. No setting repairs this;
-- a source could be wrong. Discount it first, and compare several values of the doubt;
+- the errors of the sources can have a common cause, such as the same data or the same faulty device. No
+  setting repairs this;
+- a source could be useless, and its masses do not contain this doubt yet. Discount it first, and compare
+  several values of the doubt;
 - the conflict is large and important for the decision. Report the conflict, look for its reason, and
   do not rely on the combined masses alone;
 - every source can give probabilities for the single outcomes. Then ordinary probabilities and Bayes'
-  rule say the same with less effort;
-- there are many outcomes. Join similar ones first.
+  rule are simpler, and they can also use how probable each outcome was beforehand;
+- there are many outcomes. You can join outcomes that no source distinguishes. Do not join others: a
+  conflict between them disappears. If meningitis and concussion are joined to "no tumor" in Zadeh's
+  example, the belief in the tumor falls from 1 to 0.0001 and the conflict from 0.9999 to 0.0198.
 
 If you know limits for the probability of each outcome, and want the limits of an average, use
 [interval probability expectation](interval_probability_expectation.md) instead. If several sources give
@@ -594,8 +630,10 @@ conflict.
 
 **Before you use this with your own data:**
 
-- Write down where the evidence of each source comes from. Remove sources that use the same data.
-- Ask for each source: how often is it unreliable? Discount it by this share.
+- Write down where the evidence of each source comes from. If several sources use the same data, keep only
+  one of them.
+- Ask for each source: how often is it useless, and how often is it wrong? Discount it by the first share,
+  unless the masses already contain it. Give the second share to the other outcomes.
 - Repeat the calculation with other doubts and without each source. Report how the result changes.
 - Always report the conflict next to the beliefs.
 
