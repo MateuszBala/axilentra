@@ -97,6 +97,9 @@ class DistributionsAndIntervals:
         "hellinger_distance": lambda p, q: probability.hellinger_distance(p, q),
         "akaike_weights": lambda p, q: probability.akaike_weights(p),
         "interval_intersection": lambda p, q: probability.interval_intersection(p - 1, q),
+        "interval_probability_expectation": lambda p, q: (
+            probability.interval_probability_expectation(q, p / 2, np.minimum(1.5 * p, 1))
+        ),
     }
     params = [list(methods), [100, 1_000_000]]
     param_names = ["method", "size"]
@@ -108,6 +111,29 @@ class DistributionsAndIntervals:
 
     def time_method(self, method, size):
         self.run(self.p, self.q)
+
+
+class DempsterShaferCombination:
+    """Combine 2 or 20 sources with masses for all subsets of the outcomes.
+
+    Four outcomes are typical, and 14 show how the time grows with their number.
+    """
+
+    params = [[2, 20], [4, 10, 14]]
+    param_names = ["sources", "outcomes"]
+
+    def setup(self, sources, outcomes):
+        masses = np.random.default_rng(SEED).random((sources, 2**outcomes))
+        masses[:, 0] = 0
+        self.masses = masses / masses.sum(axis=1, keepdims=True)
+        probability.dempster_shafer_combination(self.masses[:, :1] + [[0, 1]])
+
+    def time_combination(self, sources, outcomes):
+        probability.dempster_shafer_combination(self.masses)
+
+    def peakmem_combination(self, sources, outcomes):
+        """Measure the peak of the whole process, including input and imports."""
+        probability.dempster_shafer_combination(self.masses)
 
 
 class PolynomialChaosBasis:

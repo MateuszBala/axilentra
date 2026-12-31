@@ -470,7 +470,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0096)=
   <a name="c0096"></a>
-- [ ] **C0117** — Dempster–Shafer Theory (exact up to O(4^d) for dense mass functions) — NATIVE? — no candidate identified — `0.5.0`
+- [x] **C0117** — Dempster–Shafer Theory (exact up to O(4^d) for dense mass functions) — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0117)=
   <a name="c0117"></a>
@@ -494,7 +494,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0263)=
   <a name="c0263"></a>
-- [ ] **C0282** — Imprecise Probability Theory — NATIVE? — no candidate identified — `0.5.0`
+- [x] **C0282** — Imprecise Probability Theory — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0282)=
   <a name="c0282"></a>

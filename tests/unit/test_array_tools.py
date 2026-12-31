@@ -317,8 +317,8 @@ def test_to_real_array_rejects_other_data(values: Any) -> None:
 
 def test_to_real_array_reports_ragged_and_too_large_input() -> None:
     # Act & Assert
-    with pytest.raises(ValueError, match="inhomogeneous"):
-        array_tools.to_real_array([[1, 2], [3]])
+    with pytest.raises(ValueError, match="table must have rows of equal length, .* inhomogeneous"):
+        array_tools.to_real_array([[1, 2], [3]], "table")
     with pytest.raises(OverflowError):
         array_tools.to_real_array([10**400])
 

@@ -8,7 +8,9 @@ range that belongs to every given interval. It starts at the largest lower end a
 upper end. If the first lies above the second, no value agrees with all sources.
 
 The input is a list of lower ends and a list of upper ends. The result is one interval. An impossible
-combination is marked by `NaN` ("not a number") at both ends.
+combination is marked by `NaN` ("not a number") at both ends, and not by an error as in [interval
+probability expectation](interval_probability_expectation.md), because a table can contain many quantities
+and one contradiction must not stop the others.
 
 The calculation is very simple. The difficult part is what the result means. If each interval contains
 the true value with a probability of 95%, the intersection contains it with a *smaller* probability. And

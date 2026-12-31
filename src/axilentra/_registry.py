@@ -2472,6 +2472,62 @@ _METHODS: tuple[MethodInfo, ...] = (
         ),
     ),
     MethodInfo(
+        id="probability.dempster_shafer_combination",
+        catalog_ids=("C0117",),
+        summary="Combines the evidence of independent sources with Dempster's rule.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._dempster_shafer_combination_numpy:dempster_shafer_combination",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=tuple(name for name in _REAL_DTYPES if name != "bool"),
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Masses of 2^d subsets, with the sum 1 for each source.",
+                ),
+                complexity=Complexity(
+                    time="O(n * 3^d)",
+                    auxiliary_space="O(n * 2^d)",
+                    variables="n is the number of sources, d the number of possible outcomes.",
+                    assumptions="None.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.interval_probability_expectation",
+        catalog_ids=("C0282",),
+        summary="Finds the limits of an expected value for intervals of probabilities.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._interval_probability_expectation_numpy:interval_probability_expectation",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Intervals of probabilities that at least one distribution fits.",
+                ),
+                complexity=Complexity(
+                    time="O(n log n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of outcomes.",
+                    assumptions="None.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
         id="probability.polynomial_chaos_basis",
         catalog_ids=("C0485",),
         summary="Computes the polynomials of a polynomial chaos expansion.",

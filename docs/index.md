@@ -18,7 +18,8 @@ mathematical, scientific, and numerical computing.
 - find a simple structure in tables: patterns, noise, wrong readings, groups, and sources;
 - estimate curves, limits, and probabilities under a condition;
 - approximate a density from a few numbers or from data;
-- combine several models or intervals, compare distributions, and describe uncertain inputs.
+- combine several models, intervals, or sources of evidence, and limit an expected value;
+- compare distributions and describe uncertain inputs.
 
 Other methods are planned. Start
 with the [user guide](guide/guide.md), work through the
