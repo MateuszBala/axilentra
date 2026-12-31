@@ -15,8 +15,8 @@
 
 [![CI](https://github.com/MateuszBala/axilentra/actions/workflows/ci.yaml/badge.svg)](https://github.com/MateuszBala/axilentra/actions/workflows/ci.yaml)
 [![Version](https://img.shields.io/badge/version-0.4.0-informational)](https://github.com/MateuszBala/axilentra/releases)
-[![Implemented methods](https://img.shields.io/badge/methods-63-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
-[![Implementation progress](https://img.shields.io/badge/progress-5.3%25-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
+[![Implemented methods](https://img.shields.io/badge/methods-69-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
+[![Implementation progress](https://img.shields.io/badge/progress-5.8%25-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
 [![Standard Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)]()
 [![Standard Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)]()
 [![Standard Python](https://img.shields.io/badge/Python-3.14-blue?logo=python&logoColor=white)]()

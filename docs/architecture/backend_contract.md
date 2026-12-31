@@ -65,6 +65,16 @@ The [API reference](../api/axilentra.md#experimental-exceptions) describes these
 experimental exceptions. Methods accept the backend name as a keyword-only
 `backend` argument; `None` selects the default.
 
+A method that creates a `Distribution` stores the name of the selected backend
+in the returned object. The functions `distribution_density`,
+`distribution_cumulative`, and `distribution_quantile` use that backend and have
+no `backend` argument. They never replace it: if it is unavailable, they raise
+`BackendUnavailableError`. If it cannot compute the requested quantity, they
+raise `UnsupportedCapabilityError`. If a calculation fails or its result is not
+accurate, they raise `ConvergenceError`. A backend that supports only some valid
+parameters checks them when the distribution is created, and raises
+`UnsupportedCapabilityError` then.
+
 ## Executing the method
 
 Native implementations and adapters must satisfy the same method contract

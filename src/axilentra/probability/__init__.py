@@ -4,8 +4,15 @@ from axilentra.probability._akaike_weights import akaike_weights
 from axilentra.probability._bates_granger_combination import bates_granger_combination
 from axilentra.probability._bayesian_model_averaging import bayesian_model_averaging
 from axilentra.probability._dempster_shafer_combination import dempster_shafer_combination
+from axilentra.probability._distribution_cumulative import distribution_cumulative
+from axilentra.probability._distribution_density import distribution_density
+from axilentra.probability._distribution_quantile import distribution_quantile
 from axilentra.probability._edgeworth_expansion import edgeworth_expansion
 from axilentra.probability._gauss_hermite_series import gauss_hermite_series
+from axilentra.probability._generalized_error_distribution import generalized_error_distribution
+from axilentra.probability._generalized_hyperbolic_distribution import (
+    generalized_hyperbolic_distribution,
+)
 from axilentra.probability._gram_charlier_expansion import gram_charlier_expansion
 from axilentra.probability._hellinger_distance import hellinger_distance
 from axilentra.probability._interval_intersection import interval_intersection
@@ -13,19 +20,34 @@ from axilentra.probability._interval_probability_expectation import (
     interval_probability_expectation,
 )
 from axilentra.probability._inverse_error_weighting import inverse_error_weighting
+from axilentra.probability._johnson_su_distribution import johnson_su_distribution
+from axilentra.probability._normal_inverse_gaussian_distribution import (
+    normal_inverse_gaussian_distribution,
+)
 from axilentra.probability._polynomial_chaos_basis import polynomial_chaos_basis
+from axilentra.probability._skewed_student_t_distribution import skewed_student_t_distribution
+from axilentra.probability._student_t_distribution import student_t_distribution
 
 __all__ = [
     "akaike_weights",
     "bates_granger_combination",
     "bayesian_model_averaging",
     "dempster_shafer_combination",
+    "distribution_cumulative",
+    "distribution_density",
+    "distribution_quantile",
     "edgeworth_expansion",
     "gauss_hermite_series",
+    "generalized_error_distribution",
+    "generalized_hyperbolic_distribution",
     "gram_charlier_expansion",
     "hellinger_distance",
     "interval_intersection",
     "interval_probability_expectation",
     "inverse_error_weighting",
+    "johnson_su_distribution",
+    "normal_inverse_gaussian_distribution",
     "polynomial_chaos_basis",
+    "skewed_student_t_distribution",
+    "student_t_distribution",
 ]

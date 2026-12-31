@@ -30,6 +30,14 @@ series, the public API may change between releases.
   sources about sets of outcomes, returned as `axilentra.results.DempsterShaferCombination`.
 - `axilentra.probability.interval_probability_expectation`: the limits of an expected value if
   probabilities are known only as intervals, returned as `axilentra.results.Interval`.
+- `axilentra.probability.student_t_distribution`, `axilentra.probability.skewed_student_t_distribution`,
+  `axilentra.probability.generalized_error_distribution`, `axilentra.probability.johnson_su_distribution`,
+  `axilentra.probability.generalized_hyperbolic_distribution`, and
+  `axilentra.probability.normal_inverse_gaussian_distribution`: distributions of one variable. They
+  return `axilentra.results.Distribution` and need the extra `scipy`.
+- `axilentra.probability.distribution_density`, `axilentra.probability.distribution_cumulative`, and
+  `axilentra.probability.distribution_quantile`: the density, the probability of a value up to a
+  point, and the quantile of such a distribution.
 - `axilentra.array_tools.check_distribution` and `axilentra.array_tools.PROBABILITY_TOLERANCE`: a
   check of probabilities that must have the sum 1, and its tolerance.
 - `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and

@@ -478,11 +478,11 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0170)=
   <a name="c0170"></a>
-- [ ] **C0230** — Generalized Error Distribution — ADAPTER? `arch` — `0.5.0`
+- [x] **C0230** — Generalized Error Distribution — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0230)=
   <a name="c0230"></a>
-- [ ] **C0234** — Generalized Hyperbolic — ADAPTER? `scipy` — `0.5.0`
+- [x] **C0234** — Generalized Hyperbolic — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0234)=
   <a name="c0234"></a>
@@ -498,7 +498,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0282)=
   <a name="c0282"></a>
-- [ ] **C0295** — Johnson SU — ADAPTER? `scipy` — `0.5.0`
+- [x] **C0295** — Johnson SU — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0295)=
   <a name="c0295"></a>
@@ -510,7 +510,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0401)=
   <a name="c0401"></a>
-- [ ] **C0431** — Normal Inverse Gaussian — ADAPTER? `scipy` — `0.5.0`
+- [x] **C0431** — Normal Inverse Gaussian — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0431)=
   <a name="c0431"></a>
@@ -550,11 +550,11 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0594)=
   <a name="c0594"></a>
-- [ ] **C0616** — Skewed Student-t — ADAPTER? `arch` — `0.5.0`
+- [x] **C0616** — Skewed Student-t — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0616)=
   <a name="c0616"></a>
-- [ ] **C0648** — Student-t — ADAPTER? `arch` — `0.5.0`
+- [x] **C0648** — Student-t — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0648)=
   <a name="c0648"></a>
