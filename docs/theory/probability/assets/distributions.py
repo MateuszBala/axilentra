@@ -20,6 +20,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from numpy.typing import NDArray
+from scipy import stats
 
 from axilentra.probability import (
     distribution_cumulative,
@@ -29,6 +30,7 @@ from axilentra.probability import (
     johnson_su_distribution,
     normal_inverse_gaussian_distribution,
     skewed_student_t_distribution,
+    stable_distribution,
     student_t_distribution,
 )
 from axilentra.results import Distribution
@@ -584,6 +586,134 @@ def draw_inverse_advanced(example: Example) -> None:
     save(figure, "normal_inverse_gaussian_distribution_advanced")
 
 
+def draw_stable_definition() -> None:
+    """Compare three stabilities near the center and in the tails."""
+    curves = {
+        "stability 2 (normal)": (stable_distribution(2, 0), GRAY, "--"),
+        "stability 1.5": (stable_distribution(1.5, 0), BLUE, "-"),
+        "stability 1": (stable_distribution(1, 0), ORANGE, "-."),
+    }
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 3.8))
+    draw_density(left, np.linspace(-6, 6, 301), curves)
+    left.set(xlabel="x", ylabel="density", title="The center looks similar")
+    draw_two_tails(right, np.geomspace(1, 500, 200), curves)
+    right.set(
+        xscale="log",
+        ylim=(1e-5, 1),
+        xlabel="distance x from the center",
+        ylabel="probability beyond x",
+        title="The tails are very different",
+    )
+    save(figure, "stable_distribution_definition")
+
+
+def draw_stable_backends() -> None:
+    """Show two ranges of points in which SciPy returns wrong probabilities."""
+    distribution = stable_distribution(1.5, 0)
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 3.8))
+    for axes, points in (
+        (left, np.linspace(-0.02, 0.02, 801)),
+        (right, -np.geomspace(10, 1e4, 300)),
+    ):
+        scipy = stats.levy_stable.cdf(points, 1.5, 0)
+        places = np.abs(points) if axes is right else points
+        axes.plot(places, np.where(scipy > 0, scipy, np.nan), color=ORANGE, lw=4, label="SciPy")
+        own = distribution_cumulative(distribution, points)
+        axes.plot(places, own, color=BLUE, label='backend "numpy"')
+        axes.legend(fontsize="small")
+    left.set(xlabel="x", ylabel="probability up to x", title="Close to the center")
+    right.set(xscale="log", yscale="log", xlabel="x", ylabel="probability up to \N{MINUS SIGN}x")
+    right.set_title("Far in the left tail")
+    save(figure, "stable_distribution_backends")
+
+
+def draw_stable_example() -> None:
+    """Show the share below the mean, and the scale of averages."""
+    distribution = stable_distribution(1.5, 1, location=10, scale=2)
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 3.8))
+    points = np.linspace(0, 30, 301)
+    left.plot(points, distribution_density(distribution, points), color=BLUE)
+    shade(left, distribution, 0, 10)
+    left.axvline(10, **LEVEL)
+    left.text(7.7, 0.05, "2/3", **NUMBER)
+    left.text(10.4, 0.13, "mean 10", fontsize="small")
+    left.set(xlabel="cost of one year in millions", ylabel="density", title="One year")
+    years = np.arange(1, 33)
+    right.plot(years, 2 * years ** (1 / 1.5 - 1), color=BLUE, label="stability 1.5")
+    right.plot(years, 2 / np.sqrt(years), "--", color=GRAY, label="finite variance")
+    right.axhline(1, **LEVEL)
+    right.plot([8], [1], "o", color=BLUE)
+    right.plot([4], [1], "s", color=GRAY)
+    right.text(8, 1.1, "8 years", **NUMBER)
+    right.text(4, 0.82, "4 years", **NUMBER)
+    right.set(xlabel="number of years", ylabel="scale", ylim=(0, 2.1), title="Average of years")
+    right.legend(fontsize="small")
+    save(figure, "stable_distribution_example")
+
+
+def draw_stable_advanced(example: Example) -> None:
+    """Draw the claims, and compare the totals of a year with two models."""
+    past, years = example["past"], example["years"]
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 3.8))
+    order = np.arange(1, past.size + 1)
+    left.plot(order, past, color=BLUE, linewidth=0.8)
+    left.set(xlabel="number of the claim", ylabel="claim in thousands", title="Past claims")
+    others = example["others"]
+    for number, claims in enumerate((*others, past)):
+        mean = np.cumsum(claims) / order
+        deviation = np.sqrt(np.maximum(np.cumsum(claims**2) / order - mean**2, 0))
+        own = number == len(others)
+        label = {0: "five others", len(others): "this company"}.get(number)
+        right.plot(order[9:], deviation[9:], color=ORANGE if own else GRAY, lw=1 + own, label=label)
+    right.legend(fontsize="small")
+    right.set(
+        xlabel="number of claims used",
+        ylabel="standard deviation in thousands",
+        title="The same risk, six companies",
+    )
+    save(figure, "stable_distribution_data")
+
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 3.8))
+    draw_histogram(left, years, np.arange(2200, 5001, 50))
+    points = np.linspace(2200, 5000, 281)
+    normal = create_normal(example["normal"].stdev, example["normal"].mean)
+    stable = {"stable": (example["total"], BLUE, "-"), "normal": (normal, GRAY, "--")}
+    draw_density(left, points, stable)
+    left.set(
+        xlabel="total of a year in thousands", ylabel="density", title="50,000 simulated years"
+    )
+    points = np.geomspace(3000, 60_000, 300)
+    ordered = np.sort(years)
+    shares = 1 - np.searchsorted(ordered, points, side="right") / years.size
+    # Fewer than ten years say little about a probability.
+    shares[shares < 10 / years.size] = np.nan
+    right.plot(points, shares, color=ORANGE, linewidth=4, label="simulated")
+    right.plot(
+        points, distribution_cumulative(example["mirrored"], -points), color=BLUE, label="stable"
+    )
+    right.plot(
+        points,
+        [1 - example["normal"].cdf(point) for point in points],
+        "--",
+        color=GRAY,
+        label="normal",
+    )
+    right.set(
+        xscale="log",
+        yscale="log",
+        ylim=(1e-4, 1),
+        xlabel="reserve in thousands",
+        ylabel="probability that it is too small",
+        title="Which reserve is enough?",
+    )
+    right.set_xticks(
+        [3000, 5000, 10_000, 20_000, 50_000], ["3,000", "5,000", "10,000", "20,000", "50,000"]
+    )
+    right.minorticks_off()
+    right.legend(fontsize="small")
+    save(figure, "stable_distribution_advanced")
+
+
 if __name__ == "__main__":
     draw_t_definition()
     draw_symmetric_example(
@@ -612,3 +742,7 @@ if __name__ == "__main__":
     draw_inverse_definition()
     draw_inverse_example()
     draw_inverse_advanced(run_example("normal_inverse_gaussian_distribution"))
+    draw_stable_definition()
+    draw_stable_backends()
+    draw_stable_example()
+    draw_stable_advanced(run_example("stable_distribution"))

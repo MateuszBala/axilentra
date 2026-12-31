@@ -458,7 +458,10 @@ below. The bars of the score rule are at the line.
 
 ## Tutorials
 
-This method does not have a tutorial yet.
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Distributions with heavy tails](../../tutorials/tutorial-19-distributions-with-heavy-tails.md): a
+  score that says how unusual a day was, and the opposite sign of `skew`, in the advanced notebook.
 
 ## References and Further Reading
 

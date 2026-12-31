@@ -503,7 +503,10 @@ of a parameter at the level 95%. No sample comes near it.
 
 ## Tutorials
 
-This method does not have a tutorial yet.
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Distributions with heavy tails](../../tutorials/tutorial-19-distributions-with-heavy-tails.md): a
+  comparison with other distributions near the center and far in the tail, in the advanced notebook.
 
 ## References and Further Reading
 

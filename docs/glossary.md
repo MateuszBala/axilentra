@@ -33,6 +33,11 @@ catalog entry
     IDs identify extensions. An entry is not necessarily a distinct or
     implemented algorithm.
 
+characteristic function
+    A function that contains the same information about a distribution as its density. It can have a
+    simple formula when the density has none. See
+    [stable distribution](theory/probability/stable_distribution.md).
+
 confidence interval
     A range computed from data by a procedure that contains the true value in a chosen share
     of all repetitions, for example 95%. See

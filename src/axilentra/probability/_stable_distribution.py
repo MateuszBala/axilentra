@@ -94,15 +94,16 @@ def stable_distribution(
 
     **Backends.** The default ``"numpy"`` is an own algorithm, because `scipy.stats.levy_stable`
     (checked with SciPy 1.18.1) returns wrong values for ordinary parameters without a
-    warning: the cumulative probability is wrong by up to 0.002 near the center, and can drop
-    to 0 far in the tail. Choose ``"scipy"`` to compare results with other software that uses
+    warning: the cumulative probability is wrong by up to 0.002 near the center or for a
+    stability close to 1, and can drop to 0 far in the tail. The density can be wrong by a
+    factor of more than 2. Choose ``"scipy"`` to compare results with other software that uses
     SciPy. That backend raises `axilentra.errors.ConvergenceError` when it detects a wrong
-    result, but it cannot detect all of them. One wrong result stops the calculation for the
-    whole array. This is likely for hundreds of quantiles, because about one in several
-    hundred lies so close to the center that SciPy misses it.
+    result, but it cannot detect all of them, and it never checks a density. One wrong result
+    stops the calculation for the whole array. This is likely for hundreds of quantiles,
+    because about one in several hundred lies so close to the center that SciPy misses it.
 
-    With the default backend, 100,000 points take about five to ten seconds, and 1,000
-    quantiles less than one second.
+    With the default backend, 100,000 points take about ten seconds, and 1,000 quantiles
+    about one second.
 
     See :doc:`/theory/probability/stable_distribution` for the theory, worked examples, and a
     detailed comparison of the backends.

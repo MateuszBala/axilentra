@@ -71,8 +71,8 @@ true. The backend is chosen when you create the distribution, and all later call
 The other functions that create a distribution work in the same way: the [skewed
 t-distribution](skewed_student_t_distribution.md), the [generalized error
 distribution](generalized_error_distribution.md), the [Johnson SU distribution](johnson_su_distribution.md),
-the [generalized hyperbolic distribution](generalized_hyperbolic_distribution.md), and the [normal inverse
-Gaussian distribution](normal_inverse_gaussian_distribution.md).
+the [generalized hyperbolic distribution](generalized_hyperbolic_distribution.md), the [normal inverse Gaussian
+distribution](normal_inverse_gaussian_distribution.md), and the [stable distribution](stable_distribution.md).
 
 ### Three questions to a distribution
 
@@ -568,7 +568,11 @@ below it mean that the limit is too careful.
 
 ## Tutorials
 
-This method does not have a tutorial yet.
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Distributions with heavy tails](../../tutorials/tutorial-19-distributions-with-heavy-tails.md):
+  how rare a very large loss is, compared with the normal distribution, and why the scale must be
+  converted.
 
 ## References and Further Reading
 

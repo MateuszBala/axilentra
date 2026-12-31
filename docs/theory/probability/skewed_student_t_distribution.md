@@ -504,7 +504,10 @@ promised. Only the skewed distribution reaches the goal for both sides.
 
 ## Tutorials
 
-This method does not have a tutorial yet.
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Distributions with heavy tails](../../tutorials/tutorial-19-distributions-with-heavy-tails.md):
+  limits for data with a longer left side, and a comparison with six other distributions.
 
 ## References and Further Reading
 

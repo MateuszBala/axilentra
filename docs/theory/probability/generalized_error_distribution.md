@@ -469,7 +469,10 @@ same shapes give limits between $-3.99$ and $-3.60$. The normal distribution wou
 
 ## Tutorials
 
-This method does not have a tutorial yet.
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Distributions with heavy tails](../../tutorials/tutorial-19-distributions-with-heavy-tails.md):
+  the shape 2 as the normal distribution, and the shape 1 between the normal and the t-distribution.
 
 ## References and Further Reading
 

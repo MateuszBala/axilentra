@@ -496,7 +496,10 @@ below it mean that the limit is too careful. Only the exact sum is close to the 
 
 ## Tutorials
 
-This method does not have a tutorial yet.
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Distributions with heavy tails](../../tutorials/tutorial-19-distributions-with-heavy-tails.md):
+  the limit for a month from the distribution of a day, in the advanced notebook.
 
 ## References and Further Reading
 
