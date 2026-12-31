@@ -452,8 +452,9 @@ def check_distribution(probabilities: ArrayLike, name: str) -> NDArray[np.float6
         total = array.sum()
     if not abs(total - 1) <= PROBABILITY_TOLERANCE:
         raise ValueError(
-            f"{name} must contain probabilities with the sum 1, not {total:.9g}: for counts or "
-            "rounded numbers, convert them to float64 and divide them by their sum"
+            f"{name} must contain probabilities with the sum 1, not {total:.9g}: multiply "
+            "densities by the widths of the cells, then divide densities, counts, or rounded "
+            "numbers by their sum in float64"
         )
     return array
 
