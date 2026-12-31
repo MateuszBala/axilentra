@@ -32,7 +32,7 @@ Axilentra can do. Choose a question:
 | Which uncertain input matters most for my result? | [Combining several models](tutorial-17-combining-models.md) |
 | Which values lie in all of several ranges? | [Combining several models](tutorial-17-combining-models.md) |
 | How different are two sets of shares or probabilities? | [Combining several models](tutorial-17-combining-models.md) |
-| What do several uncertain sources tell me together, and what if one of them may be wrong? | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
+| What do several uncertain sources tell me together, and what if one of them is not always reliable? | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
 | What profit can I expect if I know the probabilities only as ranges? | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
 | Which of two decisions is better if I do not know the exact probabilities? | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
 

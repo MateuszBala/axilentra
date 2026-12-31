@@ -63,7 +63,7 @@ problems whose interpretation is less obvious.
 | [Removing Noise But Keeping Jumps](advanced/tutorial-15-curves-with-known-shape-advanced.ipynb) | Estimate the noise, choose a window for each minute, and find a threshold by simulation |
 | [Choosing The Number Of Cumulants For Measured Times](advanced/tutorial-16-sums-of-waiting-times-advanced.ipynb) | Choose the number of measured cumulants without knowing the truth, and draw data with two groups (needs the `scipy` extra) |
 | [Choosing Between Curves, Or Using All Of Them](advanced/tutorial-17-combining-models-advanced.ipynb) | Weight models of different complexity, combine their predictions with an honest uncertainty, and find which input matters most |
-| [Deciding When The Sources Contradict Each Other](advanced/tutorial-18-incomplete-knowledge-advanced.ipynb) | Weaken a source that could be wrong, recognize evidence counted twice, and compare decisions whose limits overlap |
+| [Deciding When The Sources Contradict Each Other](advanced/tutorial-18-incomplete-knowledge-advanced.ipynb) | Weaken a source that sometimes says nothing useful, recognize evidence counted twice, and compare decisions whose limits overlap |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a

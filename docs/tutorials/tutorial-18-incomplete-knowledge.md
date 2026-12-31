@@ -18,9 +18,10 @@ whose probabilities are known only as ranges. The notebook needs no extras.
 
 **Notebook:** [Deciding When The Sources Contradict Each Other](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/advanced/tutorial-18-incomplete-knowledge-advanced.ipynb)
 
-A third source contradicts the sensors and could be wrong. You weaken it, see why the conflict does not measure
-disagreement, and find out what happens if evidence is counted twice. Then you compare orders of spare parts whose
-limits overlap, and check on simulated data why these limits are not a confidence interval. The notebook needs no extras.
+A third source contradicts the sensors, and its reports are not always useful. You weaken it, see why "wrong" is not the
+same as "says nothing" and why the conflict does not measure disagreement, and find out what happens if evidence is
+counted twice. Then you compare orders of spare parts whose limits overlap, and check on simulated data why these limits
+are not a confidence interval. The notebook needs no extras.
 
 ## Theory
 
