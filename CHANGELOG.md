@@ -47,8 +47,8 @@ series, the public API may change between releases.
 
 ### Changed
 
-- The error messages for an empty sample, for a single number instead of a sequence, and for rows of
-  different lengths are clearer.
+- The error messages for an empty sample, for a single number instead of a sequence, for rows of
+  different lengths, and for text are clearer.
 - `axilentra.array_tools.check_single_variable` and `axilentra.array_tools.check_table` have the new
   optional parameter `advice` for the error message.
 
