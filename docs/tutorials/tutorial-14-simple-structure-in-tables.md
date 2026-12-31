@@ -16,6 +16,9 @@ yourself](tutorials.md#run-the-notebooks).
 | Single readings are completely wrong | [Robust principal component analysis](../theory/statistics/robust_principal_component_analysis.md) |
 | The patterns must not contain negative numbers | [Nonnegative matrix factorization](../theory/statistics/nonnegative_matrix_factorization.md) |
 
+These methods do not subtract the mean, so a large mean counts as one pattern. To describe how the rows differ from their mean,
+subtract the column means first, or use [principal components](tutorial-04-principal-components.md).
+
 ## Simple tutorial
 
 **Notebook:** [Cleaning A Table That Follows A Few Patterns](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/simple/tutorial-14-simple-structure-in-tables.ipynb)
@@ -26,7 +29,8 @@ You estimate the true power use of 60 houses from inexact and partly wrong readi
 
 **Notebook:** [Finding The Sources Behind Air Pollution](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/advanced/tutorial-14-simple-structure-in-tables-advanced.ipynb)
 
-You find out how many sources pollute the air, what they emit, and how much each adds per day. The notebook needs the extra `scikit-learn`.
+You find out how many sources pollute the air, what they emit, and how much each adds per day. The notebook needs the `scikit-learn` extra:
+`pip install "axilentra[scikit-learn]"`.
 
 ## Theory
 

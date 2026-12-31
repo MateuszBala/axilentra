@@ -10,14 +10,15 @@ Axilentra can do. Choose a question:
 | Which measurements change together, and which only seem to? | [Relating measurements](tutorial-03-related-measurements.md) |
 | How many independent quantities do my sensors measure? | [Summarizing many sensors](tutorial-04-principal-components.md) |
 | How much time or money should I plan? | [Describing a distribution](tutorial-05-shape-of-a-distribution.md) |
-| Did a machine change? | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
-| Which delivery time can a shop promise? | [Predicting limits](tutorial-07-quantile-regression.md) |
-| Which sensors influence each other directly? | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
-| In which state was a machine that nobody watched? | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
-| Do two data sets with the same mean and spread really behave alike? | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
+| Did a machine change? Are two quantities related although their correlation is near 0? | [Comparing samples with distances](tutorial-06-distances-between-observations.md) |
+| Which limit is kept in 90% of cases, if it grows along a line or depends on several quantities? | [Predicting limits](tutorial-07-quantile-regression.md) |
+| Which sensors influence each other directly? Which whole rows of my table are unusual? | [Covariance for difficult data](tutorial-08-covariance-estimates.md) |
+| Which groups are in my data if nobody labeled them? | [Hidden groups and sources](tutorial-09-hidden-groups-and-sources.md) |
+| Do my data look like a normal distribution? Do two data sets with the same mean and spread really behave alike? | [Measuring the shape of data](tutorial-10-measuring-shape.md) |
 | How do I measure the difference between two samples? | [Choosing how to compare two samples](tutorial-11-comparing-distributions.md) |
 | What is the usual value if some readings are wrong? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
-| Which time can I promise under these conditions? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
+| Which limit is kept in 90% of similar cases, if the relation can have any shape? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
+| How likely is a value under similar conditions? | [Describing data with errors and changing conditions](tutorial-12-robust-and-local-summaries.md) |
 | How long does a reaction take? | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
 | Do several related quantities still meet their targets? | [Finding relations with a delay](tutorial-13-relations-with-a-delay.md) |
 | What would my table look like without noise and wrong readings? | [Finding a simple structure in tables](tutorial-14-simple-structure-in-tables.md) |
