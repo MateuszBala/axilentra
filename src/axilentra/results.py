@@ -332,3 +332,25 @@ class IndependentComponentAnalysis:
     mixing: NDArray[np.float64]
     unmixing: NDArray[np.float64]
     sources: NDArray[np.float64]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class LocalPolynomialBandwidth:
+    """Hold the selected bandwidth and the prediction errors of all candidates.
+
+    This result type is experimental and may change between releases. Fields
+    cannot be reassigned, but the array is mutable. Compare the fields, not the
+    results: two results are equal only if they are the same object.
+
+    Parameters
+    ----------
+    bandwidth : float
+        Selected bandwidth, in the units of ``x``.
+    prediction_errors : numpy.ndarray
+        Root mean square prediction error of each candidate in the given order, in the
+        units of the response. Infinity marks a bandwidth that leaves an observation
+        without enough neighbors.
+    """
+
+    bandwidth: float
+    prediction_errors: NDArray[np.float64]

@@ -38,6 +38,7 @@ __all__ = [
     "cumulants_to_moments",
     "declares_objects",
     "find_nested_arrays",
+    "fit_local_polynomials",
     "integrate_squared_difference",
     "is_masked_array",
     "is_plain_sequence",
@@ -1158,3 +1159,56 @@ def integrate_squared_difference(
         return 0.0, 0
     gaps, exponent = scale_to_unit(gaps)
     return float(np.sum(np.square(shares) * gaps)), int(exponent.item()) + halved
+
+
+def fit_local_polynomials(
+    offsets: NDArray[np.float64],
+    weights: NDArray[np.float64],
+    responses: NDArray[np.float64],
+    degree: int,
+) -> tuple[NDArray[np.float64], NDArray[np.bool_]]:
+    """Fit a weighted polynomial to the neighbors of each point.
+
+    Parameters
+    ----------
+    offsets : numpy.ndarray
+        Differences between the neighbors and their point. Rows are points and columns are
+        neighbors.
+    weights : numpy.ndarray
+        Weights with the shape of ``offsets``, not negative. Use 0 for unused elements;
+        their offsets and responses must still be finite.
+    responses : numpy.ndarray
+        Values at the neighbors, with the shape of ``offsets``.
+    degree : int
+        Degree of the polynomials, at least 0.
+
+    Returns
+    -------
+    values : numpy.ndarray
+        Value of each polynomial at its point, or ``NaN`` if it is not determined.
+    determined : numpy.ndarray
+        Whether the neighbors with a positive weight determine the polynomial. This needs
+        more than ``degree`` different offsets that are not almost equal.
+    """
+    points, neighbors = offsets.shape
+    values = np.full(points, np.nan)
+    if neighbors <= degree:
+        return values, np.zeros(points, dtype=np.bool_)
+    largest = weights.max(axis=1, keepdims=True)
+    roots = np.sqrt(weights / np.where(largest == 0, 1.0, largest))
+    # Powers of offsets relative to the farthest neighbor have magnitudes of at most 1.
+    used = np.where(roots > 0, offsets, 0.0)
+    radius = np.abs(used).max(axis=1, keepdims=True)
+    used = used / np.where(radius == 0, 1.0, radius)
+    design = np.empty((points, neighbors, degree + 2))
+    design[..., 0] = roots
+    for power in range(1, degree + 1):
+        design[..., power] = design[..., power - 1] * used
+    design[..., -1] = roots * responses
+    # Unlike the normal equations, this does not square the condition number.
+    triangle = np.linalg.qr(design, mode="r")[:, : degree + 1]
+    diagonal = np.abs(np.diagonal(triangle, axis1=1, axis2=2))
+    determined = (diagonal > 2.0**-26 * diagonal[:, :1]).all(axis=1)
+    chosen = triangle[determined]
+    values[determined] = np.linalg.solve(chosen[..., :-1], chosen[..., -1:])[:, 0, 0]
+    return values, determined
