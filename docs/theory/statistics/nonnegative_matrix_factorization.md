@@ -116,6 +116,7 @@ Avoid it, or take care, when:
 
 - the data contain negative numbers, or only the best approximation matters. Use the
   [low-rank approximation](low_rank_approximation.md);
+- the signals go up and down independently of each other. Use [independent components](independent_component_analysis.md);
 - all parts are present in all rows, or all parts share a background. The components are then
   not unique;
 - single values are wrong by a large amount. The squares give them much weight.

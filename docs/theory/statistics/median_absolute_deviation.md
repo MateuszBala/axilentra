@@ -136,7 +136,9 @@ Choose another measure when:
 - the data are strongly skewed. One symmetric distance cannot describe two
   different sides; report the quartiles instead;
 - many values are equal, as in rounded or counted data, so that the deviation
-  is 0.
+  is 0;
+- the spread changes along a series. Use the [rolling
+  version](rolling_median_absolute_deviation.md).
 
 ## Illustrations of the theory
 

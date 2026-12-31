@@ -78,6 +78,12 @@ With Python 3.12 or later:
 python -m pip install axilentra
 ```
 
+Some methods need SciPy or scikit-learn. To install them too:
+
+```bash
+python -m pip install "axilentra[scipy,scikit-learn]"
+```
+
 To try unreleased changes, install from source.
 
 ### Install From Source
@@ -92,7 +98,8 @@ uv run --no-dev python -c "import axilentra; print(axilentra.__version__)"
 
 See the [installation guide](https://github.com/MateuszBala/axilentra/blob/main/docs/guide/installation.md) for pip and Conda
 environments, or the [user guide](https://github.com/MateuszBala/axilentra/blob/main/docs/guide/guide.md) for next steps. The
-[notebook tutorials](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/README.md) solve practical problems step by step.
+[notebook tutorials](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/README.md) solve practical problems step by step;
+[choose one by your question](https://github.com/MateuszBala/axilentra/blob/main/docs/tutorials/tutorials.md).
 
 ## Core Vision
 

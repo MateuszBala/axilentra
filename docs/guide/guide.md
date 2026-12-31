@@ -1,9 +1,8 @@
 # User guide
 
-Start by installing Axilentra and verifying that you can import
-it. The remaining pages explain project terminology and what to check when
-numerical methods become available. For the interfaces available today, see
-the [API reference](../api/api.md).
+Start by installing Axilentra and verifying that you can import it. The remaining pages explain the
+terms of the project and what to check when you use a method. To solve a practical problem, continue with
+the [tutorials](../tutorials/tutorials.md). The [API reference](../api/api.md) lists all methods.
 
 ```{toctree}
 :maxdepth: 1

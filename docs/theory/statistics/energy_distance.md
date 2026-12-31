@@ -137,6 +137,8 @@ Use the energy distance when:
 
 Avoid it, or take care, when:
 
+- you have one variable. The energy distance is then the [Cramér distance](cramer_distance.md) times
+  $\sqrt{2}$, so the two are not separate evidence;
 - you want to know *how* the distributions differ. Compare
   [quantiles](quantile.md) or [cumulants](cumulant.md);
 - the variables have different units. Scale them first, for example with

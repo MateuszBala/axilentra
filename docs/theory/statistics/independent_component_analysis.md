@@ -265,6 +265,8 @@ Avoid it, or take care, when:
 
 - you want to reduce the number of variables. [Principal component
   analysis](principal_component_analysis.md) keeps the most variance;
+- the amounts cannot be negative, such as concentrations. [Nonnegative matrix
+  factorization](nonnegative_matrix_factorization.md) uses this;
 - the sources depend on each other, for example because one machine controls the other;
 - sources reach the sensors with different delays or echoes. The model contains only
   simultaneous effects;

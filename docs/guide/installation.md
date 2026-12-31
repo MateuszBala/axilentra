@@ -23,6 +23,8 @@ the independent component analysis needs python-picard 0.8.1 or newer. The extra
 python -m pip install "axilentra[scipy,scikit-learn,picard]"
 ```
 
+In an environment created with uv, use `uv pip install` instead of `python -m pip install`.
+
 Without the extra, these methods raise an error that names it. All other methods work.
 The `docs` extra installs tools for building the documentation.
 See the [support policy](../SUPPORT_POLICY.md) for how compatibility
