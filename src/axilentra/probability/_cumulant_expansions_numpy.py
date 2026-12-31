@@ -17,9 +17,10 @@ _LARGEST_ROUNDING_ERROR = 1e-4
 # Factor of the estimate. It covers the errors of the powers of the standard deviation
 # and of the factorials, which add up. In targeted trials, 1.7 was enough.
 _SAFETY_FACTOR = 8.0
-# Largest degree whose coefficient is accurate whenever its term matters. For higher
-# degrees, the coefficient can underflow although the polynomial makes the term large.
-_LARGEST_DEGREE = 280
+# Largest number of cumulants. The degree of the polynomials is then at most 264. Far
+# beyond, a coefficient can underflow although its polynomial makes the term large. The
+# limit also stops an expensive calculation if data are passed instead of cumulants.
+_LARGEST_COUNT = 90
 
 
 def edgeworth_expansion(points: ArrayLike, cumulants: ArrayLike) -> NDArray[np.float64]:
@@ -42,10 +43,10 @@ def edgeworth_expansion(points: ArrayLike, cumulants: ArrayLike) -> NDArray[np.f
     TypeError
         If the elements are not supported real numbers.
     ValueError
-        If a number is not finite, there are fewer than two cumulants, the variance is
+        If a number is not finite, the number of cumulants is unsuitable, the variance is
         not positive, or rounding errors can spoil the result.
     OverflowError
-        If a result or an intermediate result exceeds double precision.
+        If an intermediate result exceeds double precision.
     """
     return _expand(points, cumulants, _edgeworth_coefficients)
 
@@ -70,10 +71,10 @@ def gram_charlier_expansion(points: ArrayLike, cumulants: ArrayLike) -> NDArray[
     TypeError
         If the elements are not supported real numbers.
     ValueError
-        If a number is not finite, there are fewer than two cumulants, the variance is
+        If a number is not finite, the number of cumulants is unsuitable, the variance is
         not positive, or rounding errors can spoil the result.
     OverflowError
-        If a result or an intermediate result exceeds double precision.
+        If an intermediate result exceeds double precision.
     """
     return _expand(points, cumulants, _gram_charlier_coefficients)
 
@@ -107,7 +108,7 @@ def _expand(
     ValueError
         If the numbers are unsuitable, or rounding errors can spoil the result.
     OverflowError
-        If a result or an intermediate result exceeds double precision.
+        If an intermediate result exceeds double precision.
     """
     targets = np.asarray(to_real_array(points, "points"), dtype=np.float64)
     values = np.asarray(to_real_array(cumulants, "cumulants"), dtype=np.float64)
@@ -115,6 +116,11 @@ def _expand(
     check_finite(values, "cumulants")
     if len(values) < 2:
         raise ValueError("cumulants must contain at least the mean and the variance")
+    if len(values) > _LARGEST_COUNT:
+        raise ValueError(
+            f"cumulants must contain at most {_LARGEST_COUNT} numbers, not {len(values)}: "
+            "give the mean, the variance, and so on, but not the data or the points"
+        )
     if values[1] <= 0:
         raise ValueError("the variance, which is the second cumulant, must be positive")
     with np.errstate(all="ignore"):
@@ -125,11 +131,11 @@ def _expand(
                 "a normalized cumulant or a coefficient exceeds the range of double precision"
             )
         # The condition is also false for NaN.
-        error = _estimate_error(normalized, find_coefficients, len(coefficients))
+        error = _estimate_error(normalized, find_coefficients)
         if not error <= _LARGEST_ROUNDING_ERROR:
             raise ValueError(
                 f"rounding errors can spoil the expansion with {len(values)} cumulants: "
-                "give fewer cumulants"
+                "give fewer cumulants, or check whether one is too large for the variance"
             )
         distances = (targets - values[0]) / deviation
         # Two equal factors of the exponential function reach farther into the tails
@@ -142,9 +148,6 @@ def _expand(
         result: NDArray[np.float64] = polynomial * factor * (factor / min(deviation, 1.0))
         result /= max(deviation, 1.0) * math.sqrt(2 * math.pi)
         result += 0.0  # Turn -0.0 into 0.0.
-    # The check of the rounding error limits the result, so no input is known that fails here.
-    if not np.isfinite(result).all():
-        raise OverflowError("a density or an intermediate result exceeds double precision")
     return result
 
 
@@ -178,17 +181,13 @@ def _normalize(cumulants: NDArray[np.float64]) -> tuple[float, NDArray[np.float6
     return math.ldexp(root, half), normalized
 
 
-def _divide_by_factorials(
-    normalized: NDArray[np.float64], unit: float = 1.0
-) -> NDArray[np.float64]:
+def _divide_by_factorials(normalized: NDArray[np.float64]) -> NDArray[np.float64]:
     """Divide the number of each order by the factorial of the order.
 
     Parameters
     ----------
     normalized : numpy.ndarray
         Numbers; the index is the order.
-    unit : float, default 1.0
-        Power of 2. The number of order ``n`` is also multiplied by ``unit**n``.
 
     Returns
     -------
@@ -198,7 +197,7 @@ def _divide_by_factorials(
     terms = normalized.copy()
     # Divide step by step: the factorials alone would overflow.
     for order in range(1, len(terms)):
-        terms[order:] /= order / unit
+        terms[order:] /= order
     return terms
 
 
@@ -254,7 +253,6 @@ def _gram_charlier_coefficients(terms: NDArray[np.float64]) -> NDArray[np.float6
 def _estimate_error(
     normalized: NDArray[np.float64],
     find_coefficients: Callable[[NDArray[np.float64]], NDArray[np.float64]],
-    degrees: int,
 ) -> float:
     r"""Estimate the largest error of the calculation of an expansion at any point.
 
@@ -268,8 +266,6 @@ def _estimate_error(
         Normalized cumulants from `_normalize`.
     find_coefficients : callable
         Function that computes the coefficients of the expansion.
-    degrees : int
-        Number of the coefficients.
 
     Returns
     -------
@@ -277,13 +273,9 @@ def _estimate_error(
         Estimate relative to the peak of the normal density. It can be infinite or
         ``NaN``.
     """
-    # The factor unit**n of the cumulant of order n multiplies the coefficient of degree
-    # j by unit**j. It makes up for the square root of j!, so that no number that matters
-    # underflows. A power of 2 causes no rounding.
-    unit = 2.0 ** max(round(math.log2(degrees / math.e) / 2), 0)
-    magnitudes = find_coefficients(_divide_by_factorials(np.abs(normalized), unit))
-    ratios = np.sqrt(np.arange(degrees, dtype=np.float64)) / unit
-    ratios[0] = 1
-    sizes = magnitudes * np.cumprod(ratios)
-    rounding = _SAFETY_FACTOR * (len(normalized) + 1) * 2.0**-53 * sizes.sum()
-    return float(rounding + sizes[_LARGEST_DEGREE + 1 :].sum())
+    magnitudes = find_coefficients(_divide_by_factorials(np.abs(normalized)))
+    # Multiply by the square roots of the factorials.
+    roots = np.sqrt(np.arange(len(magnitudes), dtype=np.float64))
+    roots[0] = 1
+    sizes = magnitudes * np.cumprod(roots)
+    return float(_SAFETY_FACTOR * (len(normalized) + 1) * 2.0**-53 * sizes.sum())

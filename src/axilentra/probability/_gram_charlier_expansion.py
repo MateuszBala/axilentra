@@ -8,7 +8,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from axilentra._dispatch import resolve_backend
-from axilentra.array_tools import check_declared_type, check_single_variable, count_dimensions
+from axilentra.array_tools import check_single_variable
 
 
 def gram_charlier_expansion(
@@ -28,8 +28,10 @@ def gram_charlier_expansion(
     cumulants : array_like
         One-dimensional sequence of real numbers of the same types: the cumulants of the
         orders 1, 2, and so on, without gaps. The first two are the mean and the
-        variance, and they are required. The number of cumulants sets the number of
-        terms.
+        variance, not the standard deviation, and they are required. Moments and data are
+        not suitable. For a standard deviation ``s``, a skewness, and an excess kurtosis,
+        pass ``[mean, s**2, skewness * s**3, kurtosis * s**4]``. The number of cumulants,
+        at most 90, sets the number of terms.
     backend : str or None, default None
         ``"numpy"``, or ``None`` for the same. It is part of every installation.
 
@@ -43,12 +45,12 @@ def gram_charlier_expansion(
     TypeError
         If an argument has an unsupported type.
     ValueError
-        If a number is ``NaN`` or infinite, there are fewer than two cumulants, the
-        variance is not positive, or rounding errors can spoil the result because there
-        are too many cumulants.
+        If a number is ``NaN`` or infinite, there are fewer than 2 or more than 90
+        cumulants, the variance is not positive, or rounding errors can spoil the result
+        because there are too many cumulants or one is too large for the variance.
     OverflowError
-        If a Python integer, a result, or an intermediate result exceeds the range of
-        double precision.
+        If a Python integer or an intermediate result exceeds the range of double
+        precision.
     axilentra.errors.UnknownBackendError
         If the backend does not exist.
     axilentra.errors.UnsupportedCapabilityError
@@ -109,11 +111,7 @@ def gram_charlier_expansion(
     >>> gram_charlier_expansion([4, 6], [4, 4, 8, 24]).round(4).tolist()
     [0.2369, 0.0655]
     """
-    check_declared_type(points, "points")
+    check_single_variable(points, "points")
     check_single_variable(cumulants, "cumulants")
-    run = resolve_backend(
-        "probability.gram_charlier_expansion",
-        backend,
-        dimensions=count_dimensions(points, "points"),
-    )
+    run = resolve_backend("probability.gram_charlier_expansion", backend)
     return cast("NDArray[np.float64]", run(points, cumulants))

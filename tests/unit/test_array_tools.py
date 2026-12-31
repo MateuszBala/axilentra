@@ -707,7 +707,7 @@ def test_error_messages_name_the_given_parameter() -> None:
         array_tools.check_finite(np.array([np.nan]), "y")
     with pytest.raises(ValueError, match="^y must have two dimensions"):
         array_tools.to_observations([1.0], "y")
-    with pytest.raises(ValueError, match="^y must contain at least one"):
+    with pytest.raises(ValueError, match="^y must not be empty"):
         array_tools.to_sample([], "y")
 
 

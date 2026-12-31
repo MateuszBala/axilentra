@@ -1,4 +1,4 @@
-"""Probability distributions, expansions of densities, and combinations of evidence."""
+"""Methods for probability distributions."""
 
 from axilentra.probability._edgeworth_expansion import edgeworth_expansion
 from axilentra.probability._gauss_hermite_series import gauss_hermite_series

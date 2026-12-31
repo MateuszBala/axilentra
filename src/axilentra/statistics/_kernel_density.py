@@ -68,6 +68,10 @@ def kernel_density(
     axilentra.errors.BackendUnavailableError
         If SciPy is not installed.
 
+    See Also
+    --------
+    axilentra.probability.gauss_hermite_series : Estimate a density by a sum of waves.
+
     Notes
     -----
     The estimate is the average of :math:`n` normal densities with the covariance

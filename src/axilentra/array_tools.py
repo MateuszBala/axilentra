@@ -496,7 +496,10 @@ def count_dimensions(values: object, name: str = "values") -> int:
             break
         current = current[0]
     if dimensions == 0:
-        raise TypeError(f"{name} must be a sequence or an array with at least one dimension")
+        raise TypeError(
+            f"{name} must be a sequence or an array with at least one dimension: "
+            "put a single number into a list"
+        )
     return dimensions
 
 
@@ -776,7 +779,9 @@ def to_observations(values: ArrayLike, name: str = "values") -> NDArray[np.float
     if array.ndim != 2:
         raise ValueError(f"{name} must have two dimensions, not {array.ndim}")
     if 0 in array.shape:
-        raise ValueError(f"{name} must contain at least one observation and one variable")
+        raise ValueError(
+            f"{name} must not be empty: give at least one observation and one variable"
+        )
     return array
 
 
@@ -989,6 +994,7 @@ def scale_sample_and_points(
     OverflowError
         If a sum or a deviation of the sample exceeds the range of double precision.
     """
+    # This also checks the overflow. The mean, which the points need too, is not returned.
     _, scale = scale_deviations(sample, axis=0)
     scale = np.where(scale == 0, 1.0, scale)
     mean = sum_real_array(sample, axis=0) / len(sample)

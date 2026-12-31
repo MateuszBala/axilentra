@@ -48,7 +48,7 @@ def gauss_hermite_series(values: ArrayLike, points: ArrayLike, degree: int) -> N
     deviations, positions, scale = scale_sample_and_points(sample, targets)
     spread = math.sqrt(np.square(deviations).mean())
     if spread == 0:
-        raise ValueError("values must not be all equal")
+        raise ValueError("values must contain at least two different numbers")
     count = len(sample)
     with np.errstate(all="ignore"):
         # One array for the sample and the points, so that one recursion serves both.

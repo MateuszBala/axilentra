@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import SupportsIndex, cast
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -14,7 +14,7 @@ from axilentra.array_tools import check_declared_type, check_integer, count_dime
 def gauss_hermite_series(
     values: ArrayLike,
     points: ArrayLike,
-    degree: int | np.integer[Any],
+    degree: SupportsIndex,
     *,
     backend: str | None = None,
 ) -> NDArray[np.float64]:

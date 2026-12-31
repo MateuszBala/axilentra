@@ -223,9 +223,10 @@ def test_too_many_cumulants_raise(name: str, shape: float, scale: int, largest: 
         EXPANSIONS[name]([4], gamma_cumulants(shape, scale, largest + 1))
 
 
-def test_rounding_check_does_not_depend_on_the_points() -> None:
+@pytest.mark.parametrize("largest", [1e26, -1e26])
+def test_rounding_check_does_not_depend_on_the_points(largest: float) -> None:
     # Arrange: at this root of a polynomial, the terms look small, but not their error.
-    cumulants = [0.0, 1.0] + [0.0] * 17 + [1e26]
+    cumulants = [0.0, 1.0] + [0.0] * 17 + [largest]
 
     # Act & Assert
     for points in ([7.619], [0.0], []):
@@ -319,10 +320,13 @@ def test_tails_reach_the_smallest_numbers(
     with localcontext() as context:
         context.prec = 40
         exact = (Decimal(-1012.5).exp() * Decimal(10) ** 150) / Decimal(2 * math.pi).sqrt()
-    assert expansion([4.5e-149], [0, 1e-300])[0] == pytest.approx(float(exact), rel=1e-12)
-    far = expansion([1e10, -1.7e308, 1.7e308], WAITING)
-    assert far.tolist() == [0, 0, 0]
-    assert not np.signbit(far).any()
+    result = expansion([4.5e-149], [0, 1e-300])[0]
+    assert result == pytest.approx(float(exact), rel=1e-12, abs=0)
+    # For the second list, the polynomial is negative at the mean, which stands for far points.
+    for cumulants in (WAITING, [0, 1, 0, -30]):
+        far = expansion([1e10, -1.7e308, 1.7e308], cumulants)
+        assert far.tolist() == [0, 0, 0]
+        assert not np.signbit(far).any()
     assert not recwarn.list
 
 
@@ -331,6 +335,8 @@ def test_tails_reach_the_smallest_numbers(
     [
         ([], ValueError, "at least the mean and the variance"),
         ([1], ValueError, "at least the mean and the variance"),
+        ([0, 1] + [0] * 89, ValueError, "at most 90 numbers, not 91.*not the data"),
+        ([0, 1, 1e13], ValueError, "one is too large for the variance"),
         ([1, 0], ValueError, "positive"),
         ([1, -1], ValueError, "positive"),
         ([1, 1, math.nan], ValueError, "cumulants"),
@@ -368,41 +374,35 @@ def exact_gram_charlier(normalized: dict[int, float], last: int, z: int) -> floa
         return float(total * (Decimal(-z * z) / 2).exp())
 
 
+@pytest.mark.parametrize("sign", [1, -1])
 @pytest.mark.parametrize(
-    ("order", "value", "last"),
+    ("name", "order", "value"),
     [
-        (100, 1e40, 740),
-        (100, 1e56, 740),
-        (3, 0.2, 745),
-        (310, 1e308, 620),
-        (281, 1e285, 281),
-        (3, 0.1, 745),
-        (280, 1e270, 280),
-        (40, 1e9, 281),
+        ("edgeworth", 3, 0.2),
+        ("edgeworth", 40, 1e20),
+        ("edgeworth", 90, 1e76),
+        ("gram_charlier", 3, 0.6),
+        ("gram_charlier", 40, 1e20),
+        ("gram_charlier", 90, 1e76),
     ],
 )
-def test_coefficients_that_underflow_do_not_spoil_the_result(
-    order: int, value: float, last: int
+def test_largest_number_of_cumulants_is_accurate(
+    name: str, order: int, value: float, sign: int
 ) -> None:
-    # Arrange: coefficients of a high degree can be too small for double precision
-    # although their terms are large.
-    cumulants = [0.0, 1.0] + [0.0] * (last - 2)
-    cumulants[order - 1] = value
+    # Arrange: with a single cumulant after the variance, the terms of the Edgeworth
+    # expansion have the degrees order, 2 * order, and so on.
+    cumulants = [0.0, 1.0] + [0.0] * 88
+    cumulants[order - 1] = sign * value
+    last = order * (88 // (order - 2)) if name == "edgeworth" else 90
     points = [0, 2, 9]
-    expected = [exact_gram_charlier({order: value}, last, z) for z in points]
+    expected = [exact_gram_charlier({order: sign * value}, last, z) for z in points]
 
     # Act
-    try:
-        result = gram_charlier_expansion(points, cumulants) * math.sqrt(2 * math.pi)
-    except ValueError:
-        result = None
+    result = EXPANSIONS[name](points, cumulants) * math.sqrt(2 * math.pi)
 
-    # Assert: an error is right only if a term that can underflow matters.
-    if result is None:
-        assert max(map(abs, expected)) > 1e-3
-        assert order * (last // order) > 280
-    else:
-        np.testing.assert_allclose(result, expected, rtol=1e-12, atol=1e-4)
+    # Assert: the terms matter, and the error stays below the documented limit.
+    assert max(abs(x - math.exp(-z * z / 2)) for x, z in zip(expected, points, strict=True)) > 1e-3
+    np.testing.assert_allclose(result, expected, rtol=1e-12, atol=1e-4)
 
 
 def reference_series(values: list[float], point: float, degree: int) -> float:
@@ -557,13 +557,16 @@ def test_series_far_from_the_values_is_zero(recwarn: pytest.WarningsRecorder) ->
     ("values", "points", "error", "message"),
     [
         ([], [0], ValueError, "at least one observation"),
-        ([3], [0], ValueError, "equal"),
-        ([0.1, 0.1, 0.1], [0], ValueError, "equal"),
+        ([3], [0], ValueError, "two different numbers"),
+        ([0.1, 0.1, 0.1], [0], ValueError, "two different numbers"),
         ([1, math.nan], [0], ValueError, "values"),
         ([1, math.inf], [0], ValueError, "values"),
         ([1, 2], [math.nan], ValueError, "points"),
         ([1, 2], [[0]], ValueError, "one|1 dimension"),
         ([1, 2], 0, ValueError, "one|1 dimension"),
+        (["1", "2"], [0], TypeError, "values"),
+        ([1j, 2], [0], TypeError, "real numbers"),
+        (np.ma.masked_array([1.0, 2.0], [True, False]), [0], TypeError, "values"),
         ([[1, 2]], [[0, 1]], UnsupportedCapabilityError, "dimension"),
         ([0, 5e-324], [0], OverflowError, "density"),
         ([1e308, 1.1e308, 1.2e308], [0], OverflowError, "sum"),
@@ -615,7 +618,7 @@ def test_points_of_unsupported_types_raise(method: Callable[..., Any]) -> None:
         method([10**400])
     with pytest.raises(ValueError, match="points"):
         method([math.inf])
-    with pytest.raises((UnsupportedCapabilityError, ValueError), match="dimension"):
+    with pytest.raises(ValueError, match="points must have .* dimension"):
         method([[1.0]])
     with pytest.raises(UnknownBackendError, match="available backends"):
         method([1.0], backend="native")
@@ -632,6 +635,41 @@ def test_declared_dtypes_give_double_precision(identifier: str) -> None:
         result = METHODS[identifier](np.array([0, 1, 1], dtype=dtype), backend=backend.name)
         assert result.dtype == np.float64
         np.testing.assert_array_equal(result, expected)
+
+
+def test_cumulants_and_values_can_have_every_type() -> None:
+    # Arrange
+    pd = pytest.importorskip("pandas")
+    functions: list[Callable[..., Any]] = [
+        lambda numbers: edgeworth_expansion([0, 5], numbers),
+        lambda numbers: gram_charlier_expansion([0, 5], numbers),
+        lambda numbers: gauss_hermite_series(numbers, [0, 5], 3),
+    ]
+
+    for function in functions:
+        expected = function([4.0, 4.0, 8.0, 24.0])
+
+        # Act & Assert
+        for dtype in ("int8", "uint64", "float16", "float32"):
+            np.testing.assert_array_equal(function(np.array([4, 4, 8, 24], dtype)), expected)
+        np.testing.assert_array_equal(
+            function(pd.Series([4, 4, 8, 24], index=list("dcba"))), expected
+        )
+
+
+def test_input_is_not_modified() -> None:
+    # Arrange
+    points, cumulants = np.linspace(-1, 9, 5), np.array(WAITING, dtype=float)
+    copies = points.copy(), cumulants.copy()
+
+    # Act
+    edgeworth_expansion(points, cumulants)
+    gram_charlier_expansion(points, cumulants)
+    gauss_hermite_series(cumulants, points, 5)
+
+    # Assert
+    np.testing.assert_array_equal(points, copies[0])
+    np.testing.assert_array_equal(cumulants, copies[1])
 
 
 def test_no_points_give_no_results(method: Callable[..., Any]) -> None:
