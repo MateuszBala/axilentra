@@ -35,6 +35,8 @@ series, the public API may change between releases.
   `axilentra.probability.generalized_hyperbolic_distribution`, and
   `axilentra.probability.normal_inverse_gaussian_distribution`: distributions of one variable. They
   return `axilentra.results.Distribution` and need the extra `scipy`.
+- `axilentra.probability.stable_distribution`: stable distributions, also for the catalog entry C0581.
+  The default backend is an own algorithm that needs only NumPy. The backend `"scipy"` is optional.
 - `axilentra.probability.distribution_density`, `axilentra.probability.distribution_cumulative`, and
   `axilentra.probability.distribution_quantile`: the density, the probability of a value up to a
   point, and the quantile of such a distribution.

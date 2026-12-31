@@ -26,6 +26,7 @@ from axilentra.probability._normal_inverse_gaussian_distribution import (
 )
 from axilentra.probability._polynomial_chaos_basis import polynomial_chaos_basis
 from axilentra.probability._skewed_student_t_distribution import skewed_student_t_distribution
+from axilentra.probability._stable_distribution import stable_distribution
 from axilentra.probability._student_t_distribution import student_t_distribution
 
 __all__ = [
@@ -49,5 +50,6 @@ __all__ = [
     "normal_inverse_gaussian_distribution",
     "polynomial_chaos_basis",
     "skewed_student_t_distribution",
+    "stable_distribution",
     "student_t_distribution",
 ]

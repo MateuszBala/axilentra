@@ -67,6 +67,48 @@ def scale_density(density: NDArray[np.float64], scale: float) -> NDArray[np.floa
     return result
 
 
+def evaluate_standardized(
+    function: Callable[[str, NDArray[np.float64]], NDArray[np.float64]],
+    quantity: str,
+    points: NDArray[np.float64],
+    scale: float,
+) -> NDArray[np.float64]:
+    """Compute the density or the cumulative probability at standardized points.
+
+    Parameters
+    ----------
+    function : callable
+        Function of the quantity and of finite points, for the scale 1.
+    quantity : {"density", "cumulative"}
+        What to compute.
+    points : numpy.ndarray
+        Standardized points. They are infinite beyond the range of double precision.
+    scale : float
+        Scale of the distribution.
+
+    Returns
+    -------
+    numpy.ndarray
+        One result per point.
+
+    Raises
+    ------
+    OverflowError
+        If a density, or a point at which the distribution has not ended, exceeds the range
+        of double precision.
+    """
+    inside = np.isfinite(points)
+    if quantity == "density":
+        # The density of a standard distribution is below 1e-300 at points this large.
+        density = np.zeros(points.shape)
+        density[inside] = function("density", points[inside])
+        return scale_density(density, scale)
+    result = function("cumulative", np.clip(points, -_LARGEST, _LARGEST))
+    if ((result[~inside] > 0) & (result[~inside] < 1)).any():
+        raise OverflowError("a point divided by the scale exceeds the range of double precision")
+    return result
+
+
 def run_standard(
     standard: StandardDistribution,
     quantity: str,
@@ -100,16 +142,9 @@ def run_standard(
         with np.errstate(over="ignore", under="ignore"):
             return location + scale * standard("quantile", values, **shape)
     assert values is not None
-    points = standardize(values, location, scale)
-    inside = np.isfinite(points)
-    if quantity == "density":
-        # The density of a standard distribution is below 1e-300 at points this large.
-        density = np.zeros(points.shape)
-        density[inside] = standard("density", points[inside], **shape)
-        return scale_density(density, scale)
-    result: NDArray[np.float64] = standard(
-        "cumulative", np.clip(points, -_LARGEST, _LARGEST), **shape
+    return evaluate_standardized(
+        lambda name, points: standard(name, points, **shape),
+        quantity,
+        standardize(values, location, scale),
+        scale,
     )
-    if ((result[~inside] > 0) & (result[~inside] < 1)).any():
-        raise OverflowError("a point divided by the scale exceeds the range of double precision")
-    return result

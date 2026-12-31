@@ -2729,6 +2729,55 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="probability.stable_distribution",
+        catalog_ids=("C0014", "C0581"),
+        summary="Creates a stable distribution, also called alpha-stable or Lévy stable.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._stable_distribution_numpy:stable_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale", "parameterization"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A stability from 0.1 to 2.",
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points and k of nodes for each.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+            ),
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._stable_distribution_scipy:stable_distribution",
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale", "parameterization"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A stability from 0.1 to 2, except for narrow ranges beside 1.",
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points and k of density evaluations for each.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()

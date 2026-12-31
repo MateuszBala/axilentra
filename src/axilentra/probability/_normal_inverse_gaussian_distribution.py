@@ -56,7 +56,8 @@ def normal_inverse_gaussian_distribution(
     axilentra.errors.UnsupportedCapabilityError
         If the parameters are outside the range in which the results were checked:
         ``tail`` from 0.01 to 10,000, ``skew`` up to 99% of ``tail`` in size, and a standard
-        deviation of at most 5,000 for the scale 1.
+        deviation of at most 5,000 for the scale 1. Also if SciPy
+        cannot integrate the density for these parameters.
 
     See Also
     --------

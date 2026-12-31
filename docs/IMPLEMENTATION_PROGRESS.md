@@ -450,7 +450,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.probability (46)
 
-- [ ] **C0014** — Alpha-Stable Distribution (additional density evaluation cost) — ADAPTER? `scipy` — `0.5.0`
+- [x] **C0014** — Alpha-Stable Distribution (additional density evaluation cost) — IMPLEMENTED — `numpy`, `scipy` — `0.5.0`
 
   (c0014)=
   <a name="c0014"></a>
@@ -538,7 +538,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0491)=
   <a name="c0491"></a>
-- [ ] **C0581** — Lévy Stable Distributions — ADAPTER? `scipy` — `0.5.0`
+- [x] **C0581** — Lévy Stable Distributions — IMPLEMENTED — `numpy`, `scipy` — `0.5.0`
 
   (c0581)=
   <a name="c0581"></a>
