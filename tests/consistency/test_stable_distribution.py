@@ -301,7 +301,7 @@ def test_backends_agree_where_scipy_is_accurate() -> None:
     p = np.array([0.01, 0.1, 0.3, 0.8, 0.99])
 
     # Act & Assert
-    for stability in (0.5, 0.7, 0.9, 1.1, 1.5, 1.95):
+    for stability in (0.5, 0.6, 0.7, 1.1, 1.5, 1.95):
         for skew in (-0.9, 0.2, 0.6):
             own, other = (
                 stable_distribution(stability, skew, parameterization="S0", backend=name)
