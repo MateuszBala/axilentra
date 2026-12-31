@@ -566,8 +566,10 @@ def test_failed_integral_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     with pytest.raises(ConvergenceError, match="density at the point 3.0"):
         distribution_density(distribution, [0, 3])
-    monkeypatch.setattr(stats.genhyperbolic, "sf", lambda x, *shape: np.zeros(np.shape(x)))
-    with pytest.raises((ConvergenceError, UnsupportedCapabilityError)):
+    # A part of the peak that is lost at the mean is noticed when the distribution is created.
+    monkeypatch.setattr(stats.genhyperbolic, "pdf", density)
+    monkeypatch.setattr(stats.genhyperbolic, "sf", lambda x, *shape: original(x, *shape) / 2)
+    with pytest.raises(UnsupportedCapabilityError, match="cannot integrate the density"):
         generalized_hyperbolic_distribution(1, 5, 3)
 
 
