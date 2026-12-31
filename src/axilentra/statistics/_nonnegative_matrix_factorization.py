@@ -77,9 +77,9 @@ def nonnegative_matrix_factorization(
     The problem has many local minima. The function starts 20 times, continues the four
     best attempts, and checks the conditions of a minimum. This does not guarantee the best
     of all solutions, unless the error equals that of `low_rank_approximation`, which is
-    the smallest possible one. Then many solutions are equally good, and the function
-    returns one of them. For two or more components, each component then usually contains
-    a 0.
+    the smallest possible one. Even then, several solutions can be equally good, and the
+    function returns one of them. In this case, each of two or more components usually
+    contains a 0.
 
     Solutions are often **not unique**: compare the components for several seeds before you
     interpret them.

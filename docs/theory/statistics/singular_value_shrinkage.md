@@ -272,7 +272,7 @@ Singular values of the signal and of the data, for one table of each size.
 Typical error of the four estimates.
 ```
 
-**What this means for the decision.** For the large table, use the shrinkage. The threshold is not better than the true number of patterns here. The estimated noise is about 3% too large, so in about a quarter of the tables, the third pattern is removed as well. It is more accurate than an approximation with the true number of patterns, although it does not know this number.
+**What this means for the decision.** For the large table, use the shrinkage. The threshold is not better than the true number of patterns here. The estimated noise is about 3% too large, so in about a quarter of the tables, the third pattern is removed as well. The shrinkage is more accurate than an approximation with the true number of patterns, although it does not know this number.
 
 For the small table, do not use it: the error is larger than that of the unchanged data. If the noise level is known from another source, pass it as `noise_level`.
 

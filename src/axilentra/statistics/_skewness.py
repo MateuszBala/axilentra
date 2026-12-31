@@ -71,8 +71,8 @@ def skewness(
 
         \lambda_3 = \frac{m_3}{m_2^{3/2}} .
 
-    It is 0 for symmetric data, positive if the tail with larger values is longer, and
-    negative if the other one is. A skewness of 0 does not prove symmetry.
+    It is 0 for symmetric data, usually positive if the tail with larger values is longer,
+    and usually negative if the other one is. A skewness of 0 does not prove symmetry.
 
     This is the skewness of the given values. As an estimate for a population, it is
     biased. For :math:`N > 2`, the factor :math:`\sqrt{N(N-1)}/(N-2)` gives the adjusted

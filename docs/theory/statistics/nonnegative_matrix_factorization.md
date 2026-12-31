@@ -77,13 +77,13 @@ Between these two limits, there is often room: several cones contain the rows, a
 - the cone cannot be narrower, for example because some rows contain only one part, **and**
 - the cone cannot be wider, because the components themselves have zeros in suitable places.
 
-An exact factorization is certain in this simple case: for each part, some row contains only this part, and some variable occurs only in this part.
+An exact factorization is unique, apart from the order and the scale of the parts, in this simple case: for each part, some row contains only this part, and some variable occurs only in this part.
 
 The first condition alone is not enough. If all parts share a constant background, the components can be wrong although pure rows exist.
 
 ### Rank and number of parts
 
-A table of rank $r$ can need more than $r$ nonnegative parts. An exact factorization is certain for $k = \min(n, p)$, and for a table of rank 2 with $k = 2$: its rows lie in a plane, and the two outermost rows span a cone that contains all others.
+A table of rank $r$ can need more than $r$ nonnegative parts. An exact factorization always exists for $k = \min(n, p)$, and for a table of rank 2 with $k = 2$: its rows lie in a plane, and the two outermost rows span a cone that contains all others.
 
 ## Properties, computational characteristics, and limitations
 
@@ -288,7 +288,7 @@ The error does not warn about this, and the seeds only weakly. Their components 
 **Before you use this with your own data:**
 
 - Repeat the calculation with several seeds. Interpret the components only if they agree.
-- Add measurements of single parts, if possible. This helps, but it is enough only if each part also has a column in which only it occurs. A background shared by all parts can still give wrong components, and the seeds may agree on them.
+- Add measurements of single parts, if possible. This helps, but it is not always enough. It is enough, for example, if each part also has a column in which only it occurs. A background shared by all parts can still give wrong components, and the seeds may agree on them.
 - Agreement between seeds is necessary but no proof. Compare with known parts.
 
 ## Tutorials

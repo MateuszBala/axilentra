@@ -286,7 +286,7 @@ This tutorial uses the method in practice, with a simple and an advanced noteboo
 
 ## References and Further Reading
 
-Groeneboom, Jongbloed, and Wellner prove that the solution is unique and state the conditions of the minimum. Guntuboyina and Sen review this and related methods. The solver and the limit of the error are derived for Axilentra; the equations are solved with SciPy {footcite:p}`scipy-solveh`.
+Groeneboom, Jongbloed, and Wellner prove that the solution is unique and state the conditions of the minimum. Guntuboyina and Sen review this and related methods. The solver and the limit of the error are derived for Axilentra; the equations are solved with a Cholesky factorization from SciPy {footcite:p}`scipy-cho-solve-banded`, and a second turn corrects the rounding errors.
 
 ```{footbibliography}
 ```

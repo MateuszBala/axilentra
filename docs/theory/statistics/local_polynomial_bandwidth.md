@@ -289,7 +289,7 @@ With related errors, the method fails: it usually took the smallest candidate, a
 - If the smallest candidate wins, first check for related errors, and only then add smaller ones.
 - If you know the size of the noise, compare it with the smallest prediction error. If the error is much smaller, neighbors probably have related errors.
 - For time series, check whether the residuals of neighbors are related, for example with [lagged correlations](lagged_correlation_matrix.md). Use a curve with a clearly larger bandwidth for this. A curve that follows the noise hides the relation.
-- The function `smooth` above fits lines, so it belongs to `degree=1`. Its result is `nan` where the window contains fewer than two different `x`.
+- The function `smooth` above fits lines, so it belongs to `degree=1`. Its result is meaningless where the window contains fewer than two different `x`: `nan`, an infinite value, or, because of rounding, a wrong number.
 
 ## Tutorials
 
