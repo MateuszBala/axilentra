@@ -538,7 +538,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0491)=
   <a name="c0491"></a>
-- [x] **C0581** — Lévy Stable Distributions — IMPLEMENTED — `numpy`, `scipy` — `0.5.0`
+- [x] **C0581** — Lévy Stable Distributions — ALIAS — [C0014](#c0014), as `probability.stable_distribution` — `0.5.0`
 
   (c0581)=
   <a name="c0581"></a>
