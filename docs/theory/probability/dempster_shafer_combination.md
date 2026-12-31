@@ -215,19 +215,29 @@ down:
 Ten tosses of a coin prove nothing, so only the second row is right here. Give to $X$ only the part in
 which the source is useless, for example because the sensor was switched off.
 
-With more than two outcomes, divide the part for wrong answers among the other *single* outcomes. Do not
-give it to their set. For example, sources guess one of four outcomes, so they are right in 25% of the
-cases. All of them name the outcome 0:
+With more than two outcomes, one rule is enough: **if a source is sometimes wrong, use only single outcomes
+for it.** Give each outcome a mass in proportion to how often the source gives this answer when the outcome
+is true. For example, take four outcomes and a source that is right in 90% of the cases:
+
+- It names the outcome 0. It says so in 90% of the cases if 0 is true. If it confuses the outcomes equally
+  often, it says so in 3.3% of the cases if 1, 2, or 3 is true. The masses are 0.9 and three times 0.033.
+- It names the group {0, 1}. It says so in 90% of the cases if 0 or 1 is true, and in 10% if 2 or 3 is true.
+  Divided by the sum 2, the masses are 0.45, 0.45, 0.05, and 0.05.
+
+Do not give these parts to sets. The next table shows sources that only guess and all give the same answer.
+The first two name the outcome 0 and are right in 25% of the cases. The last two name the group {0, 1} and are
+right in 50%:
 
 | Equal answers | 1 | 5 | 10 |
 | --- | --- | --- | --- |
-| Belief if the set {1, 2, 3} gets 0.75 | 0.25 | 0.0041 | 0.00002 |
-| Belief if the outcomes 1, 2, and 3 get 0.25 each | 0.25 | 0.25 | 0.25 |
+| Belief in 0: 0.25 for {0}, and 0.75 for the *set* {1, 2, 3} | 0.25 | 0.0041 | 0.00002 |
+| Belief in 0: 0.25 for each single outcome | 0.25 | 0.25 | 0.25 |
+| Belief in {0, 1}: 0.5 for the *set* {0, 1}, and 0.25 each for 2 and 3 | 0.5 | 0.941 | 0.998 |
+| Belief in {0, 1}: 0.25 for each single outcome | 0.5 | 0.5 | 0.5 |
 
-In the first row, the wrong answers seem to agree with each other, and pure guessing nearly excludes the
-outcome 0. The second row is right. Equal parts assume that the source confuses the outcome with each
-other one equally often. If this is not true, or if some outcomes are more probable from the start, use
-Bayes' rule instead.
+Guessing proves nothing, so only the rows with single outcomes are right. The reason: Dempster's rule reads
+a set as "correct, but not more precise". With single outcomes, the rule is the same as Bayes' rule for
+outcomes that are equally probable from the start. If they are not, use Bayes' rule itself.
 
 ### The same evidence twice
 
@@ -646,7 +656,7 @@ conflict.
 - Write down where the evidence of each source comes from. If several sources use the same data, keep only
   one of them.
 - Ask for each source: how often is it useless, and how often is it wrong? Discount it by the first share,
-  unless the masses already contain it. Divide the second share among the other single outcomes.
+  unless the masses already contain it. For a source that is sometimes wrong, use only single outcomes.
 - Repeat the calculation with other doubts and without each source. Report how the result changes.
 - Always report the conflict next to the beliefs.
 
