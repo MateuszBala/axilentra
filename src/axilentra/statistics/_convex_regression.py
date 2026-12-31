@@ -79,7 +79,8 @@ def convex_regression(
     distance to the exact result is at most about 1e-5 times the largest distance of ``y``
     from its median. In tests, it was close to the rounding error.
 
-    Each step takes :math:`O(n)` time for sorted ``x``, and the memory is :math:`O(n)`. The
+    Each step solves equations in :math:`O(n)` time, once or several times. The memory is
+    :math:`O(n)`, plus the knots of all steps. The
     number of steps depends on the data. It is usually small, but it can reach thousands for
     large samples.
 

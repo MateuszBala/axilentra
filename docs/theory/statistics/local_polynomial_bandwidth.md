@@ -56,7 +56,7 @@ The weights $K$ are those of the *Epanechnikov kernel* without its constant fact
 
 ### Why the observation itself must be left out
 
-If $y_i$ took part in its own prediction, the smallest bandwidth would always win: with no neighbors, the curve passes through every point, and the error is 0. Without $y_i$, following the noise is no advantage. This is called *leave-one-out cross-validation*.
+If $y_i$ took part in its own prediction, small bandwidths would usually win. In the extreme case of a mean without any neighbors, the curve passes through every point, and the error is 0. Without $y_i$, following the noise is no advantage. This is called *leave-one-out cross-validation*.
 
 ### What the error measures
 
@@ -83,11 +83,11 @@ For $n$ observations, $k$ candidates, and at most $m$ observations in a window:
 | Property | Value |
 | --- | --- |
 | Time | $O(k\, n\, m\, (p + 1)^2)$ |
-| Auxiliary memory | $O(n + m p)$, plus blocks of at most about 100 MB |
+| Auxiliary memory | $O(k n + m p)$, plus blocks of at most about 100 MB |
 | Input dimensions | 1 |
 | Processes arrays in bulk | Yes |
 
-- **Speed:** one bandwidth with 10 000 observations took about a second with 2000 neighbors and 4 seconds with all of them in one measurement. For larger samples, choose the bandwidth with a random part of the data.
+- **Speed:** one bandwidth with 10 000 observations took about a second with 2000 neighbors and 4 seconds with all of them in one measurement. For larger samples, a random part of the data gives a first idea of the range. The best bandwidth becomes smaller with more data, so the one chosen for a part is usually too large for all of them.
 - **Isolated observations:** a single one excludes all bandwidths that do not reach enough neighbors. Look for it if many errors are infinite.
 - **Repeated `x`:** only one observation is left out. If the others at the same place have related errors, small bandwidths get an advantage.
 - **Units:** the bandwidths have the unit of `x`. Neither adding a constant to `y` nor multiplying it by a positive number changes the choice.
@@ -111,7 +111,7 @@ Avoid it, or take care, when:
 ## Illustrations of the theory
 
 ```{figure} assets/local_polynomial_bandwidth_definition.svg
-:alt: Left, a point is left out; a weight curve above its neighbors and a straight line through them give a prediction, and the vertical distance to the point is marked. Right, three curves through the same points: too wiggly, suitable, and almost straight.
+:alt: Left, a point is left out; its neighbors are darker the more weight they have. A straight line through them gives a prediction, and the vertical distance to the point is marked. Right, three curves through the same points: too wiggly, suitable, and almost straight.
 
 Left: one observation (orange) is predicted by the line through its neighbors; darker points have more weight. Right: curves with a small, a suitable, and a large bandwidth.
 ```

@@ -24,7 +24,7 @@ def lepski_selection(
     axis: SupportsIndex = 0,
     backend: str | None = None,
 ) -> int | NDArray[np.int64]:
-    r"""Select the widest window whose estimate agrees with all narrower ones.
+    r"""Select the widest window up to which all estimates agree.
 
     This function is experimental and may change between releases.
 

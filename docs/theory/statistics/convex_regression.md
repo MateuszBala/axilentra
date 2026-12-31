@@ -34,7 +34,7 @@ from version 0.4.0. It needs the `scipy` extra: `pip install "axilentra[scipy]"`
 
 ## Mathematical formulation
 
-Let $t_1 < \dots < t_m$ be the different values of `x`, $w_k$ the number of observations at $t_k$, and $\bar y_k$ their mean response. The result minimizes {footcite:p}`guntuboyina-2018`
+Let $t_1 < \dots < t_m$ be the different values of `x`, $w_k$ the number of observations at $t_k$, and $\bar y_k$ their mean response. The result minimizes the following sum. The source {footcite:p}`guntuboyina-2018` has different $x$ and no weights; the weights follow from {eq}`isotonic-regression-groups`.
 
 $$
 \sum_{k=1}^{m} w_k (\bar y_k - f_k)^2 \qquad \text{subject to} \quad
@@ -82,8 +82,8 @@ This limit is cautious. In more than 20&nbsp;000 random problems, among them man
 
 | Property | Value |
 | --- | --- |
-| Time | $O(n \log n)$ for sorting, and $O(n)$ per step; the number of steps depends on the data |
-| Auxiliary memory | $O(n)$ |
+| Time | $O(n \log n)$ for sorting, and $O(n)$ for each solution of the equations; their number depends on the data |
+| Auxiliary memory | $O(n)$, plus the knots of all steps |
 | Input dimensions | 1 |
 | Processes arrays in bulk | Yes, within each step |
 
@@ -189,7 +189,7 @@ value.
 
 *The true answer.* The derivative $-4/s^2 + 0.3$ vanishes at $s = \sqrt{4/0.3} = 3.65$. The cost there is $2\sqrt{4 \cdot 0.3} = 2.19$.
 
-*Why the size is hard to find.* Near the minimum, the cost at the distance $u$ is higher by about $\tfrac12 \cdot \tfrac{8}{3.65^3} u^2 = 0.082\, u^2$. A size that is wrong by a whole unit costs only 0.08 more, about half of the deviation of a single measurement.
+*Why the size is hard to find.* Near the minimum, the cost at the distance $u$ is higher by about $\tfrac12 \cdot \tfrac{8}{3.65^3} u^2 = 0.082\, u^2$. A size that is wrong by a whole unit costs only about 0.06 to 0.11 more, less than the deviation of a single measurement.
 
 ### Reproduction with Python and Axilentra
 
@@ -253,14 +253,14 @@ runs this code, so both use the same data.
 The measured costs (blue), the fit (orange), and the true cost (black, dashed).
 ```
 
-**How to read the figure.** The valley is flat between about 2.5 and 5. Many sizes there cost almost the same.
+**How to read the figure.** The valley is flat: between about 3 and 4.5, the true cost is at most 0.05 above the lowest.
 
 #### The cheapest size in repeated measurements
 
 ```{figure} assets/convex_regression_advanced.svg
-:alt: Two histograms of the cheapest size. Both are centered near 3.5. The one for the data is wider, with answers up to 6.
+:alt: Two histograms of the cheapest size. Both have bars mainly near 3 and 4, on both sides of the true answer. The one for the data is wider, with answers up to 6.
 
-The size with the smallest value in 500 repetitions, for the data and for the fit. The dashed line marks the true answer.
+The size with the smallest value in 500 repetitions, for the data and for the fit. The dashed line marks the true answer. Only measured sizes can be answers, and none was measured close to it.
 ```
 
 **What this means for the decision.** The fit has its lowest point at 280 pieces, but its cost is at most 0.05 higher for all sizes from about 270 to 520 pieces. Any of them is a reasonable choice. The factory decides which extra cost it accepts.
@@ -268,7 +268,7 @@ The size with the smallest value in 500 repetitions, for the data and for the fi
 The fit reduces the error of the costs to less than half. The extra cost of its answer is on average 0.03, half as much as with the cheapest single
 measurement.
 
-The exact size remains uncertain, because the valley is flat. This does not matter: within it, all sizes cost almost the same.
+The exact size remains uncertain, because the valley is flat. This matters little: near the lowest point, the sizes cost almost the same.
 
 **Before you use this with your own data:**
 

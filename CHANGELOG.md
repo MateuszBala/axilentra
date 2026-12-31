@@ -78,8 +78,7 @@ series, the public API may change between releases.
   It needs the `scipy` extra.
 - `axilentra.statistics.convex_regression`: a curve that bends in only one direction. It needs the `scipy`
   extra.
-- `axilentra.statistics.lepski_selection`: the widest window whose estimate agrees with those of all narrower
-  ones.
+- `axilentra.statistics.lepski_selection`: the widest window up to which all estimates agree.
 - `axilentra.statistics.local_polynomial_bandwidth`: the window width that best predicts observations from
   their neighbors.
 - `axilentra.array_tools.fit_local_polynomials`: weighted polynomials for the neighbors of many points.

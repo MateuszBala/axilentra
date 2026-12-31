@@ -2,8 +2,8 @@
 
 ## Overview
 
-An average over a wide window has little noise, but it blurs changes. A narrow window shows changes, but it is noisy. Lepski's method chooses the window separately for each place: it takes the widest one whose result still agrees with those of all
-narrower windows.
+An average over a wide window has little noise, but it blurs changes. A narrow window shows changes, but it is noisy. Lepski's method chooses the window separately for each place: it widens the window as long as the results of all windows so far agree
+with each other.
 
 The input is a list of estimates of the same quantity, from the narrowest to the widest window, with their standard errors, which describe how much an estimate varies by chance. The result is the position of the chosen one. The method works with averages, local lines, and any other
 estimates with known standard errors.
@@ -54,7 +54,7 @@ This rule is called the *intersection of confidence intervals*. Intervals that o
 
 ### Why disagreement shows a blurred change
 
-A narrow window has a small *bias*, which is the systematic error due to blurring, and a large standard error. With a wider window, the noise falls and the bias grows. As long as the bias is small compared with the noise, the estimates differ only by chance, and their intervals overlap. When a wide window
+A narrow window has a small *bias*, which is the systematic error due to blurring, and a large standard error. With a wider window, the noise falls and the bias grows. As long as the bias is small compared with the noise, the estimates differ only by chance, and their intervals usually overlap, unless $\Gamma$ is small. When a wide window
 includes a change, its estimate leaves the range allowed by the narrower ones.
 
 This needs narrow windows with a small bias. If even the narrowest window includes the change, all estimates can be wrong in a similar way. They then agree, and the method notices nothing.
@@ -71,7 +71,7 @@ The first disagreement ends the search, even if a still wider window agrees agai
 
 ### Other variants need other thresholds
 
-Lepski, Mammen, and Spokoiny compare a window only with the narrower ones and use other limits for the differences {footcite:p}`lepski-1997`. A common short form replaces the right side of {eq}`lepski-selection-pairs` by $\Gamma s_j$, where $j$ is the narrower window. With the same $\Gamma$, this short form never chooses a wider window than the
+Lepski, Mammen, and Spokoiny compare a window only with the narrower ones and use other limits for the differences {footcite:p}`lepski-1997`. Their search also does not stop at the first disagreement. A common short form replaces the right side of {eq}`lepski-selection-pairs` by $\Gamma s_j$, where $j$ is the narrower window. With the same $\Gamma$, this short form never chooses a wider window than the
 rule here. So do not copy a threshold from another variant.
 
 ### What the threshold means
@@ -97,7 +97,7 @@ For $N$ numbers in `estimates`:
 - **Units:** multiplying the estimates and the standard errors by the same positive number, or adding a constant to the estimates, changes nothing apart from rounding.
 - **Order:** the function cannot detect a reversed order. The result would then have no meaning.
 - **Standard errors:** give the error of each *estimate*, not of a single observation. If they are too small, the windows become too narrow.
-- **After the choice:** the chosen estimate has a larger error than its $s_i$, because the data also decided about the window.
+- **After the choice:** the error of the chosen estimate can be larger than its $s_i$, above all for a narrow window, because the data also decided about the window.
 - **Missing values:** `NaN` and infinities raise `ValueError`.
 
 ## When, where, and why to use the method
@@ -111,12 +111,12 @@ Avoid it, or take care, when:
 
 - the signal changes at a similar speed everywhere. One window is then simpler and can be clearly better. Choose it by [prediction errors](local_polynomial_bandwidth.md), which needs neither standard errors nor a threshold;
 - the size of the noise is unknown or changes, and you cannot estimate it;
-- neighboring observations have related errors. The usual formula $\sigma/\sqrt{n}$ is then too small.
+- neighboring observations have positively related errors. The usual formula $\sigma/\sqrt{n}$ is then too small.
 
 ## Illustrations of the theory
 
 ```{figure} assets/lepski_selection_definition.svg
-:alt: Vertical intervals for eight windows from narrow to wide. The first five overlap in a gray band. The sixth lies above the band and is marked in another color.
+:alt: Vertical intervals for eight windows from narrow to wide. The first five overlap in a gray band; the fifth, the chosen one, is marked in another color. The sixth lies just above the band.
 
 Intervals of averages over growing windows near a jump. The gray band is the common part up to the chosen window. The next interval does not reach it.
 ```

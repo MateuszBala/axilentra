@@ -60,7 +60,7 @@ The first sum does not depend on the fit. So the method can use the means $\bar 
 
 ### Merging neighbors
 
-The *pool-adjacent-violators algorithm* goes through the means from left to right {footcite:p}`leeuw-2009`. If a value is smaller than the one before, both are replaced by their weighted mean. This is repeated until no value is smaller than the one
+The *pool-adjacent-violators algorithm* goes through the means from left to right {footcite:p}`leeuw-2009,guntuboyina-2018`. If a value is smaller than the one before, both are replaced by their weighted mean. This is repeated until no value is smaller than the one
 before. The result is a series of *blocks* with constant values, and each value is the mean of the observations in its block.
 
 It follows that the mean of all fitted values equals the mean of `y`.

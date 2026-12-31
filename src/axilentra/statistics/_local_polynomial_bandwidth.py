@@ -92,7 +92,7 @@ def local_polynomial_bandwidth(
 
     For :math:`n` observations, :math:`m` observations in the largest window, the degree
     :math:`p` and :math:`k` candidates, the calculation takes :math:`O(k n m (p + 1)^2)` time.
-    The memory is :math:`O(n + m p)` plus blocks of limited size.
+    The memory is :math:`O(k n + m p)` plus blocks of limited size.
 
     See :doc:`/theory/statistics/local_polynomial_bandwidth` for the theory and a worked
     example.

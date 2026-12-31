@@ -1798,7 +1798,7 @@ _METHODS: tuple[MethodInfo, ...] = (
     MethodInfo(
         id="statistics.lepski_selection",
         catalog_ids=("E0276",),
-        summary="Selects the widest window whose estimate agrees with all narrower ones.",
+        summary="Selects the widest window up to which all estimates agree.",
         default_backend="numpy",
         backends=(
             BackendInfo(
