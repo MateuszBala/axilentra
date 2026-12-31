@@ -48,7 +48,7 @@ $$
 \hat\imath = \max \{ i : D_0 \cap D_1 \cap \dots \cap D_i \ne \emptyset \} .
 $$ (lepski-selection-definition)
 
-This rule is called the *intersection of confidence intervals*. Intervals that only touch have a common point.
+This rule is called the *intersection of confidence intervals*. Intervals that only touch have a common point; in double precision, rounding decides such cases.
 
 ## Theory and mathematical reasoning
 

@@ -67,9 +67,9 @@ and $S_j = 0$ for $j = m$ and for every $j$ at which the slope changes. The sour
 The solution is a broken line that bends only at a few observations, the *knots*. If the knots are known, their values follow from a system of linear equations with only three diagonals. The method starts with a straight line. Then it repeats two steps:
 
 1. Between two neighboring knots, add the point where the residuals ask most for a bend.
-2. Solve the equations. If the line bends in the wrong direction at a knot, move only until this bend vanishes, and remove the knot.
+2. Solve the equations. If the line bends in the wrong direction at some knots, remove them and solve again.
 
-Every step reduces the error, so no set of knots appears twice without rounding.
+If removing them all at once does not reduce the error, the method moves only until the first wrong bend vanishes, removes this knot, and continues. So every step reduces the error, and no set of knots appears twice without rounding.
 
 ### How the result is checked
 
@@ -87,7 +87,7 @@ This limit is cautious. In more than 20&nbsp;000 random problems, among them man
 | Input dimensions | 1 |
 | Processes arrays in bulk | Yes, within each step |
 
-- **Speed:** 10 000 noisy observations took about 0.03 seconds, 100 000 about one second in one measurement. Difficult data can take much longer.
+- **Speed:** 10 000 noisy observations took about 0.03 seconds, 100 000 about one second in one measurement. The time grows with the number of steps. If a long part of a large sample bends in the wrong direction, it can be much longer: a wave with 100 000 points took half a minute, and a single jump more than a minute.
 - **What is kept:** convex data are returned unchanged. The sums of $y_i$ and of $x_i y_i$ are the same for the data and the fit. Adding a straight line to `y` adds it to the result.
 - **Ends:** at the smallest and the largest `x`, the result is less certain, because a steep slope costs nothing there.
 - **Range:** unlike isotonic regression, the fit can be larger than every `y`. For the largest numbers of double precision, this can raise `OverflowError`.

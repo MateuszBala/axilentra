@@ -141,6 +141,14 @@ def test_isotonic_regression_uses_only_the_order_of_x() -> None:
     np.testing.assert_array_equal(isotonic_regression(np.exp(X), Y), expected)
 
 
+def test_ordered_data_of_different_magnitudes_are_not_changed() -> None:
+    # Arrange: next to the median, the small values would disappear.
+    y = [1e-20, 2e-19, 3e-18, 4e-17, 1, 2, 3, 4, 5]
+
+    # Act & Assert
+    np.testing.assert_array_equal(isotonic_regression(range(9), y), y)
+
+
 def test_isotonic_regression_stays_in_the_range_of_the_response() -> None:
     # Arrange
     largest = sys.float_info.max
@@ -295,14 +303,99 @@ def test_inaccurate_convex_result_is_rejected(monkeypatch: pytest.MonkeyPatch) -
             convex_regression([0, 1, 2, 3], [offset + 1, offset, offset, offset + 1])
 
 
-def test_wrong_line_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("shift", [3e-11, 1e-6, 1e-3])
+def test_wrong_line_is_rejected(monkeypatch: pytest.MonkeyPatch, shift: float) -> None:
     # Arrange: too small values at the knots, so that no point asks for a new knot.
     fit = _shape_regression_scipy._fit_line
-    monkeypatch.setattr(_shape_regression_scipy, "_fit_line", lambda *a: fit(*a) - 1e-3)
+    monkeypatch.setattr(_shape_regression_scipy, "_fit_line", lambda *a: fit(*a) - shift)
 
     # Act & Assert
     with pytest.raises(ConvergenceError):
         convex_regression(X, np.square(X))
+
+
+def test_bound_of_the_loss_covers_the_distance_to_the_minimum() -> None:
+    # Arrange
+    generator = np.random.default_rng(12)
+    ratios = []
+    while len(ratios) < 300:
+        count = int(generator.integers(4, 12))
+        points = np.sort(generator.random(count))
+        weights = generator.integers(1, 4, count).astype(float)
+        target = generator.uniform(-1, 1, count)
+        knots = np.flatnonzero(np.r_[True, generator.random(count - 2) < 0.3, True])
+        problem = (points, target, weights)
+        line = _shape_regression_scipy._fit_line(*problem, knots)
+        if (_shape_regression_scipy._find_bends(points[knots], line) < 0).any():
+            continue
+        smallest = _shape_regression_scipy._fit_convex(*problem)
+        distance = _shape_regression_scipy._loss(*problem, knots, line) - 0.5 * np.sum(
+            weights * (target - smallest) ** 2
+        )
+
+        # Act
+        bound = _shape_regression_scipy._find_pulls(*problem, knots, line)[1]
+        if distance > 1e-9:
+            ratios.append(bound / distance)
+
+    # Assert: the bound is valid, and a much smaller one would not be.
+    assert 1 <= min(ratios) < 20
+
+
+@pytest.mark.parametrize("unit", [1, 5e-324])
+def test_removing_knots_one_after_another_gives_the_same_result(
+    monkeypatch: pytest.MonkeyPatch, unit: float
+) -> None:
+    # Arrange: the noise leads to many knots that must be removed again.
+    x = np.arange(400)
+    y = (x / 200 - 1) ** 2 + np.random.default_rng(13).normal(scale=0.1, size=400)
+    add_knots = _shape_regression_scipy._add_knots
+    tried: list[bool] = []
+    error = 0
+
+    def spy(*problem: Any, quick: bool) -> Any:
+        """Record the way; with an error, the quick one is useless and the other must follow."""
+        tried.append(quick)
+        knots, line = add_knots(*problem, quick=quick)
+        return knots, line + error * quick
+
+    monkeypatch.setattr(_shape_regression_scipy, "_add_knots", spy)
+
+    # Act
+    expected = convex_regression(x * unit, y)
+    usual = tried.copy()
+    tried.clear()
+    error = 1
+    result = convex_regression(x * unit, y)
+
+    # Assert
+    assert len(usual) > 1
+    assert all(usual)
+    assert tried.count(True) == tried.count(False) > 1
+    np.testing.assert_allclose(result, expected, atol=1e-12)
+
+
+def test_long_straight_line_is_accepted() -> None:
+    # Arrange: rounding errors of the equations grow with the number of points.
+    x = np.arange(1e6)
+
+    # Act & Assert
+    np.testing.assert_allclose(convex_regression(x, 1 - 7 * x), 1 - 7 * x, rtol=1e-12, atol=1e-6)
+
+
+@pytest.mark.parametrize("unit", [5e-324, 1e-310])
+def test_smallest_distances_do_not_matter(unit: float) -> None:
+    # Arrange: a slope would exceed the range of double precision.
+    generator = np.random.default_rng(14)
+    x = generator.integers(0, 30, 30)
+    y = (x / 30 - 0.4) ** 2 + 0.05 * generator.normal(size=30)
+
+    # Act
+    with np.errstate(all="raise"):
+        result = convex_regression(x * unit, y)
+
+    # Assert
+    np.testing.assert_allclose(result, convex_regression(x, y), rtol=1e-13)
 
 
 def test_sums_of_segments_agree_with_a_loop() -> None:
@@ -529,6 +622,41 @@ def test_neighbors_at_the_distance_of_the_bandwidth_do_not_count(
     assert np.isinf(result.prediction_errors).tolist() == [True, True, False]
 
 
+def test_rounded_distances_do_not_add_neighbors() -> None:
+    # Arrange: rounding makes the third observation closer than two steps, at both ends.
+    grids = 1e8 + 0.1 * (np.arange(200)[:, np.newaxis] + np.arange(13))
+    inward = (grids[:, 2] - grids[:, 0] < 0.2) & (grids[:, -1] - grids[:, -3] < 0.2)
+    assert inward.any()
+
+    # Act & Assert: the first and the last observation have one neighbor, too few for a line.
+    for x in grids[inward]:
+        errors = local_polynomial_bandwidth(x, np.arange(13) % 3, [0.2, 0.9]).prediction_errors
+        assert np.isinf(errors).tolist() == [True, False]
+
+
+def test_small_differences_of_the_errors_decide() -> None:
+    # Arrange: a line with a very small bend.
+    x = np.arange(20)
+
+    # Act & Assert
+    assert local_polynomial_bandwidth(x, x + 1e-7 * x**2, [10, 2.5, 40]).bandwidth == 2.5
+
+
+def test_large_constant_in_the_response_does_not_matter() -> None:
+    # Arrange
+    generator = np.random.default_rng(15)
+    x = np.arange(40)
+    y = np.round(9 * np.sin(x / 4)) + generator.integers(-1, 2, 40)
+
+    # Act
+    expected = local_polynomial_bandwidth(x, y, [2.5, 4, 40])
+    result = local_polynomial_bandwidth(x, y + 2.0**40, [2.5, 4, 40])
+
+    # Assert
+    assert result.bandwidth == expected.bandwidth < 40
+    np.testing.assert_allclose(result.prediction_errors, expected.prediction_errors, rtol=1e-13)
+
+
 def test_equal_errors_select_the_largest_bandwidth() -> None:
     # Arrange
     x = np.arange(20)
@@ -714,6 +842,22 @@ def test_x_can_use_the_whole_range_of_double_precision(method: Callable[..., Any
 
     # Assert
     np.testing.assert_allclose(result, expected, rtol=1e-12)
+
+
+def test_strict_floating_point_settings_do_not_matter(method: Callable[..., Any]) -> None:
+    # Arrange: numbers of very different magnitudes.
+    generator = np.random.default_rng(16)
+    for _ in range(20):
+        x = [0, 5e-324, 1.7e308, -1.7e308, 1, 1e300]
+        y = generator.choice([-1, 1], 6) * 10.0 ** generator.integers(-320, 300, 6)
+        expected = method(x, y) if method is not prediction_errors else method(X, y)
+
+        # Act
+        with np.errstate(all="raise"):
+            result = method(x, y) if method is not prediction_errors else method(X, y)
+
+        # Assert
+        np.testing.assert_array_equal(result, expected)
 
 
 def test_input_is_not_modified_and_layout_does_not_matter(method: Callable[..., Any]) -> None:

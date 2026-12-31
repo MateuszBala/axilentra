@@ -41,7 +41,7 @@ class _Groups:
     response : numpy.ndarray
         Response of each observation in its original units.
     center : float
-        Median of the response after the first scaling.
+        Number subtracted from the response after the first scaling.
     exponents : tuple of numpy.ndarray
         Exponents of the first and the second scaling.
     """
@@ -97,7 +97,8 @@ def isotonic_regression(x: ArrayLike, y: ArrayLike, increasing: bool) -> _Floats
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    groups = _group(x, y)
+    # Means of blocks need no centering. It would remove the digits of small values.
+    groups = _group(x, y, centered=False)
     solution = scipy.optimize.isotonic_regression(
         groups.means, weights=groups.weights, increasing=increasing
     )
@@ -134,7 +135,7 @@ def convex_regression(x: ArrayLike, y: ArrayLike, convex: bool) -> _Floats:
     axilentra.errors.ConvergenceError
         If the result may be too far from the minimum.
     """
-    groups = _group(x, y)
+    groups = _group(x, y, centered=True)
     sign = 1.0 if convex else -1.0
     # Underflow is harmless here, whatever `numpy.seterr` says.
     with np.errstate(under="ignore"):
@@ -144,13 +145,15 @@ def convex_regression(x: ArrayLike, y: ArrayLike, convex: bool) -> _Floats:
     return result
 
 
-def _group(x: ArrayLike, y: ArrayLike) -> _Groups:
+def _group(x: ArrayLike, y: ArrayLike, centered: bool) -> _Groups:
     """Sort the observations, average those with equal x, and scale the response.
 
     Parameters
     ----------
     x, y : array_like
         One-dimensional samples of the same length.
+    centered : bool
+        Whether to subtract the median of the response.
 
     Returns
     -------
@@ -171,16 +174,17 @@ def _group(x: ArrayLike, y: ArrayLike) -> _Groups:
         raise ValueError("x and y must have the same number of observations")
     check_finite(places, "x")
     check_finite(response, "y")
-    if np.abs(places).max() > 2.0**1022:
-        # Only then can a difference of two values overflow. Otherwise, keep x as it is,
-        # because halving can make the smallest numbers equal.
-        places = places * 0.5
-    points, positions, counts = np.unique(places, return_inverse=True, return_counts=True)
-    scaled, first = scale_to_unit(response)
-    center = np.median(scaled)
-    # Without the second scaling, a large constant in y would hide the differences.
-    scaled, second = scale_to_unit(scaled - center)
+    # Underflow is harmless here, whatever `numpy.seterr` says.
     with np.errstate(under="ignore"):
+        if np.abs(places).max() > 2.0**1022:
+            # Only then can a difference of two values overflow. Otherwise, keep x as it is,
+            # because halving can make the smallest numbers equal.
+            places = places * 0.5
+        points, positions, counts = np.unique(places, return_inverse=True, return_counts=True)
+        scaled, first = scale_to_unit(response)
+        center = np.median(scaled) if centered else np.float64(0)
+        # Without the second scaling, a large constant in y would hide the differences.
+        scaled, second = scale_to_unit(scaled - center)
         means = np.bincount(positions, scaled) / counts
     return _Groups(
         points, counts.astype(np.float64), means, positions, response, center, (first, second)
@@ -191,7 +195,8 @@ def _fit_convex(points: _Floats, target: _Floats, weights: _Floats) -> _Floats:
     """Find the convex values with the smallest weighted squared distance.
 
     Each step adds knots where the residuals pull the line into a convex bend and removes
-    knots with a concave one. Without rounding, every step reduces the loss. An equal loss is
+    knots with a concave one. It first removes them all at once, and one after another if this
+    does not reduce the loss. Without rounding, every step reduces the loss. An equal loss is
     accepted if the set of knots did not occur before, so the loop ends. The bound of the
     loss alone decides whether the result is accepted.
 
@@ -229,8 +234,13 @@ def _fit_convex(points: _Floats, target: _Floats, weights: _Floats) -> _Floats:
         new = _choose_knots(pulls, knots, weights)
         if not len(new):
             break
-        next_knots, next_line = _add_knots(points, target, weights, knots, line, new)
-        next_loss = _loss(points, target, weights, next_knots, next_line)
+        for quick in (True, False):
+            next_knots, next_line = _add_knots(
+                points, target, weights, knots, line, new, quick=quick
+            )
+            next_loss = _loss(points, target, weights, next_knots, next_line)
+            if next_loss < loss:
+                break
         # Replacing a knot by a very close one can change the loss by less than rounding.
         if next_loss >= loss and (
             next_loss > loss + _ROUNDING * total or next_knots.tobytes() in seen
@@ -384,10 +394,15 @@ def _fit_line(points: _Floats, target: _Floats, weights: _Floats, knots: _Positi
     bands = np.zeros((2, count))
     bands[1] = _add_shares(segments, weights * left * left, weights * right * right, count)
     bands[0, 1:] = np.bincount(segments, weights * left * right, count - 1)
-    target = weights * target
-    line: _Floats = scipy.linalg.solveh_banded(
-        bands, _add_shares(segments, target * left, target * right, count)
-    )
+    factor = scipy.linalg.cholesky_banded(bands)
+    line = np.zeros(count)
+    # The second turn corrects the rounding errors of the first one. They grow with the
+    # number of points in a segment.
+    for _ in range(2):
+        rest = weights * (target - (left * line[segments] + right * line[segments + 1]))
+        line += scipy.linalg.cho_solve_banded(
+            (factor, False), _add_shares(segments, rest * left, rest * right, count)
+        )
     return line
 
 
@@ -428,7 +443,8 @@ def _find_pulls(
     knots : numpy.ndarray
         Positions of the knots, with the first and the last point.
     line : numpy.ndarray
-        Values at the knots; the line is convex.
+        Values at the knots. The line is convex, and it is the best one for these knots;
+        the bound needs both.
 
     Returns
     -------
@@ -499,6 +515,8 @@ def _add_knots(
     knots: _Positions,
     line: _Floats,
     new: _Positions,
+    *,
+    quick: bool,
 ) -> tuple[_Positions, _Floats]:
     """Add knots, then remove knots until the best line for the rest is convex.
 
@@ -512,6 +530,9 @@ def _add_knots(
         Values of a convex line at the present knots.
     new : numpy.ndarray
         Positions of the points to add.
+    quick : bool
+        Whether to remove all concave knots at once. This needs fewer turns, but the loss
+        can increase. Otherwise, it decreases, apart from rounding.
 
     Returns
     -------
@@ -521,7 +542,8 @@ def _add_knots(
         Values of the convex line at them.
     """
     together = np.union1d(knots, new)
-    present = np.interp(points[together], points[knots], line)
+    # `numpy.interp` divides by the distances, which overflows for the smallest ones.
+    present = _evaluate(points, knots, line)[together]
     knots = together
     while True:
         wanted = _fit_line(points, target, weights, knots)
@@ -529,13 +551,17 @@ def _add_knots(
         concave = after < 0
         if not concave.any():
             return knots, wanted
+        keep = np.ones(len(knots), dtype=np.bool_)
+        if quick:
+            keep[1:-1] = ~concave
+            knots = knots[keep]
+            continue
         # Move towards the wanted line until the first bend vanishes, and remove that knot.
         before = np.maximum(_find_bends(points[knots], present), 0)
         shares = np.full(len(after), np.inf)
         shares[concave] = before[concave] / (before[concave] - after[concave])
         share = shares.min()
         present = present + share * (wanted - present)
-        keep = np.ones(len(knots), dtype=np.bool_)
         keep[1:-1] = shares > share
         knots, present = knots[keep], present[keep]
 

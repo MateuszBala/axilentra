@@ -80,9 +80,9 @@ def convex_regression(
     from its median. In tests, it was close to the rounding error.
 
     Each step solves equations in :math:`O(n)` time, once or several times. The memory is
-    :math:`O(n)`, plus the knots of all steps. The
-    number of steps depends on the data. It is usually small, but it can reach thousands for
-    large samples.
+    :math:`O(n)`, plus the knots of all steps. The number of steps depends on the data. It is
+    usually small, but it can reach thousands for large samples with a long part that bends in
+    the wrong direction.
 
     See :doc:`/theory/statistics/convex_regression` for the theory and a worked example.
 
