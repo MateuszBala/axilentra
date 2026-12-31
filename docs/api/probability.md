@@ -102,13 +102,14 @@ all of these distributions. They use the backend that was selected when the dist
 
 Keep the default, `"numpy"`. It is an own algorithm of Axilentra. For the other distributions, Axilentra
 uses the established SciPy library. Here, SciPy 1.18.1 returns wrong numbers for ordinary parameters
-without a warning: the cumulative probability is wrong by up to 0.002 near the center or for a stability
-close to 1, and can drop to 0 far in the tail, so that very large losses seem impossible. The density can
-be wrong by a factor of more than 2.
+without a warning: the cumulative probability is wrong by up to 0.002 near the center, and can drop to 0
+far in the tail, so that very large losses seem impossible. The density can be wrong by a factor of more
+than 2, and for a stability close to 1, SciPy calculates another distribution.
 
 Choose `backend="scipy"` to compare results with other software that uses SciPy. This backend raises an
 error when it detects a wrong result, but it cannot detect all of them, and it never checks a density. One
-wrong result stops the calculation for the whole array, which is likely for hundreds of quantiles. The
+wrong result stops the calculation for the whole array, which is common for quantiles of small
+probabilities. The
 [theory page](../theory/probability/stable_distribution.md) compares both backends with numbers.
 
 The functions do not estimate the parameters from data. Except for `skewed_student_t_distribution`, the

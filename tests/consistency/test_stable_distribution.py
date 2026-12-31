@@ -60,6 +60,8 @@ LIGHT_TAILS = [
     (1.5, -1, 5.5, 9.9352563958355791e-10, 1.0338398362283365e-10),
     (1.875, -1, 6, 5.0901282105053058e-6, 1.2737818902441562e-6),
     (1.5, -1, 8, 2.8200669645372426e-24, 1.5525688732857318e-25),
+    # A light tail on the side of the skew, beside the limit between both calculations.
+    (1.452194849850296, 0.3, 2.576375982958534, 0.055069370659590005, 0.092994630918948835),
 ]
 
 
@@ -356,9 +358,9 @@ def test_stabilities_beyond_the_checked_range_raise(backend: str) -> None:
     # Act & Assert
     with pytest.raises(UnsupportedCapabilityError, match="at least 0.1"):
         stable_distribution(0.05, 0, backend=backend)
-    for stability in (0.994, 1.006):
+    for stability in (0.994, 1.006, 1.004, 1 - 1e-12):
         if backend == "scipy":
-            with pytest.raises(UnsupportedCapabilityError, match="0.005 to 0.007"):
+            with pytest.raises(UnsupportedCapabilityError, match="from 1 by less than 0.007"):
                 stable_distribution(stability, 0, backend=backend)
         else:
             distribution = stable_distribution(stability, 0, backend=backend)
@@ -461,6 +463,16 @@ def test_wrong_results_of_scipy_become_errors(
     assert "use the backend 'numpy'" in str(captured.value)
 
 
+def test_error_of_scipy_names_the_point_of_the_caller() -> None:
+    # Arrange
+    pytest.importorskip("scipy")
+    distribution = stable_distribution(1.5, 0.5, location=1000, scale=10, backend="scipy")
+
+    # Act & Assert
+    with pytest.raises(ConvergenceError, match="tail at the point -5000; use the backend"):
+        distribution_cumulative(distribution, [990, -5000])
+
+
 def test_small_rounding_errors_of_scipy_are_removed(monkeypatch: pytest.MonkeyPatch) -> None:
     # Arrange
     stats = pytest.importorskip("scipy.stats")
@@ -484,8 +496,11 @@ def test_failures_of_the_own_algorithm_become_errors(monkeypatch: pytest.MonkeyP
             distribution_quantile(distribution, [0.5, 0.3])
     with monkeypatch.context() as patch:
         patch.setattr(_stable_distribution_numpy, "_LARGEST_EXPONENT", -1e9)
-        with pytest.raises(ConvergenceError, match="standardized point 0.25"):
+        with pytest.raises(ConvergenceError, match="point 0.25 did not converge"):
             distribution_density(distribution, 0.25)
+        moved = stable_distribution(1.5, 0.5, location=1000, scale=10)
+        with pytest.raises(ConvergenceError, match="point -5000 did not converge"):
+            distribution_density(moved, -5000)
 
 
 def test_default_backend_is_vectorized() -> None:

@@ -65,7 +65,7 @@ def stable_distribution(
     axilentra.errors.BackendUnavailableError
         If the backend is ``"scipy"`` and SciPy is not installed.
     axilentra.errors.UnsupportedCapabilityError
-        If ``stability`` is below 0.1, or differs from 1 by 0.005 to 0.007 for the backend
+        If ``stability`` is below 0.1, or differs from 1 by less than 0.007 for the backend
         ``"scipy"``.
 
     See Also
@@ -94,16 +94,21 @@ def stable_distribution(
 
     **Backends.** The default ``"numpy"`` is an own algorithm, because `scipy.stats.levy_stable`
     (checked with SciPy 1.18.1) returns wrong values for ordinary parameters without a
-    warning: the cumulative probability is wrong by up to 0.002 near the center or for a
-    stability close to 1, and can drop to 0 far in the tail. The density can be wrong by a
-    factor of more than 2. Choose ``"scipy"`` to compare results with other software that uses
-    SciPy. That backend raises `axilentra.errors.ConvergenceError` when it detects a wrong
-    result, but it cannot detect all of them, and it never checks a density. One wrong result
-    stops the calculation for the whole array. This is likely for hundreds of quantiles,
-    because about one in several hundred lies so close to the center that SciPy misses it.
+    warning: the cumulative probability is wrong by up to 0.002 near the center, and can drop
+    to 0 far in the tail. The density can be wrong by a factor of more than 2, and for a
+    stability close to 1, SciPy calculates another distribution.
+
+    Choose ``"scipy"`` to compare results with other software that uses SciPy. That backend
+    raises `axilentra.errors.ConvergenceError` when it detects a wrong result, but it cannot
+    detect all of them, and it never checks a density. One wrong result stops the calculation
+    for the whole array. This is common for quantiles of small probabilities: below about 3e-5
+    for the stability 1.5 without skewness, and already below 0.002 for the stability 1 with
+    the skewness 0.5. It also happens for about one in several hundred ordinary quantiles,
+    those very close to the center.
 
     With the default backend, 100,000 points take about ten seconds, and 1,000 quantiles
-    about one second.
+    about one second. For a stability below about 0.15 with the skewness 1 or -1, quantiles
+    extremely close to the end of the distribution raise `axilentra.errors.ConvergenceError`.
 
     See :doc:`/theory/probability/stable_distribution` for the theory, worked examples, and a
     detailed comparison of the backends.

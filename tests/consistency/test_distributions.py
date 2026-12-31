@@ -5,6 +5,7 @@ least 15 digits. The other references are exact values and relations between dis
 """
 
 import copy
+import inspect
 import math
 import pickle
 import sys
@@ -521,6 +522,25 @@ def test_extreme_locations_and_scales() -> None:
         distribution_quantile(student_t_distribution(4, scale=largest), [0.5, 0.99])
 
 
+def test_quantile_close_to_the_median_is_accepted() -> None:
+    # Act & Assert: the probability of this quantile has an error of about 1e-8 in SciPy.
+    quantile = distribution_quantile(student_t_distribution(4), 0.49999999)
+    assert quantile == pytest.approx(-1e-8 / 0.375, abs=3e-8)
+
+
+def test_skewed_student_t_beyond_ordinary_numbers() -> None:
+    # Arrange: the largest number is nearly a normal distribution.
+    distributions = [skewed_student_t_distribution(nu, 0.3) for nu in (1e10, 1e308, 1.7e308)]
+
+    # Act & Assert
+    results = [distribution_cumulative(distribution, 0) for distribution in distributions]
+    assert results == pytest.approx([results[0]] * 3, rel=1e-9)
+    with np.errstate(all="raise"):
+        points = [5e-324, 1e-308, -3e61, 1e300]
+        for evaluate in (distribution_cumulative, distribution_density):
+            assert np.isfinite(evaluate(skewed_student_t_distribution(5, 0.3), points)).all()
+
+
 def test_wrong_results_of_scipy_become_errors() -> None:
     # Act & Assert
     for distribution, probability in (
@@ -557,8 +577,11 @@ def test_failed_integral_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         stats.genhyperbolic, "sf", lambda x, *shape: np.where(x > 2, 0, original(x, *shape))
     )
-    with pytest.raises(ConvergenceError, match="standardized point 3.0"):
-        distribution_cumulative(distribution, [0, 3])
+    with pytest.raises(ConvergenceError, match="density at the point 5$"):
+        distribution_cumulative(distribution, [0, 5])
+    moved = generalized_hyperbolic_distribution(1, 5, 3, location=-100, scale=10)
+    with pytest.raises(ConvergenceError, match="density at the point -70$"):
+        distribution_cumulative(moved, [-100, -70])
     with pytest.raises(ConvergenceError, match="probability 0.9999"):
         distribution_quantile(distribution, [0.5, 0.9999])
     monkeypatch.setattr(
@@ -591,6 +614,7 @@ def test_failed_integral_raises(monkeypatch: pytest.MonkeyPatch) -> None:
         (generalized_hyperbolic_distribution, (math.nan, 5, 3), "order"),
         (generalized_hyperbolic_distribution, (1, 0, 0), "tail"),
         (generalized_hyperbolic_distribution, (1, 3, 3), "between -tail and tail"),
+        (generalized_hyperbolic_distribution, (1, 3, -4), "between -tail and tail"),
         (normal_inverse_gaussian_distribution, (3, -4), "between -tail and tail"),
     ],
 )
@@ -662,6 +686,15 @@ def test_missing_scipy_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 # The type.
+
+
+@pytest.mark.parametrize("create", SHAPES)
+def test_parameters_have_the_order_of_the_function(create: Callable[..., Distribution]) -> None:
+    # Act
+    names = list(inspect.signature(create).parameters)
+
+    # Assert
+    assert [*create(*SHAPES[create]).parameters, "backend"] == names
 
 
 def test_distribution_can_be_compared_copied_and_printed() -> None:

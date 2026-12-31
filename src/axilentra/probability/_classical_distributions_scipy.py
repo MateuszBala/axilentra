@@ -148,7 +148,7 @@ def _standard_skewed_student_t(
     if quantity == "support":
         return WHOLE_LINE
     variance = degrees_of_freedom - 2
-    peak = special.poch(0.5 * degrees_of_freedom, 0.5) / np.sqrt(np.pi * variance)
+    peak = special.poch(0.5 * degrees_of_freedom, 0.5) / (np.sqrt(np.pi) * np.sqrt(variance))
     shift = 4 * skew * peak * variance / (degrees_of_freedom - 1)
     stretch = np.sqrt(1 + 3 * skew**2 - shift**2)
     unit = np.sqrt(variance / degrees_of_freedom)
@@ -159,20 +159,20 @@ def _standard_skewed_student_t(
         levels = np.minimum(np.where(left, values, 1 - values) / side, 0.5)
         distances = side * _find_t_quantile(levels, degrees_of_freedom, values)
         return (np.where(left, 1, -1) * unit * distances - shift) / stretch
-    with np.errstate(over="ignore"):
+    with np.errstate(over="ignore", under="ignore"):
         points = stretch * values + shift
-    if quantity == "density":
-        side = np.where(points < 0, 1 - skew, 1 + skew)
-        density = _evaluate_scipy(stats.t, "density", points / (unit * side), shape)
-        return stretch / unit * density
-    # Each side uses the smaller tail, which keeps its digits.
-    left_tail = _evaluate_scipy(
-        stats.t, "cumulative", np.minimum(points, 0) / (unit * (1 - skew)), shape
-    )
-    right_tail = _evaluate_scipy(
-        stats.t, "cumulative", -np.maximum(points, 0) / (unit * (1 + skew)), shape
-    )
-    return np.where(points < 0, (1 - skew) * left_tail, 1 - (1 + skew) * right_tail)
+        if quantity == "density":
+            side = np.where(points < 0, 1 - skew, 1 + skew)
+            density = _evaluate_scipy(stats.t, "density", points / (unit * side), shape)
+            return stretch / unit * density
+        # Each side uses the smaller tail, which keeps its digits.
+        left_tail = _evaluate_scipy(
+            stats.t, "cumulative", np.minimum(points, 0) / (unit * (1 - skew)), shape
+        )
+        right_tail = _evaluate_scipy(
+            stats.t, "cumulative", -np.maximum(points, 0) / (unit * (1 + skew)), shape
+        )
+        return np.where(points < 0, (1 - skew) * left_tail, 1 - (1 + skew) * right_tail)
 
 
 def _standard_generalized_error(quantity: str, values: NDArray[np.float64], shape: float) -> Any:

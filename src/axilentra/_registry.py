@@ -2773,7 +2773,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                     parameters=("location", "scale", "parameterization"),
                     devices=("cpu",),
                     streaming=False,
-                    domain="A stability from 0.1 to 2, except for narrow ranges beside 1.",
+                    domain="A stability of 1, or from 0.1 to 2 and at least 0.007 away from 1.",
                 ),
                 complexity=Complexity(
                     time="O(n k)",

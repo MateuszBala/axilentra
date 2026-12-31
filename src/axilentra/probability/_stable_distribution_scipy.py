@@ -14,6 +14,7 @@ from numpy.typing import NDArray
 from scipy import stats
 
 from axilentra.errors import ConvergenceError, UnsupportedCapabilityError
+from axilentra.probability._distribution_backends import PointError
 from axilentra.probability._stable_distribution_tools import find_end, find_tangent, run_stable
 
 # A cumulative probability this close to 0 or 1 is wrong if the tail is certainly larger.
@@ -22,9 +23,9 @@ _SMALLEST_TAIL = 1e-9
 _LARGEST_MISMATCH = 1e-6
 _ROUNDING_ERROR = 1e-14
 _ADVICE = "; use the backend 'numpy' instead"
-# SciPy fails or returns wrong numbers for most points if the stability differs from 1 by a
-# number in this range.
-_FAILING_DISTANCES = (0.005, 0.007)
+# SciPy replaces a stability that differs from 1 by less than 0.005 by 1. Up to this
+# difference, it also returns many wrong numbers.
+_SMALLEST_DISTANCE = 0.007
 
 
 def _call_scipy(
@@ -66,10 +67,10 @@ def _call_scipy(
     result = result.reshape(values.shape)
     wrong = ~np.isfinite(result)
     if wrong.any():
-        raise ConvergenceError(
-            f"SciPy returned no finite number for the standardized value {values[wrong][0]}"
-            f"{_ADVICE}"
-        )
+        message = "SciPy returned no finite number for the "
+        if name == "ppf":
+            raise ConvergenceError(f"{message}probability {values[wrong][0]}{_ADVICE}")
+        raise PointError(f"{message}point {{point}}{_ADVICE}", values[wrong][0])
     return result
 
 
@@ -168,9 +169,9 @@ def _find_cumulative(
         sides = np.where(result[suspicious] < 0.5, -1.0, 1.0)
         lost = _bound_tail(points[suspicious], sides, stability, skew) > _SMALLEST_TAIL
         if lost.any():
-            raise ConvergenceError(
-                "SciPy lost the probability of the tail at the standardized point "
-                f"{points[suspicious][lost][0]}{_ADVICE}"
+            raise PointError(
+                f"SciPy lost the probability of the tail at the point {{point}}{_ADVICE}",
+                points[suspicious][lost][0],
             )
     return result
 
@@ -266,10 +267,9 @@ def stable_distribution(
     axilentra.errors.UnsupportedCapabilityError
         If SciPy usually fails for this stability.
     """
-    low, high = _FAILING_DISTANCES
-    if low <= abs(parameters["stability"] - 1) < high:
+    if 0 < abs(parameters["stability"] - 1) < _SMALLEST_DISTANCE:
         raise UnsupportedCapabilityError(
-            "the backend 'scipy' does not support a stability that differs from 1 by "
-            f"{low} to {high}, such as {parameters['stability']}{_ADVICE}"
+            "the backend 'scipy' does not support a stability that differs from 1 by less than "
+            f"{_SMALLEST_DISTANCE}, such as {parameters['stability']}{_ADVICE}"
         )
     return run_stable(_evaluate_standard, quantity, values, parameters)

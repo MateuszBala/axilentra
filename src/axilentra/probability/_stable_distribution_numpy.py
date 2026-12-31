@@ -14,6 +14,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from axilentra.errors import ConvergenceError
+from axilentra.probability._distribution_backends import PointError
 from axilentra.probability._stable_distribution_tools import find_end, run_stable
 from axilentra.probability._stable_light_tail_numpy import (
     find_light_tail,
@@ -30,7 +31,8 @@ _NEGLIGIBLE = -80.0
 _LARGEST_EXPONENT = 0.7
 # A right angle is preferred if the phase changes by less than this number.
 _SMALL_PHASE = 30.0
-# Number of intervals, and the change of the phase for which it is sufficient.
+# Number of intervals, and the change of the phase for which it is sufficient. The best rays
+# have changes up to about 50.
 _INTERVALS, _LARGEST_PHASE = 250, 150.0
 # The first exponent of the substitution, for a negligible lower end.
 _START = 38.0
@@ -135,7 +137,6 @@ def _integrate_rays(
     points: NDArray[np.float64],
     angles: NDArray[np.float64],
     ends: NDArray[np.float64],
-    intervals: int,
     stability: float,
     skew: float,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
@@ -149,8 +150,6 @@ def _integrate_rays(
         Angle of the ray for each point.
     ends : numpy.ndarray
         Logarithm of the distance at which the integrand is negligible.
-    intervals : int
-        Number of intervals.
     stability : float
         Stability parameter.
     skew : float
@@ -165,8 +164,8 @@ def _integrate_rays(
     """
     log_size = np.log(np.maximum(np.abs(points), 1))
     low = -np.log(_START / min(stability, 1))
-    step = (_find_last_position(ends + log_size) - low) / intervals
-    w = low + step[:, None] * np.arange(intervals + 1)
+    step = (_find_last_position(ends + log_size) - low) / _INTERVALS
+    w = low + step[:, None] * np.arange(_INTERVALS + 1)
     log_s = w - np.exp(-w) - log_size[:, None]
     rays = angles[:, None]
     z = np.exp(log_s) * _find_direction(rays)
@@ -218,20 +217,12 @@ def _evaluate_block(
     cumulative = np.where(lower, lower_tail, 1 - tail)
     density = np.where(lower, lower_density, density)
     rest = ~(upper | lower)
-    if np.isinf(phases[rest]).any():
-        point = points[rest & np.isinf(phases)][0]
-        raise ConvergenceError(f"the integral at the standardized point {point} did not converge")
-    # A faster oscillation needs more intervals.
-    factors = 2 ** np.ceil(np.log2(np.maximum(phases / _LARGEST_PHASE, 1)))
-    for factor in np.unique(factors[rest]):
-        chosen = rest & (factors == factor)
-        density[chosen], cumulative[chosen] = _integrate_rays(
-            points[chosen],
-            angles[chosen],
-            ends[chosen],
-            int(_INTERVALS * factor),
-            stability,
-            skew,
+    failed = rest & (phases > _LARGEST_PHASE)
+    if failed.any():
+        raise PointError("the integral at the point {point} did not converge", points[failed][0])
+    if rest.any():
+        density[rest], cumulative[rest] = _integrate_rays(
+            points[rest], angles[rest], ends[rest], stability, skew
         )
     return density, cumulative
 

@@ -2,17 +2,78 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
 from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
+
+from axilentra.errors import ConvergenceError
 
 # A standard distribution has the location 0 and the scale 1. The function receives the name
 # of the quantity, the values, and the shape parameters.
 StandardDistribution = Callable[..., Any]
 WHOLE_LINE = (-np.inf, np.inf)
 _LARGEST = float(np.finfo(np.float64).max)
+
+
+class PointError(ConvergenceError):
+    """Report a failure at a point of a standard distribution.
+
+    Parameters
+    ----------
+    message : str
+        Message with the field ``{point}``.
+    point : float
+        Standardized point.
+    """
+
+    def __init__(self, message: str, point: float) -> None:
+        """Create the error.
+
+        Parameters
+        ----------
+        self : PointError
+            Error to create.
+        message : str
+            Message with the field ``{point}``.
+        point : float
+            Standardized point.
+        """
+        super().__init__(message.format(point=f"{point:.6g}"))
+        self.message = message
+        self.point = float(point)
+
+
+@contextmanager
+def name_original_point(location: float, scale: float, shift: float = 0.0) -> Iterator[None]:
+    """Let the message of an error name the point of the caller, and not the standardized one.
+
+    Parameters
+    ----------
+    location : float
+        Location of the distribution.
+    scale : float
+        Scale of the distribution.
+    shift : float, default 0
+        Number that was subtracted from the standardized points.
+
+    Yields
+    ------
+    None
+        Control to the calculation.
+
+    Raises
+    ------
+    axilentra.errors.ConvergenceError
+        If the calculation raises a `PointError`.
+    """
+    try:
+        yield
+    except PointError as error:
+        point = location + scale * (error.point + shift)
+        raise ConvergenceError(error.message.format(point=f"{point:.6g}")) from error
 
 
 def standardize(points: NDArray[np.float64], location: float, scale: float) -> NDArray[np.float64]:
@@ -142,9 +203,10 @@ def run_standard(
         with np.errstate(over="ignore", under="ignore"):
             return location + scale * standard("quantile", values, **shape)
     assert values is not None
-    return evaluate_standardized(
-        lambda name, points: standard(name, points, **shape),
-        quantity,
-        standardize(values, location, scale),
-        scale,
-    )
+    with name_original_point(location, scale):
+        return evaluate_standardized(
+            lambda name, points: standard(name, points, **shape),
+            quantity,
+            standardize(values, location, scale),
+            scale,
+        )

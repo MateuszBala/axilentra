@@ -13,7 +13,11 @@ import numpy as np
 from numpy.typing import NDArray
 
 from axilentra.errors import UnsupportedCapabilityError
-from axilentra.probability._distribution_backends import evaluate_standardized, standardize
+from axilentra.probability._distribution_backends import (
+    evaluate_standardized,
+    name_original_point,
+    standardize,
+)
 
 # For a smaller stability, rounding a point changes its probability noticeably.
 _SMALLEST_STABILITY = 0.1
@@ -102,12 +106,13 @@ def run_stable(
             low, high = (end, high) if skew == 1 else (low, end)
         return low, high
     assert values is not None
-    if quantity == "quantile":
-        with np.errstate(over="ignore", under="ignore"):
-            return location + scale * (standard("quantile", values, stability, skew) + shift)
-    return evaluate_standardized(
-        lambda name, points: standard(name, points, stability, skew),
-        quantity,
-        standardize(values, location, scale) - shift,
-        scale,
-    )
+    with name_original_point(location, scale, shift):
+        if quantity == "quantile":
+            with np.errstate(over="ignore", under="ignore"):
+                return location + scale * (standard("quantile", values, stability, skew) + shift)
+        return evaluate_standardized(
+            lambda name, points: standard(name, points, stability, skew),
+            quantity,
+            standardize(values, location, scale) - shift,
+            scale,
+        )

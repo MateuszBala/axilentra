@@ -18,7 +18,7 @@ from scipy.optimize import elementwise
 from scipy.special import kve
 
 from axilentra.errors import ConvergenceError, UnsupportedCapabilityError
-from axilentra.probability._distribution_backends import WHOLE_LINE, run_standard
+from axilentra.probability._distribution_backends import WHOLE_LINE, PointError, run_standard
 
 # Range in which the results were compared with calculations in high precision.
 _LARGEST_ORDER = 10.0
@@ -157,8 +157,8 @@ class _StandardDistribution:
         # A missed peak gives 0, although the density is not small.
         lost = np.isnan(density) | ((result == 0) & (density * self.deviation > 1e-15))
         if strict and lost.any():
-            raise ConvergenceError(
-                f"SciPy cannot integrate the density at the standardized point {points[lost][0]}"
+            raise PointError(
+                "SciPy cannot integrate the density at the point {point}", points[lost][0]
             )
         return np.where(lost, 0, result)
 
