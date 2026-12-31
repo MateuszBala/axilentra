@@ -20,8 +20,7 @@ series, the public API may change between releases.
 
 ### Changed
 
-- The error messages for an empty sample and for a single number instead of a sequence say what to
-  do.
+- The error messages for an empty sample and for a single number instead of a sequence are clearer.
 
 ### Fixed
 

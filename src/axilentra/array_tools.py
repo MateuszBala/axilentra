@@ -497,8 +497,8 @@ def count_dimensions(values: object, name: str = "values") -> int:
         current = current[0]
     if dimensions == 0:
         raise TypeError(
-            f"{name} must be a sequence or an array with at least one dimension: "
-            "put a single number into a list"
+            f"{name} must be a sequence or an array with at least one dimension, "
+            f"such as a list, not {type(values).__name__}"
         )
     return dimensions
 
@@ -849,7 +849,11 @@ def to_sample_and_points(
     targets = np.asarray(to_real_array(points, "points"), dtype=np.float64)
     if targets.ndim != array.ndim:
         plural = "" if array.ndim == 1 else "s"
-        raise ValueError(f"points must have {array.ndim} dimension{plural}, like the values")
+        advice = ": put a single point into a list" if targets.ndim == 0 else ""
+        raise ValueError(
+            f"points must have {array.ndim} dimension{plural}, like the values, "
+            f"not {targets.ndim}{advice}"
+        )
     if array.ndim == 1:
         array, targets = array[:, np.newaxis], targets[:, np.newaxis]
     sample = to_observations(array)

@@ -709,6 +709,17 @@ def test_error_messages_name_the_given_parameter() -> None:
         array_tools.to_observations([1.0], "y")
     with pytest.raises(ValueError, match="^y must not be empty"):
         array_tools.to_sample([], "y")
+    for value, kind in ((4, "int"), (None, "NoneType"), ({1.0}, "set")):
+        with pytest.raises(TypeError, match=f"^y must be .* such as a list, not {kind}$"):
+            array_tools.count_dimensions(value, "y")
+
+
+def test_single_point_is_explained() -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match="1 dimension, .* not 0: put a single point into a list"):
+        array_tools.to_sample_and_points([1, 2], 0)
+    with pytest.raises(ValueError, match="1 dimension, like the values, not 2$"):
+        array_tools.to_sample_and_points([1, 2], [[0]])
 
 
 def test_moments_of_deviations_of_each_sample() -> None:

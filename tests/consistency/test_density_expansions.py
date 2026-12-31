@@ -405,6 +405,25 @@ def test_largest_number_of_cumulants_is_accurate(
     np.testing.assert_allclose(result, expected, rtol=1e-12, atol=1e-4)
 
 
+@pytest.mark.parametrize(
+    ("name", "order", "value"),
+    [
+        ("edgeworth", 3, 0.3),
+        ("edgeworth", 90, 1e85),
+        ("gram_charlier", 3, 1.2),
+        ("gram_charlier", 90, 1e85),
+    ],
+)
+def test_rounding_errors_of_high_degrees_raise(name: str, order: int, value: float) -> None:
+    # Arrange: without the check, the error would be 0.2 to 1.7 times the peak.
+    cumulants = [0.0, 1.0] + [0.0] * 88
+    cumulants[order - 1] = value
+
+    # Act & Assert
+    with pytest.raises(ValueError, match="rounding errors"):
+        EXPANSIONS[name]([0], cumulants)
+
+
 def reference_series(values: list[float], point: float, degree: int) -> float:
     """Sum the series with 60 digits and the explicit sums of the Hermite polynomials."""
     with localcontext() as context:
