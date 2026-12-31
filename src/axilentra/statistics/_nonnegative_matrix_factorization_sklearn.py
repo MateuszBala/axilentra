@@ -303,6 +303,10 @@ def _normalize(factors: _Factors) -> _Factors:
         Factors with the same product.
     """
     scores, rows = factors
+    # Without this scaling, the squares of very small values would vanish.
+    peaks = rows.max(axis=1)
+    peaks[peaks == 0] = 1.0
+    scores, rows = scores * peaks, rows / peaks[:, np.newaxis]
     lengths = np.linalg.norm(rows, axis=1)
     used = (lengths > 0) & scores.any(axis=0)
     divisors = np.where(used, lengths, 1.0)

@@ -674,9 +674,11 @@ def test_an_exact_solution_keeps_columns_with_small_values(seed: int, turned: bo
     np.testing.assert_allclose(result.scores @ result.components.T, table, atol=1e-5)
 
 
-def test_an_exact_solution_keeps_columns_whose_squares_vanish() -> None:
+@pytest.mark.parametrize("turned", [False, True])
+def test_an_exact_solution_keeps_columns_whose_squares_vanish(turned: bool) -> None:
     # Arrange
-    table = np.array([[1, 0, 1], [0, 1, 1], [1, 1, 1.0]]) * [1e-170, 1e-170, 1]
+    table = np.array([[1, 0, 1], [0, 1, 1], [1, 1, 1], [1, 2, 3.0]]) * [1e-170, 1e-170, 1]
+    table = table.T if turned else table
 
     # Act
     result = nonnegative_matrix_factorization(table, 3)

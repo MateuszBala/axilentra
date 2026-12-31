@@ -109,6 +109,8 @@ A table of rank $r$ can need more than $r$ nonnegative parts. An exact factoriza
 - **Too many components:** if fewer would be enough, the others usually divide the parts
   further. Rarely, one contains only zeros; it comes last.
 - **Repeatability:** the same seed gives the same result for the same versions on the same computer.
+- **Threads:** several threads run the steps in scikit-learn one after another. Use separate processes to calculate at
+  the same time.
 
 ## When, where, and why to use the method
 
