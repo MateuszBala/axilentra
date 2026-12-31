@@ -30,6 +30,8 @@ Axilentra can do. Choose a question:
 | Should I trust the best forecast, or combine several? | [Combining several models](tutorial-17-combining-models.md) |
 | Which curve describes my data, and how certain is a prediction where nothing was measured? | [Combining several models](tutorial-17-combining-models.md) |
 | Which uncertain input matters most for my result? | [Combining several models](tutorial-17-combining-models.md) |
+| Which values lie in all of several ranges? | [Combining several models](tutorial-17-combining-models.md) |
+| How different are two sets of shares or probabilities? | [Combining several models](tutorial-17-combining-models.md) |
 
 ```{toctree}
 :hidden:
@@ -120,9 +122,9 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Hellinger distance](../theory/probability/hellinger_distance.md) | [Combining several models](tutorial-17-combining-models.md) |
 | [Akaike weights](../theory/probability/akaike_weights.md) | [Combining several models](tutorial-17-combining-models.md) |
 | [Bayesian model averaging](../theory/probability/bayesian_model_averaging.md) | [Combining several models](tutorial-17-combining-models.md) |
-| [Weights from inverse errors](../theory/probability/inverse_error_weighting.md) | [Combining several models](tutorial-17-combining-models.md) |
+| [Inverse error weighting](../theory/probability/inverse_error_weighting.md) | [Combining several models](tutorial-17-combining-models.md) |
 | [Bates–Granger combination](../theory/probability/bates_granger_combination.md) | [Combining several models](tutorial-17-combining-models.md) |
-| [Intersection of intervals](../theory/probability/interval_intersection.md) | [Combining several models](tutorial-17-combining-models.md) |
+| [Interval intersection](../theory/probability/interval_intersection.md) | [Combining several models](tutorial-17-combining-models.md) |
 | [Polynomial chaos basis](../theory/probability/polynomial_chaos_basis.md) | [Combining several models](tutorial-17-combining-models.md) |
 
 ## Run the notebooks

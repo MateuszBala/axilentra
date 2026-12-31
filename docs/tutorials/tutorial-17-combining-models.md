@@ -27,11 +27,11 @@ The notebook needs no extras.
 
 The theory pages explain the methods, their limits, and further examples:
 
-- [Weights from inverse errors](../theory/probability/inverse_error_weighting.md): simple weights from the size of
+- [Inverse error weighting](../theory/probability/inverse_error_weighting.md): simple weights from the size of
   past errors.
 - [Bates–Granger combination](../theory/probability/bates_granger_combination.md): weights that also use how the errors
   are related.
-- [Intersection of intervals](../theory/probability/interval_intersection.md): the numbers on which several ranges agree.
+- [Interval intersection](../theory/probability/interval_intersection.md): the numbers on which several ranges agree.
 - [Akaike weights](../theory/probability/akaike_weights.md): weights for models of different complexity.
 - [Bayesian model averaging](../theory/probability/bayesian_model_averaging.md): one prediction from several models, with
   its uncertainty.
