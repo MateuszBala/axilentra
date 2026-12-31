@@ -403,6 +403,56 @@ class LowRank:
         self.method(self.table)
 
 
+class ConstrainedRegression:
+    """Fit a rising or a convex curve to noisy observations."""
+
+    methods = {
+        "isotonic_regression": lambda x, y: statistics.isotonic_regression(x, y),
+        "convex_regression": lambda x, y: statistics.convex_regression(x, y),
+    }
+    params = [list(methods), [1000, 10_000, 100_000]]
+    param_names = ["method", "size"]
+
+    def setup(self, method, size):
+        generator = np.random.default_rng(SEED)
+        self.x = generator.random(size)
+        self.y = self.x**2 + 0.1 * generator.normal(size=size)
+        self.method = self.methods[method]
+        # Load the backend now, so that the import is not measured.
+        self.method(self.x[:10], self.y[:10])
+
+    def time_method(self, method, size):
+        self.method(self.x, self.y)
+
+    def peakmem_method(self, method, size):
+        """Measure the peak of the whole process, including input and imports."""
+        self.method(self.x, self.y)
+
+
+class WindowSelection:
+    """Select windows for many places, or one bandwidth for a sample."""
+
+    params = [1000, 10_000]
+    param_names = ["size"]
+
+    def setup(self, size):
+        generator = np.random.default_rng(SEED)
+        self.x = generator.random(size)
+        self.y = np.sin(6 * self.x) + 0.2 * generator.normal(size=size)
+        self.estimates = generator.normal(size=(20, size))
+        self.errors = np.geomspace(1, 0.1, 20)[:, np.newaxis] * np.ones(size)
+
+    def time_lepski_selection(self, size):
+        statistics.lepski_selection(self.estimates, self.errors, 2)
+
+    def time_local_polynomial_bandwidth(self, size):
+        statistics.local_polynomial_bandwidth(self.x, self.y, [0.05, 0.1])
+
+    def peakmem_local_polynomial_bandwidth(self, size):
+        """Measure the peak of the whole process, including input and imports."""
+        statistics.local_polynomial_bandwidth(self.x, self.y, [0.05, 0.1])
+
+
 class LatentStructure:
     """Fit two groups or separate the variables of a table with uniform values."""
 
