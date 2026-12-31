@@ -21,6 +21,9 @@ errors with a threshold that follows the noise.
 You estimate a waiting time that is enough for 90% of the patients, choose the size of the neighborhood with later
 data, check the promise for quiet and busy times, and combine the forecasts of several hospitals.
 
+The limit for the patients uses only similar cases, so its curve can have any shape. If it grows along a line or depends on
+several quantities, [Predicting limits](tutorial-07-quantile-regression.md) needs less data.
+
 ## Theory
 
 The theory pages explain the methods, their limits, and further examples:

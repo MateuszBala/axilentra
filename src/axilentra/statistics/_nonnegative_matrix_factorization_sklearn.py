@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import warnings
-
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from sklearn.decomposition import NMF
 
+from axilentra._warnings import hide_warnings
 from axilentra.array_tools import check_finite, check_overflow, scale_to_unit, to_observations
 from axilentra.errors import ConvergenceError
 from axilentra.results import NonnegativeMatrixFactorization
@@ -29,6 +28,9 @@ _LARGEST_VIOLATION = 1e-5
 _SMALLEST_ERROR = 1e-4
 # Errors that differ by a smaller share count as equal, so that rounding does not choose.
 _EQUAL_ERRORS = 1e-9
+# Largest accepted error of a row or column, relative to its length, if an exact solution
+# is known.
+_LARGEST_LOSS = 1e-6
 
 _Factors = tuple[NDArray[np.float64], NDArray[np.float64]]
 
@@ -77,8 +79,7 @@ def nonnegative_matrix_factorization(
     # The starts of scikit-learn depend on the units, so the largest value becomes 1.
     scaled, exponent = scale_to_unit(table)
     # The result is checked below, whatever the solver reports.
-    with warnings.catch_warnings(), np.errstate(all="ignore"):
-        warnings.simplefilter("ignore")
+    with np.errstate(all="ignore"):
         peak = scaled.max()
         scaled = scaled / (peak if peak > 0 else 1.0)
         if not table.any():
@@ -91,6 +92,7 @@ def nonnegative_matrix_factorization(
             factors = _search(scaled, components, seed)
             if components == min(table.shape) and not (
                 _measure_violation(scaled, factors) <= _LARGEST_VIOLATION
+                and _reproduces_small_values(scaled, factors)
             ):
                 # The table itself is a factor of an exact solution.
                 identity = np.eye(components)
@@ -140,7 +142,9 @@ def _search(table: NDArray[np.float64], components: int, seed: int) -> _Factors:
             max_iter=_SHORT_RUN,
             random_state=random_state,
         )
-        scores, rows = model.fit_transform(tall), model.components_
+        # Short runs usually end before convergence, and scikit-learn warns about it.
+        with hide_warnings():
+            scores, rows = model.fit_transform(tall), model.components_
         if wide:
             scores, rows = np.ascontiguousarray(rows.T), np.ascontiguousarray(scores.T)
         runs.append((scores, rows))
@@ -256,6 +260,35 @@ def _measure_error(table: NDArray[np.float64], factors: _Factors) -> float:
     return float(np.linalg.norm(table - factors[0] @ factors[1]))
 
 
+def _reproduces_small_values(table: NDArray[np.float64], factors: _Factors) -> bool:
+    """Check the error of each row and column relative to its own length.
+
+    The error of the whole table hides a lost column if its values are much smaller than
+    those of the other columns.
+
+    Parameters
+    ----------
+    table : numpy.ndarray
+        Table of finite values.
+    factors : tuple of numpy.ndarray
+        Scores and components, the latter in rows.
+
+    Returns
+    -------
+    bool
+        ``True`` if the errors of all rows and columns are small.
+    """
+    difference = table - factors[0] @ factors[1]
+    for axis in (0, 1):
+        # Without this scaling, the squares of very small values would vanish.
+        peaks = table.max(axis=axis, keepdims=True)
+        peaks[peaks == 0] = 1.0
+        errors = np.linalg.norm(difference / peaks, axis=axis)
+        if not (errors <= _LARGEST_LOSS * np.linalg.norm(table / peaks, axis=axis)).all():
+            return False
+    return True
+
+
 def _normalize(factors: _Factors) -> _Factors:
     """Give each component the length 1, or 0 if it is not used.
 
@@ -270,6 +303,10 @@ def _normalize(factors: _Factors) -> _Factors:
         Factors with the same product.
     """
     scores, rows = factors
+    # Without this scaling, the squares of very small values would vanish.
+    peaks = rows.max(axis=1)
+    peaks[peaks == 0] = 1.0
+    scores, rows = scores * peaks, rows / peaks[:, np.newaxis]
     lengths = np.linalg.norm(rows, axis=1)
     used = (lengths > 0) & scores.any(axis=0)
     divisors = np.where(used, lengths, 1.0)

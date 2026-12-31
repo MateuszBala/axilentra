@@ -230,7 +230,7 @@ Use the mean when:
 Avoid it, or report another measure as well, when:
 
 - the data contain gross errors or a long tail, such as incomes. The median
-  describes a typical value better. For the Cauchy distribution, the sample
+  or a [trimmed mean](trimmed_mean.md) describes a typical value better. For the Cauchy distribution, the sample
   mean is useless as a typical value {footcite:p}`nist-handbook`;
 - values have different importance or precision. Use a weighted mean;
 - values are growth factors or ratios that multiply. Use a geometric mean;

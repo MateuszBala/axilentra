@@ -77,19 +77,19 @@ Between these two limits, there is often room: several cones contain the rows, a
 - the cone cannot be narrower, for example because some rows contain only one part, **and**
 - the cone cannot be wider, because the components themselves have zeros in suitable places.
 
-An exact factorization is certain in this simple case: for each part, some row contains only this part, and some variable occurs only in this part.
+An exact factorization is unique, apart from the order and the scale of the parts, in this simple case: for each part, some row contains only this part, and some variable occurs only in this part.
 
 The first condition alone is not enough. If all parts share a constant background, the components can be wrong although pure rows exist.
 
 ### Rank and number of parts
 
-A table of rank $r$ can need more than $r$ nonnegative parts. An exact factorization is certain for $k = \min(n, p)$, and for a table of rank 2 with $k = 2$: its rows lie in a plane, and the two outermost rows span a cone that contains all others.
+A table of rank $r$ can need more than $r$ nonnegative parts. An exact factorization always exists for $k = \min(n, p)$, and for a table of rank 2 with $k = 2$: its rows lie in a plane, and the two outermost rows span a cone that contains all others.
 
 ## Properties, computational characteristics, and limitations
 
 | Property | Value |
 | --- | --- |
-| Time | $O(npk)$ per step, for 20 starts; from one to more than ten seconds for $200 \times 100$ values and 10 components, depending on the data, more than a minute for $2000 \times 200$ values and 20 components |
+| Time | $O(npk)$ per step, for 20 starts; depending on the data and the computer, from less than one second to more than ten for $200 \times 100$ values and 10 components, and from a few seconds to several minutes for $2000 \times 200$ values and 20 components |
 | Auxiliary memory | $O(np + (n + p) k)$ |
 | Input dimensions | Exactly 2 |
 | Processes arrays in bulk | Yes |
@@ -97,6 +97,11 @@ A table of rank $r$ can need more than $r$ nonnegative parts. An exact factoriza
 - **Good fit, wrong parts:** a small error does not show that the parts are the real ones. See the advanced example.
 - **Parts for different $k$:** those for $k$ are not a subset of those for $k + 1$, unlike in PCA.
 - **Do not subtract the mean** and do not use [z-scores](zscore.md): both give negative numbers. Dividing columns by positive numbers is allowed. Multiply the rows of `components` by the same numbers afterwards; their length is then no longer 1.
+- **Columns of very different size:** the error adds up squares, so columns with small values
+  hardly count. If the sizes differ by a factor of about 1000 or more, for example amounts of
+  money next to flags with the values 0 and 1, the result can miss the small columns
+  completely, without an error. Divide each column by its largest value first. Only for
+  $k = \min(n, p)$ does the function check each row and column.
 - **No convergence:** the function raises `ConvergenceError` if the solution is not accurate
   enough. This happens mainly for columns of very different size together with more components
   than the data contain. Divide each column by its largest value, or use fewer components.
@@ -104,6 +109,8 @@ A table of rank $r$ can need more than $r$ nonnegative parts. An exact factoriza
 - **Too many components:** if fewer would be enough, the others usually divide the parts
   further. Rarely, one contains only zeros; it comes last.
 - **Repeatability:** the same seed gives the same result for the same versions on the same computer.
+- **Threads:** several threads run the steps in scikit-learn one after another. Use separate processes to calculate at
+  the same time.
 
 ## When, where, and why to use the method
 
@@ -116,6 +123,7 @@ Avoid it, or take care, when:
 
 - the data contain negative numbers, or only the best approximation matters. Use the
   [low-rank approximation](low_rank_approximation.md);
+- the signals go up and down independently of each other. Use [independent components](independent_component_analysis.md);
 - all parts are present in all rows, or all parts share a background. The components are then
   not unique;
 - single values are wrong by a large amount. The squares give them much weight.
@@ -287,7 +295,7 @@ The error does not warn about this, and the seeds only weakly. Their components 
 **Before you use this with your own data:**
 
 - Repeat the calculation with several seeds. Interpret the components only if they agree.
-- Add measurements of single parts, if possible. This helps, but it is enough only if each part also has a column in which only it occurs. A background shared by all parts can still give wrong components, and the seeds may agree on them.
+- Add measurements of single parts, if possible. This helps, but it is not always enough. It is enough, for example, if each part also has a column in which only it occurs. A background shared by all parts can still give wrong components, and the seeds may agree on them.
 - Agreement between seeds is necessary but no proof. Compare with known parts.
 
 ## Tutorials

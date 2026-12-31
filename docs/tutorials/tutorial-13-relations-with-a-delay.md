@@ -17,7 +17,8 @@ You measure how many hours after the rain a river rises in two places. The noteb
 **Notebook:** [Checking Relations In Slowly Changing Data](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/advanced/tutorial-13-relations-with-a-delay-advanced.ipynb)
 
 You find the only real relation among three slowly changing quantities, confirm it with later data, and check whether their means still
-meet the targets. The notebook needs the extra `scipy`.
+meet the targets. The notebook needs the `scipy` extra:
+`pip install "axilentra[scipy]"`.
 
 ## Theory
 

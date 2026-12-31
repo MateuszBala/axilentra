@@ -64,6 +64,9 @@ def hotelling_t_squared(values: ArrayLike, mean: ArrayLike, *, backend: str | No
     For one variable, this is the square of the t statistic. The units of the variables
     do not matter.
 
+    This is the version for one sample. To compare two samples, use a method such as
+    `energy_distance`.
+
     If the observations are independent and normal with the mean :math:`\mu`, then
     :math:`T^2 (n - p) / (p (n - 1))` follows an F distribution with :math:`p` and
     :math:`n - p` degrees of freedom.

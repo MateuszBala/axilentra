@@ -461,6 +461,8 @@ def test_extreme_magnitudes(recwarn: pytest.WarningsRecorder) -> None:
     # The square of the largest deviation overflows, but the variance does not.
     assert cumulant([1.5e155] + [0.0] * 9999, 2) == pytest.approx(2.25e306, rel=1e-3)
     assert cumulant([0.1] * 3, 4) == 0
+    with np.errstate(under="raise"):
+        assert cumulant([5e-324, 0], 1) == 0
     with pytest.raises(OverflowError):
         cumulant([-1e160, 1e160], 2)
     with pytest.raises(OverflowError):

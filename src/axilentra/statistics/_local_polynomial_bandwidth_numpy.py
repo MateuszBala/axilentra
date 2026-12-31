@@ -58,10 +58,10 @@ def local_polynomial_bandwidth(
     places = places[order]
     scaled, x_exponent = scale_to_unit(places)
     target, first = scale_to_unit(response[order])
-    # Without the second scaling, a large constant in y would hide the differences.
-    target, second = scale_to_unit(target - np.median(target))
     # Rounding, overflow and underflow in unused elements are harmless here.
     with np.errstate(all="ignore"):
+        # Without the second scaling, a large constant in y would hide the differences.
+        target, second = scale_to_unit(target - np.median(target))
         # A bandwidth of 0 would exclude neighbors with equal x.
         widths = np.maximum(np.ldexp(bandwidths, -x_exponent), 5e-324)
         residuals = [_predict(scaled, target, width, degree) for width in widths.tolist()]

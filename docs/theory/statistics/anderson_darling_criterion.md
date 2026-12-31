@@ -209,7 +209,7 @@ the 2000 parts into two groups of 1000.
 ### Step-by-step mathematical solution
 
 *Where the distributions differ.* The deviations of the old machine follow a normal distribution with the standard deviation 1, in
-hundredths of a millimeter. Up to 1, both distribution functions are equal. For $t > 1$, a deviation of the new machine
+hundredths of a millimeter. Between $-1$ and 1, both distribution functions are equal. For $t < -1$, the difference has the same size as at $-t$ and the opposite sign. For $t > 1$, a deviation of the new machine
 is at most $t$ if it was at most $1 + (t - 1)/2$ before:
 
 $$

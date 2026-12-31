@@ -10,7 +10,8 @@ yourself](tutorials.md#run-the-notebooks).
 
 **Notebook:** [Drawing A Curve Through Noisy Measurements](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/simple/tutorial-15-curves-with-known-shape.ipynb)
 
-You find out how plants respond to light, with three kinds of knowledge about the curve. The notebook needs the extra `scipy`.
+You find out how plants respond to light, with three kinds of knowledge about the curve. The notebook needs the `scipy` extra:
+`pip install "axilentra[scipy]"`.
 
 ## Advanced tutorial
 
@@ -24,5 +25,6 @@ The theory pages explain the methods, their limits, and further examples:
 
 - [Isotonic regression](../theory/statistics/isotonic_regression.md): a known direction.
 - [Convex regression](../theory/statistics/convex_regression.md): a known shape.
-- [Bandwidth for local polynomial regression](../theory/statistics/local_polynomial_bandwidth.md): only smoothness.
+- [Bandwidth for local polynomial regression](../theory/statistics/local_polynomial_bandwidth.md): only smoothness. It returns
+  the width of the window; the notebook shows how to draw the curve.
 - [Lepski's selection](../theory/statistics/lepski_selection.md): a window for each place.

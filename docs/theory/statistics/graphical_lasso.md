@@ -123,6 +123,8 @@ Axilentra scales the data before, and then checks the conditions
 - **Zeros are estimates:** with other data, other elements can be 0.
 - **Execution:** the calculation runs on the CPU and needs all data in memory. There is no
   streaming interface.
+- **Threads:** several threads run the steps in scikit-learn one after another. Use separate processes to calculate at
+  the same time.
 
 ## When, where, and why to use the method
 

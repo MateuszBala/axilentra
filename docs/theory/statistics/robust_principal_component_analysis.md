@@ -103,7 +103,7 @@ $10^{-6}$ of the length of $M$.
 | Input dimensions | Exactly 2 |
 | Processes arrays in bulk | Yes |
 
-- **A wrong row or column** is not repaired, because it is itself a pattern. See the advanced example.
+- **A wrong row or column** can end up in either part. Equal errors in all $k$ elements cost $\lambda k$ in $S$ and $\sqrt{k}$ in $L$, so errors along the shorter side of the table tend to be marked, and others tend to stay. If many elements of one row or column are marked, do not replace them; look for the cause. See the advanced example.
 - **Noise in all elements** is not part of the model. It ends up in both parts: many elements of $S$ are then small but not 0. Look for the large ones.
 - **The mean is not subtracted.** If the columns have large means, subtract their medians first. For noisy data, the calculation is then usually faster too.
 - **Units:** a column with larger numbers has more influence. Bring the columns to similar units first.

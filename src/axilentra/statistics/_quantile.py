@@ -91,6 +91,9 @@ def quantile(
     `numpy.quantile` and R. Other definitions give other results, mainly for
     small samples.
 
+    The median of several forecasts, with one forecast per row and ``axis=0``, is called a
+    median ensemble.
+
     Missing values are not skipped: if a value of a sample is ``NaN``, the result
     is ``NaN``. ``pandas.NA`` gives ``NaN`` or raises `TypeError`, depending on how
     pandas converts it. Infinities are ordered like other values; the

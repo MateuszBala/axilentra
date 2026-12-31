@@ -39,7 +39,7 @@ def quantile_regression(x: ArrayLike, y: ArrayLike, level: float) -> QuantileReg
     x : array_like
         One-dimensional sample, or table with one observation per row.
     y : array_like
-        One response per observation.
+        One response per observation, with one dimension.
     level : float
         Level of the quantile, between 0 and 1.
 
@@ -60,8 +60,6 @@ def quantile_regression(x: ArrayLike, y: ArrayLike, level: float) -> QuantileReg
     axilentra.errors.ConvergenceError
         If the solver does not find a solution, or it is not accurate enough.
     """
-    if np.ndim(y) != 1:
-        raise ValueError("y must have one dimension")
     table, response = to_sample(x, "x"), to_sample(y, "y")
     if len(table) != len(response):
         raise ValueError("x and y must have the same number of observations")

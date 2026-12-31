@@ -69,6 +69,9 @@ def moment_cumulant_conversion(
     Without this 0, or with the moment of order 0 in front, the results are wrong, and
     the function cannot notice it.
 
+    `axilentra.array_tools.moments_to_cumulants` and
+    `axilentra.array_tools.cumulants_to_moments` start at order 0 instead of order 1.
+
     The function does not check whether a distribution with these moments exists.
 
     If the mean is large compared with the standard deviation, the cumulants are small

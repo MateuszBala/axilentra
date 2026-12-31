@@ -95,3 +95,5 @@ standards give the details. In the PR, explain why any item does not apply.
   implementation, tests, and required documentation meet their acceptance
   criteria. Record aliases, exclusions, or deferrals separately; do not
   count them as implemented methods.
+- [ ] Update the [method badges](COMMIT_CONVENTIONS.md#commit-granularity) in
+  `README.md` in the same commit that adds the method.

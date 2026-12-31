@@ -201,7 +201,10 @@ Avoid it, or take care, when:
   be the one that matters.
 
 There is no universal rule for the number of components. Look at the shares, and
-check whether the result of your later step still changes.
+check whether the result of your later step still changes. If the noise is equally strong in all
+variables, an [optimal threshold](optimal_singular_value_threshold.md) of the centered data can
+count them. If single values are completely wrong, use the [robust
+version](robust_principal_component_analysis.md).
 
 ## Illustrations of the theory
 

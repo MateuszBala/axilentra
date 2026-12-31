@@ -55,7 +55,7 @@ problems whose interpretation is less obvious.
 | [Judging The Filling Of Bottles From Several Nozzles](advanced/tutorial-10-measuring-shape-advanced.ipynb) | Recognize that a mixture hides the shape of its groups, state uncertainties, and correct a limit for the skewness |
 | [Checking A Replacement For A River Sensor](advanced/tutorial-11-comparing-distributions-advanced.ipynb) | Find hidden rounding, test the tails, and use a second variable to tell a faulty sensor from a changed river |
 | [Planning Waiting Times From The Number Of Patients](advanced/tutorial-12-robust-and-local-summaries-advanced.ipynb) | Estimate probabilities and quantiles under a condition, choose the radius with later data, and combine forecasts |
-| [Checking Relations In Slowly Changing Data](advanced/tutorial-13-relations-with-a-delay-advanced.ipynb) | Avoid false alarms from slow changes, confirm a delay, and compare several means with targets |
+| [Checking Relations In Slowly Changing Data](advanced/tutorial-13-relations-with-a-delay-advanced.ipynb) | Avoid false alarms from slow changes, confirm a delay, and compare several means with targets (needs the `scipy` extra) |
 | [Finding The Sources Behind Air Pollution](advanced/tutorial-14-simple-structure-in-tables-advanced.ipynb) | Repair wrong readings and unequal errors, count the sources of a mixture, and find them without negative numbers (needs the `scikit-learn` extra) |
 | [Removing Noise But Keeping Jumps](advanced/tutorial-15-curves-with-known-shape-advanced.ipynb) | Estimate the noise, choose a window for each minute, and find a threshold by simulation |
 

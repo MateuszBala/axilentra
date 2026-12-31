@@ -83,7 +83,7 @@ For $n$ observations and $m$ points, let $\Sigma$ be the number of neighbors of 
 
 | Property | Value |
 | --- | --- |
-| Time | $O(n \log n + \Sigma)$ for a fixed number of probabilities; $\Sigma$ can reach $nm$ |
+| Time | $O((n + m) \log(n + m) + \Sigma)$ for a fixed number of probabilities; $\Sigma$ can reach $nm$ |
 | Auxiliary memory | $O(n + m)$ for a fixed number of probabilities; the neighborhoods are processed in blocks |
 | Input dimensions | 1 |
 | Processes arrays in bulk | Yes |

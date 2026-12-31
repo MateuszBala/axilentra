@@ -286,6 +286,20 @@ def test_convex_data_are_not_changed() -> None:
     np.testing.assert_allclose(convex_regression(x, -np.abs(x), convex=False), -np.abs(x))
 
 
+@pytest.mark.filterwarnings("error")
+def test_distances_of_very_different_magnitudes_give_no_warning() -> None:
+    # Arrange: the share of a neighbor can be 0.
+    x = [-1e-41, -1e172, -1e158, -1e-185, -1e-235]
+
+    # Act
+    result = convex_regression(x, [1, 0, -2, 3, 1])
+
+    # Assert
+    assert np.isfinite(result).all()
+    with pytest.raises(ConvergenceError):
+        convex_regression([1e-66, 1e-60, -1e289], [0, 2, 1])
+
+
 def test_convex_result_beyond_double_precision_raises() -> None:
     # Act & Assert: for (-1, 1, 1), the last fitted value is 4/3.
     np.testing.assert_allclose(convex_regression([0, 1, 2], [-1, 1, 1]), [-2 / 3, 1 / 3, 4 / 3])
@@ -340,6 +354,25 @@ def test_bound_of_the_loss_covers_the_distance_to_the_minimum() -> None:
 
     # Assert: the bound is valid, and a much smaller one would not be.
     assert 1 <= min(ratios) < 20
+
+
+def test_knots_are_removed_one_after_another_if_the_quick_way_fails() -> None:
+    # Arrange: a rare sample for which removing all concave knots at once is not enough.
+    x = np.arange(300) / 300
+    y = 5 * (x - 0.5) ** 2 + 0.1 * np.random.default_rng(715).normal(size=300)
+
+    # Act
+    result = convex_regression(x, y)
+
+    # Assert: the conditions of the minimum. The residuals are perpendicular to the result
+    # and to straight lines, and no hinge function improves the fit.
+    residuals = y - result
+    hinges = np.maximum(np.subtract.outer(x, x), 0)
+    assert np.diff(result, 2).min() > -1e-12
+    assert abs(residuals @ result) < 1e-10
+    assert abs(residuals.sum()) < 1e-10
+    assert abs(residuals @ x) < 1e-10
+    assert (residuals @ hinges).max() < 1e-10
 
 
 @pytest.mark.parametrize("unit", [1, 5e-324])
@@ -920,3 +953,16 @@ def test_pandas_columns_are_accepted(method: Callable[..., Any]) -> None:
     # Act & Assert
     np.testing.assert_array_equal(method(table["x"], table["y"]), method(X, Y))
     np.testing.assert_array_equal(method(table["x"].convert_dtypes(), table["y"]), method(X, Y))
+
+
+def test_bandwidth_selection_tolerates_strict_settings_for_tiny_values() -> None:
+    # Arrange: the median of the responses is close to the smallest double.
+    data = [0, 1, 2, 3], [3, -3, 5e-309, 2e-308], [9.0]
+    expected = local_polynomial_bandwidth(*data, degree=0)
+
+    # Act
+    with np.errstate(all="raise"):
+        result = local_polynomial_bandwidth(*data, degree=0)
+
+    # Assert
+    np.testing.assert_array_equal(result.prediction_errors, expected.prediction_errors)

@@ -68,10 +68,12 @@ series, the public API may change between releases.
   (#45).
 - `axilentra.statistics.singular_value_shrinkage`: an estimate of a matrix of low rank from noisy data
   (#45).
-- `axilentra.statistics.robust_principal_component_analysis`: a matrix split into a part of low rank and a
+- `axilentra.statistics.robust_principal_component_analysis` and
+  `axilentra.results.RobustPrincipalComponentAnalysis`: a matrix split into a part of low rank and a
   part with few errors
   (#45).
-- `axilentra.statistics.nonnegative_matrix_factorization`: a table as a sum of parts without negative numbers.
+- `axilentra.statistics.nonnegative_matrix_factorization` and
+  `axilentra.results.NonnegativeMatrixFactorization`: a table as a sum of parts without negative numbers.
   It needs the `scikit-learn` extra
   (#45).
 - `axilentra.statistics.isotonic_regression`: a curve through noisy data that never falls, or never rises.
@@ -82,7 +84,8 @@ series, the public API may change between releases.
   (#46).
 - `axilentra.statistics.lepski_selection`: the widest window up to which all estimates agree
   (#46).
-- `axilentra.statistics.local_polynomial_bandwidth`: the window width that best predicts observations from
+- `axilentra.statistics.local_polynomial_bandwidth` and
+  `axilentra.results.LocalPolynomialBandwidth`: the window width that best predicts observations from
   their neighbors
   (#46).
 - `axilentra.array_tools.fit_local_polynomials`: weighted polynomials for the neighbors of many points
@@ -98,6 +101,8 @@ series, the public API may change between releases.
 
 ### Changed
 
+- Errors about an unsupported number of dimensions name the supported numbers
+  (#47).
 - Errors about an unsupported type name the wrong argument, such as `mean` or `y`, instead of `values`, in the
   methods with several inputs. `axilentra.array_tools.check_declared_type`,
   `axilentra.array_tools.check_real_elements`, `axilentra.array_tools.count_dimensions`, and
@@ -111,8 +116,19 @@ series, the public API may change between releases.
   (#44).
 - `axilentra.statistics.energy_distance` of one variable gave 0 or an inaccurate result if the samples
   differed only in values about 300 orders of magnitude smaller than the largest one.
-  Other results change by at most a few units in the last digit
+  Other results change by at most a few units in the last digit. One call takes about 0.02 ms longer, and
+  large samples without equal values take about 10% more time and 40% more memory
   (#42).
+- `axilentra.statistics.quantile_regression` raises `TypeError` instead of `ValueError` if `y` is `None`, an iterator, or
+  another unsupported type, as documented
+  (#47).
+- `axilentra.statistics.cumulant` of order 1 no longer raises `FloatingPointError` for numbers near the smallest
+  double after `numpy.seterr(under="raise")`
+  (#47).
+- `axilentra.statistics.gaussian_mixture`, `axilentra.statistics.graphical_lasso`, and
+  `axilentra.statistics.independent_component_analysis` with `"picard"` no longer leave the warning filters of
+  the program changed if several threads call them. The threads now wait for each other in these steps
+  (#47).
 - `axilentra.statistics.energy_distance` no longer raises `FloatingPointError` for valid samples after
   `numpy.seterr(under="raise")`
   (#42).

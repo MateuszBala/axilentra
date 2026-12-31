@@ -20,6 +20,9 @@ a relation although the correlation is 0, and check both results with random ord
 Readings that depend on each other cause false alarms in such a check. You measure how many, repair
 the test with blocks, and follow a detected change to the relation that caused it.
 
+[Choosing how to compare two samples](tutorial-11-comparing-distributions.md) shows more methods for samples of one variable. For
+one variable, the energy distance is the Cramér distance times the square root of 2, so the two are not separate evidence.
+
 ## Theory
 
 The theory pages explain the methods, their limits, and further examples:

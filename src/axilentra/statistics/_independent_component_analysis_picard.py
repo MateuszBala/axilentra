@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import math
-import warnings
 
 import numpy as np
 import picard
 from numpy.typing import ArrayLike, NDArray
 
+from axilentra._warnings import hide_warnings
 from axilentra.results import IndependentComponentAnalysis
 from axilentra.statistics._independent_component_analysis_numpy import separate_sources
 
@@ -67,8 +67,7 @@ def _climb(
         Orthogonal matrix and the contrast of each source, or ``None`` if the
         run did not converge.
     """
-    with warnings.catch_warnings(), np.errstate(all="ignore"):
-        warnings.filterwarnings("ignore", message="Picard did not converge")
+    with hide_warnings(), np.errstate(all="ignore"):
         _, found, sources = picard.picard(
             white.T,
             ortho=True,
@@ -79,8 +78,7 @@ def _climb(
             max_iter=_STEPS,
             tol=_TOLERANCE,
         )
-    # Picard reports a missing convergence only as a warning, and catching warnings
-    # is not safe with several threads. Therefore check its stopping rule again.
+    # Picard reports a missing convergence only as a warning. Check its stopping rule again.
     slopes = np.tanh(sources)
     products = slopes @ sources.T / len(white)
     signs = np.sign((1 - np.square(slopes)).mean(axis=1) - np.diag(products))

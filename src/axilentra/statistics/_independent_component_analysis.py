@@ -73,8 +73,6 @@ def independent_component_analysis(
     asymmetric sources, and can be wrong for discrete ones with any number of
     observations. This is rare with ``"numpy"``. Both use the best result
     of 10 random starts, which need not be the global maximum for many variables.
-    If several threads use ``"picard"`` at the same time, the warning filters of
-    the program can remain changed; the results are not affected.
 
     The sources can be found only if at most one of them is normally distributed.
     Otherwise the result is arbitrary, and there is usually no error. The same can

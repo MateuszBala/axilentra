@@ -136,7 +136,8 @@ Use the correlation matrix when:
 
 Avoid it, or take care, when:
 
-- the relation may be curved. Plot the data first;
+- the relation may be curved. Plot the data first, or use the
+  [distance correlation](distance_correlation.md);
 - the data contain extreme values. One point can create or hide a correlation;
 - there are few observations and many variables. Some correlations are then large
   by chance;

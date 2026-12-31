@@ -68,6 +68,8 @@ def energy_distance(x: ArrayLike, y: ArrayLike, *, backend: str | None = None) -
     The variables are not scaled. A variable with large values dominates the result;
     see `zscore`. If a value is ``NaN`` or infinite, the result is ``NaN``.
 
+    For one variable, the result is `cramer_distance` times :math:`\sqrt{2}`.
+
     For one variable, the calculation takes :math:`O((n + m) \log(n + m))` time. For
     :math:`d > 1` variables, it compares all pairs, which takes
     :math:`O((n + m)^2 d)` time but only :math:`O((n + m) d)` memory.

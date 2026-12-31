@@ -67,6 +67,9 @@ def principal_component_analysis(
     unique. If :math:`n \le p` for :math:`p` variables, at least one variance is
     zero up to rounding.
 
+    ``mean + scores[:, :q] @ components[:, :q].T`` reconstructs the table from the first
+    ``q`` components. `robust_principal_component_analysis` resists wrong single values.
+
     The calculation takes :math:`O(n p \min(n, p))` time and :math:`O(n p)` memory.
 
     See :doc:`/theory/statistics/principal_component_analysis` for the theory and a

@@ -157,8 +157,8 @@ Avoid it, or take care, when:
 ```{figure} assets/skewness_definition.svg
 :alt: Three densities with their mean as a dashed line. The left one has a long tail to the left and skewness minus 1.41, the middle one is symmetric with skewness 0, and the right one has a long tail to the right and skewness 1.41.
 
-Densities with the mean 0 and the variance 1. The sign of the skewness shows the side of the
-longer tail. The mean, drawn as a dashed line, is pulled to that side of the peak.
+Densities with the mean 0 and the variance 1. Here, the sign of the skewness shows
+the side of the longer tail. The mean, drawn as a dashed line, is pulled to that side of the peak.
 ```
 
 The figures of this section and of the simple example are drawn by a
