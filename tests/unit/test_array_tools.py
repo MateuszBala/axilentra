@@ -780,3 +780,51 @@ def test_sample_and_points_become_tables() -> None:
         array_tools.to_sample_and_points([1, 2], [[1]])
     with pytest.raises(ValueError, match="2 columns"):
         array_tools.to_sample_and_points([[1, 2]], [[1]])
+
+
+def test_fit_local_polynomials_by_hand() -> None:
+    # Arrange: the line 2 + 3t, two different values at the same place, one single neighbor,
+    # and no neighbor. An unused element does not matter.
+    offsets = np.array([[-1.0, 1, 2, 1e300], [1, 1, 1, 1], [4, 0, 0, 0], [1, 2, 3, 4]])
+    weights = np.array([[1.0, 5, 2, 0], [1, 3, 0, 0], [2, 0, 0, 0], [0, 0, 0, 0]])
+    responses = np.array([[-1.0, 5, 8, 1e6], [0, 4, 9, 9], [7, 1, 1, 1], [1, 1, 1, 1]])
+
+    # Act
+    means, some = array_tools.fit_local_polynomials(offsets, weights, responses, 0)
+    lines, few = array_tools.fit_local_polynomials(offsets, weights, responses, 1)
+
+    # Assert
+    np.testing.assert_allclose(means, [5, 3, 7, np.nan], rtol=1e-14)
+    np.testing.assert_allclose(lines, [2, np.nan, np.nan, np.nan], rtol=1e-14)
+    assert some.tolist() == [True, True, True, False]
+    assert few.tolist() == [True, False, False, False]
+
+
+@pytest.mark.parametrize(("difference", "expected"), [(1e-6, True), (1e-9, False)])
+def test_almost_equal_offsets_do_not_determine_a_line(difference: float, expected: bool) -> None:
+    # Arrange
+    offsets = np.array([[1, 1 + difference, 1]])
+
+    # Act
+    _, determined = array_tools.fit_local_polynomials(offsets, np.ones((1, 3)), offsets, 1)
+
+    # Assert
+    assert determined.tolist() == [expected]
+
+
+@pytest.mark.parametrize("scale", [1e-300, 1e-9, 1, 1e300])
+def test_fit_local_polynomials_does_not_depend_on_units(scale: float) -> None:
+    # Arrange: the parabola 1 + t + t^2 through more neighbors than needed.
+    offsets = np.array([[-2.0, -1, 1, 3]])
+    responses = 1 + offsets + offsets**2
+
+    # Act
+    values, determined = array_tools.fit_local_polynomials(
+        offsets * scale, np.full((1, 4), scale), responses, 2
+    )
+
+    # Assert
+    assert determined.all()
+    np.testing.assert_allclose(values, [1], rtol=1e-13)
+    # A polynomial needs more neighbors than its degree.
+    assert not array_tools.fit_local_polynomials(offsets, offsets**2, responses, 4)[1].any()

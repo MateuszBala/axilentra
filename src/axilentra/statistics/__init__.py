@@ -3,6 +3,7 @@
 from axilentra.statistics._anderson_darling_criterion import anderson_darling_criterion
 from axilentra.statistics._conditional_distribution import conditional_distribution
 from axilentra.statistics._conditional_quantile import conditional_quantile
+from axilentra.statistics._convex_regression import convex_regression
 from axilentra.statistics._correlation_matrix import correlation_matrix
 from axilentra.statistics._covariance_matrix import covariance_matrix
 from axilentra.statistics._cramer_distance import cramer_distance
@@ -25,13 +26,16 @@ from axilentra.statistics._independent_component_analysis import (
     independent_component_analysis,
 )
 from axilentra.statistics._interquartile_range import interquartile_range
+from axilentra.statistics._isotonic_regression import isotonic_regression
 from axilentra.statistics._kernel_density import kernel_density
 from axilentra.statistics._kernel_mean_embedding import kernel_mean_embedding
 from axilentra.statistics._kolmogorov_smirnov_distance import kolmogorov_smirnov_distance
 from axilentra.statistics._kurtosis import kurtosis
 from axilentra.statistics._lagged_correlation_matrix import lagged_correlation_matrix
 from axilentra.statistics._ledoit_wolf_covariance import ledoit_wolf_covariance
+from axilentra.statistics._lepski_selection import lepski_selection
 from axilentra.statistics._levy_distance import levy_distance
+from axilentra.statistics._local_polynomial_bandwidth import local_polynomial_bandwidth
 from axilentra.statistics._low_rank_approximation import low_rank_approximation
 from axilentra.statistics._mean import mean
 from axilentra.statistics._median_absolute_deviation import median_absolute_deviation
@@ -63,6 +67,7 @@ from axilentra.statistics._zscore import zscore
 __all__ = [
     "conditional_distribution",
     "conditional_quantile",
+    "convex_regression",
     "correlation_matrix",
     "covariance_matrix",
     "cross_correlation_matrix",
@@ -80,6 +85,7 @@ __all__ = [
     "energy_distance",
     "kolmogorov_smirnov_distance",
     "cramer_distance",
+    "lepski_selection",
     "levy_distance",
     "cramer_von_mises_criterion",
     "anderson_darling_criterion",
@@ -91,8 +97,10 @@ __all__ = [
     "graphical_lasso",
     "independent_component_analysis",
     "interquartile_range",
+    "isotonic_regression",
     "kernel_density",
     "ledoit_wolf_covariance",
+    "local_polynomial_bandwidth",
     "low_rank_approximation",
     "mean",
     "median_absolute_deviation",

@@ -119,3 +119,9 @@ These functions raise an error for unsuitable input.
 
 .. autofunction:: axilentra.array_tools.integrate_squared_difference
 ```
+
+## Fit polynomials
+
+```{eval-rst}
+.. autofunction:: axilentra.array_tools.fit_local_polynomials
+```

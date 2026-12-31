@@ -297,19 +297,27 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (e0273)=
   <a name="e0273"></a>
-- [ ] **E0274** — Convex Regression — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0274** — Convex Regression — IMPLEMENTED — `scipy` — `0.4.0`
+
+  Identifier `statistics.convex_regression`; callable [`axilentra.statistics.convex_regression`](api/statistics.md); [theory](theory/statistics/convex_regression.md).
 
   (e0274)=
   <a name="e0274"></a>
-- [ ] **E0275** — Isotonic Regression — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0275** — Isotonic Regression — IMPLEMENTED — `scipy` — `0.4.0`
+
+  Identifier `statistics.isotonic_regression`; callable [`axilentra.statistics.isotonic_regression`](api/statistics.md); [theory](theory/statistics/isotonic_regression.md).
 
   (e0275)=
   <a name="e0275"></a>
-- [ ] **E0276** — Lepski Method — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0276** — Lepski Method — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.lepski_selection`; callable [`axilentra.statistics.lepski_selection`](api/statistics.md); [theory](theory/statistics/lepski_selection.md).
 
   (e0276)=
   <a name="e0276"></a>
-- [ ] **E0277** — Local Polynomial Bandwidth Selection — AUDIT — select adapter or native — `0.4.0`
+- [x] **E0277** — Local Polynomial Bandwidth Selection — IMPLEMENTED — `numpy` — `0.4.0`
+
+  Identifier `statistics.local_polynomial_bandwidth`; callable [`axilentra.statistics.local_polynomial_bandwidth`](api/statistics.md); [theory](theory/statistics/local_polynomial_bandwidth.md).
 
   (e0277)=
   <a name="e0277"></a>

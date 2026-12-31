@@ -36,6 +36,10 @@ explains each method.
 | `expectile` | `statistics.expectile` | `"scipy"` | [Expectiles](../theory/statistics/expectile.md) |
 | `kernel_density` | `statistics.kernel_density` | `"scipy"` | [Kernel density estimation](../theory/statistics/kernel_density.md) |
 | `quantile_regression` | `statistics.quantile_regression` | `"scipy"` | [Quantile regression](../theory/statistics/quantile_regression.md) |
+| `isotonic_regression` | `statistics.isotonic_regression` | `"scipy"` | [Isotonic regression](../theory/statistics/isotonic_regression.md) |
+| `convex_regression` | `statistics.convex_regression` | `"scipy"` | [Convex regression](../theory/statistics/convex_regression.md) |
+| `local_polynomial_bandwidth` | `statistics.local_polynomial_bandwidth` | `"numpy"` | [Bandwidth for local polynomial regression](../theory/statistics/local_polynomial_bandwidth.md) |
+| `lepski_selection` | `statistics.lepski_selection` | `"numpy"` | [Lepski's selection](../theory/statistics/lepski_selection.md) |
 | `conditional_distribution` | `statistics.conditional_distribution` | `"numpy"` | [Conditional empirical distribution](../theory/statistics/conditional_distribution.md) |
 | `conditional_quantile` | `statistics.conditional_quantile` | `"numpy"` | [Conditional empirical quantile](../theory/statistics/conditional_quantile.md) |
 | `ledoit_wolf_covariance` | `statistics.ledoit_wolf_covariance` | `"sklearn"` | [Ledoit–Wolf covariance estimate](../theory/statistics/ledoit_wolf_covariance.md) |
@@ -126,6 +130,14 @@ These rules hold for every function:
 
 .. autofunction:: axilentra.statistics.quantile_regression
 
+.. autofunction:: axilentra.statistics.isotonic_regression
+
+.. autofunction:: axilentra.statistics.convex_regression
+
+.. autofunction:: axilentra.statistics.local_polynomial_bandwidth
+
+.. autofunction:: axilentra.statistics.lepski_selection
+
 .. autofunction:: axilentra.statistics.conditional_distribution
 
 .. autofunction:: axilentra.statistics.conditional_quantile
@@ -175,6 +187,8 @@ Methods with several results return one of these objects from `axilentra.results
 .. autoclass:: axilentra.results.NonnegativeMatrixFactorization
 
 .. autoclass:: axilentra.results.QuantileRegression
+
+.. autoclass:: axilentra.results.LocalPolynomialBandwidth
 
 .. autoclass:: axilentra.results.LedoitWolfCovariance
 
