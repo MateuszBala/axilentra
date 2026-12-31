@@ -81,10 +81,10 @@ def dempster_shafer_combination(
     The sources must be independent. If the same evidence is given twice, the result looks
     more certain than it is. An outcome with the plausibility 0 in one source stays
     impossible, whatever the other sources say. Give to the set of all outcomes the part in
-    which a source says nothing. If a source is sometimes wrong, give this part to the other
-    outcomes. A conflict is not a measure of disagreement: it
-    also grows with the number of sources that agree. A conflict of 1.0 means that the
-    agreement is below :math:`10^{-16}`.
+    which a source says nothing. If a source is sometimes wrong, divide this part among the
+    other single outcomes, and do not give it to their set. A conflict is not a measure of
+    disagreement: it also grows with the number of sources that agree. A conflict of 1.0 means
+    that the agreement is below :math:`10^{-16}`.
 
     The sum of a row can differ from 1 by at most :math:`10^{-6}`. With two or more sources,
     the effect is the same as dividing each row by its sum. The masses of a single source

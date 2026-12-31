@@ -386,6 +386,33 @@ def test_lost_masses_never_change_the_result_silently(count: int) -> None:
     assert dempster_shafer_combination([first] * count * 5).masses.tolist() == [0, 1, 0, 0]
 
 
+def test_very_many_sources_are_not_refused() -> None:
+    # Arrange: rounding errors of the check must not grow with the number of sources.
+    pairs = {0.99: [[0, 0.99, 0.01, 0], [0, 0.01, 0.99, 0]], 0.6: [[0, 0.6, 0.4, 0]] * 2}
+    pairs[0.6][1] = [0, 0.4, 0.6, 0]
+
+    # Act & Assert
+    for pair in pairs.values():
+        result = dempster_shafer_combination(pair * 15_000)
+        np.testing.assert_allclose(result.masses, [0, 0.5, 0.5, 0], rtol=1e-9)
+
+
+def test_rounding_of_the_smallest_numbers_is_not_silent() -> None:
+    # Arrange: masses below 2.2e-308 lose digits, and their errors cancel in the
+    # plausibility of each outcome.
+    sources = np.zeros((3, 32))
+    sources[0, [3, 12, 5, 10, 16]] = 1.6e-160, 1.6e-160, 1.4e-160, 1.4e-160, 1
+    sources[1, [15, 16]] = 5e-324 / 1e-160, 1
+    sources[2, [15, 16]] = 1, 1e-200
+
+    # Act & Assert
+    exact = float(combine_exactly(sources[[0, 1, 2, 2]].tolist())[1][3])
+    result = dempster_shafer_combination(sources[[0, 2, 1, 2]])
+    assert result.belief[3] == pytest.approx(exact, rel=1e-12)
+    with pytest.raises(ValueError, match="another order"):
+        dempster_shafer_combination(sources[[0, 1, 2, 2]])
+
+
 def test_properties_of_the_combination() -> None:
     # Arrange
     generator = np.random.default_rng(3)
@@ -446,9 +473,14 @@ def test_strong_contradictions() -> None:
         result = dempster_shafer_combination(masses)
         np.testing.assert_allclose(result.masses[1:3], [2 / 3, 1 / 3], rtol=1e-11)
         assert result.conflict <= 1
-    for masses in ([[0, 1, 0, 0], [0, 0, 1, 0]], [[0, 1, 0, 1e-300], [0, 0, 1, 1e-300]]):
-        with pytest.raises(ValueError, match="contradict each other completely"):
+    with pytest.raises(ValueError, match="contradict each other completely, because each outcome"):
+        dempster_shafer_combination([[0, 1, 0, 0], [0, 0, 1, 0]])
+    strong = [[0, 1, 0, 1e-300], [0, 0, 1, 1e-300]]
+    many = [[0, 0.99, 0.01, 0]] * 170 + [[0, 0, 1, 0]]
+    for masses in (strong, many):
+        with pytest.raises(ValueError, match="too strongly for double precision: .* another order"):
             dempster_shafer_combination(masses)
+    assert dempster_shafer_combination(many[::-1]).masses.tolist() == [0, 0, 1, 0]
 
 
 @pytest.mark.parametrize(

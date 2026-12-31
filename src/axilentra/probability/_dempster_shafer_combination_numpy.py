@@ -18,6 +18,9 @@ from axilentra.results import DempsterShaferCombination
 # digits, or became 0, after the earlier sources.
 _SMALLEST_AGREEMENT = float(np.finfo(np.float64).tiny / np.finfo(np.float64).eps)
 
+# Smallest number with all digits.
+_TINY = float(np.finfo(np.float64).tiny)
+
 # Factor for both sources before they are multiplied, so that products of two small masses
 # stay in the range of double precision. The largest possible sum of the products is about 1.
 _SCALE = 2.0**500
@@ -187,14 +190,37 @@ def _add_overlapping_sets(masses: NDArray[np.float64]) -> NDArray[np.float64]:
     return overlapping
 
 
+def _find_single_plausibilities(table: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Compute the plausibility of each single outcome in each source.
+
+    Parameters
+    ----------
+    table : numpy.ndarray
+        Masses with one source per row.
+
+    Returns
+    -------
+    numpy.ndarray
+        Array with one row per source and one column per outcome.
+    """
+    sources, subsets = table.shape
+    outcomes = subsets.bit_length() - 1
+    plausibilities = np.empty((sources, outcomes))
+    for outcome in range(outcomes):
+        parts = table.reshape(sources, -1, 2, 1 << outcome)
+        plausibilities[:, outcome] = parts[:, :, 1].sum(axis=(1, 2))
+    return plausibilities
+
+
 def _check_lost_masses(
-    table: NDArray[np.float64], plausibility: NDArray[np.float64], log_agreement: float
+    table: NDArray[np.float64], plausibility: NDArray[np.float64], agreements: list[float]
 ) -> None:
     """Require that masses below the range of double precision do not matter.
 
     The plausibility of a single outcome is the product of its plausibilities in all
-    sources, divided by the agreement. Logarithms of these numbers cannot underflow. Each
-    lost mass belongs to at least one outcome and would reduce its plausibility.
+    sources, divided by all agreements. Logarithms of these numbers cannot underflow. Each
+    mass that became 0 belongs to at least one outcome and reduces its plausibility. Nothing
+    can hide this, because tiny masses become 0 and are never rounded up.
 
     Parameters
     ----------
@@ -202,25 +228,26 @@ def _check_lost_masses(
         Masses with one source per row.
     plausibility : numpy.ndarray
         Plausibility of each set after the combination.
-    log_agreement : float
-        Logarithm of the product of the agreements in all steps.
+    agreements : list of float
+        Agreement in each step.
 
     Raises
     ------
     ValueError
         If the plausibility of an outcome is wrong by more than the accepted loss.
     """
-    sources, subsets = table.shape
-    for outcome in range(subsets.bit_length() - 1):
-        single = table.reshape(sources, -1, 2, 1 << outcome)[:, :, 1].sum(axis=(1, 2))
-        with np.errstate(divide="ignore", over="ignore", under="ignore"):
-            expected = np.exp(np.log(single).sum() - log_agreement)
-        if not abs(expected - plausibility[1 << outcome]) <= _LARGEST_LOSS:
-            raise ValueError(
-                "some masses fell below the range of double precision, but would matter after "
-                "the later sources: give the sources in another order, so that sources that "
-                "contradict each other are neighbors"
-            )
+    # Exact sums keep the rounding errors small, also for very many sources.
+    log_agreement = math.fsum(np.log(agreements).tolist())
+    with np.errstate(divide="ignore", over="ignore", under="ignore"):
+        logarithms = np.log(_find_single_plausibilities(table)).T.tolist()
+        expected = np.exp([math.fsum(outcome) - log_agreement for outcome in logarithms])
+    actual = plausibility[1 << np.arange(len(expected))]
+    if not (np.abs(expected - actual) <= _LARGEST_LOSS).all():
+        raise ValueError(
+            "some masses fell below the range of double precision, but would matter after the "
+            "later sources: give the sources in another order, so that sources that contradict "
+            "each other are neighbors"
+        )
 
 
 def dempster_shafer_combination(masses: ArrayLike) -> DempsterShaferCombination:
@@ -246,24 +273,34 @@ def dempster_shafer_combination(masses: ArrayLike) -> DempsterShaferCombination:
         If a Python integer exceeds the range of double precision.
     """
     table = _to_masses(masses)
-    combined, conflict, log_agreement = table[0], 0.0, 0.0
+    combined, conflict = table[0], 0.0
+    agreements: list[float] = []
     with np.errstate(under="ignore"):
         for source in table[1:]:
             products = _intersect(combined * _SCALE, source * _SCALE)
             agreement = float(products[1:].sum())
             if agreement < _SMALLEST_AGREEMENT * _SCALE**2:
+                if (_find_single_plausibilities(table) == 0).any(axis=0).all():
+                    raise ValueError(
+                        "the sources contradict each other completely, because each outcome is "
+                        "impossible in at least one source: leave some mass of each source on "
+                        "the set of all outcomes"
+                    )
                 raise ValueError(
-                    "the sources contradict each other completely, or too strongly for double "
-                    "precision: leave some mass of each source on the set of all outcomes"
+                    "the sources contradict each other too strongly for double precision: give "
+                    "them in another order, or leave more mass of each source on the set of all "
+                    "outcomes"
                 )
             # With sums that differ slightly from 1, this ratio stays correct.
             conflict += (1 - conflict) * (float(products[0]) / (float(products[0]) + agreement))
-            log_agreement += math.log(agreement / _SCALE**2)
+            agreements.append(agreement / _SCALE**2)
             products[0] = 0
             combined = products / agreement
+            # Smaller numbers have fewer digits and could be rounded up.
+            combined[combined < _TINY] = 0
         belief = np.minimum(_add_subsets(combined), 1.0)
         plausibility = _add_overlapping_sets(combined)
-        _check_lost_masses(table, plausibility, log_agreement)
+        _check_lost_masses(table, plausibility, agreements)
         plausibility = np.clip(plausibility, belief, 1.0)
     # The set of all outcomes contains the true one by assumption.
     belief[-1] = plausibility[-1] = 1
