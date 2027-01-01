@@ -25,6 +25,8 @@ has to fit. So the result is an estimate, with a random error. For very small po
 handful of rows.
 
 You need the idea of a probability and of independent variables. The page explains everything else.
+To learn about copulas step by step, with exercises, see the guide
+[Vine copulas, step by step](../guides/vine_copulas.md).
 
 In Axilentra, the method identifier is `probability.empirical_copula`. It covers the source catalog
 entries [C0170](../../IMPLEMENTATION_PROGRESS.md#c0170) and
@@ -355,7 +357,7 @@ Choose something else when:
 - you need a smooth curve that shows where values are frequent. See [kernel density
   estimation](../statistics/kernel_density.md);
 - you ask about events that are rarer than the data can show. A fitted model can continue beyond the
-  data, but then the answer comes from its assumptions;
+  data, but then the answer comes from its assumptions. See the [vine copula](vine_copula.md);
 - you want to predict one variable from the other. See the [conditional
   quantile](../statistics/conditional_quantile.md);
 - you want the distribution of each variable alone. The positions contain nothing about it.

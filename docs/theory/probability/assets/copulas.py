@@ -3,7 +3,7 @@
 The figures of the advanced examples are drawn from the variables of the code on their page, so
 both always use the same data. Run from the repository root:
 
-    uv run --with matplotlib python docs/theory/probability/assets/copulas.py
+    uv run --extra pyvinecopulib --with matplotlib python docs/theory/probability/assets/copulas.py
 """
 
 import contextlib
@@ -18,8 +18,9 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pyvinecopulib as pv
 
-from axilentra.probability import empirical_copula
+from axilentra.probability import empirical_copula, vine_copula
 
 ASSETS = Path(__file__).resolve().parent
 BLUE = "#1f5f99"
@@ -37,10 +38,10 @@ plt.rcParams.update(
 )
 
 
-def run_example(page: str) -> Example:
-    """Run the last example of a page and return its variables."""
+def run_example(page: str, number: int = -1) -> Example:
+    """Run one example of a page, by default the last one, and return its variables."""
     text = (ASSETS.parent / f"{page}.md").read_text(encoding="utf-8")
-    code = re.findall(r"^```python\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)[-1]
+    code = re.findall(r"^```python\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)[number]
     variables: Example = {}
     with contextlib.redirect_stdout(io.StringIO()):
         exec(compile(code, page, "exec"), variables)
@@ -197,6 +198,161 @@ def draw_advanced(example: Example) -> None:
     save(figure, "empirical_copula_advanced")
 
 
+def draw_structure() -> None:
+    """Draw the pairs of a chain and of a star, tree by tree."""
+    places = {
+        "chain": np.array([[0, 0], [1, 0], [2, 0], [3, 0]]),
+        "star": np.array([[1.5, 0], [1.5, 1.1], [0.3, -0.7], [2.7, -0.7]]),
+    }
+    pairs = {
+        "chain": [
+            [(0, 1, ""), (1, 2, ""), (2, 3, "")],
+            [(0, 2, "given 1"), (1, 3, "given 2")],
+            [(0, 3, "given 1, 2")],
+        ],
+        "star": [
+            [(0, 1, ""), (0, 2, ""), (0, 3, "")],
+            [(1, 2, "given 0"), (1, 3, "given 0")],
+            [(2, 3, "given 0, 1")],
+        ],
+    }
+    figure, panels = plt.subplots(2, 3, figsize=(9.5, 4.8))
+    for row, (name, points) in zip(panels, places.items(), strict=True):
+        for tree, (axes, lines) in enumerate(zip(row, pairs[name], strict=True), start=1):
+            for first, second, label in lines:
+                start, end = points[first], points[second]
+                # In a chain, arcs pass above or below the columns between the ends.
+                side = (1 if first == 0 else -1) if name == "chain" and tree > 1 else 0
+                steps = np.linspace(0, 1, 50)[:, None]
+                curve = start + steps * (end - start)
+                curve[:, 1] += side * 0.9 * np.sin(np.pi * steps[:, 0])
+                axes.plot(*curve.T, color=BLUE if tree == 1 else ORANGE, linewidth=2, zorder=1)
+                middle = curve[25] + (0, side * 0.12)
+                if name == "star" and label:
+                    middle = curve[25] + ((-0.45, 0.12) if second == 2 else (0.45, 0.12))
+                    middle = curve[25] - (0, 0.32) if tree == 3 else middle
+                axes.text(
+                    *middle, label, ha="center", va="top" if side < 0 else "bottom", fontsize=9
+                )
+            used = {column for first, second, _ in lines for column in (first, second)}
+            for column, place in enumerate(points):
+                color = "white" if column in used else PALE
+                axes.plot(*place, "o", color=color, markeredgecolor="black", markersize=20)
+                axes.text(*place, str(column), ha="center", va="center")
+            axes.set(xlim=(-0.5, 3.5), ylim=(-1.35, 1.45), title=f"{name}, tree {tree}")
+            axes.axis("off")
+    save(figure, "vine_copula_structure")
+
+
+def draw_families() -> None:
+    """Draw points of six families with the same strength."""
+    families = (
+        ("normal", pv.BicopFamily.gaussian, [[0.7071]]),
+        ("Student t, 3 degrees of freedom", pv.BicopFamily.student, [[0.7071], [3]]),
+        ("Clayton", pv.BicopFamily.clayton, [[2]]),
+        ("Gumbel", pv.BicopFamily.gumbel, [[2]]),
+        ("Frank", pv.BicopFamily.frank, [[5.7363]]),
+        ("Joe", pv.BicopFamily.joe, [[2.8562]]),
+    )
+    figure, panels = plt.subplots(2, 3, figsize=(9.5, 6.6), sharex=True, sharey=True)
+    for axes, (name, family, parameters) in zip(panels.flat, families, strict=True):
+        copula = pv.Bicop(family=family, parameters=np.array(parameters, dtype=float))
+        print("families:", name, "tau", round(copula.tau, 3))
+        axes.scatter(*copula.sample(1000, seeds=[1, 2, 3]).T, s=5, color=BLUE)
+        axes.set(title=name, xlim=(0, 1), ylim=(0, 1), aspect="equal")
+    figure.supxlabel("position in the first variable")
+    figure.supylabel("position in the second variable")
+    save(figure, "vine_copula_families")
+
+
+def draw_given() -> None:
+    """Draw two variables before and after removing the influence of a third one."""
+    middle, first, third = np.random.default_rng(4).random((3, 600))
+    draw = run_example("vine_copula")["draw"]
+    values = draw(first, middle, 2), draw(third, middle, 2)
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9.5, 4.7))
+    left.scatter(*values, s=8, color=BLUE)
+    right.scatter(first, third, s=8, color=ORANGE)
+    left.set(title="Positions", xlabel="variable 1", ylabel="variable 3")
+    right.set(title="Given the variable 2", xlabel="variable 1, given 2")
+    right.set_ylabel("variable 3, given 2")
+    for axes in (left, right):
+        axes.set(xlim=(0, 1), ylim=(0, 1), aspect="equal")
+    save(figure, "vine_copula_given")
+
+
+def draw_river(example: Example) -> None:
+    """Draw the exact and the estimated density along two lines."""
+    density, conditional = example["density"], example["h"]
+    grid = np.linspace(0.02, 0.98, 97)
+    half = np.full_like(grid, 0.5)
+    lines = (
+        ("All three gauges at the same position", (grid, grid, grid), "position of all gauges"),
+        ("First and third gauge in the middle", (half, grid, half), "position of the second gauge"),
+    )
+    figure, panels = plt.subplots(1, 2, figsize=(9.5, 4.2))
+    for axes, (title, (a, b, c), label) in zip(panels, lines, strict=True):
+        exact = density(a, b) * density(b, c) * density(conditional(a, b), conditional(c, b))
+        points = np.column_stack([a, b, c])
+        estimated = vine_copula(example["levels"], points, [0, 1, 2]).density
+        print("river:", title, exact[[0, 3, 48, 96]].round(2), "max", exact.max().round(2))
+        axes.plot(grid, exact, color=BLUE, linewidth=4, alpha=0.5, label="exact")
+        axes.plot(grid, estimated, color=ORANGE, linestyle="--", label="estimated")
+        axes.axhline(1, color=GRAY, linestyle=":", label="unrelated gauges")
+        axes.set(title=title, xlabel=label, ylabel="density", xlim=(0, 1))
+        axes.legend()
+    panels[0].set_yscale("log")
+    panels[1].set_ylim(0, None)
+    save(figure, "vine_copula_example")
+
+
+def draw_ferry_data(example: Example) -> None:
+    """Draw the days of the ferry, and mark the longest delays."""
+    days = example["days"]
+    limits = np.quantile(days, 0.95, axis=0)
+    long = days[:, 2] > limits[2]
+    storm = np.all(days[:, :2] > limits[:2], axis=1)
+    print(
+        "ferry: storms", storm.sum(), "with long delay", (storm & long).sum(), limits, days.max(0)
+    )
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9.5, 4.2))
+    for axes, column in ((left, 0), (right, 1)):
+        axes.scatter(days[~long, column], days[~long, 2], s=8, color=LIGHT)
+        axes.scatter(days[long, column], days[long, 2], s=14, color=ORANGE, label="longest 5%")
+        axes.axvline(limits[column], **LEVEL)
+        axes.axhline(limits[2], **LEVEL)
+        axes.set_ylabel("delay, minutes")
+        axes.legend(loc="upper left")
+    left.set(xlabel="wind, meters per second", title="Wind and delay")
+    right.set(xlabel="wave height, meters", title="Wave and delay")
+    save(figure, "vine_copula_data")
+
+
+def draw_ferry_result(example: Example) -> None:
+    """Draw the density of the delay in a storm and on an ordinary day."""
+    grid = example["grid"]
+    figure, panels = plt.subplots(1, 2, figsize=(9.5, 4.2))
+    edges = np.linspace(0, 1, 2001)
+    for axes, position in zip(panels, (0.95, 0.5), strict=True):
+        conditional, low = example["h"], 1 - position
+        wind = example["norm"].ppf(conditional(low, low, 2))
+        delay = example["norm"].ppf(conditional(1 - edges[1:-1], low, 1.5))
+        chances = 1 - example["norm"].cdf((delay - 0.3 * wind) / np.sqrt(1 - 0.3**2))
+        truth = np.diff(np.concatenate([[0], chances, [1]])) * 2000
+        vine, normal = example["curves"][position]
+        axes.plot(grid, truth, color=PALE, linewidth=6, label="truth")
+        axes.plot(grid, vine / np.nanmean(vine), color=BLUE, label="vine copula")
+        axes.plot(grid, normal / normal.mean(), color=ORANGE, linestyle="--", label="normal model")
+        axes.axvline(0.95, **LEVEL)
+        axes.set(xlabel="position of the delay", ylabel="density", xlim=(0, 1))
+        axes.set_ylim(0, 1.15 * truth[20:-20].max())
+        axes.legend(loc="upper left" if position > 0.9 else "lower center")
+        print("ferry result:", position, truth[[1000, 1900, 1999]].round(2), np.isnan(vine).sum())
+    panels[0].set_title("Strong wind and high waves (position 0.95)")
+    panels[1].set_title("An ordinary day (position 0.5)")
+    save(figure, "vine_copula_advanced")
+
+
 if __name__ == "__main__":
     draw_definition()
     draw_limits()
@@ -204,3 +360,10 @@ if __name__ == "__main__":
     example = run_example("empirical_copula")
     draw_data(example)
     draw_advanced(example)
+    draw_structure()
+    draw_families()
+    draw_given()
+    draw_river(run_example("vine_copula", -2))
+    ferry = run_example("vine_copula")
+    draw_ferry_data(ferry)
+    draw_ferry_result(ferry)

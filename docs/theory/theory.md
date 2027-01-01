@@ -73,6 +73,7 @@ probability/generalized_hyperbolic_distribution.md
 probability/normal_inverse_gaussian_distribution.md
 probability/stable_distribution.md
 probability/empirical_copula.md
+probability/vine_copula.md
 probability/akaike_weights.md
 probability/inverse_error_weighting.md
 probability/bates_granger_combination.md
@@ -82,6 +83,14 @@ probability/dempster_shafer_combination.md
 probability/interval_probability_expectation.md
 probability/hellinger_distance.md
 probability/polynomial_chaos_basis.md
+```
+
+```{toctree}
+:maxdepth: 1
+:caption: Guides
+
+guides/model_selection_criteria.md
+guides/vine_copulas.md
 ```
 
 Theory pages cite verified sources from the shared BibTeX database at

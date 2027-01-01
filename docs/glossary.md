@@ -50,8 +50,9 @@ conflict
 
 copula
     The function that describes how several variables belong together, without saying anything about
-    each variable alone. It uses the position of a value within its variable instead of the value. See
-    [empirical copula](theory/probability/empirical_copula.md).
+    each variable alone. It uses the position of a value within its variable instead of the value.
+    Compare the [empirical copula](theory/probability/empirical_copula.md), which counts, and the
+    [vine copula](theory/probability/vine_copula.md), which is a model.
 
 cumulant
     A number that describes a distribution, like a moment. The first two are the
@@ -104,7 +105,14 @@ Hermite polynomials
 
 information criterion
     A number that judges a fitted model by its fit and by the number of its parameters, such as
-    AIC and BIC. Lower is better. See [Akaike weights](theory/probability/akaike_weights.md).
+    AIC and BIC. Lower is better. See [AIC and BIC, step by
+    step](theory/guides/model_selection_criteria.md) and
+    [Akaike weights](theory/probability/akaike_weights.md).
+
+Kendall's tau
+    A number from -1 to 1 that says how often two variables agree about the order of two observations.
+    It does not depend on units. See
+    [vine copulas, step by step](theory/guides/vine_copulas.md#two-variables-do-they-move-together).
 
 kurtosis
     A measure of heavy tails. Axilentra gives the *excess* kurtosis, which is 0
@@ -163,4 +171,8 @@ scale
 skewness
     A measure of asymmetry. It is 0 for symmetric distributions and usually
     positive if the longer tail is on the right. See [skewness](theory/statistics/skewness.md).
+
+tail dependence
+    Extreme values of two variables that occur together, however extreme they are. See
+    [vine copulas, step by step](theory/guides/vine_copulas.md#families-of-copulas).
 ```

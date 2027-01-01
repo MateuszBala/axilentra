@@ -15,7 +15,8 @@ An information criterion judges two things together: how well the model fits the
 numbers were adjusted for this. Without the second part, the most complicated model would always win.
 
 You need to know what a fitted model is. The same formula also turns the BIC, another criterion,
-into weights, which are then called *Schwarz weights*.
+into weights, which are then called *Schwarz weights*. The guide [AIC and BIC, step by
+step](../guides/model_selection_criteria.md) explains both criteria from the beginning.
 
 In Axilentra, the method identifier is `probability.akaike_weights` and the source catalog entry is
 [E0142](../../IMPLEMENTATION_PROGRESS.md#e0142).
