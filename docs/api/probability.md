@@ -211,7 +211,8 @@ known.
   similar groups, such as schools or studies. You do not have to write a model.
 - Choose `no_u_turn_sampling` for any other model. You write it with PyMC.
 - Choose `gaussian_variational_inference` only if `no_u_turn_sampling` takes too long for such a model.
-  If draws diverge, change the model instead. The approximation is not always faster, and it was clearly faster only for a model for which it warned.
+  If draws diverge, use a larger `target_accept` or another form of the model instead. The approximation
+  is not always faster, and it was clearly faster only for a model for which it warned.
   Its means are often good, but its standard deviations can be clearly wrong.
 
 All three check their own result. A problem that may change the result gives an

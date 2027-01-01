@@ -15,8 +15,8 @@ a problem of drawing becomes a problem of searching for the best values.
 The price is accuracy. The centers are often good. The widths, and thus the uncertainty, can be clearly
 wrong. The method is also not always faster: [in our measurements](#variational-time), it often took
 longer. **Start with no-U-turn sampling. Use this method only if the sampling takes too long, and do
-not base conclusions on its widths.** If draws diverge, [change the model](no_u_turn_sampling.md#nuts-rewrite)
-instead: this method has trouble with the same models.
+not base conclusions on its widths.** If draws diverge, use a larger `target_accept` or
+[another form of the model](no_u_turn_sampling.md#nuts-rewrite) instead: this method has trouble with the same models.
 
 The input is a model written with [PyMC](https://www.pymc.io). The result contains the means, the
 standard deviations, draws from the approximation, and three numbers that help to judge it. You need to
@@ -227,9 +227,10 @@ You get a `ConvergenceWarning` in three cases:
 1. `correction` is above 0.15. The message names the variable. If the model is a regression, first subtract
    the mean from its predictors. Otherwise, use no-U-turn sampling.
 2. `pareto_shape` is above 0.7 and `relative_effective_size` is below 0.99.
-3. A derived value is infinite or `NaN` in some draws. The message names it. Check its formula: a typical
-   reason is the logarithm of a number that can be negative. `correction` leaves out such values, so a
-   small `correction` says nothing about them.
+3. A derived value is infinite or `NaN` in some of the 50,000 internal draws, with which the function checks
+   the result. The message names it. Check its formula: a typical reason is the logarithm of a number that
+   can be negative. `correction` leaves out such values, so a small
+   `correction` says nothing about them.
 
 There is also a warning if the function cannot calculate the weights, for example because the density is 0
 for a part of the approximation. Then `correction` is infinite.
