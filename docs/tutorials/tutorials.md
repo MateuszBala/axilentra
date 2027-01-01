@@ -129,7 +129,7 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Gram–Charlier expansion](../theory/probability/gram_charlier_expansion.md) | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 | [Gauss–Hermite series](../theory/probability/gauss_hermite_series.md) | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 | [Hellinger distance](../theory/probability/hellinger_distance.md) | [Combining several models](tutorial-17-combining-models.md) |
-| [Akaike weights](../theory/probability/akaike_weights.md) | [Combining several models](tutorial-17-combining-models.md) |
+| [Akaike weights](../theory/probability/akaike_weights.md) | [Combining several models](tutorial-17-combining-models.md), [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
 | [Bayesian model averaging](../theory/probability/bayesian_model_averaging.md) | [Combining several models](tutorial-17-combining-models.md) |
 | [Inverse error weighting](../theory/probability/inverse_error_weighting.md) | [Combining several models](tutorial-17-combining-models.md) |
 | [Bates–Granger combination](../theory/probability/bates_granger_combination.md) | [Combining several models](tutorial-17-combining-models.md) |

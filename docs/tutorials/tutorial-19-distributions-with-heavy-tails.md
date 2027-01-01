@@ -21,10 +21,10 @@ extra: `pip install "axilentra[scipy]"`.
 
 **Notebook:** [Choosing A Distribution For Extreme Values](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/advanced/tutorial-19-distributions-with-heavy-tails-advanced.ipynb)
 
-Axilentra does not estimate the parameters of a distribution, so you write a short function that does. You
-compare seven distributions on new days, and see where the data cannot decide between them. Then you go from
-days to a month, and add up insurance claims whose sum never becomes normal. The notebook needs the `scipy`
-extra: `pip install "axilentra[scipy]"`.
+Axilentra does not estimate the parameters of a distribution, so you write a short function that does, for data
+in any unit, and learn how to notice a bad result. You compare seven distributions on new days and with weights,
+and see where the data cannot decide between them. Then you go from days to a month, and add up insurance claims
+whose sum never becomes normal. The notebook needs the `scipy` extra: `pip install "axilentra[scipy]"`.
 
 ## Theory
 
@@ -42,3 +42,5 @@ The theory pages explain the methods, their limits, and further examples:
 - [Normal inverse Gaussian distribution](../theory/probability/normal_inverse_gaussian_distribution.md): the
   member of this family whose sums stay in the family.
 - [Stable distribution](../theory/probability/stable_distribution.md): sums of values without a finite variance.
+- [Akaike weights](../theory/probability/akaike_weights.md): how strongly the data prefer one of several
+  distributions.
