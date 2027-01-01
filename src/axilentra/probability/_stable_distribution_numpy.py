@@ -19,7 +19,7 @@ from axilentra.probability._stable_distribution_tools import find_end, run_stabl
 from axilentra.probability._stable_light_tail_numpy import (
     find_light_tail,
     find_sine,
-    log_characteristic,
+    split_exponent,
 )
 
 _RIGHT_ANGLE = np.pi / 2
@@ -89,15 +89,15 @@ def _choose_rays(
         -1 for a right angle with a small change.
     """
     log_s = np.arange(-5, np.log(100) / stability + 3 + log_size, 0.25) - log_size
-    products = points[:, None] * np.exp(log_s)
     rows = np.arange(points.size)
     angles, ends = np.zeros(points.size), np.zeros(points.size)
     phases = np.full(points.size, np.inf)
     for angle in _ANGLES:
         direction = _find_direction(angle)
-        exponent = log_characteristic(
-            np.exp(log_s) * direction, log_s - 1j * angle, stability, skew
+        exponent, moved = split_exponent(
+            np.exp(log_s) * direction, log_s - 1j * angle, points, stability, skew
         )
+        products = moved[:, None] * np.exp(log_s)
         real = exponent.real + products * direction.imag
         negligible = real < _NEGLIGIBLE
         last = np.argmax(negligible, axis=1)
@@ -169,7 +169,8 @@ def _integrate_rays(
     log_s = w - np.exp(-w) - log_size[:, None]
     rays = angles[:, None]
     z = np.exp(log_s) * _find_direction(rays)
-    exponent = log_characteristic(z, log_s - 1j * rays, stability, skew) - 1j * points[:, None] * z
+    first, moved = split_exponent(z, log_s - 1j * rays, points, stability, skew)
+    exponent = first - 1j * moved[:, None] * z
     # On the imaginary axis, the phase has a simple formula that keeps all digits.
     side = np.sign(rays)
     phase = side * (1 + side * skew) * find_sine(stability) * np.exp(stability * log_s)

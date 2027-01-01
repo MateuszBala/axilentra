@@ -28,7 +28,7 @@ from axilentra.probability import (
     distribution_quantile,
     stable_distribution,
 )
-from axilentra.probability._stable_distribution_tools import find_end
+from axilentra.probability._stable_distribution_tools import find_end, find_tangent
 from axilentra.registry import get_method
 
 pytestmark = pytest.mark.consistency
@@ -138,6 +138,29 @@ def test_values_close_to_the_end_match_another_formula(stability: float) -> None
         assert ordinary.sum() > 50
         np.testing.assert_allclose(result[ordinary], expected[ordinary], rtol=1e-10)
         assert (result[~ordinary] < 1e-240).all()
+
+
+@pytest.mark.parametrize("skew", [0.5, 0.9999, 0.999999, -0.9999])
+@pytest.mark.parametrize("stability", [0.1, 0.103, 0.109, 0.3, 0.7])
+def test_values_beside_the_location_of_the_form_s1(stability: float, skew: float) -> None:
+    # Arrange: the probability up to this location has an exact formula.
+    tangent = math.tan(math.pi / 2 * stability)
+    exact = 0.5 - math.atan(skew * tangent) / (math.pi * stability)
+    neighbors = [-skew * find_tangent(stability)]
+    for direction in (-math.inf, math.inf):
+        point = neighbors[0]
+        for _ in range(3):
+            point = math.nextafter(point, direction)
+            neighbors.append(point)
+    distribution = stable_distribution(stability, skew, parameterization="S0")
+
+    # Act
+    result = distribution_cumulative(distribution, sorted(neighbors))
+
+    # Assert: no number between the neighbors may be far away.
+    assert result[3] == pytest.approx(exact, rel=1e-9)
+    assert (np.diff(result) >= -1e-13).all()
+    assert (np.abs(result - exact) < 0.1).all()
 
 
 def test_exact_values(backend: str) -> None:

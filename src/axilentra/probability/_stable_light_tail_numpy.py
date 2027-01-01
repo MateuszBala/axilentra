@@ -78,6 +78,45 @@ def log_characteristic(
     return np.asarray(-power + 1j * skew * find_tangent(stability) * difference)
 
 
+def split_exponent(
+    z: NDArray[np.complex128],
+    log_z: NDArray[np.complex128],
+    points: NDArray[np.float64],
+    stability: float,
+    skew: float,
+) -> tuple[NDArray[np.complex128], NDArray[np.float64]]:
+    """Split the exponent of the integrand into two parts that do not cancel.
+
+    The exponent is ``first - 1j * moved * z``, with the results of this function.
+
+    Parameters
+    ----------
+    z : numpy.ndarray
+        Points on the path of the integral.
+    log_z : numpy.ndarray
+        Logarithms of these points.
+    points : numpy.ndarray
+        Standardized points of the distribution.
+    stability : float
+        Stability parameter.
+    skew : float
+        Skewness parameter.
+
+    Returns
+    -------
+    first : numpy.ndarray
+        Part that does not depend on the points of the distribution.
+    moved : numpy.ndarray
+        Points of the distribution, moved for a small stability.
+    """
+    if stability < 0.5:
+        # Close to the location of the form S1, the point and the tangent nearly cancel, and z
+        # can be huge. So they are added before the multiplication.
+        tangent = find_tangent(stability)
+        return (1j * skew * tangent - 1) * np.exp(stability * log_z), points + skew * tangent
+    return log_characteristic(z, log_z, stability, skew), points
+
+
 def _find_exponent(
     z: NDArray[np.complex128], points: NDArray[np.float64], stability: float, skew: float
 ) -> NDArray[np.complex128]:
@@ -99,13 +138,8 @@ def _find_exponent(
     numpy.ndarray
         Exponent for each pair of points.
     """
-    if stability < 0.5:
-        # Close to the end of a distribution, the point and the tangent nearly cancel, and z is
-        # huge. So they are added first.
-        tangent = find_tangent(stability)
-        power = np.exp(stability * np.log(z))
-        return (1j * skew * tangent - 1) * power - 1j * (points + skew * tangent) * z
-    return log_characteristic(z, np.log(z), stability, skew) - 1j * points * z
+    first, moved = split_exponent(z, np.log(z), points, stability, skew)
+    return first - 1j * moved * z
 
 
 def _find_saddle(points: NDArray[np.float64], stability: float, skew: float) -> NDArray[np.float64]:
