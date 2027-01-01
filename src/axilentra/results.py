@@ -617,8 +617,9 @@ class GaussianVariationalInference:
         ``(iterations,)``. A plot shows whether the curve has become flat.
     correction : float
         Largest change of a mean or standard deviation of a variable of the model if the draws are
-        weighted by the exact density, as a share of the standard deviation. Small is good. It
-        does not cover quantities that you calculate from ``draws``.
+        weighted by the exact density, as a share of the standard deviation. Small is good. A
+        large error can be larger than this number. It does not cover quantities that you calculate
+        from ``draws``.
     pareto_shape : float
         Shape of the distribution of the weights, k-hat. Above 0.7, the approximation can miss a
         part of the distribution.

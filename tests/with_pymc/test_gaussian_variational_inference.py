@@ -12,6 +12,7 @@ import pytest
 from conftest import WRONG_MODELS, assert_same, build, measurement, undefined
 
 from axilentra.errors import ConvergenceError, ConvergenceWarning
+from axilentra.probability import _gaussian_variational_inference_pymc as backend
 from axilentra.probability import gaussian_variational_inference
 from axilentra.results import GaussianVariationalInference
 
@@ -32,7 +33,7 @@ def test_a_normal_distribution_is_found_exactly(
     evidence = -0.5 * np.log(2 * np.pi * 20) - 4 / 40
     assert approximation.lower_bounds[-2000:].mean() == pytest.approx(evidence, abs=0.05)
     assert approximation.correction < 0.05
-    assert approximation.relative_effective_size > 0.99
+    assert 0.99 < approximation.relative_effective_size <= 1
 
 
 def test_form_of_the_result(approximation: GaussianVariationalInference) -> None:
@@ -64,7 +65,7 @@ def test_related_variables_give_too_small_deviations_and_a_warning() -> None:
     model = build(lambda: pm.MvNormal("x", np.zeros(2), cov=cov))
 
     # Act
-    with pytest.warns(ConvergenceWarning, match="Subtract the mean") as caught:
+    with pytest.warns(ConvergenceWarning, match="a regression, subtract the mean") as caught:
         result = gaussian_variational_inference(model)
 
     # Assert
@@ -137,6 +138,9 @@ def test_a_skewed_distribution_gets_a_too_large_deviation() -> None:
         result = gaussian_variational_inference(build(lambda: pm.Exponential("x", 1)))
     assert result.means["x"] == pytest.approx(1, abs=0.05)
     assert result.standard_deviations["x"] == pytest.approx((np.e - 1) ** 0.5, rel=0.05)
+    # Inverse weights would give a shape near 2.6.
+    assert result.pareto_shape < 1
+    assert result.correction < 0.4
 
 
 def test_too_few_iterations_are_an_error_with_the_result() -> None:
@@ -150,6 +154,101 @@ def test_too_few_iterations_are_an_error_with_the_result() -> None:
     # Assert
     assert isinstance(caught.value.result, GaussianVariationalInference)
     assert caught.value.result.lower_bounds.shape == (1000,)
+
+
+def _standard() -> None:
+    pm.Normal("x", 0, 1)
+
+
+@pytest.mark.parametrize(
+    ("shift", "factor", "expected"),
+    [(0.1, 1, True), (0.5, 1, False), (0, 1.05, True), (0, 1.3, False)],
+)
+def test_the_mean_and_the_width_must_both_have_settled(
+    shift: float, factor: float, expected: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange: for a normal distribution with the deviation 1, the slopes are the shift and
+    # 1 - factor^2, and at most 0.25 is allowed.
+    fit = backend._fit
+
+    def moved(*args: Any) -> Any:
+        approximation, location, scale = fit(*args)
+        return approximation, location + shift, scale * factor
+
+    monkeypatch.setattr(backend, "_fit", moved)
+    model = build(_standard)
+
+    # Act & Assert
+    if expected:
+        gaussian_variational_inference(model, iterations=5000)
+    else:
+        with pytest.raises(ConvergenceError, match="has not settled"):
+            gaussian_variational_inference(model, iterations=5000)
+
+
+def test_a_part_with_the_density_0_gives_a_warning(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    evaluate = backend._evaluate
+
+    def with_a_hole(*args: Any) -> Any:
+        log_density, slopes, values = evaluate(*args)
+        log_density[3] = -np.inf
+        return log_density, slopes, values
+
+    monkeypatch.setattr(backend, "_evaluate", with_a_hole)
+
+    # Act
+    with pytest.warns(ConvergenceWarning, match="density of model is 0 or infinite"):
+        result = gaussian_variational_inference(build(_standard), iterations=5000)
+
+    # Assert
+    assert result.correction == result.pareto_shape == np.inf
+    assert result.relative_effective_size == 0
+
+
+def test_a_large_shape_gives_a_warning_although_the_weights_are_equal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: 2% of the distribution are four times as wide. The weights hardly show it.
+    monkeypatch.setattr(backend, "_find_correction", lambda *_: (0.01, "x"))
+    model = build(lambda: pm.NormalMixture("x", [0.98, 0.02], [0, 0], [1, 4]))
+
+    # Act
+    with pytest.warns(ConvergenceWarning, match="misses a part"):
+        result = gaussian_variational_inference(model)
+
+    # Assert
+    assert 0.9 < result.relative_effective_size < 0.99
+
+
+def test_the_largest_change_of_a_mean_or_deviation_is_found() -> None:
+    # Arrange: the weights leave only the values 3 and 5.
+    weights = np.array([0, 0, 0.5, 0.5])
+    values = {
+        "same": np.array([1.0, 1, 1, 1]),
+        "mean": np.array([-5.0, -3, 3, 5]),
+        "width": np.array([-9.0, 9, -1, 1]),
+        "undefined": np.array([[1.0, np.nan], [2, 1], [1, np.inf], [2, 1]]),
+    }
+
+    # Act
+    changes = {name: backend._find_correction({name: x}, weights) for name, x in values.items()}
+
+    # Assert
+    assert changes["same"] == (0, "same")
+    assert changes["mean"] == (pytest.approx(4 / 17**0.5), "mean")  # larger than 1 - 1 / sqrt(17)
+    assert changes["width"] == (pytest.approx(1 - 1 / 41**0.5), "width")
+    assert changes["undefined"] == (pytest.approx(0, abs=1e-12), "undefined")
+    assert backend._find_correction(values, weights)[1] == "mean"
+
+
+def test_the_seed_changes_the_draws() -> None:
+    first, second = (
+        gaussian_variational_inference(build(_standard), iterations=5000, seed=seed)
+        for seed in (0, 1)
+    )
+    assert not np.isin(first.draws["x"], second.draws["x"]).any()
+    assert not np.array_equal(first.lower_bounds, second.lower_bounds)
 
 
 def test_the_number_of_draws_does_not_change_the_approximation(

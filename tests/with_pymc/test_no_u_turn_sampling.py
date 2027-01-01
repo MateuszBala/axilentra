@@ -168,6 +168,38 @@ def test_effective_size_includes_the_ends_of_the_distribution() -> None:
     assert size < 400
 
 
+def test_effective_size_includes_the_center_of_the_distribution() -> None:
+    # Arrange: the values at the ends are independent, but the others move very slowly.
+    rng = np.random.default_rng(0)
+    slow = np.sin(np.linspace(0, 6, 2000) + rng.uniform(0, 6, (4, 1)))
+    table = np.where(rng.random((4, 2000)) < 0.2, rng.choice([-3, 3], (4, 2000)), slow)
+    table += 0.01 * rng.standard_normal(table.shape)
+
+    # Act & Assert
+    assert diagnose_chains(table)[1] < 400
+
+
+def test_ratio_shows_chains_with_different_widths() -> None:
+    # Arrange: all chains have the same mean.
+    table = np.random.default_rng(0).standard_normal((4, 1000)) * [[1], [1], [1], [3]]
+
+    # Act & Assert
+    assert diagnose_chains(table)[0] > 1.05
+
+
+def test_the_seed_changes_the_draws() -> None:
+    # Act
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # so few draws give a warning
+        first, second = (
+            no_u_turn_sampling(measurement(), 100, warmup=100, chains=2, seed=seed)
+            for seed in (0, 1)
+        )
+
+    # Assert
+    assert not np.isin(first.draws["x"], second.draws["x"]).any()
+
+
 def test_diagnostics_of_independent_and_separate_chains() -> None:
     # Arrange
     table = np.random.default_rng(0).standard_normal((4, 1000))

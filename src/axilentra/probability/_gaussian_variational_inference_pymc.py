@@ -281,8 +281,8 @@ def gaussian_variational_inference(
                 "the search has not settled, because its lower bound still changes "
                 f"({slope:.2g} instead of at most {_LARGEST_SLOPE})"
             ],
-            "Use more iterations and units in which the variables of model are about 1. Subtract "
-            "the mean from the predictors of a regression" + find_hint(model),
+            "Use more iterations and units in which the variables of model are about 1. If the "
+            "model is a regression, subtract the mean from its predictors" + find_hint(model),
             result,
         )
     undefined = find_undefined(values, [v.name for v in model.deterministics], 1)
@@ -297,10 +297,10 @@ def gaussian_variational_inference(
         reasons.append(f"the values of {name!r} are too large to judge the approximation")
     elif not correction <= _LARGEST_CORRECTION:
         reasons.append(
-            f"the mean or standard deviation of {name!r} may be wrong by about {correction:.0%} of "
-            "its standard deviation"
+            f"the mean or standard deviation of {name!r} may be wrong by about {correction:.0%} or "
+            "more of its standard deviation"
         )
-        advice = f"Subtract the mean from the predictors of a regression. {_ADVICE}"
+        advice = f"If the model is a regression, subtract the mean from its predictors. {_ADVICE}"
     elif not shape <= _LARGEST_SHAPE and not relative_size >= _SMALLEST_RELATIVE_SIZE:
         reasons.append(f"the approximation misses a part of the distribution (shape {shape:.2f})")
     warn_of_convergence(reasons, advice)

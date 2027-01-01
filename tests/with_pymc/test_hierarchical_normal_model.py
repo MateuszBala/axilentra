@@ -7,8 +7,10 @@ import pymc as pm
 import pytest
 from conftest import assert_same
 from exact_hierarchical import Array, Exact
+from numpy.typing import NDArray
 
 from axilentra.errors import ConvergenceError, ConvergenceWarning
+from axilentra.probability import _hierarchical_normal_model_pymc as backend
 from axilentra.probability import hierarchical_normal_model
 from axilentra.results import HierarchicalNormalModel
 
@@ -49,6 +51,91 @@ def test_exact_calculation_agrees_with_known_values() -> None:
 
 def test_draws_agree_with_the_integration(schools: HierarchicalNormalModel) -> None:
     assert_quantiles(schools, *SCHOOLS)
+
+
+def test_a_given_scale_is_used_in_the_units_of_the_data() -> None:
+    result = hierarchical_normal_model(*SCHOOLS, 8000, spread_scale=3.0)
+    assert result.spread_scale == 3
+    assert_quantiles(result, *SCHOOLS)
+
+
+def _replace_draws(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    low: float = 0,
+    high: float = 1,
+    shift: float = 0,
+    divergences: int = 0,
+    repeats: int = 1,
+) -> None:
+    """Replace PyMC by exact draws of the spread between two probabilities."""
+    rng = np.random.default_rng(0)
+
+    def draw(
+        y: Array, s: Array, scale: float, length: int, seed: int
+    ) -> tuple[Array, Array, NDArray[np.bool_]]:
+        exact = Exact(y, s, scale)
+        places = low + (high - low) * (np.arange(4 * length) + 0.5) / (4 * length)
+        spread = np.array([exact.spread_quantile(p) for p in rng.permutation(places)])
+        mean = np.repeat(rng.standard_normal((4, length // repeats)), repeats, axis=1)
+        diverged = np.zeros((4, length), dtype=bool)
+        diverged[0, :divergences] = True
+        return mean + shift * np.arange(4)[:, np.newaxis], spread.reshape(4, length), diverged
+
+    monkeypatch.setattr(backend, "_draw_mean_and_spread", draw)
+
+
+@pytest.mark.parametrize(
+    ("low", "high", "expected"),
+    [
+        pytest.param(0, 1, "", id="complete"),
+        # The effective size is about 8000, so the limit 10 belongs to a missing part of 0.125%.
+        pytest.param(0.0008, 1, "", id="below the limit"),
+        pytest.param(0.003, 1, "0.00% of them are below", id="above the limit"),
+        pytest.param(0, 0.99, "0.00% of them are above", id="other side"),
+        pytest.param(0.07, 1, "0.00% of them are below", id="7%"),
+        pytest.param(0.2, 1, "error", id="20%"),
+    ],
+)
+def test_limits_for_a_missing_part(
+    low: float, high: float, expected: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    _replace_draws(monkeypatch, low=low, high=high)
+
+    # Act & Assert
+    if expected == "error":
+        with pytest.raises(ConvergenceError, match="0.00% of them are below"):
+            hierarchical_normal_model(*SCHOOLS, 100)
+    elif expected:
+        with pytest.warns(ConvergenceWarning, match=expected):
+            hierarchical_normal_model(*SCHOOLS, 100)
+    else:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            hierarchical_normal_model(*SCHOOLS, 100)
+
+
+def test_divergent_draws_give_a_warning(monkeypatch: pytest.MonkeyPatch) -> None:
+    _replace_draws(monkeypatch, divergences=3)
+    with pytest.warns(ConvergenceWarning, match="3 draw.s. diverged"):
+        hierarchical_normal_model(*SCHOOLS, 100)
+
+
+def test_chains_that_disagree_are_an_error_although_the_spread_is_almost_right(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _replace_draws(monkeypatch, low=0.02, shift=3)
+    with pytest.raises(ConvergenceError, match="0.00% of them are below.* R-hat .* 'mean'"):
+        hierarchical_normal_model(*SCHOOLS, 100)
+
+
+def test_effective_size_is_the_smaller_one(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: each draw of the mean is repeated four times.
+    _replace_draws(monkeypatch, repeats=4)
+
+    # Act & Assert
+    assert 1500 < hierarchical_normal_model(*SCHOOLS, 100).effective_size < 2600
 
 
 def test_form_of_the_result(schools: HierarchicalNormalModel) -> None:
