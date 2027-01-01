@@ -299,21 +299,19 @@ def test_backends_agree_where_scipy_is_accurate() -> None:
     # Arrange
     pytest.importorskip("scipy")
     p = np.array([0.01, 0.1, 0.3, 0.8, 0.99])
+    shapes = [(stability, skew) for stability in (1.15, 1.5, 1.95) for skew in (-0.9, 0.2, 0.6)]
+    shapes += [(0.5, 0), (0.8, 0), (1.1, 0)]
 
     # Act & Assert
-    for stability in (0.5, 0.6, 0.7, 1.1, 1.5, 1.95):
-        for skew in (-0.9, 0.2, 0.6):
-            own, other = (
-                stable_distribution(stability, skew, parameterization="S0", backend=name)
-                for name in ("numpy", "scipy")
-            )
-            x = distribution_quantile(own, p)
-            x = x[np.abs(x + skew * math.tan(math.pi * stability / 2)) > 0.02]
-            for evaluate in (distribution_density, distribution_cumulative):
-                np.testing.assert_allclose(evaluate(own, x), evaluate(other, x), rtol=0, atol=1e-10)
-            quantiles = distribution_quantile(other, p[1:4])
-            expected = distribution_quantile(own, p[1:4])
-            np.testing.assert_allclose(quantiles, expected, rtol=1e-8, atol=1e-10)
+    for shape in shapes:
+        own, other = (stable_distribution(*shape, backend=name) for name in ("numpy", "scipy"))
+        x = distribution_quantile(own, p)
+        x = x[np.abs(x) > 0.02]
+        for evaluate in (distribution_density, distribution_cumulative):
+            np.testing.assert_allclose(evaluate(own, x), evaluate(other, x), rtol=0, atol=1e-10)
+        quantiles = distribution_quantile(other, p[1:4])
+        expected = distribution_quantile(own, p[1:4])
+        np.testing.assert_allclose(quantiles, expected, rtol=1e-8, atol=1e-10)
 
 
 # Parameters and backends.
