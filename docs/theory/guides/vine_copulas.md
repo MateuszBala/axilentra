@@ -334,7 +334,8 @@ order. For each day, multiply the distance of the wind from its mean by the dist
 their mean. Take the average of these products and divide it by both standard deviations. The result is
 between $-1$ and 1.
 
-For the five days, chapter 1 gave the distances of the wind and its standard deviation 3.826. The mean of
+For the five days, chapter 1 gave the distances of the wind and its standard deviation,
+$\sqrt{14.64} = 3.826$. The mean of
 the waves is $6.4/5 = 1.28$:
 
 | Day | 1 | 2 | 3 | 4 | 5 |
@@ -767,7 +768,8 @@ rarer than they are. The next chapter shows families for this case.
 
 1. Which $\theta$ has the Clayton copula with $\tau = 0.8$? Which $\rho$ has the normal copula with this
    tau?
-2. For $t$ close to 0, the Clayton copula gives the limit $2^{-1/\theta}$ in {eq}`vg-tail`. Calculate it
+2. For any $\theta$, {eq}`vg-tail` gives $(2 - t^\theta)^{-1/\theta}$ for the Clayton copula. For $t$ close
+   to 0, $t^\theta$ disappears, and the limit is $2^{-1/\theta}$. Calculate it
    for the Clayton copula of exercise 1.
 3. Calculate $C(t, t) / t$ by hand for the Clayton copula with $\theta = 2$ and $t = 1/2$. Compare it
    with the table of the code.
@@ -1592,6 +1594,9 @@ nobody needs it.
 | $02 \vert 1$ | wind 0.1600, delay 0.7347 | 0.15126 | 0.5009 | wind: $h(0.1600, 0.7347) = 0.0424$ |
 | $13 \vert 2$ | waves 0.3265, complaints 0.3265 | 0.19512 | 1.3069 | complaints: $h(0.3265, 0.3265) = 0.3571$ |
 
+In the last line, both rests happen to be equal. The order still matters: the complaints come first in $h$,
+and the waves, whose influence we remove, come second.
+
 *Tree 3:* one edge is left, $03|12$, with the rests 0.0424 and 0.3571. First,
 $C = \frac{1}{1/0.0424 + 1/0.3571 - 1} = 0.03938$. Then
 
@@ -1693,8 +1698,8 @@ it is acceptable for your data. You need tau from chapter 2, and chapters 7 and 
 ### The simplification
 
 In chapter 7, step 4, we looked only at the days with the same waves. Among them, we described the
-relation of wind and delay by the copula $c_{02|1}$. But we said nothing about *which* waves. Is this
-relation the same on calm days and in a storm?
+relation of wind and delay by the copula $c_{02|1}$, and we decided to use the same copula for all waves.
+Is the relation really the same on calm days and in a storm?
 
 It does not have to be. A vine copula simply *assumes* that it is. One copula $c_{02|1}$ is used for all
 positions of the waves. This is the *simplifying assumption* {footcite:p}`stober-2013`.
@@ -1737,9 +1742,7 @@ tau, middle waves: -0.02
 tau, high waves: 0.42
 ```
 
-(The line with `strength` creates two normal variables with this correlation. If you add $\rho$ times the
-first one and $\sqrt{1 - \rho^2}$ times an independent one, the result has the standard deviation 1
-again, and the correlation $\rho$ with the first one.)
+(The line with `strength` creates two normal variables with this correlation, as in {eq}`vg-normal-pair`.)
 
 These rests are normal numbers, and not positions. With $\Phi$, you could turn them into positions. But
 tau uses only the order, so it would not change.
@@ -1877,7 +1880,7 @@ better than $-727$.
 ### How large must the difference be?
 
 The number itself means nothing. Only the difference $\Delta$ between two models of the same data counts.
-The guide on AIC and BIC turns it into a share for the better one of two models:
+The guide on AIC and BIC turns it into a share, which says how much of our trust goes to the better one of two models:
 $\frac{1}{1 + e^{-\Delta/2}}$. If both models were equally good, each would get 0.5.
 
 | Difference $\Delta$ | 0 | 1 | 2 | 6 | 10 |
@@ -1910,7 +1913,7 @@ Schepsmeier, page 14 {footcite:p}`brechmann-2013`).
 2. $2 \ell = 751.4$. AIC $= 6 - 751.4 = -745.4$. BIC $= 3 \cdot 6.215 - 751.4 = -732.8$.
 3. AIC $= 8 - 754 = -746.0$, which is smaller than $-745.4$, so AIC prefers the second model. But the
    difference is only 0.6: this is close. BIC $= 4 \cdot 6.215 - 754.0 = -729.1$, which is larger than
-   $-732.8$, so BIC prefers the first one. The difference of 3.7 is a hint.
+   $-732.8$, so BIC prefers the first one. The difference of 3.6 is a hint.
 
 (fitting-a-vine-copula-to-data)=
 
@@ -2292,8 +2295,8 @@ No. And often it hardly matters:
 - If all pairs have a similar relation, both structures fit about equally well.
 - If the common cause is *not* in your table, no column is a good center.
 
-If both values of BIC are close, with a difference below 2, the data do not decide. From 2 to 6, you have
-a hint, and you should check it with new data. Take the model that is easier to explain. And do not read
+If both values of BIC are close, with a difference below 2, the data do not decide. Then take the model
+that is easier to explain. From 2 to 6, you have a hint, and you should check it with new data. Do not read
 a structure as a proof: a star with the center 0 does not show that the variable 0 *causes* the others.
 It only shows that this is a short description.
 
@@ -2436,7 +2439,7 @@ the model at all.
 
 Some tables are refused with an error (`ValueError`): a table that contains `NaN`, a column with only one
 value, or two columns that are related too strongly, such as the same quantity in two units. The message
-names the columns.
+says what is wrong, and for the last two cases also in which columns.
 
 ### Does the model know the dangerous corner?
 
