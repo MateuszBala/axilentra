@@ -20,7 +20,7 @@ the probability that the rule of the factory is met. The data are invented. The 
 
 Eight schools measured the effect of a course, and one result is much better than the others. Is it luck? You
 combine the schools with a ready function, and then write the same model yourself in two forms. One of them fails,
-and you find the reason in the failed draws. At the end, you compare all results, and a fast approximation, with exact
+and you find the reason in the failed draws. At the end, you compare all results, and an approximation, with exact
 numbers. The data are from a textbook. The notebook needs the `pymc` extra: `pip install "axilentra[pymc]"`.
 
 ## Theory
@@ -31,5 +31,5 @@ The theory pages explain the methods, their limits, and further examples:
   your own model.
 - [Hierarchical normal model](../theory/probability/hierarchical_normal_model.md): combine the estimates of similar
   groups.
-- [Gaussian variational inference](../theory/probability/gaussian_variational_inference.md): a fast approximation, and
-  how to judge it.
+- [Gaussian variational inference](../theory/probability/gaussian_variational_inference.md): an approximation for
+  models that are too slow to sample, and how to judge it.
