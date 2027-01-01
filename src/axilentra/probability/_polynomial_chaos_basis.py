@@ -106,6 +106,8 @@ def polynomial_chaos_basis(
     check_declared_type(points, "points")
     dimensions = count_dimensions(points, "points")
     degree = check_integer(degree, "degree", minimum=0)
+    if not isinstance(polynomials, str):
+        raise TypeError("polynomials must be a string")
     if polynomials not in ("hermite", "legendre"):
         raise ValueError(f"polynomials must be 'hermite' or 'legendre', not {polynomials!r}")
     run = resolve_backend(

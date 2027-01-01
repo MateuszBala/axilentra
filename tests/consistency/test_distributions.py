@@ -543,6 +543,15 @@ def test_skewed_student_t_beyond_ordinary_numbers() -> None:
             assert np.isfinite(evaluate(skewed_student_t_distribution(5, 0.3), points)).all()
 
 
+def test_hyperbolic_probability_does_not_depend_on_the_settings_for_rounding() -> None:
+    # Arrange
+    distribution = normal_inverse_gaussian_distribution(1000, 900)
+
+    # Act & Assert: the density is so small that its product with the spread is not a normal number.
+    with np.errstate(all="raise"):
+        assert distribution_cumulative(distribution, 11) == 1
+
+
 def test_wrong_results_of_scipy_become_errors() -> None:
     # Act & Assert
     for distribution, probability in (

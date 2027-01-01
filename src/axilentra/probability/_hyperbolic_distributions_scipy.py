@@ -154,8 +154,8 @@ class _StandardDistribution:
                 chosen = (density > 0) & (upper == side)
                 if chosen.any():
                     result[chosen] = function(points[chosen], *self.shape)
-        # A missed peak gives 0, although the density is not small.
-        lost = np.isnan(density) | ((result == 0) & (density * self.deviation > 1e-15))
+            # A missed peak gives 0, although the density is not small.
+            lost = np.isnan(density) | ((result == 0) & (density * self.deviation > 1e-15))
         if strict and lost.any():
             raise PointError(
                 "SciPy cannot integrate the density at the point {point}", points[lost][0]

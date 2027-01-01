@@ -346,9 +346,14 @@ def check_number(
     number = float(cast(Any, value))
     inside = (above < number if minimum is None else minimum <= number) and number < below
     if not (inside and math.isfinite(number)):
-        limits = [f"above {above:g}" if minimum is None else f"at least {minimum:g}"]
-        limits += [] if below == math.inf else [f"below {below:g}"]
-        raise ValueError(f"{name} must be finite and {' and '.join(limits)}, not {number}")
+        limits = ["finite"]
+        if minimum is not None:
+            limits.append(f"at least {minimum:g}")
+        elif above != -math.inf:
+            limits.append(f"above {above:g}")
+        if below != math.inf:
+            limits.append(f"below {below:g}")
+        raise ValueError(f"{name} must be {' and '.join(limits)}, not {number}")
     return number
 
 
@@ -555,9 +560,10 @@ def count_dimensions(values: object, name: str = "values") -> int:
             break
         current = current[0]
     if dimensions == 0:
+        kind = "an array without dimensions" if hasattr(values, "ndim") else type(values).__name__
         raise TypeError(
             f"{name} must be a sequence or an array with at least one dimension, "
-            f"such as a list, not {type(values).__name__}"
+            f"such as a list, not {kind}"
         )
     return dimensions
 
@@ -733,7 +739,8 @@ def to_real_array(values: ArrayLike, name: str = "values") -> NDArray[Any]:
                 kind = "text" if dtype.kind in ("U", "S", "T") else dtype
                 raise TypeError(f"{name} must be real numbers of at most 64 bits, not {kind}")
         check_real_elements(array.ravel(), name)
-        return array.astype(np.float64)
+        # pandas also uses objects for a table of nullable booleans.
+        return array.astype(np.bool_ if set(map(type, array.flat)) == {bool} else np.float64)
     check_declared_type(array, name)
     return array
 

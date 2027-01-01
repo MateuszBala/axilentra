@@ -43,10 +43,12 @@ series, the public API may change between releases.
 - `axilentra.probability.empirical_copula`: how often several variables are low at the same time. It is
   also the method for the catalog entry C0096.
 - `axilentra.probability.vine_copula`: a model of the dependence of several variables, with one copula
-  for each pair. It returns `axilentra.results.VineCopula` and needs the new extra `pyvinecopulib`.
+  for each pair. It returns `axilentra.results.VineCopula`, which contains an
+  `axilentra.results.VinePair` for each pair, and needs the new extra `pyvinecopulib`.
 - `axilentra.probability.no_u_turn_sampling`: draws from the posterior distribution of a PyMC model, and
   checks of their reliability, returned as `axilentra.results.MarkovChainSample`. It needs the new extra
-  `pymc`.
+  `pymc`. This extra does not work with NumPy 2.6 yet, so its installation replaces a newer NumPy with
+  version 2.5.
 - `axilentra.probability.hierarchical_normal_model`: better estimates for similar groups, such as
   schools or studies, returned as `axilentra.results.HierarchicalNormalModel`. It needs the extra `pymc`.
 - `axilentra.probability.gaussian_variational_inference`: a normal approximation of the posterior
@@ -72,6 +74,7 @@ series, the public API may change between releases.
 
 - `axilentra.statistics.kernel_density` returned 0 at a point whose difference from the mean
   exceeds double precision, although the density is larger than 0.
+- A pandas table with the data type `boolean` was accepted by functions that reject booleans.
 - With NumPy 2.1 and 2.2, arguments that must be integers, such as `axis`, accepted the NumPy booleans
   `numpy.True_` and `numpy.False_`. They now raise `TypeError`, as with newer versions of NumPy.
 

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, SupportsIndex, cast
+from typing import TYPE_CHECKING, Any, SupportsIndex, cast
+
+import numpy as np
 
 from axilentra._dispatch import resolve_backend
 from axilentra.array_tools import check_integer, check_number
@@ -18,7 +20,7 @@ def no_u_turn_sampling(
     *,
     warmup: SupportsIndex = 1000,
     chains: SupportsIndex = 4,
-    target_accept: float = 0.9,
+    target_accept: float | np.floating[Any] = 0.9,
     seed: SupportsIndex = 0,
     backend: str | None = None,
 ) -> MarkovChainSample:

@@ -8,7 +8,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from axilentra._dispatch import resolve_backend
-from axilentra.array_tools import check_declared_type, check_integer, count_dimensions
+from axilentra.array_tools import check_integer, check_single_variable
 
 
 def gauss_hermite_series(
@@ -94,8 +94,7 @@ def gauss_hermite_series(
     >>> gauss_hermite_series([-1, 1], [0, 1], 2).round(4).tolist()
     [0.1711, 0.3113]
     """
-    check_declared_type(values)
-    dimensions = count_dimensions(values)
+    check_single_variable(values, "values")
     degree = check_integer(degree, "degree", minimum=0)
-    run = resolve_backend("probability.gauss_hermite_series", backend, dimensions=dimensions)
+    run = resolve_backend("probability.gauss_hermite_series", backend)
     return cast("NDArray[np.float64]", run(values, points, degree))

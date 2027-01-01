@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence, Set
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
-from numpy.typing import ArrayLike
+import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 from axilentra._dispatch import resolve_backend
 from axilentra.array_tools import check_integer, check_table
@@ -15,7 +16,7 @@ from axilentra.results import VineCopula
 def vine_copula(
     values: ArrayLike,
     points: ArrayLike,
-    order: Sequence[int],
+    order: Sequence[int] | NDArray[np.integer[Any]],
     *,
     structure: Literal["chain", "star"] = "chain",
     criterion: Literal["bic", "aic"] = "bic",
@@ -30,14 +31,14 @@ def vine_copula(
     Parameters
     ----------
     values : array_like
-        Table with one observation per row and one variable per column. It needs at least 10
-        rows and two columns, without ``NaN``. Only the order within each column matters, so any
-        units are suitable. Elements are booleans, integers or floating-point numbers of at most
-        64 bits. All are converted to ``float``, so different integers above 2**53 can become
-        equal. Masked arrays, and complex, text and object data are not accepted. Leave out a
-        column that repeats another one, such as the same quantity in a second unit. The
-        function finds such a column only if most rows have exactly the same order, and not
-        after rounding.
+        Table with one observation per row and one variable per column. It needs at least 10 rows
+        and two columns, without ``NaN``. Infinite values are the largest or smallest ones. Only the
+        order within each column matters, so any units are suitable. Elements are booleans, integers
+        or floating-point numbers of at most 64 bits. All are converted to ``float``, so different
+        integers above 2**53 can become equal. Masked arrays, and complex, text and object data are
+        not accepted. Leave out a column that repeats another one, such as the same quantity in a
+        second unit. The function finds such a column only if most rows have exactly the same order,
+        and not after rounding.
     points : array_like
         Table with one point per row and the same columns as ``values``, not in the order of
         ``order``. Each number is a position within a variable, from 0 to 1, like ``rank / (n + 1)``

@@ -21,8 +21,9 @@ class BackendUnavailableError(AxilentraError):
 class ConvergenceError(AxilentraError, RuntimeError):
     """Indicate that an iterative calculation ended without a solution.
 
-    The method returns no result in this case. If the underlying library raised
-    an error, it is available as ``__cause__``. This exception is experimental
+    The method returns no result in this case, but a few methods add an unreliable
+    one to the error. If the underlying library raised an error, it is available
+    as ``__cause__``. This exception is experimental
     and may change between releases.
 
     Parameters

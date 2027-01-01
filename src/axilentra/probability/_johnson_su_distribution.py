@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+import numpy as np
+
 from axilentra.array_tools import check_number
 from axilentra.probability._distribution_tools import create_distribution
 from axilentra.results import Distribution
 
 
 def johnson_su_distribution(
-    skew: float,
-    tail: float,
+    skew: float | np.floating[Any],
+    tail: float | np.floating[Any],
     *,
-    location: float = 0,
-    scale: float = 1,
+    location: float | np.floating[Any] = 0,
+    scale: float | np.floating[Any] = 1,
     backend: str | None = None,
 ) -> Distribution:
     r"""Create the Johnson SU distribution.

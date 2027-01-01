@@ -18,7 +18,10 @@ from axilentra.probability._pymc_tools import (
 )
 from axilentra.results import MarkovChainSample
 
-_ADVICE = "{}. If that does not help, write the model in another form; see the theory page"
+_ADVICE = (
+    "{}. If that does not help, write the model in another form, see "
+    "https://axilentra.readthedocs.io/en/latest/theory/probability/no_u_turn_sampling.html"
+)
 
 
 def no_u_turn_sampling(

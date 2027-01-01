@@ -241,6 +241,25 @@ def test_count_dimensions_rejects_text_and_values_without_dimensions(values: Any
         array_tools.count_dimensions(values)
 
 
+def test_count_dimensions_describes_an_array_without_dimensions() -> None:
+    # Act & Assert
+    with pytest.raises(TypeError, match="such as a list, not an array without dimensions"):
+        array_tools.count_dimensions(np.array(1.0))
+
+
+@pytest.mark.parametrize("dtype", ["bool", "boolean"])
+def test_to_real_array_keeps_booleans_of_a_pandas_table(dtype: str) -> None:
+    # Arrange
+    table = pd.DataFrame({"a": [True, False], "b": [False, True]}, dtype=dtype)
+
+    # Act
+    result = array_tools.to_real_array(table)
+
+    # Assert
+    assert result.dtype == np.bool_
+    np.testing.assert_array_equal(result, [[True, False], [False, True]])
+
+
 def test_find_nested_arrays_searches_each_level() -> None:
     # Arrange
     first, second, wrapper = np.array([1.0]), np.array(2.0), Wrapper(MASKED)
@@ -560,6 +579,20 @@ def test_check_number_rejects_numbers_outside(value: Any) -> None:
     # Act & Assert
     with pytest.raises(ValueError, match="size must be finite and above 0 and below 2"):
         array_tools.check_number(value, "size", above=0, below=2)
+
+
+@pytest.mark.parametrize(
+    ("limits", "message"),
+    [
+        ({}, "be finite, not"),
+        ({"minimum": 2}, "finite and at least 2, not"),
+        ({"below": 2}, "finite and below 2, not"),
+    ],
+)
+def test_check_number_names_only_real_limits(limits: dict[str, float], message: str) -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match=message):
+        array_tools.check_number(math.nan, "size", **limits)
 
 
 @pytest.mark.parametrize("value", [True, np.True_, "1", None, 1j, [1.0], np.array(1.0)])

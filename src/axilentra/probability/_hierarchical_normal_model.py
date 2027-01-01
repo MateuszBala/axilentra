@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import SupportsIndex, cast
+from typing import Any, SupportsIndex, cast
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -26,7 +26,7 @@ def hierarchical_normal_model(
     standard_errors: ArrayLike,
     draws: SupportsIndex,
     *,
-    spread_scale: float | None = None,
+    spread_scale: float | np.floating[Any] | None = None,
     seed: SupportsIndex = 0,
     backend: str | None = None,
 ) -> HierarchicalNormalModel:
@@ -55,7 +55,8 @@ def hierarchical_normal_model(
         Expected difference between groups, in the units of ``estimates``. ``None`` calculates it
         from the data. It matters most for two or three groups. If you know from other sources how
         much such groups differ, give a slightly larger number. A much too small number makes the
-        groups almost equal and the intervals too short, often without a warning.
+        groups almost equal and the intervals too short, often without a warning. To notice this,
+        compare ``spread_scale`` of the result with the differences between the estimates.
     seed : int, default 0
         Non-negative seed of the random numbers. On the same computer, with the same versions of
         the packages, the same seed gives the same draws.
