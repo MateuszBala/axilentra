@@ -41,9 +41,12 @@ docs/
 ├── api/                      # Automatically generated API reference
 └── theory/
     ├── index.md              # Discoverable index of canonical methods
-    └── <module>/
-        ├── <method>.md       # One canonical theory page per method
-        └── assets/           # Associated, reproducible illustrations
+    ├── <module>/
+    │   ├── <method>.md       # One canonical theory page per method
+    │   └── assets/           # Associated, reproducible illustrations
+    └── guides/
+        ├── <topic>.md        # Optional course on a difficult topic, see section 9
+        └── assets/
 ```
 
 Angle-bracketed names above are placeholders, not actual Axilentra modules or methods. If the project has a different asset convention, follow that convention.
@@ -481,3 +484,50 @@ A theory page is accepted only when the following conditions are satisfied:
 Recommended CI checks include registry-to-theory coverage, missing files, required headings, internal links, documentation builds, and execution of reproducible examples. Automate these checks when supported by the project, but do not mistake automated checks for proof of mathematical correctness, pedagogical clarity, or source relevance. Those require substantive review.
 
 **Release rule:** no new supported method may be released as complete without its accepted theory documentation. A blocked theory page blocks acceptance of the corresponding method.
+
+## 9. Guides
+
+A theory page explains one method completely, but it assumes that the reader can follow a dense text. Some topics need more: several new ideas that build on each other. For such a topic, write a *guide* in `docs/theory/guides/`. A reader who works through it from the beginning to the end gradually gains a solid understanding, and can then read the theory page and use the method without help.
+
+A guide is optional, unless the plan of a release requires it. It never replaces a theory page, and the requirements of sections 3 to 8 for theory pages do not change. The structure in section 4 does not apply to guides. The rules for mathematics, language, examples, illustrations, and references do.
+
+### 9.1 Order and prerequisites
+
+- State at the beginning who the guide is for and what the reader must know. School mathematics is enough, unless there is a reason.
+- Divide the guide into numbered chapters, with headings such as `## 3. Two variables`. Each chapter introduces a few new ideas.
+- Introduce every idea before using it. Say in each chapter which earlier chapters it needs. If another guide explains the basics, link to the specific chapter instead of repeating it.
+- Use one story, with the same data, in as many chapters as possible.
+- Give special care to the chapters in which readers are most likely to get stuck: smaller steps, more pictures, and more examples.
+
+### 9.2 Contents of a chapter
+
+Each chapter contains, in a suitable order:
+
+1. its goal: what the reader can do afterwards;
+2. the idea in plain words, before any formula;
+3. the formula, with every symbol explained;
+4. an example with numbers that the reader can calculate by hand;
+5. a figure, where a picture helps;
+6. code that runs, if the chapter describes a calculation;
+7. a section `### Exercises`, and after it a section `### Solutions` that shows the steps and not only the results.
+
+A chapter that only connects earlier ideas, such as a large example, can leave out the parts that do not apply, but not the exercises.
+
+### 9.3 Links and final section
+
+- Link the theory page of each method that the guide prepares for. The theory page links back to the guide.
+- List the guide in `docs/theory/theory.md`.
+- The last section is `## References and Further Reading`, as in section 4.11.
+
+### 9.4 Review
+
+Besides the usual review of the mathematics and the sources, a reviewer in the role of a beginner reads the guide in order and solves the exercises with the help of the guide only. The reviewer records each place where something was used before it was explained, a step was missing, or an exercise could not be solved. Correct these places, and let the reviewer check them again.
+
+### 9.5 Definition of Done
+
+- [ ] All chapters follow 9.1 and 9.2, and no idea is used before it is introduced.
+- [ ] All code runs and prints the documented output.
+- [ ] The numbers in the text, the solutions, and the figures were calculated independently or by the code in the guide.
+- [ ] The guide and the theory pages link each other, and the guide is in the table of contents.
+- [ ] A beginner review was done, and its remarks are resolved.
+- [ ] All references are verified.

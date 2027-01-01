@@ -88,7 +88,9 @@ def test_tutorial_page_links_both_notebooks_by_their_title(name: str) -> None:
 def test_tutorial_and_theory_pages_link_each_other() -> None:
     # Arrange
     methods = {
-        path.relative_to(THEORY).with_suffix("").as_posix() for path in THEORY.glob("*/*.md")
+        path.relative_to(THEORY).with_suffix("").as_posix()
+        for path in THEORY.glob("*/*.md")
+        if path.parent.name != "guides"
     }
 
     # Act
