@@ -1025,9 +1025,9 @@ does it lead uphill?
 Very short steps lead uphill almost every second time. But almost every *long* step leads downhill, and
 mostly so far down that it is refused. This table is the same for one direction and for fifty. What
 changes is how far you have to go. With one direction, two typical places are about 1.4 apart, and a step
-of the length 2.4 crosses the whole landscape. With fifty directions, they are about 10 apart. (The
-difference has the variance $1 + 1 = 2$ in each direction. So the square of the distance is about
-$50 \cdot 2 = 100$.) Steps of this length are practically never accepted. The steps that are accepted are
+of the length 2.4 crosses most of the landscape. With fifty directions, they are about 10 apart. (The
+difference has the variance $1 + 1 = 2$ in each direction. The squares of all directions add up, as in the
+theorem of Pythagoras. So the square of the distance is about $50 \cdot 2 = 100$.) Steps of this length are practically never accepted. The steps that are accepted are
 short compared with the landscape, and so the walk crawls. The next chapter uses more knowledge about the
 landscape than its height.
 

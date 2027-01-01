@@ -758,6 +758,7 @@ With noise, a search with a fixed step never comes to rest. It reaches the top a
 So make the steps smaller with time: large ones at the beginning, to come near the top, and small ones at
 the end, to calm down. Bottou and others explain this in their section 4: with a fixed step, an error
 remains. With shrinking steps, it goes to 0, if they do not shrink too fast {footcite:p}`bottou-2018`.
+Otherwise, the search stops before it reaches the top.
 
 A real search has to end, so a little noise always remains. Our function stops shrinking at a small value,
 0.001. This is why it takes the average of the last steps at the end.
@@ -812,8 +813,8 @@ Now we have everything. The function below starts at the mean 0 and the width 1.
 in the first quarter of the search, then falls to 0.001, and stays there in the last quarter. At the end,
 we average the last eighth of the steps, to remove the rest of the noise. The function of Axilentra uses
 the same plan for the rate. Two details are different in PyMC. It starts at a typical value of the prior,
-such as its mean. And to keep the width positive, it does not move $\ln w$, but a number $r$ with $w =
-\ln(1 + e^r)$. The best approximation is the same.
+such as its mean. And to keep the width positive, it does not move $\ln w$, but a number $u$ with $w =
+\ln(1 + e^u)$. The best approximation is the same.
 
 ```python
 def approximate(slope, size, steps=20_000, first_rate=1.0):
