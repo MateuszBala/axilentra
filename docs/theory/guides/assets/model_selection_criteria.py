@@ -75,9 +75,9 @@ def draw_likelihood(guide: Guide) -> None:
     """Draw the log-likelihood of the coin and mark both models."""
     grid = np.linspace(0.4, 0.8, 300)
     figure, axes = plt.subplots(figsize=(7, 3.8))
-    axes.plot(grid, guide["coin_likelihood"](60, 100, grid), color=BLUE)
+    axes.plot(grid, guide["coin_log_likelihood"](60, 100, grid), color=BLUE)
     for p, name, color in ((0.5, "A: fair coin", GRAY), (0.6, "B: fitted", ORANGE)):
-        height = guide["coin_likelihood"](60, 100, p)
+        height = guide["coin_log_likelihood"](60, 100, p)
         axes.plot(p, height, "o", color=color, markersize=8)
         place = (10, -16) if p < 0.6 else (-20, 10)
         axes.annotate(f"{name}, {height:.1f}", (p, height), place, textcoords="offset points")
@@ -85,14 +85,30 @@ def draw_likelihood(guide: Guide) -> None:
     save(figure, "likelihood")
 
 
+def draw_range(guide: Guide) -> None:
+    """Draw how the range of well-fitting p gets narrower with more tosses."""
+    grid = np.linspace(0.4, 0.8, 4_001)
+    figure, axes = plt.subplots(figsize=(7, 3.8))
+    for tosses, color, style in ((100, GRAY, "--"), (400, BLUE, "-"), (1_600, ORANGE, "-")):
+        best = guide["coin_log_likelihood"](0.6 * tosses, tosses, 0.6)
+        compared = np.exp(guide["coin_log_likelihood"](0.6 * tosses, tosses, grid) - best)
+        good = grid[compared >= 0.5]
+        print("range:", tosses, good[[0, -1]].round(4), (good[-1] - good[0]).round(4))
+        axes.plot(grid, compared, style, color=color, label=f"{tosses:,} tosses")
+        axes.plot(good[[0, -1]], [0.5, 0.5], "|-", color=color, linewidth=2, markersize=9)
+    axes.set(xlabel="probability of heads, p", ylabel="likelihood / best likelihood")
+    axes.legend()
+    save(figure, "range")
+
+
 def draw_plants(guide: Guide) -> None:
     """Draw both criteria for the curves of the plants."""
     degrees, values = list(guide["curves"]), []
     for degree, curve in guide["curves"].items():
         square = guide["typical_error"](curve, guide["water"], guide["growth"]) ** 2
-        likelihood = -20 / 2 * (np.log(2 * np.pi * square) + 1)
+        log_likelihood = -20 / 2 * (np.log(2 * np.pi * square) + 1)
         values.append(
-            (guide["aic"](likelihood, degree + 2), guide["bic"](likelihood, degree + 2, 20))
+            (guide["aic"](log_likelihood, degree + 2), guide["bic"](log_likelihood, degree + 2, 20))
         )
     figure, axes = plt.subplots(figsize=(7, 3.8))
     for column, color, name in zip(
@@ -129,5 +145,6 @@ if __name__ == "__main__":
     guide = run_guide()
     draw_curves(guide)
     draw_likelihood(guide)
+    draw_range(guide)
     draw_plants(guide)
     draw_choice(guide)

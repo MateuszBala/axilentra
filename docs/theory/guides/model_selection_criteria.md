@@ -168,33 +168,53 @@ The log-likelihood for 60 heads in 100 tosses. Model B stands on the top by cons
 ```
 
 ```python
-def coin_likelihood(heads, tosses, p):
+def coin_log_likelihood(heads, tosses, p):
     return heads * np.log(p) + (tosses - heads) * np.log(1 - p)
 
 
-print(f"A: {coin_likelihood(60, 100, 0.5):.3f}, B: {coin_likelihood(60, 100, 0.6):.3f}")
+fair, fitted = coin_log_likelihood(60, 100, 0.5), coin_log_likelihood(60, 100, 0.6)
+print(f"A: {fair:.3f}, B: {fitted:.3f}")
 ```
 
 ```text
 A: -69.315, B: -67.301
 ```
 
-**Measured values.** The growth of a plant is not heads or tails. It can be any number, and a single
-exact number has the probability 0. For such data, we use the *density* instead: a curve that says where
-values are frequent. The most common one is the *normal distribution*, the bell curve. Its top is at the
-value that the model predicts, and its width is one more parameter, the *spread*. The best spread is the
-typical error of chapter 1.
+**Measured values.** The growth of a plant is not heads or tails. It can be any number, such as 2.5317
+cm. That it is *exactly* this number has the probability 0. So we cannot multiply probabilities here.
 
-If we insert this into the logarithm of the product of all densities, much cancels, and only the errors
-remain. Let RSS be the sum of the squared differences between data and model. Then
+We use the *density* instead. This is a curve that is high where values are frequent and low where they
+are rare. For each observation, we read the height of the curve, and we multiply these heights. The rest
+stays the same: a better model gives a larger product.
+
+The most common curve is the *normal distribution*, the bell curve. It needs two things:
+
+- Where is its top? At the value that the model predicts.
+- How wide is it? This is one more parameter, the *spread*. A wide curve means that large errors are
+  normal.
+
+Which spread fits best? It is the typical error of chapter 1.
+
+Now write down the product of all heights, take the logarithm, and insert the best spread. Much cancels,
+and only the errors remain. Let RSS be the sum of the squared differences between data and model. So
+$\text{RSS} / n$ is the average square, which is the typical error *before* you take the root. The result
+is
 
 $$
 \ell = -\frac{n}{2} \left( \ln \frac{2 \pi \cdot \text{RSS}}{n} + 1 \right) .
 $$
 
-You do not need to derive this formula. Two facts matter. A smaller error gives a larger $\ell$. And the
-spread is a parameter too, so a straight line has 3 parameters: two for the line, and the spread. A
-density can be larger than 1, so $\ell$ can be positive here.
+You do not need to derive this formula. You only need to use it.
+
+*By hand,* for the three differences of chapter 1, which are 0.3, −0.1, and 0.2: $n = 3$ and
+$\text{RSS} = 0.09 + 0.01 + 0.04 = 0.14$. So $2 \pi \cdot 0.14 / 3 = 0.293$, and its logarithm is
+$-1.227$. This gives $\ell = -1.5 \cdot (-1.227 + 1) = 0.34$.
+
+Three facts matter later:
+
+- A smaller error gives a larger $\ell$.
+- $\ell$ can be positive here. The height of a curve is not a probability, and it can be larger than 1.
+- The spread is a parameter too. So a straight line has 3 parameters: two for the line, and the spread.
 
 ### Exercises
 
@@ -243,9 +263,10 @@ def average_gain_and_loss(p, tosses):
     heads = np.arange(tosses + 1)
     chance = stats.binom.pmf(heads, tosses, p)
     fitted = np.clip(heads / tosses, 0.5 / tosses, 1 - 0.5 / tosses)
-    gain = coin_likelihood(heads, tosses, fitted) - coin_likelihood(heads, tosses, p)
+    gain = coin_log_likelihood(heads, tosses, fitted) - coin_log_likelihood(heads, tosses, p)
     new_heads = tosses * p  # the average number in new tosses
-    loss = coin_likelihood(new_heads, tosses, p) - coin_likelihood(new_heads, tosses, fitted)
+    new_truth = coin_log_likelihood(new_heads, tosses, p)
+    loss = new_truth - coin_log_likelihood(new_heads, tosses, fitted)
     return np.sum(chance * gain), np.sum(chance * loss)
 
 
@@ -260,7 +281,17 @@ for tosses in (100, 1_000):
 ```
 
 **The result.** The useless parameter *seems* to improve $\ell$ by about 1/2. In truth, it makes the
-forecast worse by about 1/2. So the fit flatters the model by about $1/2 + 1/2 = 1$.
+forecast worse by about 1/2. Why do we add the two numbers? Because they lie on two sides of the same
+value, the $\ell$ of the true model A. Look at the averages for 100 tosses:
+
+| Average $\ell$ | On its own data | On new data |
+| --- | --- | --- |
+| Model A, the truth | −69.315 | −69.315 |
+| Model B, fitted | −68.81 | −69.82 |
+
+On its own data, B is 1/2 *above* A. On new data, it is 1/2 *below* A. If we see only the first number,
+−68.81, and expect the same for new data, we are wrong by the whole distance: $69.82 - 68.81 = 1.01$. So
+the fit flatters the model by about $1/2 + 1/2 = 1$.
 
 This is not a special property of coins. Under general conditions and with enough data, **each fitted
 parameter flatters the model by about 1** (Gelman and others describe this correction on page 172
@@ -280,8 +311,9 @@ each parameter.
 1. `average_gain_and_loss(0.6, 100)` gives 0.503 and 0.508, the same as before. The result does not
    depend on the coin being fair.
 2. About $5 \cdot 1/2 = 2.5$. On new data, it is worse by about 2.5.
-3. Yes, it is four times the average of 0.5. But averages hide the large accidents. In chapter 6, we
-   calculate how often chance gives such a gain.
+3. Yes, it is four times the average of 0.5. But averages hide the large accidents. A fair coin gives a
+   gain of 2.014 or more if it shows at least 60 or at most 40 heads. This happens in 5.7% of all
+   experiments: rarely, but not never.
 
 ## 4. The AIC
 
@@ -310,12 +342,15 @@ Because of the minus sign, **lower is better**. The part $2k$ is called the *pen
 
 AIC chooses model B. The gain of 2.014 is larger than the price of 1.
 
+**Two scales.** In this guide, the *price* of a parameter is measured on the scale of $\ell$, as the
+gain. For the AIC, it is 1. The *penalty* is the same thing on the scale of the criterion, where
+everything is doubled. There, it is 2.
+
 ```python
-def aic(likelihood, parameters):
-    return -2 * likelihood + 2 * parameters
+def aic(log_likelihood, parameters):
+    return -2 * log_likelihood + 2 * parameters
 
 
-fair, fitted = coin_likelihood(60, 100, 0.5), coin_likelihood(60, 100, 0.6)
 print(f"A: {aic(fair, 0):.3f}, B: {aic(fitted, 1):.3f}")
 ```
 
@@ -323,9 +358,8 @@ print(f"A: {aic(fair, 0):.3f}, B: {aic(fitted, 1):.3f}")
 A: 138.629, B: 136.602
 ```
 
-**What it estimates.** Look at the two numbers that we compare: the AIC does not ask which model is
-*true*. It asks which one will describe new data better. A model that is a little wrong, but simple, can
-win this competition.
+**What it estimates.** The AIC does not ask which model is *true*. It asks which one will describe new
+data better. A model that is a little wrong, but simple, can win this competition.
 
 ### Exercises
 
@@ -350,33 +384,123 @@ win this competition.
 
 **Goal.** You can calculate the BIC, and say how its question differs from that of the AIC.
 
-**You need** chapters 2 and 4.
+**You need** chapters 2 to 4.
 
-**The idea.** The price of the AIC is always the same, for 20 observations and for a million. But with a
-million observations, a real effect shows itself very clearly. So we can demand stronger evidence when we
-have more data. The BIC does this: its price for a parameter grows with the number of observations.
+**The idea.** The AIC judges model B by its *best* $p$. But B did not know this $p$ before the tosses. It
+only said: "there is some $p$, and I do not know which one". The BIC judges this whole statement. It
+asks: *how probable are the data on average, over all values of $p$ that B allows?* This average is lower
+than the best value, because most values of $p$ do not fit. On the scale of $\ell$, the difference is the
+price of the parameter.
 
-**The formula.** For $n$ observations,
+We follow this idea in four steps.
+
+**Step 1: how well does A predict 60 heads?** For a fair coin, the binomial distribution of chapter 3
+gives 60 heads in 100 tosses the probability 0.0108. In chapter 2, we looked at one series of tosses. Here,
+we count all series with 60 heads together, which is easier. Their number is the same for every $p$. So it
+cancels when we compare, and the price does not change.
+
+**Step 2: how well does B predict them?** We treat all values of $p$ from 0 to 1 as equally plausible.
+Then each number of heads, from 0 to 100, is equally probable. Here is the reason. You can toss a coin
+with a computer: draw a random number from 0 to 1, and call it heads if it is below $p$. So 100 tosses
+are 100 random numbers, and $p$ is one more random number of the same kind. The number of heads says how
+many of them are below $p$, which is the place of $p$ among all 101 numbers. No place is special. So each
+of the 101 results has the probability $1/101 = 0.0099$.
+
+A predicted the 60 heads slightly better than B did: 0.0108 against 0.0099. With its best value, $p =
+0.6$, B seemed to be much better: then 60 heads have the probability 0.081. But B also allowed 10 heads
+and 95 heads, and it pays for this. Its average is only about 1/8 of its best value. On the scale of
+$\ell$, this is a price of $\ln(0.0812 / 0.0099) = 2.10$.
+
+**Step 3: where does $n$ come in?** The figure shows how well each $p$ fits 60% heads, for three numbers
+of tosses. Only a narrow range of $p$ fits well. With four times as many tosses, this range is only half
+as wide. In general, its width shrinks like $1 / \sqrt{n}$. The program below checks this.
+
+```{figure} assets/model_selection_range.svg
+:alt: Three hills over p from 0.4 to 0.8, all with the top 1 at p = 0.6, for 60 percent heads in 100, 400, and 1,600 tosses. Horizontal bars at the height one half show their widths: 0.115, 0.058, and 0.029. Each hill is half as wide as the one before.
+
+Likelihood of each $p$, compared with the best one, for 60% heads. The bars show the range that reaches
+at least half of the best likelihood.
+```
+
+The average over all $p$ is the area under the hill, because $p$ runs from 0 to 1, a base of the length 1. In
+the figure, each hill is divided by its best value, so the area there is the average divided by the best
+value. And the area is roughly the height times the width:
+
+$$
+\text{average likelihood} \approx \text{best likelihood} \cdot \frac{c}{\sqrt{n}} .
+$$
+
+The number $c$ depends on the shape of the hill, but not on $n$. So more tosses do not help B here: they
+make the range of good values narrower, and the part of all $p$ that was useless grows.
+
+**Step 4: take the logarithm.** A product becomes a sum, and $\ln \sqrt{n} = \frac{1}{2} \ln n$. So
+
+$$
+\ln(\text{average likelihood}) \approx \ell - \frac{1}{2} \ln n + \ln c .
+$$
+
+This is where the logarithm comes from: **it measures how much narrower the good range gets with more
+data.** The BIC leaves out $\ln c$, because it does not grow with $n$. So the price of one parameter is
+$\frac{1}{2} \ln n$.
+
+**The formula.** With $k$ parameters, each one has its own narrow range, so the price is paid $k$ times.
+Finally, everything is multiplied by $-2$, as for the AIC:
 
 $$
 \text{BIC} = -2 \ell + k \ln n .
 $$
 
-Again, **lower is better**. BIC stands for *Bayesian information criterion*. The price of one parameter
-is:
+Again, **lower is better**. BIC stands for *Bayesian information criterion*.
+
+**How good is the approximation?** For the coin, the computer can calculate the average over all $p$
+almost exactly, with 100,000 values of $p$:
+
+```python
+all_p = (np.arange(100_000) + 0.5) / 100_000
+print("tosses  good range  exact price  (ln n) / 2")
+for tosses in (100, 400, 1_600, 10_000):
+    heads = 0.6 * tosses
+    best = coin_log_likelihood(heads, tosses, 0.6)
+    compared = np.exp(coin_log_likelihood(heads, tosses, all_p) - best)  # 1 at the best p
+    width = np.mean(compared >= 0.5)  # the part of all p that fits well
+    price = -np.log(np.mean(compared))
+    print(f"{tosses:6} {width:11.3f} {price:12.2f} {np.log(tosses) / 2:11.2f}")
+```
+
+```text
+tosses  good range  exact price  (ln n) / 2
+   100       0.115         2.10        2.30
+   400       0.058         2.79        3.00
+  1600       0.029         3.48        3.69
+ 10000       0.012         4.40        4.61
+```
+
+The BIC is a little too strict here, by 0.2 for each $n$. This is the $\ln c$ that it leaves out. The
+difference stays the same, while the price grows. So it matters less and less. Remember what is not
+exact:
+
+- $c$ is left out, and "height times width" holds only for many observations.
+- "All $p$ are equally plausible" was our choice. Another choice changes $c$, but not the part with $\ln
+  n$.
+
+Wagenmakers and Farrell describe the BIC as an approximation of this average on page 194
+{footcite:p}`wagenmakers-2004`.
+
+**The penalty in numbers.** On the scale of the criterion, one parameter costs:
 
 | $n$ | 8 | 50 | 100 | 1,000 | 1,000,000 |
 | --- | --- | --- | --- | --- | --- |
 | AIC | 2 | 2 | 2 | 2 | 2 |
 | BIC | 2.08 | 3.91 | 4.61 | 6.91 | 13.82 |
 
-From 8 observations on, the BIC is stricter than the AIC.
+From 8 observations on, the BIC is stricter than the AIC. On the scale of $\ell$, the price is half of
+these numbers: 1 for the AIC and $\frac{1}{2} \ln n$ for the BIC.
 
-**What it estimates.** The BIC belongs to another question: *if one of these models is the true one,
-which one is it?* It is an approximation, and its derivation needs more mathematics than this guide uses.
-Wagenmakers and Farrell compare the two questions on pages 194 and 195 {footcite:p}`wagenmakers-2004`.
-Gelman and others call the name misleading, and stress that the BIC is not made for judging predictions
-(page 175 {footcite:p}`gelman-2013`).
+**What it estimates.** The average likelihood says how probable the data are if the model is true. So the
+BIC belongs to the question: *if one of these models is the true one, which one is it?* Wagenmakers and
+Farrell compare this with the question of the AIC on pages 194 and 195. Gelman and others call the name
+misleading, and stress that the BIC is not made for judging predictions (page 175
+{footcite:p}`gelman-2013`).
 
 **By hand.** For 60 heads in 100 tosses, $\ln 100 = 4.605$:
 
@@ -384,42 +508,43 @@ Gelman and others call the name misleading, and stress that the BIC is not made 
 - B: $134.6023 + 4.6052 = 139.208$.
 
 **The BIC chooses A. The AIC chose B, for the same data.** Nobody has made a mistake. 60 heads are a
-hint, but not a strong one. The AIC accepts it, and the BIC wants more.
+hint, but not a strong one. The AIC accepts it, and the BIC wants more. The exact average in step 2 agrees
+with the BIC: there, A was also slightly better, with 0.0108 against 0.0099.
 
 **Back to the plants.** Now we can answer the question of chapter 1, without any new plants:
 
 ```python
-def bic(likelihood, parameters, observations):
-    return -2 * likelihood + parameters * np.log(observations)
+def bic(log_likelihood, parameters, observations):
+    return -2 * log_likelihood + parameters * np.log(observations)
 
 
 print(f"coin: A {bic(fair, 0, 100):.3f}, B {bic(fitted, 1, 100):.3f}")
-print("degree  parameters  likelihood    AIC    BIC")
+print("degree  parameters  log-likelihood    AIC    BIC")
 for degree, curve in curves.items():
     square = typical_error(curve, water, growth) ** 2  # RSS / n
-    likelihood = -20 / 2 * (np.log(2 * np.pi * square) + 1)
+    log_likelihood = -20 / 2 * (np.log(2 * np.pi * square) + 1)
     parameters = degree + 2  # the coefficients and the spread
-    values = aic(likelihood, parameters), bic(likelihood, parameters, 20)
-    print(f"{degree:6} {parameters:11} {likelihood:11.2f} {values[0]:6.2f} {values[1]:6.2f}")
+    values = aic(log_likelihood, parameters), bic(log_likelihood, parameters, 20)
+    print(f"{degree:6} {parameters:11} {log_likelihood:15.2f}", "{:6.2f} {:6.2f}".format(*values))
 ```
 
 ```text
 coin: A 138.629, B 139.208
-degree  parameters  likelihood    AIC    BIC
-     0           2      -10.99  25.99  27.98
-     1           3      -10.18  26.36  29.34
-     2           4       -1.28  10.56  14.55
-     3           5       -0.77  11.55  16.53
-     4           6       -0.77  13.55  19.52
-     5           7       -0.61  15.22  22.19
-     6           8       -0.50  17.00  24.97
-     7           9       -0.21  18.43  27.39
+degree  parameters  log-likelihood    AIC    BIC
+     0           2          -10.99  25.99  27.98
+     1           3          -10.18  26.36  29.34
+     2           4           -1.28  10.56  14.55
+     3           5           -0.77  11.55  16.53
+     4           6           -0.77  13.55  19.52
+     5           7           -0.61  15.22  22.19
+     6           8           -0.50  17.00  24.97
+     7           9           -0.21  18.43  27.39
 ```
 
 Both criteria have their lowest value at the degree 2, the true one, and the best one on new plants.
 
 ```{figure} assets/model_selection_plants.svg
-:alt: AIC and BIC against the degree from 0 to 7. Both start near 26 and 28, stay there for the degree 1, and fall steeply to the lowest values at the degree 2, 10.6 and 14.5. Then both rise, the BIC faster, to 18.4 and 27.4 at the degree 7.
+:alt: AIC and BIC against the degree from 0 to 7. Both start near 26 and 28, stay there for the degree 1, and fall steeply to the lowest values at the degree 2, 10.56 and 14.55. Then both rise, the BIC faster, to 18.4 and 27.4 at the degree 7.
 
 AIC and BIC of the curves for the plants. Both are lowest at the degree 2.
 ```
@@ -430,18 +555,23 @@ AIC and BIC of the curves for the plants. Both are lowest at the degree 2.
    observations. Calculate AIC and BIC. Who chooses what?
 2. By how much must an additional parameter improve $\ell$, so that the BIC accepts it for $n = 100$? And
    the AIC?
-3. From how many heads in 100 tosses on does each criterion choose the unfair coin? Use the program, or
-   try a few numbers.
+3. For which numbers of heads in 100 tosses does each criterion choose the unfair coin? Use the program,
+   or try a few numbers.
+4. You toss the coin 400 times instead of 100 times. By how much does the price of the BIC on the scale
+   of $\ell$ grow? Use $\ln 4 = 1.386$. How does the figure show this?
 
 ### Solutions
 
 1. AIC: $-100 + 2 = -98$ and $-103 + 4 = -99$. It chooses model 2. BIC: $-100 + 4.6 = -95.4$ and $-103 +
    9.2 = -93.8$. It chooses model 1. Negative values are nothing special: lower is still better, and
    $-99$ is lower than $-98$.
-2. The gain times 2 must be larger than the price. So BIC needs more than $4.605 / 2 = 2.30$, and AIC
-   more than 1.
+2. The gain must be larger than the price on the scale of $\ell$. So BIC needs more than $4.605 / 2 =
+   2.30$, and AIC more than 1.
 3. AIC from 58 heads on, BIC from 61 on. For 57 heads, the gain is 0.983, just below 1. For 58, it is
-   1.286. For 60, it is 2.014, below 2.30, and for 61, it is 2.440.
+   1.286. For 60, it is 2.014, below 2.30, and for 61, it is 2.440. Few heads are just as suspicious as
+   many: AIC also chooses B for 42 heads or fewer, and BIC for 39 or fewer.
+4. By $\frac{1}{2} \ln 400 - \frac{1}{2} \ln 100 = \frac{1}{2} \ln 4 = 0.69$. The good range is half as
+   wide, so the average is half as large, and $\ln 2 = 0.69$.
 
 ## 6. Which one should you use?
 
@@ -454,21 +584,23 @@ AIC and BIC of the curves for the plants. Both are lowest at the degree 2.
 more. The BIC is the strict one.
 
 **The example.** We calculate for several coins how often each criterion chooses the fitted model B. And
-we calculate the price of both mistakes together: the average loss of the chosen model on one new toss,
-compared with a model that knows the true $p$. As in chapter 3, all possible numbers of heads are
-weighted with their probability, so there is no randomness in the table. The loss is multiplied by 1,000.
-Lower is better.
+we calculate the cost of both mistakes together: the average loss of the chosen model. The word *loss*
+changes a little here. In chapter 3, it was for 100 new tosses and compared with the fair coin, which was
+the truth. Now it is for *one* new toss, and compared with a model that knows the true $p$. As in chapter
+3, all possible numbers of heads are weighted with their probability, so there is no randomness in the
+table. The loss is multiplied by 1,000. Lower is better.
 
 ```python
 def judge(p, tosses):
     heads = np.arange(tosses + 1)
     chance = stats.binom.pmf(heads, tosses, p)
     fitted = np.clip(heads / tosses, 0.5 / tosses, 1 - 0.5 / tosses)
-    gain = coin_likelihood(heads, tosses, fitted) - coin_likelihood(heads, tosses, 0.5)
-    truth = coin_likelihood(p, 1, p)  # the average of one new toss
-    loss_fair = truth - coin_likelihood(p, 1, 0.5)
-    loss_fitted = truth - coin_likelihood(p, 1, fitted)
-    for price in (1, np.log(tosses) / 2):  # AIC and BIC
+    gain = coin_log_likelihood(heads, tosses, fitted)
+    gain -= coin_log_likelihood(heads, tosses, 0.5)
+    truth = coin_log_likelihood(p, 1, p)  # the average of one new toss
+    loss_fair = truth - coin_log_likelihood(p, 1, 0.5)
+    loss_fitted = truth - coin_log_likelihood(p, 1, fitted)
+    for price in (1, np.log(tosses) / 2):  # AIC and BIC, on the scale of the gain
         choice = gain > price
         loss = np.where(choice, loss_fitted, loss_fair)
         yield np.sum(chance[choice]), 1_000 * np.sum(chance * loss)
@@ -496,19 +628,25 @@ true p  tosses    AIC takes B  BIC takes B    AIC loss  BIC loss
 Read the table line by line:
 
 - **The coin is fair** ($p = 0.5$). Choosing B is always a mistake. The AIC makes it in 13% to 16% of the
-  cases, and more data do not help. The BIC makes it less often, and ever more rarely with more data. The
-  BIC is better.
+  cases, and more data do not make it rarer. But each mistake costs less, because the fitted $p$ is
+  closer to 0.5: the loss falls from 2.668 to 0.029. The BIC makes the mistake less often, and ever more
+  rarely with more data. The BIC is better.
 - **The effect is small, but real** ($p = 0.52$ or 0.55 with 1,000 tosses, or 0.6 with 100). Choosing A
   is a mistake. The AIC finds the effect much more often, and predicts better.
 - **Small effect, few data** ($p = 0.55$, 100 tosses). Both often overlook it, and their losses are
-  almost equal.
+  almost equal. Both losses are even larger than without any criterion: always taking A loses 5.01, and
+  always taking B 5.08. The reason: the AIC takes B only from 58 heads on, or for 42 or fewer. Then the
+  fitted $p$ is often too far from the true 0.55. With 58 or 59 heads, B is still better than A, but with 60
+  or more, or with 42 or fewer, it is worse. Few data cannot answer the question, and a criterion does not
+  change this.
 - **The effect is large** ($p = 0.7$). Both always find it. The criterion does not matter.
 
 ```{figure} assets/model_selection_choice.svg
 :alt: Two plots of how often the fitted model is chosen against the number of tosses from 20 to 10,000, on a logarithmic axis. Left, a fair coin: the AIC jumps between about 12 and 20 percent at first and then stays near 16, and the BIC falls from about 12 percent to almost 0. Right, a coin with p = 0.55: both start near 15 percent and rise to 100 percent, the AIC earlier. At 1,000 tosses, the AIC is at 96 and the BIC at 71 percent.
 
 How often each criterion chooses the unfair coin. Left, this is a mistake. Right, it is correct. The
-lines are uneven, because the number of heads is a whole number.
+lines are uneven, because the number of heads is a whole number. The lower axis is logarithmic: each
+step from 100 to 1,000 to 10,000 has the same length.
 ```
 
 **A rule for practice:**
@@ -543,9 +681,11 @@ the one that says what you like.
    need more tosses."
 2. The AIC. Overlooking the effect is worse than a false alarm, which a second study can correct. It is
    still a weak tool for such an important question.
-3. The gain by chance stays at about 1/2 for any number of tosses, as chapter 3 showed, and the price
-   stays at 1. So the share of accidents that are larger than the price stays the same too. The price of
-   the BIC grows, so fewer and fewer accidents reach it.
+3. Chapter 3 showed that the *average* gain by chance stays at about 1/2. In fact, not only the average,
+   but also the share of small and large gains hardly changes with the number of tosses. A gain above 1
+   has a probability of 13% for 100 tosses, 15% for 1,000, and 16% for 10,000. The price of the AIC stays
+   at 1, so the mistake stays equally frequent. The price of the BIC grows, so fewer and fewer accidents
+   reach it.
 
 ## 7. What both criteria cannot tell you
 
@@ -576,16 +716,24 @@ $$
   you much less than 1,000 different days. With the wrong $n$, the BIC is wrong, and the likelihood too.
 - **Many models.** If you compare hundreds of models, one of them will win by luck. Check the winner with
   new data.
-- **Models of different kinds.** Often, one model is a special case of another one, as a line is a curve
-  with $c = 0$. You may also compare models without this property, but then the criteria are less
-  reliable (Brechmann and Schepsmeier, page 14 {footcite:p}`brechmann-2013`).
-- **Models with prior knowledge.** In some models, the parameters cannot move freely, because knowledge
-  from outside limits them. Then the number of parameters is a bad measure of the freedom of the model,
-  and other methods are needed (Gelman and others, page 172 {footcite:p}`gelman-2013`).
+- **Models of different kinds.** A straight line is a special case of a curve of degree 2: set $c = 0$.
+  In the same way, the fair coin is a special case of model B. All comparisons in this guide are of this
+  kind. But you could also compare $a + bx$ with $a + b \ln x$. Neither of these is a special case of
+  the other. This is allowed, but the criteria are less reliable then (Brechmann and Schepsmeier, page 14
+  {footcite:p}`brechmann-2013`).
+- **Models with prior knowledge.** The price per parameter assumes that each parameter can move freely.
+  Sometimes it cannot. Suppose that you know from earlier studies that $p$ is close to 0.5, and your
+  model pulls $p$ there. Then it cannot follow every accident, and it deserves a lower price than a free
+  parameter. Counting parameters no longer works, and other methods are needed (Gelman and others, page
+  172 {footcite:p}`gelman-2013`).
 
 **By hand.** For the plants with the degree 7, $k = 9$ and $n = 20$. The correction is $2 \cdot 9 \cdot
 10 / (20 - 10) = 18$. So the AICc is $18.43 + 18 = 36.43$: this model is much worse than the AIC says.
 For the degree 2, $k = 4$, and the correction is only $2 \cdot 4 \cdot 5 / 15 = 2.67$.
+
+Did we make a mistake in chapter 5, when we used the AIC? There, $n / k = 20 / 4 = 5$ for the degree 2,
+far below 40. So the AICc is the better choice. It selects the same curve: 13.23 for the degree 2, and
+15.83 for the next best one, the degree 3.
 
 ### Exercises
 
@@ -597,9 +745,14 @@ For the degree 2, $k = 4$, and the correction is only $2 \cdot 4 \cdot 5 / 15 = 
 ### Solutions
 
 1. $2 \cdot 3 \cdot 4 / (20 - 4) = 1.5$, so the AICc is 27.86.
-2. The log-likelihood is a sum over the days. With fewer days, it is smaller in size, whatever the model.
-   Fit both models to the same 90 days, and compare again.
-3. It goes to 0, because $n$ is in the denominator. So you can always use the AICc instead of the AIC.
+2. The log-likelihood is a sum with one term for each day. The two sums have a different number of terms,
+   so their difference does not only show which model is better. It also shows what the 10 additional
+   days contribute, and this can be positive or negative. Fit both models to the same 90 days, and
+   compare again.
+3. It goes to 0, because $n$ is in the denominator. So with many observations, AICc and AIC are
+   practically equal, and you can use the AICc everywhere. There is one exception: it needs $n > k + 1$.
+   For $n = k + 1$, you would divide by 0, and for fewer observations, the correction is negative and
+   makes no sense.
 
 ## 8. From the criteria to Axilentra
 
@@ -608,12 +761,25 @@ For the degree 2, $k = 4$, and the correction is only $2 \cdot 4 \cdot 5 / 15 = 
 **You need** chapters 4 to 6.
 
 **How clear is the decision?** The winner can be far ahead, or just by a hair. The function
-`akaike_weights` turns the values of a criterion into shares that add up to 1. For two models, the
-formula is simple. If the second value is larger by $\Delta$, then the first model gets the share
+`akaike_weights` turns the values of a criterion into shares that add up to 1.
+
+*Where do the shares come from?* We undo the steps of chapter 4. The criterion is a log-likelihood with a
+price, multiplied by $-2$. So divide it by $-2$, and remove the logarithm with the power of $e$. For the
+AIC, this gives
 
 $$
-w = \frac{1}{1 + e^{-\Delta / 2}} .
+e^{-\text{AIC} / 2} = e^{\ell - k} = L \cdot e^{-k} ,
 $$
+
+the likelihood, reduced by a fair discount for each parameter. Each model gets its part of the sum of
+these numbers. Suppose that there are two models, and the second value is larger by $\Delta$. Divide the
+numerator and the denominator of the fraction by the numerator. Then the share of the first model is
+
+$$
+w = \frac{e^{-\text{AIC}_1 / 2}}{e^{-\text{AIC}_1 / 2} + e^{-\text{AIC}_2 / 2}} = \frac{1}{1 + e^{-\Delta / 2}} .
+$$
+
+Only the difference $\Delta$ is left, as chapter 7 demands.
 
 *By hand:* for the coin with 60 heads, the AIC values differ by $138.629 - 136.602 = 2.027$. So model B
 gets $1 / (1 + e^{-1.0135}) = 1 / (1 + 0.363) = 0.73$.
@@ -630,8 +796,17 @@ AIC, A and B: [0.27 0.73]
 BIC, A and B: [0.57 0.43]
 ```
 
-Each criterion has a winner, but none is sure. The [theory page](../probability/akaike_weights.md)
-explains what these shares mean, and what they do not mean.
+Each criterion has a winner, but none is sure.
+
+*How to read 0.73.* Divide the shares: $0.73 / 0.27 = 2.7$. After the price, the data speak 2.7 times as
+strongly for B as for A. This is a weak preference. Between *these two* models, B has the better chance
+of predicting new data best.
+
+*What it is not.* It is not a probability of 73% that the coin is unfair. The AIC never asked which model
+is true. The share also depends on your list: with a third model, all shares change. The BIC shares are
+closer to such a probability, because the BIC asks for the true model. But they hold only if one of the
+listed models is true, and if both were equally plausible before the tosses. The [theory
+page](../probability/akaike_weights.md) explains more.
 
 **A function that uses a criterion for you.** The function `vine_copula` describes how several variables
 are related. Do not worry if you do not know this method. Here, only one thing matters: for each pair of
@@ -639,7 +814,17 @@ variables, it tries seven formulas, and the argument `criterion` decides which o
 the default, it shows few relations that do not exist. With `"aic"`, it overlooks fewer. This is exactly
 the choice of chapter 6.
 
-The result contains $\ell$ and $k$ of the whole model, so you can calculate both criteria yourself:
+The call in the next program has these arguments:
+
+- `table` contains the data: one row for each day, and one column for each variable.
+- `[[0.5, 0.5, 0.5]]` is a point at which the function calculates a density. This argument cannot be left
+  out. We do not use the density here, so a single point in the middle is enough.
+- `[0, 1, 2]` is the order in which the function connects the columns. It counts from 0.
+- `criterion` is the rule for the choice.
+
+The result contains $\ell$ and $k$ of the whole model, so you can calculate both criteria yourself. It
+also contains a list of all pairs. A pair without a relation has no parameters. So the condition `if
+pair.parameters` keeps only the pairs for which the function has found a relation.
 
 ```python
 from axilentra.probability import vine_copula
@@ -651,16 +836,16 @@ noise = generator.normal(size=200)
 table = np.column_stack([temperature, visitors, noise])
 for criterion in ("bic", "aic"):
     model = vine_copula(table, [[0.5, 0.5, 0.5]], [0, 1, 2], criterion=criterion)
-    likelihood, parameters = model.log_likelihood, model.parameter_count
-    values = aic(likelihood, parameters), bic(likelihood, parameters, len(table))
-    print(f"{criterion}: {parameters} parameters, AIC {values[0]:.1f}, BIC {values[1]:.1f}")
+    log_likelihood, parameters = model.log_likelihood, model.parameter_count
+    values = aic(log_likelihood, parameters), bic(log_likelihood, parameters, 200)
+    print(f"{criterion}: parameters {parameters}, AIC {values[0]:.1f}, BIC {values[1]:.1f}")
     print("    related:", [pair.variables for pair in model.pairs if pair.parameters])
 ```
 
 ```text
-bic: 1 parameters, AIC -151.2, BIC -147.9
+bic: parameters 1, AIC -151.2, BIC -147.9
     related: [(0, 1)]
-aic: 2 parameters, AIC -152.4, BIC -145.8
+aic: parameters 2, AIC -152.4, BIC -145.8
     related: [(0, 1), (1, 2)]
 ```
 
@@ -723,8 +908,8 @@ sixes. Is the die fair?
 This program checks the calculation:
 
 ```python
-fair, fitted = coin_likelihood(25, 100, 1 / 6), coin_likelihood(25, 100, 0.25)
-print(f"likelihood: {fair:.3f} {fitted:.3f}")
+fair, fitted = coin_log_likelihood(25, 100, 1 / 6), coin_log_likelihood(25, 100, 0.25)
+print(f"log-likelihood: {fair:.3f} {fitted:.3f}")
 for name, values in (
     ("AIC", [aic(fair, 0), aic(fitted, 1)]),
     ("BIC", [bic(fair, 0, 100), bic(fitted, 1, 100)]),
@@ -733,7 +918,7 @@ for name, values in (
 ```
 
 ```text
-likelihood: -58.468 -56.234
+log-likelihood: -58.468 -56.234
 AIC [116.94 114.47] shares [0.23 0.77]
 BIC [116.94 117.07] shares [0.52 0.48]
 ```
@@ -745,6 +930,9 @@ them](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/guides/asse
 
 - Wagenmakers and Farrell explain AIC, BIC, and the shares on five pages. This is a good next text after
   this guide.
+- Hoeting and others give the formula with $\ln n$ as an approximation of the average likelihood on page
+  388 {footcite:p}`hoeting-1999`. Their formula (13) lacks the
+  factor 1/2, so do not be surprised if you compare.
 - Gelman and others discuss in chapter 7 how to judge predictions, and criticize simple criteria. It is a
   book for readers with knowledge of Bayesian statistics.
 - Brechmann and Schepsmeier use both criteria for choosing copulas.

@@ -21,15 +21,17 @@ them. If an exercise is hard, read its chapter once more: the next chapter will 
 | [1](#one-variable-from-values-to-positions) | to replace values by positions between 0 and 1 |
 | [2](#two-variables-do-they-move-together) | to measure whether two variables move together |
 | [3](#copulas-the-relation-alone) | what a copula is |
-| [4](#families-of-copulas) | which shapes a relation can have |
-| [5](#what-one-variable-says-about-the-other) | what one variable says about another one |
-| [6](#three-variables-from-pairs) | to build a model of three variables from pairs |
-| [7](#more-variables-trees) | to do the same for more variables |
-| [8](#what-the-model-leaves-out) | what such a model leaves out |
-| [9](#fitting-a-vine-copula-to-data) | to fit the model to data with Axilentra |
-| [10](#chain-or-star) | to choose between two structures |
-| [11](#checking-a-model) | to check a model and to avoid mistakes |
-| [12](#a-complete-study) | to do a complete study, and then one of your own |
+| [4](#families-of-copulas) | that a relation has a shape: common extremes |
+| [5](#more-families) | to find a family for each shape |
+| [6](#what-one-variable-says-about-the-other) | what one variable says about another one |
+| [7](#three-variables-from-pairs) | to build a model of three variables from pairs |
+| [8](#more-variables-trees) | to do the same for more variables |
+| [9](#what-the-model-leaves-out) | what such a model leaves out |
+| [10](#how-good-is-a-model) | to judge a model with a number |
+| [11](#fitting-a-vine-copula-to-data) | to fit a vine copula to data with Axilentra |
+| [12](#chain-or-star) | to choose between two structures |
+| [13](#checking-a-model) | to check a model and to avoid mistakes |
+| [14](#a-complete-study) | to do a complete study, and then one of your own |
 
 ## Before you start
 
@@ -44,7 +46,8 @@ The numbers are invented:
 | Waves in m | 1.6 | 0.9 | 2.4 | 0.4 | 1.1 |
 
 Each day is one *observation*. Wind and waves are two *variables*. These five days are small enough for
-calculations by hand, and we use them until chapter 9. Later, a longer table adds the delay of the ferry.
+calculations by hand, and we use them until chapter 10. Later, a longer table adds the delay of the
+ferry.
 
 ```{figure} assets/vine_copulas_days.svg
 :alt: Scatter plot of five numbered days with the wind from 3 to 14 m/s on the horizontal axis and the height of the waves from 0.4 to 2.4 m on the vertical one. Days 4, 2, 5, and 3 rise from the lower left to the upper right. Day 1 has less wind than day 5 but higher waves.
@@ -282,7 +285,7 @@ $$ (vg-conditional)
 
 Here, $A$ is "waves above 1 m" and $B$ is "wind above 5 m/s": $\frac{3/5}{3/5} = 1$.
 
-Multiply both sides by $P(B)$, and you get the *product rule*, which we need in chapter 6:
+Multiply both sides by $P(B)$, and you get the *product rule*, which we need in chapter 7:
 
 $$
 P(A \text{ and } B) = P(B) \cdot P(A \mid B) .
@@ -329,7 +332,20 @@ discordant. Right: a perfect relation with the correlation 0.
 You may know another number, the *correlation*. It asks a similar question with distances instead of the
 order. For each day, multiply the distance of the wind from its mean by the distance of the waves from
 their mean. Take the average of these products and divide it by both standard deviations. The result is
-between $-1$ and 1. For the five days, it is 0.88.
+between $-1$ and 1.
+
+For the five days, chapter 1 gave the distances of the wind and its standard deviation 3.826. The mean of
+the waves is $6.4/5 = 1.28$:
+
+| Day | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Distance of the wind | $-1.4$ | $-2.4$ | 6.6 | $-4.4$ | 1.6 |
+| Distance of the waves | 0.32 | $-0.38$ | 1.12 | $-0.88$ | $-0.18$ |
+| Product | $-0.448$ | 0.912 | 7.392 | 3.872 | $-0.288$ |
+
+The average of the products is $11.44/5 = 2.288$. The standard deviation of the waves is
+$\sqrt{2.308/5} = 0.679$, calculated as in chapter 1. So the correlation is
+$\frac{2.288}{3.826 \cdot 0.679} = 0.88$.
 
 The correlation has two weak points. First, a single extreme value can change it, also if it is only a
 typing error. Second, it measures only how well a *straight line* fits. Take $x = -2, -1, 0, 1, 2$ and
@@ -462,7 +478,8 @@ $$ (vg-clayton-one)
 
 It is called the *Clayton copula with the parameter 1*. Do not ask yet where it comes from. Chapter 4
 explains for which relations it is suitable. We use it now because you can calculate it with fractions.
-Check first that it is a copula: $C(u, 1) = 1/(1/u + 1 - 1) = u$. And
+Check one property that every copula must have: $C(u, 1) = 1/(1/u + 1 - 1) = u$. And at the point in the
+middle,
 
 $$
 C\!\left(\tfrac12, \tfrac12\right) = \frac{1}{2 + 2 - 1} = \frac13 .
@@ -585,7 +602,7 @@ $$
 $$ (vg-sklar-density)
 
 In words: *the density of the relation times the densities of the single variables*. Remember this
-sentence. It is the key to chapter 6.
+sentence. It is the key to chapter 7.
 
 ### Exercises
 
@@ -609,11 +626,11 @@ sentence. It is the key to chapter 6.
 
 (families-of-copulas)=
 
-## 4. Families of copulas
+## 4. Shapes of a relation: common extremes
 
-**Goal.** You can choose the *shape* of a relation, not only its strength. You need the normal
-distribution from chapter 1, tau and conditional probabilities from chapter 2, and copulas from chapter
-3.
+**Goal.** You can choose the *shape* of a relation, not only its strength, and you know what tail
+dependence is. You need the normal distribution from chapter 1, tau, correlation, and conditional
+probabilities from chapter 2, and copulas from chapter 3.
 
 ### Same strength, different shape
 
@@ -622,7 +639,8 @@ closely in storms, and two rivers most closely in a drought. For a ferry in a st
 decides everything.
 
 Statisticians have collected many formulas for copulas. A *family* is one formula with a number that you
-can choose, the *parameter*. The parameter sets the strength, and the family sets the shape.
+can choose, the *parameter*. The parameter sets the strength, and the family sets the shape. In this
+chapter, you meet two families that are as different as possible.
 
 ### The Clayton family
 
@@ -663,35 +681,64 @@ half. This is called *tail dependence*. The *lower tail* means both values very 
 means both very high. The limit for $t$ close to 0 measures the lower tail dependence. For the upper
 tail, ask the same about very high values.
 
-The Clayton copula has only lower tail dependence. The same is not true for all families.
+The Clayton copula has only lower tail dependence.
+
+### Two normal variables that belong together
+
+For the second family, we first need two related variables with the normal distribution. You can build
+them. Take two *independent* standard normal numbers $X$ and $E$, and choose a number $\rho$ (the Greek
+letter "rho") from $-1$ to 1. Then mix them:
+
+$$
+Y = \rho \, X + \sqrt{1 - \rho^2} \; E .
+$$ (vg-normal-pair)
+
+For $\rho = 0.6$, this is $Y = 0.6 \, X + 0.8 \, E$. So $Y$ takes a part from $X$, and $E$ adds something
+new. Three facts about this mixture, without a proof:
+
+- $Y$ has a normal distribution again.
+- Its standard deviation is 1. For independent variables, the *squares* of the standard deviations add
+  up, and here $0.6^2 + 0.8^2 = 1$. This is the reason for the square root.
+- The correlation of $X$ and $Y$ is $\rho$.
+
+*Example.* $X = 1$ and $E = -0.5$ give $Y = 0.6 - 0.4 = 0.2$.
+
+We say: $X$ and $Y$ are *normal together*, with the correlation $\rho$. In SciPy, the object
+`stats.multivariate_normal` describes such a pair, if you give it the means 0 and the correlations.
 
 ### The normal copula
 
-Take two variables with the standard normal distribution of chapter 1 and the correlation $\rho$ (the
-Greek letter "rho"). Change each value into its position with $\Phi$. The copula of the result is the
-*normal copula* with the parameter $\rho$, also called the *Gaussian copula*. It can describe positive
-relations, with $\rho$ above 0, and negative ones. Its tau is $\frac{2}{\pi} \arcsin \rho$, with the
-angle in radians.
+Change $X$ and $Y$ into positions with $\Phi$. In the example, $\Phi(1) = 0.841$ and $\Phi(0.2) = 0.579$.
+The copula of these positions is the *normal copula* with the parameter $\rho$, also called the *Gaussian
+copula*. It describes positive relations, with $\rho$ above 0, and also negative ones. Its tau is
+$\frac{2}{\pi} \arcsin \rho$, with the angle in radians.
 
-The normal copula has *no* tail dependence, whatever its $\rho$ below 1. The next code shows this. It
-compares two copulas with the same $\tau = 1/2$:
+The normal copula has *no* tail dependence, whatever its $\rho$ below 1. The next code checks the facts
+about the mixture. Then it compares two copulas with the same $\tau = 1/2$:
 
 ```python
+generator = np.random.default_rng(5)
+x, e = generator.normal(size=(2, 100_000))  # independent standard normal numbers
+y = 0.6 * x + 0.8 * e
+print(f"standard deviation of y {y.std():.2f}, correlation {np.corrcoef(x, y)[0, 1]:.2f}")
+
+
 def copula_clayton(u, v, theta):
     """Clayton copula."""
     return (u**-theta + v**-theta - 1) ** (-1 / theta)
 
 
 rho = np.sin(np.pi / 4)  # the normal copula with tau = 1/2
-both = stats.multivariate_normal([0, 0], [[1, rho], [rho, 1]])
+both = stats.multivariate_normal([0, 0], [[1, rho], [rho, 1]])  # x and y are normal together
 print("    t   Clayton 2   normal")
 for t in (0.5, 0.1, 0.01, 0.001):
     clayton = copula_clayton(t, t, 2) / t
-    normal = both.cdf(stats.norm.ppf([t, t])) / t
+    normal = both.cdf(stats.norm.ppf([t, t])) / t  # both.cdf: P(X <= x and Y <= y)
     print(f"{t:5}   {clayton:.3f}       {normal:.3f}")
 ```
 
 ```text
+standard deviation of y 1.00, correlation 0.60
     t   Clayton 2   normal
   0.5   0.756       0.750
   0.1   0.709       0.474
@@ -700,10 +747,50 @@ for t in (0.5, 0.1, 0.01, 0.001):
 ```
 
 The Clayton column settles at $2^{-1/2} \approx 0.707$. The normal column falls and never stops falling.
-If your data have tail dependence and you use a normal copula, you will call dangerous days almost
-impossible.
 
-### The other families
+### Why this matters for the ferry
+
+How likely is it that wind and waves are *both* among their highest 5%? Use the rectangle of chapter 3,
+from 0.95 to 1 in both directions: $1 - 0.95 - 0.95 + C(0.95, 0.95)$. For the Clayton copula with
+$\theta = 2$, $C(0.95, 0.95) = 0.9068$, so the result is 0.0068. For the normal copula, it is 0.0199, and
+for independent variables 0.0025:
+
+| Copula with $\tau = 1/2$ | Normal | Clayton | Independent |
+| --- | --- | --- | --- |
+| Both above 0.95 | 2.0% | 0.7% | 0.25% |
+
+The strength is the same, but the risk is not. Neither copula has tail dependence among the *high*
+values. Wind and waves do. If you describe them with a normal copula, you will call the dangerous days
+rarer than they are. The next chapter shows families for this case.
+
+### Exercises
+
+1. Which $\theta$ has the Clayton copula with $\tau = 0.8$? Which $\rho$ has the normal copula with this
+   tau?
+2. For $t$ close to 0, the Clayton copula gives the limit $2^{-1/\theta}$ in {eq}`vg-tail`. Calculate it
+   for the Clayton copula of exercise 1.
+3. Calculate $C(t, t) / t$ by hand for the Clayton copula with $\theta = 2$ and $t = 1/2$. Compare it
+   with the table of the code.
+4. Let $\rho = -0.6$. Write down the formula for $Y$. Calculate $Y$ for $X = 1$ and $E = 0$. What does
+   the sign of $\rho$ do?
+
+### Solutions
+
+1. Clayton: $\frac{\theta}{\theta + 2} = 0.8$, so $\theta = 0.8 \, \theta + 1.6$ and $\theta = 8$.
+   Normal: $\frac{2}{\pi} \arcsin \rho = 0.8$, so $\rho = \sin(0.4 \, \pi) = 0.951$.
+2. $2^{-1/8} = 0.917$.
+3. $C(1/2, 1/2) = (4 + 4 - 1)^{-1/2} = 0.378$. Divide by 1/2: 0.756, as in the table.
+4. $Y = -0.6 \, X + 0.8 \, E$, because $\sqrt{1 - 0.36} = 0.8$ again. So $Y = -0.6$. If $X$ is high, $Y$
+   is usually low: the relation is negative.
+
+(more-families)=
+
+## 5. More families, and copulas turned around
+
+**Goal.** You can find a family for common low extremes, for common high ones, for both, and for none.
+You need chapter 4.
+
+### The t copula
 
 The *t copula* is similar to the normal one. But imagine that every day also has a random "size" that
 stretches both variables at once. On days with a large size, both are then extreme together. A second
@@ -711,27 +798,21 @@ parameter $\nu$ (the Greek letter "nu"), the *degrees of freedom*, says how stro
 strong for a small $\nu$, and it disappears for a large one. So the t copula has tail dependence on both
 sides.
 
-The next table shows the families of this guide. The numbers belong to $\tau = 1/2$. The formulas of the
-copulas are only for reference. You do not have to remember them. They are from the overview of Brechmann
-and Schepsmeier (tables 1 and 2) {footcite:p}`brechmann-2013`.
+### An overview
+
+The next table shows the families of this guide. All numbers belong to $\tau = 1/2$. The columns of the
+tails contain the limit from chapter 4: the chance that the second variable is extreme if the first one
+is.
 
 | Family | Parameter for $\tau = 1/2$ | Lower tail | Upper tail | In words |
 | --- | --- | --- | --- | --- |
 | Independence | none | 0 | 0 | no relation |
-| Normal | $\rho = 0.707$ | 0 | 0 | no common extremes |
+| Normal | $\rho = 0.707$ | 0 | 0 | common extremes become rarer and rarer |
 | t | $\rho = 0.707$, here with $\nu = 4$ | 0.397 | 0.397 | common extremes on both sides |
 | Clayton | $\theta = 2$ | 0.707 | 0 | common low extremes |
 | Gumbel | $\theta = 2$ | 0 | 0.586 | common high extremes |
 | Frank | $\theta = 5.74$ | 0 | 0 | even weaker in the extremes than the normal one |
 | Joe | $\theta = 2.86$ | 0 | 0.725 | like Gumbel, stronger in the upper corner |
-
-| Family | $C(u, v)$ | Tau |
-| --- | --- | --- |
-| Gumbel, $\theta \ge 1$ | $\exp\!\left( -\left( (-\ln u)^\theta + (-\ln v)^\theta \right)^{1/\theta} \right)$ | $1 - 1/\theta$ |
-| Frank, $\theta \ne 0$ | $-\frac{1}{\theta} \ln\!\left( 1 + \frac{(e^{-\theta u} - 1)(e^{-\theta v} - 1)}{e^{-\theta} - 1} \right)$ | no simple formula |
-| Joe, $\theta \ge 1$ | $1 - \left( (1 - u)^\theta + (1 - v)^\theta - (1 - u)^\theta (1 - v)^\theta \right)^{1/\theta}$ | no simple formula |
-
-Here, $\exp(x)$ is another way to write $e^x$.
 
 ```{figure} assets/vine_copulas_families.svg
 :alt: Six scatter plots of 1,000 pairs of positions, all with tau one half. Normal: a band along the diagonal that is loose at both ends. t: the same band with points in all four corners and sharp tips at both ends of the diagonal. Clayton: a sharp tip at the lower left and a wide cloud at the upper right. Gumbel: a sharp tip at the upper right. Frank: a band of even width without sharp tips. Clayton rotated by 180 degrees: a wide cloud at the lower left and a sharp tip at the upper right.
@@ -739,6 +820,16 @@ Here, $\exp(x)$ is another way to write $e^x$.
 1,000 pairs of positions from six copulas with the same $\tau = 1/2$. Look at the corners: a sharp tip
 means tail dependence.
 ```
+
+The formulas of the three new copulas are here only for reference. You do not have to remember them. They
+follow from the overview of Brechmann and Schepsmeier {footcite:p}`brechmann-2013`. ($\exp(x)$ is another
+way to write $e^x$.)
+
+| Family | $C(u, v)$ | Tau |
+| --- | --- | --- |
+| Gumbel, $\theta \ge 1$ | $\exp\!\left( -\left( (-\ln u)^\theta + (-\ln v)^\theta \right)^{1/\theta} \right)$ | $1 - 1/\theta$ |
+| Frank, $\theta \ne 0$ | $-\frac{1}{\theta} \ln\!\left( 1 + \frac{(e^{-\theta u} - 1)(e^{-\theta v} - 1)}{e^{-\theta} - 1} \right)$ | no simple formula |
+| Joe, $\theta \ge 1$ | $1 - \left( (1 - u)^\theta + (1 - v)^\theta - (1 - u)^\theta (1 - v)^\theta \right)^{1/\theta}$ | no simple formula |
 
 ### Turning a copula around
 
@@ -750,42 +841,45 @@ $$
 c_{180}(u, v) = c(1 - u, 1 - v) .
 $$ (vg-rotation)
 
+*Example.* How often are two variables both above 0.95, if their relation is a Clayton copula with
+$\theta = 2$, rotated by 180 degrees? In the picture before the turn, this is the corner with both
+positions *below* 0.05. So the answer is $C(0.05, 0.05) = (400 + 400 - 1)^{-1/2} = 0.035$.
+
 If you replace only one of the two positions, a positive relation becomes a negative one. In Axilentra,
 the rotation by 90 degrees replaces the first position, and 270 degrees the second one.
 
-*What is the difference in practice?* How likely is it that both positions are above 0.95, so that both
-variables are among their highest 5%? All copulas below have $\tau = 1/2$:
+Now compare the risk for all families with $\tau = 1/2$:
 
-| Copula | Gumbel | Normal | Frank | Clayton | Independent |
+| Copula | Clayton, 180 degrees | Gumbel | Normal | Frank | Clayton |
 | --- | --- | --- | --- | --- | --- |
-| Both above 0.95 | 3.0% | 2.0% | 1.1% | 0.7% | 0.25% |
+| Both above 0.95 | 3.5% | 3.0% | 2.0% | 1.1% | 0.7% |
 
-The strength is the same, but the risk differs by a factor of four.
+The strength is the same, but the risk differs by a factor of five.
 
 ### Exercises
 
-1. Which parameters have the Clayton, the Gumbel, and the normal copula with $\tau = 0.8$?
-2. For $t$ close to 0, the Clayton copula gives the limit $2^{-1/\theta}$ in {eq}`vg-tail`. Calculate it
-   for the Clayton copula of exercise 1.
-3. Strong wind and high waves usually occur together. Calm wind and low waves do not. Which families
+1. Which parameter has the Gumbel copula with $\tau = 0.8$?
+2. Strong wind and high waves usually occur together. Calm wind and low waves do not. Which families
    describe this?
-4. Two variables have a negative relation: if the first one is high, the second one is low. Which of
+3. Two variables have a negative relation: if the first one is high, the second one is low. Which of
    these copulas can describe it: Clayton, Clayton rotated by 90 degrees, normal?
+4. Two variables are related by the Clayton copula with the parameter 1, rotated by 180 degrees. How
+   often are both above 1/2? How often are both above 3/4? Compare the second result with independent
+   variables.
 
 ### Solutions
 
-1. Clayton: $\frac{\theta}{\theta + 2} = 0.8$, so $\theta = 0.8 \, \theta + 1.6$ and $\theta = 8$.
-   Gumbel: $1 - 1/\theta = 0.8$, so $\theta = 5$. Normal: $\frac{2}{\pi} \arcsin \rho = 0.8$, so
-   $\rho = \sin(0.4 \, \pi) = 0.951$.
-2. $2^{-1/8} = 0.917$.
-3. Those with upper tail dependence and without a lower one: Gumbel, Joe, and Clayton rotated by 180
+1. $1 - 1/\theta = 0.8$, so $1/\theta = 0.2$ and $\theta = 5$.
+2. Those with upper tail dependence and without a lower one: Gumbel, Joe, and Clayton rotated by 180
    degrees.
-4. Clayton rotated by 90 degrees, and the normal copula with $\rho$ below 0. The Clayton copula without
+3. Clayton rotated by 90 degrees, and the normal copula with $\rho$ below 0. The Clayton copula without
    rotation describes only positive relations.
+4. Turn the picture: $C(1/2, 1/2) = 1/3$ and $C(1/4, 1/4) = 1/(4 + 4 - 1) = 1/7 \approx 0.14$. For
+   independent variables, the second result would be $1/16 \approx 0.06$.
 
 (what-one-variable-says-about-the-other)=
 
-## 5. What one variable says about the other
+## 6. What one variable says about the other
 
 **Goal.** You can answer the question: "I know that the waves are at the position 0.25 today. What do I
 now expect of the wind?" And you can remove the influence of the waves from the wind. You need
@@ -817,7 +911,11 @@ $$
 C\!\left( \tfrac12, \tfrac12 \right) - C\!\left( \tfrac12, \tfrac14 \right) = \frac13 - \frac15 = \frac{2}{15} .
 $$
 
-Together: $\frac{2}{15} : \frac14 = \frac{8}{15} \approx 0.533$.
+Together:
+
+$$
+\frac{2/15}{1/4} = \frac{8}{15} \approx 0.533 .
+$$
 
 ### Step 2: make the interval narrow
 
@@ -846,8 +944,7 @@ The numbers approach 0.64. This is the answer for waves *exactly* at 0.25: the w
 with the probability 0.64.
 
 Why did we need the narrow strips? The probability that the waves are at exactly 0.25000... is 0, and we
-cannot divide
-by 0. So we come closer and closer instead.
+cannot divide by zero. So we come closer and closer instead.
 
 ### Step 3: recognize a slope
 
@@ -888,15 +985,15 @@ Now change what you know:
 Without knowing the waves, it would be 0.5.
 
 ```{figure} assets/vine_copulas_condition.svg
-:alt: Two plots. Left, 1500 pairs of positions of wind and waves with a narrow shaded strip where the waves are close to one quarter. Within the strip, 64 percent of the points are left of the line where the wind is at one half. Right, three curves of h against u from 0 to 1. The curve for waves at one quarter is the highest, at one half it passes through 0.64. The curve for one half passes through 0.44, and the curve for three quarters through 0.33.
+:alt: Two plots. Left, 1500 pairs of positions of wind and waves with a narrow shaded strip where the waves are close to one quarter. Within the strip, 64 percent of the points are left of the vertical line where the wind is at one half. Right, three curves of h against u from 0 to 1. The curve for waves at one quarter is the highest, at one half it passes through 0.64. The curve for one half passes through 0.44, and the curve for three quarters through 0.33.
 
 Left: among the days in the narrow strip, 64% are left of the line. Right: the same question for every
 $u$, and for three positions of the waves.
 ```
 
 The right side shows something useful. Hold $v$ fixed and move $u$ from 0 to 1: then $h$ rises from 0
-to 1. So $h(u, v)$ is a distribution function, as in chapter 1. It is the distribution function of the wind
-*on the days with waves at $v$*.
+to 1. So $h(u, v)$ is a distribution function, as in chapter 1. It is the distribution function of the
+wind *on the days with waves at $v$*.
 
 ### Step 5: judge a value by similar days
 
@@ -917,7 +1014,7 @@ Compare this with a tall child. 140 cm is a middle height among all pupils of a 
 of the first grade, it is very tall. The age explains a part of the height, and the position within the
 same age is the rest.
 
-**The rest has two properties that we need in chapter 6:**
+**The rest has two properties that we need in chapter 7:**
 
 1. It is spread evenly between 0 and 1. This is the fact from chapter 1: put a value into its own
    distribution function, and the result is uniform. Here, we do this within each group of days with the
@@ -934,26 +1031,7 @@ condition. All copulas of this guide without a rotation treat both variables in 
 $C(u, v) = C(v, u)$. So you can use the same function and exchange the numbers: $h(v, u)$. Again, the
 second number is what you know.
 
-### Step 7: formulas for other parameters
-
-Three formulas for later chapters. You do not have to remember them:
-
-$$
-\begin{aligned}
-\text{Clayton:} \quad & h(u, v) = v^{-\theta - 1} \left( u^{-\theta} + v^{-\theta} - 1 \right)^{-1 - 1/\theta} \\
-\text{Frank:} \quad & h(u, v) = \frac{a}{a + b \, e^{-\theta (u - v)}} , \quad a = 1 - e^{-\theta u} , \quad
-b = 1 - e^{-\theta (1 - u)} \\
-\text{Normal:} \quad & h(u, v) = \Phi\!\left( \frac{\Phi^{-1}(u) - \rho \, \Phi^{-1}(v)}{\sqrt{1 - \rho^2}} \right)
-\end{aligned}
-$$ (vg-h-families)
-
-*Check.* The Clayton copula with $\theta = 2$ gives at $(1/2, 1/2)$:
-$2^3 \cdot (4 + 4 - 1)^{-3/2} = 8 / 7^{1.5} = 0.432$.
-
-*A rotated copula.* For the rotation by 180 degrees, replace $u$ by $1 - u$ and $v$ by $1 - v$. Then "at
-most" becomes "at least", so the answer is $1 - h(1 - u, 1 - v)$.
-
-### Step 8: backwards, to create related numbers
+### Step 7: backwards, to create related numbers
 
 The function $h$ also helps to *make* data with a known relation. We will do this often, because then we
 know the truth and can check our models.
@@ -966,30 +1044,23 @@ with $h(u, v) = p$.
 means $C^2 / (1/4) = 1/4$, so $C = 1/4$. And $C = \frac{1}{1/u + 2 - 1} = 1/4$ means $1/u + 1 = 4$. So
 $u = 1/3$.
 
-For any $\theta$, the same steps lead to
+For a Clayton copula with any $\theta$, the slope and this way back are
+
+$$
+h(u, v) = v^{-\theta - 1} \left( u^{-\theta} + v^{-\theta} - 1 \right)^{-1 - 1/\theta} ,
+$$ (vg-h-clayton)
 
 $$
 u = \left( \left( p \, v^{\theta + 1} \right)^{-\theta / (\theta + 1)} + 1 - v^{-\theta} \right)^{-1/\theta} .
 $$ (vg-inverse)
 
-With $\theta = 1$: $\left( (1/4 \cdot 1/4)^{-1/2} + 1 - 2 \right)^{-1} = (4 - 1)^{-1} = 1/3$.
+You do not have to remember them. Only check the second one with $\theta = 1$:
+$\left( (1/4 \cdot 1/4)^{-1/2} + 1 - 2 \right)^{-1} = (4 - 1)^{-1} = 1/3$.
 
 ```python
 def h_clayton(u, v, theta):
     """Probability of a position up to u in a Clayton copula, if the other position is v."""
     return v ** (-theta - 1) * (u**-theta + v**-theta - 1) ** (-1 - 1 / theta)
-
-
-def h_frank(u, v, theta):
-    """The same for the Frank copula."""
-    a, b = 1 - np.exp(-theta * u), 1 - np.exp(-theta * (1 - u))
-    return a / (a + b * np.exp(-theta * (u - v)))
-
-
-def h_normal(u, v, rho):
-    """The same for the normal copula."""
-    u, v = stats.norm.ppf(u), stats.norm.ppf(v)
-    return stats.norm.cdf((u - rho * v) / np.sqrt(1 - rho**2))
 
 
 def inverse_h_clayton(p, v, theta):
@@ -1020,10 +1091,86 @@ We made related numbers from independent ones. Then $h$ removed the relation aga
 one third to about zero, and the rest fills all ten parts almost equally.
 
 ```{figure} assets/vine_copulas_rest.svg
-:alt: Two scatter plots of 1,000 days against the position of the waves. Left, the position of the wind: the points form a cloud with a sharp tip at the lower left. Two days with the wind at one half are marked, one with waves at one quarter and one with waves at three quarters. Right, the position of the wind among similar days, calculated with h: the points fill the square evenly. The two marked days are now at 0.64 and 0.33.
+:alt: Two scatter plots of 1,000 days with the position of the waves on the vertical axis. Left, the position of the wind on the horizontal axis: the points form a cloud with a sharp tip at the lower left. Two days with the wind at one half are marked, one with waves at one quarter and one with waves at three quarters. Right, the position of the wind among similar days, calculated with h: the points fill the square evenly. The two marked days have moved to 0.64 and 0.33.
 
 Left: wind and waves are related. Right: after the influence of the waves is removed, nothing is left to
-see. The two marked days are those of step 5.
+see. The two marked days are those of step 5. They move to the right or to the left, because their wind
+is judged by similar days.
+```
+
+### Step 8: the function h for other copulas
+
+Every family has its own function $h$. We need two more, and the rotation.
+
+**Normal copula.** Here, you can find $h$ yourself. Remember the mixture {eq}`vg-normal-pair`. Let $X$
+belong to the waves and $Y$ to the wind. You know the waves, so $X$ is a fixed number $x = \Phi^{-1}(v)$.
+Only $E$ is still open:
+
+$$
+Y = \rho \, x + \sqrt{1 - \rho^2} \; E .
+$$
+
+The question "is the wind at most at $u$?" means "is $Y$ at most $y$?", with $y = \Phi^{-1}(u)$. Solve
+this for $E$: it is true if $E$ is at most $\frac{y - \rho x}{\sqrt{1 - \rho^2}}$. And $E$ is a standard
+normal number, so the probability is $\Phi$ of this limit:
+
+$$
+h(u, v) = \Phi\!\left( \frac{\Phi^{-1}(u) - \rho \, \Phi^{-1}(v)}{\sqrt{1 - \rho^2}} \right) .
+$$ (vg-h-normal)
+
+*Example.* Let $\rho = 0.6$, and let the waves be at 0.25. How likely is a wind in the lower half?
+$\Phi^{-1}(0.25) = -0.6745$ and $\Phi^{-1}(0.5) = 0$. So the limit is
+$\frac{0 + 0.6 \cdot 0.6745}{0.8} = 0.506$, and $\Phi(0.506) = 0.69$. The code below checks this by
+counting days in a narrow strip.
+
+**Frank copula.** We need it only once, in the last chapter, so here is just the formula:
+
+$$
+h(u, v) = \frac{a}{a + b \, e^{-\theta (u - v)}} , \quad a = 1 - e^{-\theta u} , \quad b = 1 - e^{-\theta (1 - u)} .
+$$ (vg-h-frank)
+
+**A copula rotated by 180 degrees.** If $U$ and $V$ have the rotated copula, then $1 - U$ and $1 - V$
+have the copula without rotation. So translate the question, one step at a time:
+
+$$
+\begin{aligned}
+P(U \le u \mid V = v) &= P(1 - U \ge 1 - u \mid 1 - V = 1 - v) \\
+&= 1 - P(1 - U \le 1 - u \mid 1 - V = 1 - v) \\
+&= 1 - h(1 - u, 1 - v) .
+\end{aligned}
+$$ (vg-h-rotated)
+
+In the first line, "at most" becomes "at least", because $1 - U$ is small if $U$ is large. The second
+line says: "at least" is the opposite of "at most".
+
+*Example.* Take the Clayton copula with the parameter 1, rotated by 180 degrees. The waves are at 3/4.
+How likely is it that the wind is at most at 3/4? It is $1 - h(1/4, 1/4)$. With $C(1/4, 1/4) = 1/7$, we
+get $h(1/4, 1/4) = \frac{1/49}{1/16} = \frac{16}{49}$. So the answer is $\frac{33}{49} = 0.673$.
+
+```python
+def h_normal(u, v, rho):
+    """Probability of a position up to u in a normal copula, if the other position is v."""
+    return stats.norm.cdf((stats.norm.ppf(u) - rho * stats.norm.ppf(v)) / np.sqrt(1 - rho**2))
+
+
+def h_frank(u, v, theta):
+    """The same for the Frank copula."""
+    a, b = 1 - np.exp(-theta * u), 1 - np.exp(-theta * (1 - u))
+    return a / (a + b * np.exp(-theta * (u - v)))
+
+
+x, e = np.random.default_rng(6).normal(size=(2, 1_000_000))
+wind_numbers = 0.6 * x + 0.8 * e  # normal together with x, correlation 0.6
+strip = np.abs(stats.norm.cdf(x) - 0.25) < 0.01  # days with the waves close to 0.25
+print("normal, formula:", h_normal(0.5, 0.25, 0.6).round(2))
+print("normal, counted:", np.mean(wind_numbers[strip] <= 0).round(2))
+print("rotated Clayton:", round(1 - h_clayton(1 - 3 / 4, 1 - 3 / 4, 1), 3))
+```
+
+```text
+normal, formula: 0.69
+normal, counted: 0.69
+rotated Clayton: 0.673
 ```
 
 ### Exercises
@@ -1038,6 +1185,8 @@ All copulas are Clayton copulas with the parameter 1, unless the exercise says s
 4. The relation is a normal copula with $\rho = 0.6$. The waves are at the position 0.9. How likely is it
    that the wind is in its lower half? Use $\Phi^{-1}(0.9) = 1.2816$, $\Phi^{-1}(0.5) = 0$, and
    $\Phi(-0.961) = 0.168$.
+5. The Clayton copula with the parameter 1 is rotated by 180 degrees. The waves are at 3/4. How likely is
+   a wind in the lower half?
 
 ### Solutions
 
@@ -1049,14 +1198,15 @@ All copulas are Clayton copulas with the parameter 1, unless the exercise says s
 3. The strip has the probability $u (v + w) - u v = u w$. Divide by $w$: the result is $u$. So
    $h(u, v) = u$. Knowing $v$ changes nothing, as it must be for independent variables.
 4. $h(0.5, 0.9) = \Phi\!\left( \frac{0 - 0.6 \cdot 1.2816}{\sqrt{1 - 0.36}} \right) = \Phi\!\left( \frac{-0.769}{0.8} \right) = \Phi(-0.961) = 0.168$.
+5. $1 - h(1 - 1/2, 1 - 3/4) = 1 - h(1/2, 1/4) = 1 - 0.64 = 0.36$.
 
 (three-variables-from-pairs)=
 
-## 6. Three variables from pairs
+## 7. Three variables from pairs
 
 **Goal.** You can build the density of three variables from three copulas of two variables. You need the
 product rule from chapter 2, the density of a copula and Sklar's theorem from chapter 3, and the function
-$h$ from chapter 5.
+$h$ from chapter 6.
 
 We add the delay of the ferry. From now on, the variables have numbers: 0 is the wind, 1 is the waves,
 and 2 is the delay. Their positions are $u_0$, $u_1$, and $u_2$.
@@ -1113,22 +1263,46 @@ for two variables, we know from chapter 3 what to do:
 
 So we need three things, *for the similar days*:
 
-**The wind alone.** Its distribution function among the similar days is $h(u_0, u_1)$. That was chapter
-5. Its density among these days is the copula density $c_{01}(u_0, u_1)$.
+**The wind alone.** In chapter 6, you found its distribution function among the similar days: it is
+$h(u_0, u_1)$. But now we need its *density*. Chapter 1 says how to get it: **the density is the slope of
+the distribution function.** So hold the waves $u_1$ fixed, move the wind $u_0$ a little, and look how
+much $h$ rises.
 
-*Why?* The density $c_{01}$ is the probability of a small rectangle, divided by its area, so by its width
-times its height. The probability that the waves are in the strip is the height of the strip (positions
-are spread evenly). So "probability of the rectangle divided by the height" is the probability of the
-wind interval *given* the strip. Divide it by the width, and you have the density of the wind, given the
-waves.
+*Try it.* Take the Clayton copula with the parameter 1, the wind at 1/2, and the waves at 1/4. We know
+$h(0.5, 0.25) = 0.64$. One small step further, $h(0.501, 0.25) = 0.641023$. So the slope is
 
-**The delay alone.** In the same way: the distribution function is $h(u_2, u_1)$, and the density is
-$c_{12}(u_1, u_2)$.
+$$
+\frac{0.641023 - 0.640000}{0.001} = 1.023 .
+$$
+
+Now calculate the density of the copula at the same point with {eq}`vg-clayton-one-density`. With
+$C(1/2, 1/4) = 1/5$, it is
+
+$$
+c_{01}\!\left( \tfrac12, \tfrac14 \right) = \frac{2 \cdot (1/5)^3}{(1/8)^2} = \frac{128}{125} = 1.024 .
+$$
+
+Both numbers are the same, up to the size of the step. This is always so. **The density of the wind among
+the similar days is $c_{01}(u_0, u_1)$.**
+
+*Why?* Remember the small rectangle of chapter 3. Its probability, divided by its width and by its
+height, is $c_{01}$. Do the two divisions one after the other:
+
+1. Divide by the height first. The height is the probability that the waves are in this narrow strip. So
+   you get the probability of the wind interval, *given* these waves. This is a small rise of $h$.
+2. Then divide by the width, which is the small step of the wind. Now you have the slope of $h$.
+
+**The delay alone.** The same for the delay: its distribution function among the similar days is
+$h(u_2, u_1)$, and its density is $c_{12}(u_1, u_2)$.
 
 **The relation of wind and delay** among the similar days. This is a copula, too. We call its density
 $c_{02|1}$: the variables 0 and 2, *given* the variable 1. Like every copula, it needs positions. But
 which ones? Positions *among the similar days*. And these are the numbers $h(u_0, u_1)$ and
 $h(u_2, u_1)$.
+
+One more decision is hidden here. Other waves mean other similar days, and the relation of wind and delay
+could be different among them. We use the *same* copula $c_{02|1}$ for all waves. This makes the model
+simple. Chapter 9 asks when it is allowed.
 
 ### Step 5: put everything together
 
@@ -1146,7 +1320,7 @@ popular as a practical method {footcite:p}`aas-2009`.
 *Attention:* in both functions $h$, the waves are the second number, because they are what we know.
 
 ```{figure} assets/vine_copulas_blocks.svg
-:alt: A diagram with two rows. At the top, three circles named 0 wind, 1 waves, and 2 delay, connected by two lines labeled c01 and c12. At the bottom, two circles named wind without the waves, h of u0 and u1, and delay without the waves, h of u2 and u1. They are connected by a line labeled c02 given 1. Arrows lead from the two upper lines to the two lower circles.
+:alt: A diagram with two rows. At the top, three boxes named 0 wind, 1 waves, and 2 delay, connected by two lines labeled c01 and c12. At the bottom, two boxes named wind without the waves, h of u0 and u1, and delay without the waves, h of u2 and u1. They are connected by a line labeled c02 given 1. Arrows lead from the two upper lines to the two lower boxes.
 
 Three pairs make one model. The function $h$ leads from the first row to the second one.
 ```
@@ -1158,7 +1332,7 @@ $u_0 = u_1 = u_2 = 1/2$.
 
 1. Wind and waves: $c_{01}(1/2, 1/2) = 32/27$, from chapter 3.
 2. Waves and delay: $c_{12}(1/2, 1/2) = 32/27$.
-3. The rest of the wind: $h(1/2, 1/2) = 4/9$, from chapter 5.
+3. The rest of the wind: $h(1/2, 1/2) = 4/9$, from chapter 6.
 4. The rest of the delay: $h(1/2, 1/2) = 4/9$.
 5. The relation of the rests: $c(4/9, 4/9)$. First, $C(4/9, 4/9) = \frac{1}{9/4 + 9/4 - 1} = \frac27$.
    Then
@@ -1237,10 +1411,12 @@ Wind and delay before and after the influence of the waves is removed.
 
 ### Step 8: the normal copula as a check
 
-There is one case that you can check in another way. Three variables with the normal distribution are
-described completely by their three correlations $\rho_{01}$, $\rho_{12}$, and $\rho_{02}$. Change them
-to positions, and you get the *normal copula of three variables*. It can be written as {eq}`vg-three`
-with three normal copulas. The third one has the parameter
+There is one case that you can check in another way. In chapter 4, we built a second normal variable from
+the first one and something new. You can go on like this: build a third one from the first two and a new
+independent number. Then all three are *normal together*. If they are also *standard* normal, their three
+correlations $\rho_{01}$, $\rho_{12}$, and $\rho_{02}$ describe them completely. Change them to
+positions, and you get the *normal copula of three variables*. It can be written as {eq}`vg-three` with
+three normal copulas. The third one has the parameter
 
 $$
 \rho_{02|1} = \frac{\rho_{02} - \rho_{01} \, \rho_{12}}{\sqrt{(1 - \rho_{01}^2)(1 - \rho_{12}^2)}} .
@@ -1289,10 +1465,10 @@ A vine copula can do more than this. You can choose another family for each of i
 
 (more-variables-trees)=
 
-## 7. More variables: trees
+## 8. More variables: trees
 
 **Goal.** You can write down all pairs of a larger model and understand the argument `order`. You need
-the function $h$ from chapter 5 and the formula for three variables from chapter 6.
+the function $h$ from chapter 6 and the formula for three variables from chapter 7.
 
 ### A drawing instead of a long formula
 
@@ -1311,16 +1487,19 @@ is the simplest tree, a *chain*. It has three edges, so it describes three pairs
 ### The next trees
 
 A model needs more than one tree. The rule for the next one is: **the edges of a tree are the nodes of
-the next tree.** You may connect two of them only if they have a variable in common.
+the next tree.** You may connect two of them only if, in the tree before, these two edges *met in a
+common node* (Czado and Nagler, page 10 {footcite:p}`czado-2022`).
 
 *Tree 1:* three edges, 01, 12, and 23.
 
-*Tree 2:* these three are now the nodes. 01 and 12 have the waves in common. So we connect them, and the
-new edge describes the pair of the two *other* variables, 0 and 2, given the common one: $02|1$. This is
-the third pair of chapter 6. In the same way, 12 and 23 have the delay in common, which gives $13|2$.
+*Tree 2:* these three are now the nodes. In tree 1, the edges 01 and 12 met in the node 1, the waves. So
+we connect them, and the new edge describes the pair of the two *other* variables, 0 and 2, given the
+common one: $02|1$. This is the third pair of chapter 7. In the same way, 12 and 23 met in the node 2,
+the delay, which gives $13|2$. But 01 and 23 did not meet, so we must not connect them.
 
-*Tree 3:* the nodes are $02|1$ and $13|2$. They have 1 and 2 in common. The edge is $03|12$: wind and
-complaints, without the influence of the waves and the delay.
+*Tree 3:* the nodes are $02|1$ and $13|2$. In tree 2, both edges met in the node 12. So we may connect
+them. They have the variables 1 and 2 in common, and the other two are 0 and 3. The edge is $03|12$: wind
+and complaints, without the influence of the waves and the delay.
 
 ```{figure} assets/vine_copulas_trees.svg
 :alt: Three trees of a chain with four variables. Tree 1 has the nodes 0 wind, 1 waves, 2 delay, and 3 complaints in a row, with edges labeled 01, 12, and 23. Tree 2 has the nodes 01, 12, and 23 with edges labeled 02 given 1 and 13 given 2. Tree 3 has the nodes 02 given 1 and 13 given 2 and one edge labeled 03 given 1 and 2.
@@ -1333,47 +1512,103 @@ every possible pair of four variables, each exactly once. In general, $d$ variab
 $\frac{d (d - 1)}{2}$ pairs.
 
 A model of this kind is called a *vine copula*, because the trees hang on each other like the branches of
-a vine. If all trees are chains, it is a *D-vine*. In Axilentra, it is `structure="chain"`. Chapter 10
+a vine. If all trees are chains, it is a *D-vine*. In Axilentra, it is `structure="chain"`. Chapter 12
 introduces another shape.
 
 ### The new step: removing two influences
 
 For tree 3, we need the position of the wind without the waves *and* without the delay. We write it as
-$F(u_0 \mid u_1, u_2)$. How do you get it?
+$F(u_0 \mid u_1, u_2)$. Read it as: "the position of the wind among the days with the same waves *and*
+the same delay".
 
-Chapter 5 removed one influence. We repeat the same step:
+Start with an example. The wind is at 1/4, the waves at 1/2, and the delay at 3/4. Use Clayton copulas
+with the parameter 1.
 
-1. In tree 1, remove the waves from the wind: $F(u_0 \mid u_1) = h(u_0, u_1)$.
-2. In tree 1, remove the waves from the delay: $F(u_2 \mid u_1) = h(u_2, u_1)$.
-3. These two rests are related by the copula $c_{02|1}$. Now remove from the first rest what the second
-   one says about it. This is again a function $h$, but the one that belongs to the copula $02|1$:
+**First influence, the waves.** This is chapter 6. Compare the day with all days that have the same
+waves:
+
+- The wind: $h(u_0, u_1) = h(1/4, 1/2) = 4/25 = 0.16$. Only 16% of these days have less wind.
+- The delay: $h(u_2, u_1) = h(3/4, 1/2) = 36/49 = 0.735$. 73% of these days have a shorter delay.
+
+Now there are two rests, and the waves are out of the game.
+
+**Second influence, the delay.** Look at both rests. The delay was rather long for these waves. In this
+group, a long delay usually comes with more wind. But our wind was low. So among the days that also have
+such a *delay*, this wind must be even more unusual than 16%. How unusual? The two rests are related by
+the copula $c_{02|1}$. So take the function $h$ of *this* copula. The first number is what we judge, and
+the second one is what we know:
 
 $$
 F(u_0 \mid u_1, u_2) = h_{02|1}\big( F(u_0 \mid u_1) , \, F(u_2 \mid u_1) \big) .
 $$ (vg-two-conditions)
 
-The second number is again what we know: the rest of the delay. This is a special case of the equation
-(6) of Aas and others {footcite:p}`aas-2009`.
+Here, $F(u_0 \mid u_1)$ is the rest of the wind, 0.16, and $F(u_2 \mid u_1)$ is the rest of the delay,
+0.735. By {eq}`vg-h-one`:
 
-For the complaints, it works the same way from the other end of the chain:
-$F(u_3 \mid u_1, u_2) = h_{13|2}\big( F(u_3 \mid u_2) , \, F(u_1 \mid u_2) \big)$.
+$$
+C(0.16, 0.7347) = \frac{1}{6.25 + 1.3611 - 1} = 0.15126 ,
+\qquad
+h(0.16, 0.7347) = \frac{0.15126^2}{0.7347^2} = 0.0424 .
+$$
 
-So the calculation moves from tree to tree: density, $h$, density, $h$, density. Nothing else is needed,
-also not for 20 variables.
+Only 4% of the days with such waves *and* such a delay have less wind.
+
+So removing two influences is the same step, done twice. The second time, you put rests into $h$ instead
+of positions. This is a special case of the equation (6) of Aas and others {footcite:p}`aas-2009`.
+
+### Every edge has two rests
+
+An edge connects two variables, and you can ask in both directions. Take the edge 12 between waves and
+delay:
+
+- $h(u_1, u_2)$: the waves, judged by days with the same *delay*.
+- $h(u_2, u_1)$: the delay, judged by days with the same *waves*.
+
+These are two different numbers, and a chain needs both. The first one goes to the edge $13|2$, where the
+delay is known. The second one goes to $02|1$, where the waves are known. The rule for finding the right
+one: **look at the condition of the next edge. It must be the second number in $h$.**
 
 ### A complete calculation by hand
 
-All six copulas are Clayton copulas with the parameter 1, and all four positions are 1/2. So all nodes of
-a tree have the same numbers.
+Now all four variables: wind 1/4, waves 1/2, delay 3/4, complaints 1/2. All six copulas are Clayton
+copulas with the parameter 1. For each edge, we calculate $C$, then the density $c = 2 C^3 / (u v)^2$,
+and then the rests.
 
-| Tree | Numbers that go in | Density of each edge | $h$ for the next tree |
-| --- | --- | --- | --- |
-| 1 | 1/2, 1/2 | $c = 32/27$, three times | $h(1/2, 1/2) = 4/9$ |
-| 2 | 4/9, 4/9 | $c = 6561/5488$, twice | $h(4/9, 4/9) = \frac{(2/7)^2}{(4/9)^2} = \frac{81}{196}$ |
-| 3 | 81/196, 81/196 | $c = 1.2114$, once | |
+*Tree 1:*
 
-The result is the product of all six densities:
-$\left( \frac{32}{27} \right)^3 \cdot \left( \frac{6561}{5488} \right)^2 \cdot 1.2114 = 2.882$.
+| Edge | Positions | $C$ | Density $c$ | Rests for tree 2 |
+| --- | --- | --- | --- | --- |
+| 01 | 1/4, 1/2 | 1/5 | 1.0240 | $h(u_0, u_1) = 4/25 = 0.1600$ |
+| 12 | 1/2, 3/4 | 3/7 | 1.1195 | $h(u_2, u_1) = 36/49 = 0.7347$ and $h(u_1, u_2) = 16/49 = 0.3265$ |
+| 23 | 3/4, 1/2 | 3/7 | 1.1195 | $h(u_3, u_2) = 16/49 = 0.3265$ |
+
+The two ends of a chain have only one neighbor. So the edges 01 and 23 could also give a second rest, but
+nobody needs it.
+
+*Tree 2:* each edge takes the two rests with the same condition.
+
+| Edge | Rests that go in | $C$ | Density $c$ | Rest for tree 3 |
+| --- | --- | --- | --- | --- |
+| $02 \vert 1$ | wind 0.1600, delay 0.7347 | 0.15126 | 0.5009 | wind: $h(0.1600, 0.7347) = 0.0424$ |
+| $13 \vert 2$ | waves 0.3265, complaints 0.3265 | 0.19512 | 1.3069 | complaints: $h(0.3265, 0.3265) = 0.3571$ |
+
+*Tree 3:* one edge is left, $03|12$, with the rests 0.0424 and 0.3571. First,
+$C = \frac{1}{1/0.0424 + 1/0.3571 - 1} = 0.03938$. Then
+
+$$
+c = \frac{2 \cdot 0.03938^3}{(0.0424 \cdot 0.3571)^2} = 0.533 .
+$$
+
+The density of the day is the product of all six densities:
+
+$$
+1.0240 \cdot 1.1195 \cdot 1.1195 \cdot 0.5009 \cdot 1.3069 \cdot 0.533 = 0.448 .
+$$
+
+Such a day occurs less than half as often as for independent variables. Density, $h$, density, $h$,
+density: nothing else is needed, also not for 20 variables.
+
+(If you calculate with the rounded numbers of the tables, your last digit may differ.)
 
 ```python
 def chain_density(positions, theta):
@@ -1381,27 +1616,24 @@ def chain_density(positions, theta):
     left, right = positions[:-1], positions[1:]  # the two ends of each edge
     density, tree = 1.0, 1
     while len(left):
-        print(f"tree {tree}: left {np.round(left, 4)}, right {np.round(right, 4)}")
-        density *= np.prod(density_clayton(left, right, theta))
-        # Keep the left ends without the last one, and the right ends without the first one.
-        next_left = h_clayton(left, right, theta)[:-1]
-        next_right = h_clayton(right, left, theta)[1:]
-        left, right, tree = next_left, next_right, tree + 1
+        factors = density_clayton(left, right, theta)
+        print(f"tree {tree}: left {left.round(4)}, right {right.round(4)}, c {factors.round(4)}")
+        density *= np.prod(factors)
+        # Each edge gives the rest of its left end and the rest of its right end.
+        # An edge of the next tree needs the left rest of one edge and the right rest of the next.
+        left_rest, right_rest = h_clayton(left, right, theta), h_clayton(right, left, theta)
+        left, right, tree = left_rest[:-1], right_rest[1:], tree + 1
     return density
 
 
-print("four variables:", round(chain_density(np.array([0.5, 0.5, 0.5, 0.5]), 1), 4))
-print("three variables:", round(chain_density(np.array([0.5, 0.5, 0.5]), 1), 4))
+print("density:", round(chain_density(np.array([1 / 4, 1 / 2, 3 / 4, 1 / 2]), 1), 4))
 ```
 
 ```text
-tree 1: left [0.5 0.5 0.5], right [0.5 0.5 0.5]
-tree 2: left [0.4444 0.4444], right [0.4444 0.4444]
-tree 3: left [0.4133], right [0.4133]
-four variables: 2.8824
-tree 1: left [0.5 0.5], right [0.5 0.5]
-tree 2: left [0.4444], right [0.4444]
-three variables: 1.6793
+tree 1: left [0.25 0.5  0.75], right [0.5  0.75 0.5 ], c [1.024  1.1195 1.1195]
+tree 2: left [0.16   0.3265], right [0.7347 0.3265], c [0.5009 1.3069]
+tree 3: left [0.0424], right [0.3571], c [0.5332]
+density: 0.448
 ```
 
 ### The argument `order`
@@ -1422,8 +1654,8 @@ $\frac{1 \cdot 2 \cdot 3 \cdots d}{2}$ different chains: 3 for three variables, 
 five. For ten variables, there are already 1,814,400.
 
 Does the order matter? If all copulas could have any shape, no. But we choose them from a few families,
-and we make one more simplification in chapter 8. So different orders give slightly different models.
-Chapter 9 shows how to choose.
+and we make one more simplification in chapter 9. So different orders give slightly different models.
+Chapter 11 shows how to choose.
 
 ### Exercises
 
@@ -1431,30 +1663,36 @@ Chapter 9 shows how to choose.
 2. How many pairs and how many different chains are there for five variables?
 3. Why does `order=[3, 0, 2, 1]` describe the same chain as exercise 1?
 4. Use Clayton copulas with the parameter 1. Calculate $F(u_0 \mid u_1, u_2)$ for the positions
-   $u_0 = 1/4$, $u_1 = 1/2$, $u_2 = 3/4$. You know both rests from exercise 1 of chapter 6: $4/25$ and
-   $36/49$.
+   $u_0 = 1/2$, $u_1 = 1/4$, $u_2 = 1/2$. First remove the waves from the wind and from the delay. Then
+   remove the delay.
+5. For five variables in a chain, tree 2 has the edges $02|1$, $13|2$, and $24|3$. May you connect $02|1$
+   and $24|3$ in tree 3?
 
 ### Solutions
 
-1. Tree 1: (1, 2), (2, 0), (0, 3). Tree 2: (1, 0) given 2, and (2, 3) given 0. Tree 3: (1, 3) given 2 and
-   0.
+1. Tree 1: (1, 2), (2, 0), (0, 3). Tree 2: (1, 0) given 2, and (2, 3) given 0. Tree 3: (1, 3) given 2
+   and 0.
 2. $5 \cdot 4 / 2 = 10$ pairs and $120 / 2 = 60$ chains.
 3. It is the same row, read from the other end. All neighbors are the same.
-4. We need $h(4/25, 36/49)$. First,
-   $C = \frac{1}{25/4 + 49/36 - 1} = \frac{1}{6.25 + 1.3611 - 1} = 0.15126$. Then
-   $h = \frac{0.15126^2}{0.7347^2} = 0.0424$. Even among days with such waves *and* such a delay, this
-   wind is very low: only 4% of these days have less.
+4. The waves are removed with $h(u_0, u_1) = h(1/2, 1/4) = \frac{(1/5)^2}{(1/4)^2} = \frac{16}{25}$. The
+   delay has the same numbers: $h(u_2, u_1) = \frac{16}{25}$. Then we need $h(16/25, 16/25)$. First,
+   $C = \frac{1}{25/16 + 25/16 - 1} = \frac{8}{17}$. Then
+   $h = \left( \frac{8/17}{16/25} \right)^2 = \left( \frac{25}{34} \right)^2 = 0.541$. Among days with
+   such low waves, the wind was rather strong (0.64). But the delay was also long for these waves, and
+   this explains a part of it. So the wind is now close to the middle.
+5. No. In tree 2, $02|1$ connects the nodes 01 and 12, and $24|3$ connects 23 and 34. They have no common
+   node. It is not enough that both contain the variable 2.
 
 (what-the-model-leaves-out)=
 
-## 8. What the model leaves out
+## 9. What the model leaves out
 
 **Goal.** You know the one simplification that almost every vine copula makes, and you can check whether
-it is acceptable for your data. You need tau from chapter 2, and chapters 6 and 7.
+it is acceptable for your data. You need tau from chapter 2, and chapters 7 and 8.
 
 ### The simplification
 
-In chapter 6, step 4, we looked only at the days with the same waves. Among them, we described the
+In chapter 7, step 4, we looked only at the days with the same waves. Among them, we described the
 relation of wind and delay by the copula $c_{02|1}$. But we said nothing about *which* waves. Is this
 relation the same on calm days and in a storm?
 
@@ -1514,10 +1752,12 @@ The same pair in three groups of days. One copula for all of them would show the
 
 ### How serious is it?
 
-A change of the sign is an extreme example, made for this chapter. In many models, the relation changes
-only a little. For example, take three variables with the Frank copula of three variables and the
-parameter 5. The relation of two of them, given that the third one is at 0.1, 0.5, or 0.9, has the values
-0.10, 0.29, and 0.33 of tau. Its sign stays the same. Stöber, Joe, and Czado discuss this example, and
+A change of the sign is an extreme example, made for this chapter. Often, the relation changes in
+strength, but keeps its sign. For example, some families also exist for three variables at once. One is
+the Frank copula: all its three pairs have the same Frank copula of chapter 5. Take it with the
+parameter 5. Then tau of two variables is 0.10 if the third one is at 0.1, 0.29 if it is at 0.5, and 0.33
+if it is at 0.9. One copula for all cases gives the average strength. It is too strong for low values of
+the third variable, and a little too weak for high ones. Stöber, Joe, and Czado discuss this example, and
 which copulas fulfill the assumption exactly {footcite:p}`stober-2013`. The normal copula and the t
 copula are among them.
 
@@ -1525,8 +1765,11 @@ More data do not help if the assumption is wrong. The model then only becomes mo
 average.
 
 **The check is simple:** calculate the rests, divide the rows into two or three parts by the given
-variable, and compare tau. This is exactly what the code above does. Small differences are chance. For
-100 rows and two unrelated variables, tau is usually between $-0.13$ and $0.13$.
+variable, and compare tau. This is exactly what the code above does. Small differences are chance. How
+small? For 100 rows and two unrelated variables, *one* tau is usually between $-0.13$ and $0.13$. But you
+compare *two* of them, and both have such errors. So the difference of two parts with 100 rows each is
+usually up to about 0.19 by chance alone. With 1,000 rows in each part, it is only about 0.06. (For
+related variables, these limits are slightly smaller.)
 
 ### Exercises
 
@@ -1541,24 +1784,147 @@ variable, and compare tau. This is exactly what the code above does. Small diffe
 1. It will find almost no relation. This is wrong: in the first part, there is a clear negative relation,
    and in the last part, a clear positive one. Only the average is close to zero.
 2. No. The random error becomes smaller, but the error of the model stays.
-3. The differences are about as large as chance makes them, and the sign is the same. Nothing speaks
-   against the assumption here. But it is also not proven.
+3. The largest difference is $0.35 - 0.24 = 0.11$. This is less than 0.19, so it can be chance, and the
+   sign is the same. Nothing speaks against the assumption here. But it is also not proven.
+
+(how-good-is-a-model)=
+
+## 10. How good is a model?
+
+**Goal.** You can compare two models of the same data with a number. You need positions from chapter 1,
+and the density of the Clayton copula from chapters 3 and 7.
+
+So far, we chose the copulas ourselves. In practice, you have only a table, and a family and its
+parameters must be found. This chapter explains how to judge them. It uses the five days from the
+beginning. The next chapter lets the computer do the work.
+
+### The likelihood
+
+A model is good if the observed days do not surprise it. In other words, its density should be large at
+the points that really occurred.
+
+Multiply the densities of all days, and you have the *likelihood* of the model. The product of hundreds
+of numbers becomes extremely large or small, so we add the logarithms instead. By the rule
+$\ln(ab) = \ln a + \ln b$, this is the logarithm of the product. It is called the *log-likelihood*:
+
+$$
+\ell = \ln c_1 + \ln c_2 + \dots + \ln c_n ,
+$$ (vg-likelihood)
+
+where $c_i$ is the density of the model at the positions of the day $i$. Larger is better.
+
+*By hand.* How well does the Clayton copula with the parameter 1 fit the five days of the beginning? Put
+the positions of chapter 1 into {eq}`vg-clayton-one-density`:
+
+| Day | 1 | 2 | 3 | 4 | 5 | Sum |
+| --- | --- | --- | --- | --- | --- | --- |
+| Positions | 1/2, 2/3 | 1/3, 1/3 | 5/6, 5/6 | 1/6, 1/6 | 2/3, 1/2 | |
+| $c_i$ | 1.152 | 1.296 | 1.511 | 1.947 | 1.152 | |
+| $\ln c_i$ | 0.141 | 0.259 | 0.413 | 0.666 | 0.141 | 1.622 |
+
+So $\ell = 1.622$ (with more digits than in the table). Is this much? Compare it with independence. Its
+density is always 1, and $\ln 1 = 0$, so its log-likelihood is 0. The Clayton copula describes these days
+better.
+
+### The best parameter
+
+Another $\theta$ may be better still. Try many of them and take the one with the largest $\ell$. This is
+the *maximum likelihood estimate*:
+
+```python
+positions = find_positions(days)
+thetas = np.linspace(0.1, 20, 2000)
+likelihoods = [np.log(density_clayton(*positions.T, theta)).sum() for theta in thetas]
+best = int(np.argmax(likelihoods))
+print("theta 1: ", round(np.log(density_clayton(*positions.T, 1)).sum(), 3))
+print(f"best theta: {thetas[best]:.1f}, log-likelihood {likelihoods[best]:.3f}")
+```
+
+```text
+theta 1:  1.622
+best theta: 8.8, log-likelihood 5.746
+```
+
+```{figure} assets/vine_copulas_likelihood.svg
+:alt: A curve of the log-likelihood of the five days against the parameter theta from 0 to 20. It starts at 0, passes through 1.62 at theta 1, rises to the highest point of 5.75 at theta 8.8, and then falls slowly. A dashed line at 0 marks independent variables.
+
+The log-likelihood of the five days for each parameter of the Clayton copula. The best one is at the top.
+```
+
+Do not trust this result: five days are far too few. Other values of $\theta$ are almost as good.
+
+### The price of a parameter
+
+Now repeat this for each family, and take the one with the largest $\ell$? Not quite. The t copula has
+two parameters, and the normal one has only one. With more parameters, a model can always follow the data
+a little better, even if it only follows chance. So each parameter must have a price.
+
+Two rules are common. They use the number of parameters $k$ and the number of rows $n$:
+
+$$
+\text{AIC} = 2 k - 2 \ell , \qquad \text{BIC} = k \ln n - 2 \ell .
+$$ (vg-criteria)
+
+Here, **smaller is better**. AIC takes 2 for each parameter. BIC takes $\ln n$, which is 6.2 for 500
+rows. So BIC is stricter and leads to simpler models. In Axilentra, `criterion="bic"` is the default, and
+you can choose `criterion="aic"`. The guide
+[How to choose a model with AIC and BIC](model_selection_criteria.md) explains where these prices come
+from and when you should prefer which one.
+
+*Attention with the sign.* Both numbers are often negative. Smaller then means further below 0: $-732$ is
+better than $-727$.
+
+### How large must the difference be?
+
+The number itself means nothing. Only the difference $\Delta$ between two models of the same data counts.
+The guide on AIC and BIC turns it into a share for the better one of two models:
+$\frac{1}{1 + e^{-\Delta/2}}$. If both models were equally good, each would get 0.5.
+
+| Difference $\Delta$ | 0 | 1 | 2 | 6 | 10 |
+| --- | --- | --- | --- | --- | --- |
+| Share of the better model | 0.50 | 0.62 | 0.73 | 0.95 | 0.99 |
+
+From this, we take a rough scale for the whole guide:
+
+- **Below 2: close.** The data do not decide.
+- **From 2 to 6: a hint.** One model is ahead, but other data could change the order.
+- **Above 6: clear.**
+
+These limits are only a rule of thumb. Be more careful if no model is a special case of the other one,
+such as two copulas of different families. Then the criteria are less reliable (Brechmann and
+Schepsmeier, page 14 {footcite:p}`brechmann-2013`).
+
+### Exercises
+
+1. A model has the densities 2, 0.5, and 4 on three days. Calculate its log-likelihood. Use
+   $\ln 2 = 0.693$.
+2. A model has $\ell = 375.7$ and 3 parameters, for 500 rows. Calculate AIC and BIC. Use
+   $\ln 500 = 6.215$.
+3. A second model of the same data has $\ell = 377.0$ and 4 parameters. Which model does AIC prefer, and
+   which one does BIC prefer? How clear are both decisions?
+
+### Solutions
+
+1. $\ln 2 + \ln 0.5 + \ln 4 = 0.693 - 0.693 + 1.386 = 1.386$. Or multiply first:
+   $2 \cdot 0.5 \cdot 4 = 4$, and $\ln 4 = 1.386$.
+2. $2 \ell = 751.4$. AIC $= 6 - 751.4 = -745.4$. BIC $= 3 \cdot 6.215 - 751.4 = -732.8$.
+3. AIC $= 8 - 754 = -746.0$, which is smaller than $-745.4$, so AIC prefers the second model. But the
+   difference is only 0.6: this is close. BIC $= 4 \cdot 6.215 - 754.0 = -729.1$, which is larger than
+   $-732.8$, so BIC prefers the first one. The difference of 3.7 is a hint.
 
 (fitting-a-vine-copula-to-data)=
 
-## 9. Fitting a vine copula to data
+## 11. Fitting a vine copula to data
 
-**Goal.** You understand what `vine_copula` does, and you can read its result. You need positions from
-chapter 1, the families from chapter 4, and the pairs and `order` from chapters 6 and 7.
-
-So far, we chose the copulas ourselves. In practice, you have only a table. The computer must find a
-suitable family and its parameters for each pair.
+**Goal.** You understand what `vine_copula` does, and you can read its result. You need the families from
+chapters 4 and 5, the pairs and `order` from chapters 7 and 8, and BIC from chapter 10.
 
 ### The data
 
 From now on, we use 500 days of the ferry with wind, waves, and delay. They are simulated: we make them
-with the function of chapter 5, step 8. So we know the truth and can compare the model with it. At the
-end, the function puts the positions back into units with quantiles, as in chapter 1.
+with the function of chapter 6, step 7. So we know the truth and can compare the model with it. At the
+end, the function puts the positions back into units with quantiles, as in chapter 1. You may skip the
+details of this code. Only its result matters.
 
 ```python
 def simulate_ferry(n, seed):
@@ -1588,87 +1954,18 @@ first three days (wind, waves, delay):
  [13.3  2.4 37.3]]
 ```
 
-### How good is a model? The likelihood
-
-A model is good if the observed days do not surprise it. In other words, its density should be large at
-the points that really occurred.
-
-Multiply the densities of all days, and you have the *likelihood* of the model. The product of hundreds
-of numbers becomes extremely large or small, so we add the logarithms instead. By the rule
-$\ln(ab) = \ln a + \ln b$, this is the logarithm of the product. It is called the *log-likelihood*:
-
-$$
-\ell = \ln c_1 + \ln c_2 + \dots + \ln c_n ,
-$$ (vg-likelihood)
-
-where $c_i$ is the density of the model at the positions of the day $i$. Larger is better.
-
-*By hand.* How well does the Clayton copula with the parameter 1 fit the five days of the beginning? Put
-the positions of chapter 1 into {eq}`vg-clayton-one-density`:
-
-| Day | 1 | 2 | 3 | 4 | 5 | Sum |
-| --- | --- | --- | --- | --- | --- | --- |
-| Positions | 1/2, 2/3 | 1/3, 1/3 | 5/6, 5/6 | 1/6, 1/6 | 2/3, 1/2 | |
-| $c_i$ | 1.152 | 1.296 | 1.511 | 1.947 | 1.152 | |
-| $\ln c_i$ | 0.141 | 0.259 | 0.413 | 0.666 | 0.141 | 1.622 |
-
-So $\ell = 1.622$ (with more digits than in the table). Is this much? Compare it with independence. Its
-density is always 1, and $\ln 1 = 0$, so its log-likelihood is 0. The Clayton copula describes these days
-better.
-
-Another $\theta$ may be better still. Try many of them and take the one with the largest $\ell$. This is
-the *maximum likelihood estimate*:
-
-```python
-positions = find_positions(days)
-thetas = np.linspace(0.1, 20, 2000)
-likelihoods = [np.log(density_clayton(*positions.T, theta)).sum() for theta in thetas]
-best = int(np.argmax(likelihoods))
-print("theta 1: ", round(np.log(density_clayton(*positions.T, 1)).sum(), 3))
-print(f"best theta: {thetas[best]:.1f}, log-likelihood {likelihoods[best]:.3f}")
-```
-
-```text
-theta 1:  1.622
-best theta: 8.8, log-likelihood 5.746
-```
-
-```{figure} assets/vine_copulas_likelihood.svg
-:alt: A curve of the log-likelihood of the five days against the parameter theta from 0 to 20. It starts at 0, passes through 1.62 at theta 1, rises to the highest point of 5.75 at theta 8.8, and then falls slowly. A dashed line at 0 marks independent variables.
-
-The log-likelihood of the five days for each parameter of the Clayton copula. The best one is at the top.
-```
-
-Do not trust this result: five days are far too few. Other values of $\theta$ are almost as good.
-`vine_copula` needs at least 10 rows, and some hundreds are much better.
-
-### Which family? The price of a parameter
-
-Now repeat this for each family, and take the one with the largest $\ell$? Not quite. The t copula has
-two parameters, and the normal one has only one. With more parameters, a model can always follow the data
-a little better, even if it only follows chance. So each parameter must have a price.
-
-Two rules are common. They use the number of parameters $k$ and the number of rows $n$:
-
-$$
-\text{AIC} = 2 k - 2 \ell , \qquad \text{BIC} = k \ln n - 2 \ell .
-$$ (vg-criteria)
-
-Here, **smaller is better**. AIC takes 2 for each parameter. BIC takes $\ln n$, which is 6.2 for 500
-rows. So BIC is stricter and leads to simpler models. In Axilentra, `criterion="bic"` is the default, and
-you can choose `criterion="aic"`. The guide
-[How to choose a model with AIC and BIC](model_selection_criteria.md) explains where these prices come
-from and when you should prefer which one.
-
 ### From tree to tree
 
-Now you know everything that `vine_copula` does:
+These are the main steps of `vine_copula`:
 
 1. Change each column into positions with the ranks.
-2. For each pair of tree 1, try the families of chapter 4, also turned around. For each family, find the
+2. For each pair of tree 1, try the families of chapter 5, also turned around. For each family, find the
    parameters with the largest $\ell$. Then keep the family with the smallest BIC.
 3. Remove the influence of the neighbors with the function $h$ of the chosen copulas.
 4. Do the same for the pairs of tree 2, then for tree 3, and so on.
+
+The function needs at least 10 rows, and some hundreds are much better. It is *experimental*: it may
+change between releases of Axilentra.
 
 ### The first model
 
@@ -1756,37 +2053,47 @@ delay in the middle: sum 0.797, aic: clayton, clayton, gumbel; BIC -708.7
 
 (The empty array of points means: fit the model, and calculate no densities.)
 
-The rule of step 1 prefers the wind in the middle, with the sum 0.921 against 0.908. But BIC clearly
-prefers the waves. We know that this is right, because we made the data so. This is why step 2 is
+The rule of step 1 prefers the wind in the middle, with the sum 0.921 against 0.908. But BIC prefers the
+waves: $-732.8$ is further below 0 than $-727.9$, so it is better. By the scale of chapter 10, the
+difference of 4.9 is a strong hint, but not yet clear. Against the delay in the middle, the difference is
+24.1, and this is clear. We made the data, so we know that the waves are right. This is why step 2 is
 necessary. Here, both criteria choose the same families.
 
 ### Exercises
 
-1. A model has $\ell = 375.7$ and 3 parameters, for 500 rows. Calculate AIC and BIC. Use
-   $\ln 500 = 6.215$.
-2. A second model of the same data has $\ell = 377.0$ and 4 parameters. Which model does AIC prefer, and
-   which one does BIC prefer?
-3. For three variables, which sums of $|\tau|$ do you have to compare?
-4. `vine_copula` returns the density 8 at a point. Somebody says: "A probability cannot be 8, so this is
+1. For three variables, which sums of $|\tau|$ do you have to compare?
+2. `vine_copula` returns the density 8 at a point. Somebody says: "A probability cannot be 8, so this is
    an error." What do you answer?
+3. For three other columns, `show` prints these lines. Describe the model in words.
+
+   ```
+   rain and river: gumbel 0 (1.80)
+   river and mud: gaussian 0 (0.60)
+   rain and mud, without river: independence 0 ()
+   ```
+
+4. You want the density for a day with 10 m/s of wind, waves of 1 m, and a delay of 5 minutes. Why is the
+   point `[[10, 1, 5]]` wrong? What do you need instead?
 
 ### Solutions
 
-1. $2 \ell = 751.4$. AIC $= 6 - 751.4 = -745.4$. BIC $= 3 \cdot 6.215 - 751.4 = -732.8$.
-2. AIC $= 8 - 754 = -746.0$, which is smaller than $-745.4$, so AIC prefers the second model. BIC
-   $= 4 \cdot 6.215 - 754.0 = -729.1$, which is larger than $-732.8$, so BIC prefers the first one.
-3. Three sums, one for each variable in the middle. With 1 in the middle: $|\tau_{01}| + |\tau_{12}|$.
+1. Three sums, one for each variable in the middle. With 1 in the middle: $|\tau_{01}| + |\tau_{12}|$.
    With 0: $|\tau_{01}| + |\tau_{02}|$. With 2: $|\tau_{02}| + |\tau_{12}|$.
-4. It is a density, and not a probability. Around this point, such days occur 8 times as often as for
+2. It is a density, and not a probability. Around this point, such days occur 8 times as often as for
    independent variables. A density can be larger than 1.
+3. Rain and river have common high values: after very much rain, the river is very high. River and mud
+   are related, but extremes of both become rarer and rarer together. If you know the river, the rain
+   says nothing more about the mud.
+4. The points must be positions from 0 to 1, and not values in units. You need the position of each
+   number among the values of its column. (Chapter 13 shows a function for this.)
 
 (chain-or-star)=
 
-## 10. Chain or star?
+## 12. Chain or star?
 
 **Goal.** You know that there are two structures, you see the same data calculated in both ways, and you
-can choose. You need trees and `order` from chapter 7, conditional independence from chapter 6, and BIC
-from chapter 9.
+can choose. You need trees and `order` from chapter 8, conditional independence from chapter 7, and BIC
+from chapter 10.
 
 ### A river and the sun
 
@@ -1806,9 +2113,21 @@ The first tree of a chain and of a star. Both have three edges.
 
 ### The star in detail
 
-A star also has several trees. The rule of chapter 7 remains: edges become nodes. But now one node in
+A star also has several trees. The rule of chapter 8 remains: edges become nodes. But now one node in
 each tree is the *center*, and it is connected with all others. In a star, `order` lists the centers:
-first the center of tree 1, then the center of tree 2, and so on. For `order=[0, 1, 2, 3]`:
+first the center of tree 1, then the center of tree 2, and so on.
+
+For `order=[0, 1, 2, 3]`, the center of tree 1 is the node 0. In tree 2, the nodes are 01, 02, and 03, so
+its center must be one of these. It is 01. All nodes of this tree contain the 0, so `order` names only
+what is new: 1. In tree 3, only two nodes are left.
+
+```{figure} assets/vine_copulas_star.svg
+:alt: Three trees of a star with four variables. Tree 1 has the center 0 sun with lines to 1 panels, 2 visitors, and 3 lemonade, labeled 01, 02, and 03. Tree 2 has the center 01 with lines to 02 and 03, labeled 12 given 0 and 13 given 0. Tree 3 has the nodes 12 given 0 and 13 given 0 and one line labeled 23 given 0 and 1.
+
+The three trees of a star with `order=[0, 1, 2, 3]`. The orange node is the center of its tree.
+```
+
+Compare the pairs of both structures for this order:
 
 | Tree | Chain | Star |
 | --- | --- | --- |
@@ -1830,7 +2149,7 @@ Take three variables with `order=[0, 1, 2]` and three Clayton copulas with the p
 $u_0 = 1/2$, $u_1 = 1/4$, $u_2 = 3/4$.
 
 The chain has the variable 1 in the middle. The star has the variable 0 as its center. In both cases, we
-use the formula of chapter 6, but something else is known:
+use the formula of chapter 7, but something else is known:
 
 | Step | Chain: 1 is known | Star: 0 is known |
 | --- | --- | --- |
@@ -1841,7 +2160,7 @@ use the formula of chapter 6, but something else is known:
 | Tree 2 | $c(16/25, 144/169) = 1.2852$ | $c(4/25, 36/49) = 0.5009$ |
 | Product | $0.920$ | $0.574$ |
 
-The function `density_of_three` of chapter 6 expects the known variable as its second number:
+The function `density_of_three` of chapter 7 expects the known variable as its second number:
 
 ```python
 print("chain:", round(density_of_three(1 / 2, 1 / 4, 3 / 4), 4))
@@ -1934,8 +2253,9 @@ sun, star [2, 0, 1, 3]: parameters 5, log-likelihood 363.2, BIC -696.5
 
 Smaller BIC is better. For the river, the chain `[0, 1, 2, 3]` wins, and for the sun, the star
 `[0, 1, 2, 3]`. Each time, the winner has only three parameters: three pairs in tree 1, and all others
-are independent. The other structure needs more pairs and still describes the days less well. But it is
-not useless: its result is not far behind.
+are independent. The other structure needs more pairs and still describes the days less well. The
+differences are $-746.4 + 763.5 = 17.1$ for the river and $-737.6 + 750.9 = 13.3$ for the sun. Both are
+clear by the scale of chapter 10.
 
 The next figure shows all 24 models of each table:
 
@@ -1957,7 +2277,7 @@ the best star.
    star, take as the first center the column with the largest sum of its $|\tau|$ with all others. Repeat
    this with the remaining columns until two are left.
 3. **Fit both and compare BIC.** Use the same rows and the same `criterion`. Also try a few other orders.
-4. **Check the winner with new data.** Chapter 11 shows how.
+4. **Check the winner with new data.** Chapter 13 shows how.
 
 *Example for step 2, the sun.* The sums of the columns 0 to 3 are $0.48 + 0.39 + 0.41 = 1.28$,
 $0.48 + 0.29 + 0.29 = 1.06$, $0.39 + 0.29 + 0.25 = 0.93$, and $0.41 + 0.29 + 0.25 = 0.95$. So 0 is the
@@ -1972,9 +2292,10 @@ No. And often it hardly matters:
 - If all pairs have a similar relation, both structures fit about equally well.
 - If the common cause is *not* in your table, no column is a good center.
 
-If both values of BIC are close, the data do not decide. Take the model that is easier to explain. And do
-not read a structure as a proof: a star with the center 0 does not show that the variable 0 *causes* the
-others. It only shows that this is a short description.
+If both values of BIC are close, with a difference below 2, the data do not decide. From 2 to 6, you have
+a hint, and you should check it with new data. Take the model that is easier to explain. And do not read
+a structure as a proof: a star with the center 0 does not show that the variable 0 *causes* the others.
+It only shows that this is a short description.
 
 ### Exercises
 
@@ -1994,16 +2315,17 @@ others. It only shows that this is a short description.
 2. `[1, 0, 2]` and `[1, 2, 0]`. Their center is the variable 1, which is in the middle of the chain.
 3. The three strongest pairs are (0, 1), (0, 3), and (0, 2). All of them contain 0. In a chain, a column
    has at most two neighbors.
-4. The data do not distinguish the two structures. Choose the one that is easier to explain, or collect
-   more data. Mention both.
+4. The difference is only 0.5. The data do not distinguish the two structures. Choose the one that is
+   easier to explain, or collect more data. Mention both.
 5. A chain in the order of the days, `[0, 1, 2, 3, 4]`.
 
 (checking-a-model)=
 
-## 11. Checking a model
+## 13. Checking a model
 
-**Goal.** You can doubt your own model, and you know the usual mistakes. You need the density from
-chapter 3, tail dependence from chapter 4, and the models of chapters 9 and 10.
+**Goal.** You can doubt your own model, and you know the usual mistakes. You need the standard deviation
+from chapter 1, the density from chapter 3, tail dependence from chapter 4, and the models of chapters 11
+and 12.
 
 ### Days that the model has not seen
 
@@ -2030,7 +2352,7 @@ with the old winds 6, 5, 14, 3, 9:
 ### A model to compare with
 
 A number alone says little. So we compare with the simplest common model: a normal copula for all
-variables (chapter 6, step 8). To get its density, use the sentence of chapter 3 the other way round: the
+variables (chapter 7, step 8). To get its density, use the sentence of chapter 3 the other way round: the
 density of the relation is the density of the data, *divided* by the densities of the single variables.
 The correlations are calculated from the values $\Phi^{-1}(\text{position})$.
 
@@ -2062,6 +2384,15 @@ normal = normal_copula_density(old, later_positions)
 print("NaN:", np.isnan(vine).sum())
 print("average log-density, vine:  ", round(np.log(vine).mean(), 2))
 print("average log-density, normal:", round(np.log(normal).mean(), 2))
+
+
+def compare_days(first, second):
+    """Return the average difference of two log-densities and its standard error."""
+    gains = np.log(first) - np.log(second)  # one number for each day
+    return f"{np.nanmean(gains):.3f} with the standard error {np.nanstd(gains) / np.sqrt(len(gains)):.3f}"
+
+
+print("vine minus normal:", compare_days(vine, normal))
 ```
 
 ```text
@@ -2069,21 +2400,43 @@ new winds: [0.583 0.667 0.917]
 NaN: 0
 average log-density, vine:   0.85
 average log-density, normal: 0.71
+vine minus normal: 0.147 with the standard error 0.048
 ```
 
 The average of $\ln c$ over the new days is like the log-likelihood, divided by the number of days.
-Larger is better, and independence has 0. Here, the vine copula describes the unseen days better.
+Larger is better, and independence has 0. Here, the vine copula describes the unseen days better: the
+difference is 0.147.
+
+Is this difference only chance? With other 100 days, it would be a little different. To find out how
+much, calculate the difference of the two log-densities *for each day*. You get 100 numbers with the
+average 0.147. The typical error of an average of $n$ independent numbers is called its *standard error*:
+
+$$
+\text{standard error of an average} = \frac{\text{standard deviation of the numbers}}{\sqrt{n}} .
+$$ (vg-error-of-average)
+
+With more days, it becomes smaller. A useful rule: **a difference of less than about two standard errors
+can easily be chance.** Here, the standard error is 0.048. So the difference is three standard errors,
+and the vine copula is really better for such days.
 
 ### What NaN means
 
 The code counts `NaN` ("not a number"). `vine_copula` returns it instead of a density that it cannot
 calculate accurately. This is rare. It concerns points very close to an edge, points that are almost
-impossible in the model, or models with many very closely related columns. Two rules:
+impossible in the model, or models with many very closely related columns. Always count the `NaN` values
+first. Then:
 
-- If you add up densities over many points, use `np.nansum`, which skips them. The number of points stays
-  the same.
-- If you calculate an average log-density, count the `NaN` values and report their number. Do not hide
-  them: these may be the days that surprise the model most.
+- *If you add up densities over many points*, `np.nansum` treats each `NaN` like a 0. This is fine for a
+  few of some thousand points. If many are missing, the sum is too small. Then do not use it.
+- *If you calculate an average log-density*, report the number of `NaN` values. Do not hide them: these
+  may be the days that surprise the model most.
+
+The number `log_likelihood` can also be `NaN`, and then the BIC is `NaN` too. In this case, do not trust
+the model at all.
+
+Some tables are refused with an error (`ValueError`): a table that contains `NaN`, a column with only one
+value, or two columns that are related too strongly, such as the same quantity in two units. The message
+names the columns.
 
 ### Does the model know the dangerous corner?
 
@@ -2094,14 +2447,13 @@ In the data, count the days with all three positions above 0.9. In the model, th
 a small cube. It is the average density in the cube, multiplied by its volume
 $0.1 \cdot 0.1 \cdot 0.1 = 0.001$.
 
-The share in the data is partly chance. With other 500 days, it would be a little different. The typical
-size of this error is the *standard error* of a share $p$ of $n$ independent days:
+The share in the data is partly chance, too. It is also an average: write 1 for each day in the corner
+and 0 for all others. For such numbers, the standard error has a simple form. For a share $p$ of $n$
+independent days:
 
 $$
 \text{standard error} = \sqrt{\frac{p (1 - p)}{n}} .
 $$ (vg-standard-error)
-
-A difference of less than about two standard errors can easily be chance.
 
 ```python
 share = (find_positions(ferry) > 0.9).all(axis=1).mean()
@@ -2111,18 +2463,26 @@ print(f"data: {share:.3f}, standard error {error:.4f}")
 steps = 0.9 + 0.1 * (np.arange(30) + 0.5) / 30  # the middles of 30 small parts
 cube = np.stack(np.meshgrid(steps, steps, steps), axis=-1).reshape(-1, 3)  # 27,000 points
 vine = vine_copula(ferry, cube, [0, 1, 2]).density
-print(f"vine copula: {np.nansum(vine) / len(cube) * 0.001:.3f}")
+print(f"vine copula: {np.nansum(vine) / len(cube) * 0.001:.3f}, NaN {np.isnan(vine).sum()}")
 print(f"normal copula: {normal_copula_density(ferry, cube).mean() * 0.001:.3f}")
 ```
 
 ```text
 data: 0.046, standard error 0.0094
-vine copula: 0.052
+vine copula: 0.052, NaN 0
 normal copula: 0.023
 ```
 
-The vine copula differs from the data by less than one standard error. The normal copula is more than two
-standard errors too low: it has no tail dependence, and the data have it.
+The vine copula differs from the data by less than one standard error. (With finer parts, its number
+comes closer to 0.050.) The normal copula is more than two standard errors too low: it has no tail
+dependence, and the data have it.
+
+*Is this fair?* We asked the model about the same 500 days from which it was made, although this chapter
+began with a warning. It is a weaker check, but it is not worthless here. The model had only three
+numbers to choose, and nobody told it to care about the corner. So it cannot know the 23 days in the
+corner by heart. And new days would hardly help: among 100 days kept aside, you expect only about five in
+this corner. For a model with many parameters, or if you have thousands of days, use new days for this
+check, too.
 
 ```{figure} assets/vine_copulas_corner.svg
 :alt: Share of days on which all three positions are above a threshold, from 0.8 to 0.97. A black line for the data with a gray band of two standard errors falls from about 10 to about 2 percent. The line of the vine copula stays within the band. The line of the normal copula is below the band everywhere.
@@ -2136,7 +2496,7 @@ use several.
 
 ### Back to the river and the sun
 
-In chapter 10, BIC chose the chain for the river and the star for the sun. Do new days agree?
+In chapter 12, BIC chose the chain for the river and the star for the sun. Do new days agree?
 
 ```python
 best_orders = {
@@ -2146,21 +2506,28 @@ best_orders = {
 for name, table in tables.items():
     new_days = simulate_network(networks[name], 5000, 1)
     new_days_positions = find_new_positions(table, new_days)
+    densities = {}
     for structure, order in best_orders[name].items():
         fitted = vine_copula(table, new_days_positions, order, structure=structure)
+        densities[structure] = fitted.density
         missing = np.isnan(fitted.density).sum()
         average = np.nanmean(np.log(fitted.density))
         print(f"{name}, {structure}: average log-density {average:.3f}, NaN {missing}")
+    print("    chain minus star:", compare_days(densities["chain"], densities["star"]))
 ```
 
 ```text
 river, chain: average log-density 1.047, NaN 0
 river, star: average log-density 1.021, NaN 0
+    chain minus star: 0.026 with the standard error 0.003
 sun, chain: average log-density 1.008, NaN 0
 sun, star: average log-density 1.029, NaN 0
+    chain minus star: -0.021 with the standard error 0.003
 ```
 
-Yes. In both cases, the structure with the smaller BIC also describes the new days better.
+Yes. In both cases, the structure with the smaller BIC also describes the new days better. For the sun,
+the difference is negative, so the star is better. Both differences are small, but with 5,000 new days,
+they are more than six standard errors, so they are not chance.
 
 ### The usual mistakes
 
@@ -2177,8 +2544,8 @@ Yes. In both cases, the structure with the smaller BIC also describes the new da
   small, and the model is too certain.
 - *Columns with few different values, such as grades from 1 to 6.* Many equal values share their ranks.
   The function may refuse such data.
-- *No check of the simplifying assumption.* Use the three parts of chapter 8.
-- *Treating the structure as a cause.* See the end of chapter 10.
+- *No check of the simplifying assumption.* Use the three parts of chapter 9.
+- *Treating the structure as a cause.* See the end of chapter 12.
 
 ### Exercises
 
@@ -2188,6 +2555,8 @@ Yes. In both cases, the structure with the smaller BIC also describes the new da
 3. In 1,000 days, 20 days are in the dangerous corner. Calculate the share and its standard error. A
    model says 2.6%. Does it contradict the data?
 4. The average density in the cube with all three positions above 0.95 is 180. How likely is this corner?
+5. Two models are compared on 400 new days. The average difference of their log-densities is 0.03, and
+   the standard deviation of the 400 differences is 0.5. Is one model really better?
 
 ### Solutions
 
@@ -2198,10 +2567,12 @@ Yes. In both cases, the structure with the smaller BIC also describes the new da
 3. The share is 0.02. The standard error is $\sqrt{0.02 \cdot 0.98 / 1000} = 0.0044$. The difference of
    0.006 is 1.4 standard errors. This is not a contradiction.
 4. The volume is $0.05^3 = 0.000125$. The probability is $180 \cdot 0.000125 = 0.0225$, so about 2%.
+5. The standard error is $0.5 / \sqrt{400} = 0.025$. The difference is only 1.2 standard errors. It can
+   easily be chance, so the new days do not decide.
 
 (a-complete-study)=
 
-## 12. A complete study
+## 14. A complete study
 
 **Goal.** You do everything in one go: first together with the text, then alone. You need all earlier
 chapters.
@@ -2231,12 +2602,12 @@ All relations are positive and of middle strength.
 
 ### Step 2: choose the order
 
-There are three variables, so chain and star offer the same models. In chapter 9, the chain wind – waves
-– delay had the smallest BIC. It also makes sense: wind makes waves, and waves delay the ferry.
+There are three variables, so chain and star offer the same models. In chapter 11, the chain wind –
+waves – delay had the smallest BIC. It also makes sense: wind makes waves, and waves delay the ferry.
 
 ### Step 3: read the model
 
-Also from chapter 9: two Clayton copulas, rotated by 180 degrees, so close relations on stormy days.
+Also from chapter 11: two Clayton copulas, rotated by 180 degrees, so close relations on stormy days.
 Without the influence of the waves, wind and delay still have a weak normal relation.
 
 ### Step 4: answer the question
@@ -2245,6 +2616,10 @@ Fix the wind and the waves at 0.95. Then only the delay can still change. The de
 shows which delays are likely. Calculate it at 2,000 positions of the delay. The share of the sum that
 belongs to positions above 0.95 is the probability that we need. This is the conditional probability of
 chapter 2: "both" divided by "the condition".
+
+Why may we simply add up densities? Remember the narrow bars from "Before you start". The area below the
+curve is the sum of height times width. Here, each bar is $1/2000$ wide. This width occurs above and
+below the line of the fraction, so it cancels.
 
 ```python
 delays = (np.arange(2000) + 0.5) / 2000  # positions of the delay
@@ -2257,21 +2632,51 @@ def find_risk(density):
 
 for known in (0.95, 0.5):
     line = np.column_stack([np.full(2000, known), np.full(2000, known), delays])
-    vine = find_risk(vine_copula(ferry, line, [0, 1, 2]).density)
-    normal = find_risk(normal_copula_density(ferry, line))
-    print(f"wind and waves at {known}: vine {vine:.3f}, normal {normal:.3f}")
+    vine = vine_copula(ferry, line, [0, 1, 2]).density
+    print(
+        f"wind and waves at {known}: vine {find_risk(vine):.3f},"
+        f" normal {find_risk(normal_copula_density(ferry, line)):.3f}, NaN {np.isnan(vine).sum()}"
+    )
 ```
 
 ```text
-wind and waves at 0.95: vine 0.326, normal 0.251
-wind and waves at 0.5: vine 0.004, normal 0.017
+wind and waves at 0.95: vine 0.326, normal 0.251, NaN 0
+wind and waves at 0.5: vine 0.004, normal 0.017, NaN 2
 ```
+
+### The same answer with h alone
+
+You can find the number 0.326 in a second way, without 2,000 points. The question is "how likely is such
+a delay, *given* the waves and the wind?". This is a position without two influences, as in chapter 8. So
+the function $h$ is enough.
+
+Both Clayton copulas are rotated by 180 degrees. So work in the turned picture: 0.95 becomes 0.05, and "a
+delay above 0.95" becomes "at most 0.05". The normal copula looks the same after half a turn.
+
+1. Remove the waves from the delay: $h(0.05, 0.05)$ with the parameter of the pair of waves and delay.
+2. Remove the waves from the wind: $h(0.05, 0.05)$ with the parameter of the pair of wind and waves.
+3. Remove the second rest from the first one, with the $h$ of the normal copula.
+
+```python
+wind_pair, delay_pair, rest_pair = model.pairs
+delay_rest = h_clayton(0.05, 0.05, *delay_pair.parameters)
+wind_rest = h_clayton(0.05, 0.05, *wind_pair.parameters)
+risk = h_normal(delay_rest, wind_rest, *rest_pair.parameters)
+print(f"rests {delay_rest:.3f} and {wind_rest:.3f}, risk {risk:.3f}")
+```
+
+```text
+rests 0.296 and 0.361, risk 0.326
+```
+
+Both ways give the same number. The sum works for every question. The way with $h$ is shorter, but you
+have to think more.
 
 ### Step 5: check
 
-The dangerous corner was checked in chapter 11: the vine copula agrees with the data, and the normal
+The dangerous corner was checked in chapter 13: the vine copula agrees with the data, and the normal
 copula is too low. Now the simplifying assumption. Calculate the rests with the fitted copulas. Both are
-rotated by 180 degrees. So we put in $1 - u$ and $1 - v$, as in step 7 of chapter 5. Then compare tau in
+rotated by 180 degrees. So we put in $1 - u$ and $1 - v$, as in step 8 of chapter 6. Then compare tau in
 three parts of the waves:
 
 ```python
@@ -2282,7 +2687,6 @@ def compare_three_parts(first_rest, second_rest, known):
     return [round(float(tau.statistic), 2) for tau in taus]
 
 
-wind_pair, delay_pair, _ = model.pairs
 low_wind, low_waves, low_delay = 1 - find_positions(ferry).T
 wind_rest = 1 - h_clayton(low_wind, low_waves, *wind_pair.parameters)
 delay_rest = 1 - h_clayton(low_delay, low_waves, *delay_pair.parameters)
@@ -2293,8 +2697,8 @@ print("tau in three parts:", compare_three_parts(wind_rest, delay_rest, 1 - low_
 tau in three parts: [0.2, 0.16, 0.17]
 ```
 
-The three numbers have the same sign, and with about 167 days in each part, such differences can be
-chance. We can keep the model.
+The three numbers have the same sign, and they differ by at most 0.04. With about 167 days in each part,
+much larger differences can be chance (chapter 9). We can keep the model.
 
 ### Step 6: the answer in two sentences
 
@@ -2400,19 +2804,20 @@ temperature and sales: clayton 0 (1.99)
 electricity and sales, without temperature: independence 0 ()
 ```
 
-Electricity and temperature: a Frank copula, so a relation without common extremes. Temperature and
-sales: a Clayton copula, so the relation is closest on cold days with low sales. Without the influence of
-the temperature, electricity and sales are independent. They go together only because both depend on the
-temperature.
+Electricity and temperature: a Frank copula, so a relation in which common extremes become rarer and
+rarer. Temperature and sales: a Clayton copula, so the relation is closest on cold days with low sales.
+Without the influence of the temperature, electricity and sales are independent. They go together only
+because both depend on the temperature.
 
-**Solution 4.** The vine copula describes the new days better. The rests have a tau close to 0 in all
-three parts, so nothing speaks against the simplifying assumption:
+**Solution 4.** The vine copula describes the new days better, by many standard errors. The rests have a
+tau close to 0 in all three parts, so nothing speaks against the simplifying assumption:
 
 ```python
 normal = normal_copula_density(shop, shop_positions)
 print("NaN:", np.isnan(shop_model.density).sum())
 print("vine:", round(np.nanmean(np.log(shop_model.density)), 3))
 print("normal:", round(np.log(normal).mean(), 3))
+print("vine minus normal:", compare_days(shop_model.density, normal))
 
 temperature, electricity, sales = find_positions(shop).T
 electricity_rest = h_frank(electricity, temperature, *shop_model.pairs[0].parameters)
@@ -2424,6 +2829,7 @@ print("three parts:", compare_three_parts(electricity_rest, sales_rest, temperat
 NaN: 0
 vine: 0.727
 normal: 0.579
+vine minus normal: 0.148 with the standard error 0.009
 three parts: [-0.04, -0.07, -0.03]
 ```
 
@@ -2444,7 +2850,7 @@ vine 0.354
 normal 0.254
 ```
 
-The true value is also 0.354. You can check it with chapter 5: if the electricity adds nothing, the
+The true value is also 0.354. You can check it with chapter 6: if the electricity adds nothing, the
 answer is $h(0.05, 0.05)$ of a Clayton copula with $\theta = 2$.
 
 **Solution 6.** For example: "On such a cold day, the chance of very low sales is about 35%, seven times
@@ -2477,8 +2883,8 @@ Good next steps:
   and limits of the function.
 - [Empirical copula](../probability/empirical_copula.md): how accurate the simple counting of chapter 3
   is.
-- [How to choose a model with AIC and BIC](model_selection_criteria.md): more about the prices of chapter
-  9.
+- [How to choose a model with AIC and BIC](model_selection_criteria.md): more about the prices of
+  chapter 10.
 
 The figures are created by
 [`docs/theory/guides/assets/vine_copulas.py`](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/guides/assets/vine_copulas.py).
@@ -2491,7 +2897,7 @@ The figures are created by
   through real data with the language R.
 - Aas and others {footcite:p}`aas-2009` give the complete formulas and algorithms for chains and stars.
   Read it if you want to program a vine copula yourself.
-- Stöber, Joe, and Czado {footcite:p}`stober-2013` study the simplifying assumption of chapter 8. This is
+- Stöber, Joe, and Czado {footcite:p}`stober-2013` study the simplifying assumption of chapter 9. This is
   the most difficult text of the list.
 
 ```{footbibliography}

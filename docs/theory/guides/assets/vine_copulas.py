@@ -138,7 +138,8 @@ def draw_density(guide: Guide) -> None:
     colors = plt.get_cmap("Blues")(np.linspace(0, 0.85, len(levels) - 1))
     right.contourf(grid, grid, density, levels=levels, colors=colors)
     lines = right.contour(grid, grid, density, levels=levels[1:-1], colors=GRAY, linewidths=0.8)
-    right.clabel(lines, fontsize=8)
+    places = [(0.12, 0.88), (0.16, 0.66), (0.2, 0.5), (0.3, 0.45), (0.62, 0.85), (0.78, 0.9)]
+    right.clabel(lines, levels=levels[1:7], manual=places, fontsize=8)
     for place, text in ((0.5, "32/27"), (0.25, "512/343")):
         right.plot(place, place, "o", color=ORANGE)
         right.annotate(
@@ -205,7 +206,8 @@ def draw_condition(guide: Guide) -> None:
         right.plot(grid, h(grid, waves, 1), color=color, label=f"waves at {name}")
         right.plot(0.5, h(0.5, waves, 1), "o", color=color)
         place = (0.5, h(0.5, waves, 1))
-        right.annotate(f"{place[1]:.2f}", place, (-32, 4), textcoords="offset points")
+        shift = (8, -14) if waves == 0.75 else (-32, 4)
+        right.annotate(f"{place[1]:.2f}", place, shift, textcoords="offset points")
     right.axvline(0.5, **LEVEL)
     make_square(right, "u", "h(u, v)", "Probability of a wind position up to u")
     right.legend(loc="lower right")
@@ -216,29 +218,28 @@ def draw_rest(guide: Guide) -> None:
     """Draw the wind before and after the influence of the waves is removed."""
     figure, axes = plt.subplots(1, 2, figsize=(9.8, 4.6))
     waves = guide["v"]
-    marked = ((0.25, "low waves"), (0.75, "high waves"))
     sides = (
-        (guide["u"], "u: position among all days", "Before", lambda v: 0.5),
+        (guide["u"], "u: position of the wind among all days", "Before", lambda v: 0.5),
         (
             guide["rest"],
-            "h(u, v): position among similar days",
+            "h(u, v): position of the wind among similar days",
             "After",
             lambda v: guide["h_clayton"](0.5, v, 1),
         ),
     )
-    for place, (values, ylabel, title, find) in zip(axes, sides, strict=True):
-        place.scatter(waves, values, s=6, color=LIGHT)
-        for v, text in marked:
-            place.plot(v, find(v), "o", color=ORANGE, markersize=9)
+    for place, (values, xlabel, title, find) in zip(axes, sides, strict=True):
+        place.scatter(values, waves, s=6, color=LIGHT)
+        for v, text in ((0.25, "low waves"), (0.75, "high waves")):
+            place.plot(find(v), v, "o", color=ORANGE, markersize=9)
             place.annotate(
                 f"{text}: {find(v):.2f}",
-                (v, find(v)),
+                (find(v), v),
                 (0, 10),
                 textcoords="offset points",
                 ha="center",
                 bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.85, "pad": 1},
             )
-        make_square(place, "position of the waves, v", ylabel, title)
+        make_square(place, xlabel, "position of the waves, v", title)
     save(figure, "rest")
 
 
@@ -267,7 +268,7 @@ def draw_blocks() -> None:
 def draw_removed(guide: Guide) -> None:
     """Draw wind and delay before and after the influence of the waves is removed."""
     h = guide["h_clayton"]
-    generator = np.random.default_rng(6)  # the same days as in chapter 6
+    generator = np.random.default_rng(6)  # the same days as in chapter 7
     waves = generator.random(1000)
     wind, delay = (guide["inverse_h_clayton"](generator.random(1000), waves, 2) for _ in range(2))
     figure, (left, right) = plt.subplots(1, 2, figsize=(9.8, 4.6))
@@ -298,9 +299,33 @@ def draw_trees() -> None:
     save(figure, "trees")
 
 
+def draw_star() -> None:
+    """Draw the three trees of a star with four variables."""
+    figure, axes = plt.subplots(1, 3, figsize=(11, 3.7))
+    trees = (
+        ("0: sun", ("1: panels", "2: visitors", "3: lemonade"), ("01", "02", "03")),
+        ("01", ("02", "03"), ("12 | 0", "13 | 0")),
+        ("12 | 0", ("13 | 0",), ("23 | 01",)),
+    )
+    corners = {3: ((0, 1), (-1, -0.8), (1, -0.8)), 2: ((-1, -0.8), (1, -0.8)), 1: ((0, -0.8),)}
+    for number, (place, (center, leaves, edges)) in enumerate(
+        zip(axes, trees, strict=True), start=1
+    ):
+        place.axis("off")
+        place.set(xlim=(-1.6, 1.6), ylim=(-1.2, 1.35), title=f"Tree {number}")
+        for (x, y), leaf, edge in zip(corners[len(leaves)], leaves, edges, strict=True):
+            place.plot([0, x], [0, y], color=BLUE, linewidth=2)
+            side = -1 if x < 0 else 1
+            align = "right" if x < 0 else "left"
+            place.text(x / 2 + 0.1 * side, y / 2, edge, ha=align, va="bottom", color=ORANGE)
+            draw_node(place, (x, y), leaf)
+        draw_node(place, (0, 0), center, LIGHT if number == 3 else "#f4dcc8")
+    save(figure, "star")
+
+
 def draw_assumption(_: Guide) -> None:
-    """Draw the rests in three groups of days for the example of chapter 8."""
-    generator = np.random.default_rng(8)  # the same days as in chapter 8
+    """Draw the rests in three groups of days for the example of chapter 9."""
+    generator = np.random.default_rng(8)  # the same days as in chapter 9
     waves = generator.random(3000)
     strength = 0.9 * (2 * waves - 1)
     wind, noise = generator.normal(size=(2, 3000))
@@ -362,7 +387,7 @@ def draw_structures() -> None:
 
 
 def draw_choice(guide: Guide) -> None:
-    """Draw the BIC of all chains and stars for both tables of chapter 10."""
+    """Draw the BIC of all chains and stars for both tables of chapter 12."""
     figure, rows = plt.subplots(2, 1, figsize=(9.5, 4.6), sharex=True)
     for axes, (name, table) in zip(rows, guide["tables"].items(), strict=True):
         for height, (structure, color) in enumerate((("star", ORANGE), ("chain", BLUE))):
@@ -489,7 +514,7 @@ def main() -> None:
         draw_risk,
     ):
         draw(guide)
-    for draw_without_data in (draw_blocks, draw_trees, draw_structures):
+    for draw_without_data in (draw_blocks, draw_trees, draw_star, draw_structures):
         draw_without_data()
 
 
