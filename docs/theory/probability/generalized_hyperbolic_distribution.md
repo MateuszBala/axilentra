@@ -225,6 +225,9 @@ the order is hardly visible in ordinary samples.
 - **Checked range:** inside the limits, the results were compared with calculations in high precision. If
   SciPy loses a part of the probability, the function raises `UnsupportedCapabilityError` or
   `ConvergenceError`.
+- **Accuracy:** SciPy integrates the density for each cumulative probability. In our comparison with
+  calculations in high precision, this probability was wrong by up to $3 \cdot 10^{-9}$. The density was
+  correct to about 11 digits.
 - **Parameters are not estimated:** the functions evaluate a distribution that you describe.
 - **Execution:** the calculation runs on the CPU. There is no streaming interface.
 

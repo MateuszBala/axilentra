@@ -161,8 +161,8 @@ inf
 | Result of `distribution_quantile` | $Q(p)$ | Quantile | `float` or an array as `probabilities`, unit of the data | Not applicable |
 
 Parameters without a meaning, such as `degrees_of_freedom=0` or `scale=0`, raise `ValueError`. For positive
-degrees of freedom below 0.1, the distribution exists, but SciPy is not accurate enough. The function raises
-`UnsupportedCapabilityError` then.
+degrees of freedom below 0.1, the distribution exists, but many of its quantiles exceed the range of double
+precision. The function raises `UnsupportedCapabilityError` then.
 
 ## Mathematical formulation
 
@@ -308,9 +308,9 @@ $\mu = 0$, and $\sigma = 1$.
   example, but not for $10^{-160}$. Close to the median, the quantile has fewer correct digits: the
   comparison allows a relative error of the probability of one millionth there, and of one billionth
   elsewhere.
-- **Very close to the center:** SciPy has small errors for exactly 1 and 4 degrees of freedom. For 1 degree,
-  the cumulative probability was wrong by up to $3 \cdot 10^{-9}$, and for 4 degrees, the quantile by up to
-  $3 \cdot 10^{-8}$ scales. This matters only if you calculate the difference of two nearly equal results.
+- **Very close to the center:** SciPy has small errors for some degrees of freedom. For 1 degree, the
+  cumulative probability was wrong by up to $3 \cdot 10^{-9}$, and for 4 and 6 degrees, the quantile by up
+  to $4 \cdot 10^{-8}$ scales. This matters only if you calculate the difference of two nearly equal results.
 - **Parameters are not estimated:** the functions evaluate a distribution that you describe. They do not fit
   it to data.
 - **Execution:** the calculation runs on the CPU. There is no streaming interface.

@@ -210,6 +210,9 @@ and no skew, it approaches the normal distribution with the standard deviation $
 - **Same results as the larger family:** the results equal those of the [generalized hyperbolic
   distribution](generalized_hyperbolic_distribution.md) with the order −0.5, and the limits of the
   parameters are the same.
+- **Accuracy:** SciPy integrates the density for each cumulative probability. In our comparison with
+  calculations in high precision, this probability was wrong by up to $3 \cdot 10^{-9}$. The density was
+  correct to about 11 digits.
 - **Parameters are not estimated:** the functions evaluate a distribution that you describe.
 - **Execution:** the calculation runs on the CPU. There is no streaming interface.
 
