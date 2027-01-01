@@ -1378,10 +1378,9 @@ good first look. For a conclusion that matters, run the sampler once as well.
 ### Much data, and still wrong
 
 Take the seals again, but test 10,000 of them at each pressure instead of 10. We tried this with invented
-data, for which the line is $-0.3 + 1.5 \cdot (\text{pressure} - 4.5)$. Now write
-the line without subtracting 4.5, so as level plus steepness times pressure. The level is then the value at
-0 bar, far away from all tests. A steeper line needs a lower level there, and the correlation between both
-is $-0.97$.
+data, for which the line is $-0.3 + 1.5 \cdot (\text{pressure} - 4.5)$. Now write the line without
+subtracting 4.5, so as level plus steepness times pressure. The level is then the value at 0 bar, far away
+from all tests. A steeper line needs a lower level there, and the correlation between both is $-0.97$.
 
 Formula {eq}`vi-correlation` gives the factor $\sqrt{1 - 0.97^2} = 0.24$. So the standard deviations must be
 about four times too small, although there are 60,000 tests. And this is what happens:
@@ -1433,6 +1432,8 @@ the exact definition, all limits, and more examples.
 
 If you want to go further:
 
+- [Learning from few data](../../tutorials/tutorial-21-learning-from-few-data.md) is a tutorial with
+  two notebooks. The advanced one compares the approximation with exact numbers.
 - Blei and others {footcite:p}`blei-2017` give a readable overview of the whole field.
 - Kucukelbir and others {footcite:p}`kucukelbir-2017` describe the method of chapter 6, with a comparison of
   normal families with and without correlations.

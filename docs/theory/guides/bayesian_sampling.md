@@ -2358,7 +2358,9 @@ Good next steps:
 - [The no-U-turn sampler](../probability/no_u_turn_sampling.md): the theory page of `no_u_turn_sampling`,
   with the exact rules and limits of the function.
 - [Hierarchical models](hierarchical_models.md): several groups that are similar but not equal.
-- [Variational inference](variational_inference.md): a fast approximation of the posterior.
+- [Variational inference](variational_inference.md): an approximation of the posterior without a sampler.
+- [Learning from few data](../../tutorials/tutorial-21-learning-from-few-data.md): a tutorial with
+  two notebooks that you can run.
 
 The figures are created by
 [`docs/theory/guides/assets/bayesian_sampling.py`](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/guides/assets/bayesian_sampling.py).

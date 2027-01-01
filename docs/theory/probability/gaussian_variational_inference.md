@@ -20,7 +20,8 @@ not base conclusions on its widths.** If draws diverge, use a larger `target_acc
 
 The input is a model written with [PyMC](https://www.pymc.io). The result contains the means, the
 standard deviations, draws from the approximation, and three numbers that help to judge it. You need to
-know what a normal distribution and a correlation are.
+know what a normal distribution and a correlation are. If the topic is new to you, read the guide
+[Variational inference, step by step](../guides/variational_inference.md) first.
 
 The method is also known as *automatic differentiation variational inference* (ADVI) in its *mean-field*
 form. "Mean-field" means that the unknown numbers are treated as independent. In Axilentra, the method

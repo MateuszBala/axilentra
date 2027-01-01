@@ -19,6 +19,8 @@ The input is one estimate and one standard error for each group. The result cont
 quantities: the common mean, the spread between the groups, and the true effect of each group. A *draw*
 is one plausible value. Thousands of them show the whole uncertainty, and you answer questions by
 counting. The page on [no-U-turn sampling](no_u_turn_sampling.md) explains this idea from the beginning.
+If the topic is new to you, read the guide [Hierarchical models, step by
+step](../guides/hierarchical_models.md) first.
 
 "Hierarchical" means that there are two levels: the groups vary around a common mean, and the
 measurements of each group vary around its true effect. Other names are *random-effects model*, used in
@@ -140,7 +142,7 @@ errors. If there are no real differences, it is about $J - 1$, and then $T$ is 0
 
 $T$ is a well-known estimate of the variance between groups, by DerSimonian and Laird
 {footcite:p}`dersimonian-1986` (p. 183). Yang and coauthors repeat it in modern notation
-{footcite:p}`yang-2024`. **The rest of the rule is our own choice** and does not come from a publication:
+{footcite:p}`yang-2025`. **The rest of the rule is our own choice** and does not come from a publication:
 we add the squared median standard error, so that $A$ is never 0, and we take the median, so that one
 very inaccurate group has little influence.
 

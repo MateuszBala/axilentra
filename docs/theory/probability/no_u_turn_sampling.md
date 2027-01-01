@@ -17,7 +17,9 @@ the name: no U-turn.
 
 The input is a model written with [PyMC](https://www.pymc.io). The result contains the draws and three
 checks that say whether you can use them. You need to know what a [probability
-density](../statistics/kernel_density.md) is. Everything else is explained here.
+density](../statistics/kernel_density.md) is. Everything else is explained here. If the topic is new to you,
+read the guide [Bayesian sampling, step by step](../guides/bayesian_sampling.md) first. It has exercises
+with solutions.
 
 Methods in which each draw starts from the previous one are called *Markov chain Monte Carlo*, or MCMC.
 No-U-turn sampling, or NUTS, is the member of this family that Axilentra offers. The method identifier is

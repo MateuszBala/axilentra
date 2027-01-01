@@ -1598,6 +1598,8 @@ exact definition, all limits of the input, and more examples.
 
 If you want to go further:
 
+- [Learning from few data](../../tutorials/tutorial-21-learning-from-few-data.md) is a tutorial with
+  two notebooks. You combine the eight schools yourself, and repair a model that fails.
 - [Variational inference, step by step](variational_inference.md) shows how to approximate a posterior
   without a sampler, and where this goes wrong. The eight schools return there.
 - Chapter 5 of the book of Gelman and others {footcite:p}`gelman-2013` treats hierarchical models in depth,
