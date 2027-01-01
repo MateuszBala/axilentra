@@ -40,7 +40,7 @@ Recommended organization, subject to the existing repository conventions:
 docs/
 ├── api/                      # Automatically generated API reference
 └── theory/
-    ├── index.md              # Discoverable index of canonical methods
+    ├── theory.md             # Discoverable index of canonical methods and guides
     ├── <module>/
     │   ├── <method>.md       # One canonical theory page per method
     │   └── assets/           # Associated, reproducible illustrations
@@ -489,7 +489,13 @@ Recommended CI checks include registry-to-theory coverage, missing files, requir
 
 A theory page explains one method completely, but it assumes that the reader can follow a dense text. Some topics need more: several new ideas that build on each other. For such a topic, write a *guide* in `docs/theory/guides/`. A reader who works through it from the beginning to the end gradually gains a solid understanding, and can then read the theory page and use the method without help.
 
-A guide is optional, unless the plan of a release requires it. It never replaces a theory page, and the requirements of sections 3 to 8 for theory pages do not change. The structure in section 4 does not apply to guides. The rules for mathematics, language, examples, illustrations, and references do.
+A guide is optional, unless the plan of a release requires it. It never replaces a theory page, and the requirements of sections 3 to 8 for theory pages do not change. These parts of the standard also apply to guides:
+
+- the source verification and the shared bibliography in section 4.11;
+- from the checklist in section 7: parts B, C, E, F, and G, and in part A the items on unfinished text, wrong variants, and broken links;
+- in part D, the items on invented functions, unverified code, hidden failures, and equal inputs in the calculation by hand and in the code.
+
+The structure of sections 4 and 5, and the pair of a simple and an advanced example, do not apply. Section 9.5 replaces section 8.
 
 ### 9.1 Order and prerequisites
 
