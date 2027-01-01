@@ -255,6 +255,16 @@ def test_the_largest_change_of_a_mean_or_deviation_is_found() -> None:
     assert change == (pytest.approx(1 - 1 / both.std()), "both")
 
 
+def test_a_constant_does_not_change() -> None:
+    # Arrange: because of rounding, the standard deviation of this constant is not exactly 0.
+    table = np.full((1000, 1), 0.3)
+    assert table.std() > 0
+    weights = np.arange(1000) / np.arange(1000).sum()
+
+    # Act & Assert
+    assert backend._find_correction({"constant": table}, weights) == (0, "constant")
+
+
 def test_the_seed_changes_the_draws() -> None:
     first, second = (
         gaussian_variational_inference(build(_standard), iterations=5000, seed=seed)

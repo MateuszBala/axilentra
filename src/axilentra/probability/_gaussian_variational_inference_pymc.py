@@ -200,7 +200,7 @@ def _find_correction(
     for name, table in values.items():  # vectorization: ok - the variables have different shapes
         flat = table.reshape(len(table), -1).astype(np.float64)
         flat = flat[:, np.isfinite(flat).all(axis=0)]
-        flat = flat[:, flat.std(axis=0) != 0]  # constants have no spread
+        flat = flat[:, flat.min(axis=0) != flat.max(axis=0)]  # constants have no spread
         mean, deviation = flat.mean(axis=0), flat.std(axis=0)
         better = weights @ flat
         better_deviation = np.sqrt(weights @ (flat - better) ** 2)

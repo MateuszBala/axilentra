@@ -314,8 +314,8 @@ def check_model(model: object) -> None:
 
 # Advice if only derived values are undefined. A comparison with NaN, for example, gives False.
 UNDEFINED_ADVICE = (
-    "Values that are calculated from it can be wrong, too. The checks found no problem with the "
-    "other values"
+    "Values that are calculated from such a value can be wrong, too. The checks found no problem "
+    "with the other values"
 )
 
 
