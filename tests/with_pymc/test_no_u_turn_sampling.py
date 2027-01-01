@@ -20,7 +20,7 @@ from conftest import WRONG_MODELS, assert_same, build, measurement, undefined
 
 from axilentra.errors import ConvergenceError, ConvergenceWarning
 from axilentra.probability import no_u_turn_sampling
-from axilentra.probability._pymc_tools import diagnose_chains
+from axilentra.probability._pymc_tools import diagnose_chains, exact_arithmetic
 from axilentra.results import MarkovChainSample
 
 
@@ -389,3 +389,71 @@ def test_two_threads_do_not_change_the_results() -> None:
     assert pytensor.config.numba__fastmath is setting
     for seed in (0, 1):
         assert_same(results[seed], no_u_turn_sampling(measurement(), 300, seed=seed))
+
+
+def test_overlapping_threads_do_not_leave_pytensor_in_a_slow_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: PyTensor changes its mode for a moment. The first call waits until the second one has
+    # changed the mode, too, and the second one restores it last.
+    mode = pytensor.config.mode
+    second_started, first_ended = threading.Event(), threading.Event()
+    sample = pm.sample
+    calls = []
+
+    def sample_with_other_mode(*args: Any, **options: Any) -> Any:
+        calls.append(threading.get_ident())
+        first = len(calls) == 1
+        with pytensor.config.change_flags(mode="FAST_COMPILE"):
+            if first:
+                second_started.wait(3)
+            else:
+                second_started.set()
+                first_ended.wait(3)
+        if first:
+            first_ended.set()
+        return sample(*args, **options)
+
+    monkeypatch.setattr(pm, "sample", sample_with_other_mode)
+    threads = [
+        threading.Thread(target=no_u_turn_sampling, args=(measurement(), 500)) for _ in range(2)
+    ]
+
+    # Act
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    # Assert
+    assert len(set(calls)) == 2
+    assert pytensor.config.mode == mode
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="this system cannot copy a process")
+@pytest.mark.filterwarnings("ignore:.*fork:DeprecationWarning")
+def test_a_copied_process_does_not_wait_for_a_thread_that_it_does_not_have() -> None:
+    # Arrange
+    started, finish = threading.Event(), threading.Event()
+
+    def hold() -> None:
+        with exact_arithmetic():
+            started.set()
+            finish.wait(30)
+
+    thread = threading.Thread(target=hold)
+    thread.start()
+    started.wait(30)
+
+    # Act
+    child = os.fork()
+    if child == 0:
+        signal.alarm(10)  # ends the new process if it waits forever
+        with exact_arithmetic():
+            os._exit(0)
+    status = os.waitpid(child, 0)[1]
+    finish.set()
+    thread.join()
+
+    # Assert
+    assert status == 0

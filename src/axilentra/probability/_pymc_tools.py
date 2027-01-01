@@ -6,6 +6,7 @@ PyMC is imported only inside functions, so that tests without PyMC can import th
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import warnings
 from collections.abc import Callable, Iterable, Iterator, Mapping
@@ -27,18 +28,32 @@ _LARGEST_RATIO_OF_RESULT = 1.1
 
 _PACKAGE = str(Path(__file__).parents[1])
 
-_LOCK = threading.Lock()
-_FASTMATH = {"users": 0, "before": True}
+# PyTensor changes settings of the whole program while it compiles a model, and then restores them.
+# If two threads overlapped, the second one would restore the temporary settings of the first.
+# PyTensor would then stay in a mode without machine code, which is several times slower.
+_LOCK = threading.RLock()
+
+
+def _renew_lock() -> None:
+    """Replace the lock in a new process, where the thread that holds it does not exist."""
+    global _LOCK
+    _LOCK = threading.RLock()
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_renew_lock)
 
 
 @contextmanager
 def exact_arithmetic() -> Iterator[None]:
-    """Make the calculations of PyTensor repeatable in a block.
+    """Make the calculations of PyTensor repeatable in a block, for one thread at a time.
 
     With the setting `fastmath` of numba, the last bits of a result depend on whether the machine
-    code is new or comes from the cache. The setting is global, so the last of several threads
-    restores it. The block also hides the floating-point warnings of NumPy for this thread,
-    because PyMC itself has harmless underflows.
+    code is new or comes from the cache. The block also hides the floating-point warnings of NumPy
+    for this thread, because PyMC itself has harmless underflows.
+
+    Other threads wait at the start of their block, for minutes if a model is large. So do not
+    start this block while you hold another lock.
 
     Yields
     ------
@@ -48,18 +63,13 @@ def exact_arithmetic() -> Iterator[None]:
     import pytensor
 
     with _LOCK:
-        if _FASTMATH["users"] == 0:
-            _FASTMATH["before"] = pytensor.config.numba__fastmath
-            pytensor.config.numba__fastmath = False
-        _FASTMATH["users"] += 1
-    try:
-        with np.errstate(all="ignore"):
-            yield
-    finally:
-        with _LOCK:
-            _FASTMATH["users"] -= 1
-            if _FASTMATH["users"] == 0:
-                pytensor.config.numba__fastmath = _FASTMATH["before"]
+        before = pytensor.config.numba__fastmath
+        pytensor.config.numba__fastmath = False
+        try:
+            with np.errstate(all="ignore"):
+                yield
+        finally:
+            pytensor.config.numba__fastmath = before
 
 
 @contextmanager
@@ -228,7 +238,7 @@ def describe_start(model: Any) -> str:
     str
         Message for an error, or an empty text if the density is finite at the start.
     """
-    with hide_warnings(), exact_arithmetic():
+    with exact_arithmetic(), hide_warnings():
         values = model.point_logps(model.initial_point())
     wrong = [name for name, value in values.items() if not np.isfinite(value)]
     if not wrong:
@@ -284,7 +294,7 @@ def check_model(model: object) -> None:
     if not isinstance(model, pm.Model):
         raise TypeError(f"model must be a pymc.Model, not {type(model).__name__}")
     _check_variables(model)
-    with hide_warnings(), exact_arithmetic():
+    with exact_arithmetic(), hide_warnings():
         try:
             density = model.logp()
         except Exception as error:  # as in _check_start
