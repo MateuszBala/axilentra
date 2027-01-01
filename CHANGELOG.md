@@ -67,6 +67,9 @@ series, the public API may change between releases.
 
 ### Changed
 
+- Axilentra needs Python 3.13 or newer. Python 3.12 is no longer supported, because it has received only
+  security fixes since April 2025. With Python 3.12, `pip` and `uv` install version 0.4.0, which has no
+  `axilentra.probability`. To use newer versions, create an environment with Python 3.13 or 3.14.
 - The error messages for an empty sample, for a single number instead of a sequence, for rows of
   different lengths, and for text are clearer.
 - `axilentra.array_tools.check_single_variable` and `axilentra.array_tools.check_table` have the new

@@ -17,7 +17,7 @@
 [![Version](https://img.shields.io/badge/version-0.4.0-informational)](https://github.com/MateuszBala/axilentra/releases)
 [![Implemented methods](https://img.shields.io/badge/methods-75-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
 [![Implementation progress](https://img.shields.io/badge/progress-6.4%25-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
-[![Standard Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)]()
+[![Standard Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)]()
 [![Standard Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)]()
 [![Standard Python](https://img.shields.io/badge/Python-3.14-blue?logo=python&logoColor=white)]()
 [![Documentation Status](https://readthedocs.org/projects/axilentra/badge/?version=stable)](https://axilentra.readthedocs.io/en/stable/?badge=stable)
@@ -78,7 +78,7 @@ each method.
 ### Install From PyPI
 
 Released versions are published on [PyPI](https://pypi.org/project/axilentra/).
-With Python 3.12 or later:
+With Python 3.13 or later:
 
 ```bash
 python -m pip install axilentra
@@ -97,7 +97,7 @@ To try unreleased changes, install from source.
 
 ### Install From Source
 
-From the root of your checkout, with Python 3.12 or later and
+From the root of your checkout, with Python 3.13 or later and
 [uv](https://docs.astral.sh/uv/) available:
 
 ```bash
