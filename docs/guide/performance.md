@@ -30,13 +30,16 @@ and temperature, so measure your own workload before you decide.
 
 ## Times on the theory pages
 
-Some theory pages and descriptions of functions of the module `probability` name a time. All these times
+Some theory pages and descriptions of functions of the module `probability` name a time. These times
 were measured for version 0.5.0, one after the other, on a computer without other work:
 
 - Intel Core i7-1355U laptop running Linux,
 - Python 3.14.5, NumPy 2.6.0, SciPy 1.18.1, and pyvinecopulib 1.0.1,
 - one thread for the numerical libraries,
 - the median of two or three repeated calls, after one call that was not measured.
+
+The rough times of the three methods with PyMC are not part of this measurement, because PyMC needs an
+older NumPy.
 
 On a busy or an older computer, the calculations can take several times as long.
 

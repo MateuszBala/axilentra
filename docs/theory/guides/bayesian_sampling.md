@@ -1944,9 +1944,10 @@ Without `look_at`, our run stops with this error:
 
 > ConvergenceError: The draws are not usable: the chains disagree: R-hat is 1.143 for 'v'; the draws are
 > worth only 16 independent ones for 'v'; 433 draw(s) diverged, so a part of the distribution may be
-> missing. Use a target_accept closer to 1. If that does not help, write the model in another form; see the
-> theory page. The model has no data, so check whether the argument 'observed' of a variable is missing. The
-> attribute 'result' of this error contains the result, to find out what went wrong
+> missing. Use a target_accept closer to 1. If that does not help, write the model in another form, see
+> https://axilentra.readthedocs.io/en/latest/theory/probability/no_u_turn_sampling.html.
+> The model has no data, so check whether the argument 'observed' of a variable is missing. The attribute
+> 'result' of this error contains the result, to find out what went wrong
 
 You can now read every word of it. (This model has no data on purpose.) Never hide such a message in real
 work. Here, we do it only to look at the draws.

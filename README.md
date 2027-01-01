@@ -72,6 +72,9 @@ mean([1, 2, 6])  # 3.0
 quantile([1, 2, 6], 0.5)  # 2.0, the median
 ```
 
+The [documentation](https://axilentra.readthedocs.io/en/latest/) contains guides, tutorials, and the theory of
+each method.
+
 ### Install From PyPI
 
 Released versions are published on [PyPI](https://pypi.org/project/axilentra/).

@@ -777,7 +777,8 @@ def to_real_array(values: ArrayLike, name: str = "values") -> NDArray[Any]:
 def to_double_array(values: ArrayLike, name: str = "values") -> NDArray[np.float64]:
     """Convert input to double precision and reject booleans.
 
-    Use this for numbers such as probabilities, for which a boolean is probably a mistake.
+    Use this for numbers such as probabilities, for which a boolean is probably a mistake. If only a
+    part of the values are booleans, they become 0 and 1, as in NumPy.
 
     Parameters
     ----------

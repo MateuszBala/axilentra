@@ -130,10 +130,11 @@ def hierarchical_normal_model(
     The model assumes normal effects. A group that is really different is moved too much.
 
     During the calculation, the function switches off the PyTensor setting ``numba__fastmath``, and
-    then restores its previous value. The whole program shares the settings of PyTensor, so calls in
-    several threads run one after the other. If another thread uses PyMC directly at the same time,
-    its results can differ slightly, and PyTensor can stay slow until the program ends. Use separate
-    processes in this case, and start them before the calculations.
+    then restores its previous value. The whole program shares the settings of PyTensor, so calls
+    in several threads run one after the other. If another thread uses PyMC directly at the same
+    time, its results can differ slightly, and PyTensor can stay slow until the program ends. Use
+    separate processes in this case, and start them before the calculations. A process that is
+    copied during a calculation keeps the temporary settings.
 
     The calculation takes :math:`O(S J + n J)` time and :math:`O(S + n J)` memory for :math:`J`
     groups, :math:`n` draws, and :math:`S` steps of the sampler.

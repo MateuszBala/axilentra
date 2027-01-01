@@ -160,8 +160,8 @@ def evaluate_standardized(
     """
     inside = np.isfinite(points)
     if quantity == "density":
-        # Points beyond double precision get the density 0. With an extremely small scale, this can
-        # be wrong for a very heavy tail.
+        # With an extremely small scale, the density of the standard distribution can lose digits or
+        # become 0 before the division by the scale.
         density = np.zeros(points.shape)
         density[inside] = function("density", points[inside])
         return scale_density(density, scale)

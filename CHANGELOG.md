@@ -71,12 +71,13 @@ series, the public API may change between releases.
   different lengths, and for text are clearer.
 - `axilentra.array_tools.check_single_variable` and `axilentra.array_tools.check_table` have the new
   optional parameter `advice` for the error message.
+- `axilentra.array_tools.to_real_array` converts a pandas table with the data type `boolean` to booleans, and
+  not to `float64`, as for a NumPy array of booleans.
 
 ### Fixed
 
 - `axilentra.statistics.kernel_density` returned 0 at a point whose difference from the mean
   exceeds double precision, although the density is larger than 0.
-- A pandas table with the data type `boolean` was accepted by functions that reject booleans.
 - With NumPy 2.1 and 2.2, arguments that must be integers, such as `axis`, accepted the NumPy booleans
   `numpy.True_` and `numpy.False_`. They now raise `TypeError`, as with newer versions of NumPy.
 

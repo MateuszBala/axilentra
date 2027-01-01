@@ -74,8 +74,8 @@ def distribution_density(
     1. The probability of a range is the difference of two values of `distribution_cumulative`.
 
     A density that is too small for double precision becomes 0. If the scale is extremely small,
-    such as 1e-120, this can also happen to a larger density far from the center. Use a unit in
-    which the scale is closer to 1 then.
+    such as 1e-80, a larger density far from the center can also lose digits or become 0. Use a
+    unit in which the scale is closer to 1 then.
 
     The calculation uses the backend that was selected when the distribution was created.
 
