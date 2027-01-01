@@ -169,9 +169,9 @@ others. The argument `order` therefore has two meanings:
   and sales of ice cream.
 
 The next program describes both tables with both structures. It compares them in two ways. The *BIC*
-judges the fit and subtracts something for each parameter; **lower is better**. The last column is a test
-with 20,000 new rows: the average of $\ln c$, which is 0 for a model without any relation; **higher is
-better**.
+judges the fit and adds a penalty for each parameter; **lower is better**. The next section explains it.
+The last column is a test with 20,000 new rows: the average of $\ln c$, which is 0 for a model without
+any relation; **higher is better**.
 
 ```python
 def draw_columns(parents, count, seed):
@@ -216,10 +216,12 @@ description, and still fits worse. But it is not useless.
 - The columns follow each other in time or space: take the **chain**.
 - One measured column influences all others: take the **star**, with this column first.
 - You do not know: fit both with the same data and the same `criterion`, and compare the BIC. Do not take
-  a difference of 1 or 2 seriously.
+  a small difference seriously, such as 2 or 3.
 - With two or three columns, both can describe the same models. Then only the order matters.
-- All pairs are related in the same way: it does not matter. In 30 simulated tables of this kind, the
-  star had the lower BIC 14 times.
+- All pairs are related in the same way: on average, it does not matter. We simulated 200 tables with 400
+  rows and four normal columns that share one common influence. The star had the lower BIC 106 times, and
+  the average difference was 0.3. But for a single table, compare both: the difference was typically 2.5,
+  and up to 20.
 
 **The order matters as much as the structure.** For the river, the worst chain had a BIC of −707.8, and
 was worse than the best star. A good start is to put strongly related columns next to each other. Measure
@@ -229,23 +231,34 @@ the center with the strongest relations to all others (page 14 {footcite:p}`czad
 start: in the advanced example, it does not find the best order.
 
 No structure is always better. The default is only a reasonable start. And a structure is not a cause: it
-says how the relations are written down, not why they exist. Chapter 10 of the
-[guide](../guides/vine_copulas.md#chain-or-star) explains the choice in small steps.
+says how the relations are written down, not why they exist. The chapter [Chain or
+star?](../guides/vine_copulas.md#chain-or-star) of the guide explains the choice in small steps.
 
 ### You can choose the criterion: BIC or AIC
 
 For each pair, the function tries seven families of copulas, which the next section describes. A family
-with more parameters always fits a little better, also by chance. So a rule must decide whether the
-better fit is worth the additional parameters. You choose it with `criterion="bic"`, the default, or
-`criterion="aic"`:
+with more parameters often fits a little better, also by chance. So a rule must decide whether the better
+fit is worth the additional parameters. Such a rule is called an {term}`information criterion`. You can
+choose between two:
+
+- `criterion="bic"`, the default, is the *Bayesian information criterion* (BIC);
+- `criterion="aic"` is the *Akaike information criterion* (AIC).
+
+Both calculate one number for each family:
 
 $$
 \text{AIC} = 2 k - 2 \ell , \qquad \text{BIC} = k \ln n - 2 \ell .
 $$ (vine-criteria)
 
-The family with the lowest value wins. Each parameter costs 2 with AIC, and $\ln n$ with BIC, for example
-5.5 for 250 rows. So BIC demands stronger evidence before it accepts a relation. AIC accepts weak
-evidence.
+The symbols mean:
+
+- $\ell$ is the logarithm of the likelihood. It measures the fit: a larger $\ell$ means a better fit;
+- $k$ is the number of parameters of the family;
+- $n$ is the number of rows.
+
+So a better fit makes the value smaller, and each parameter makes it larger. The family with the
+**lowest** value wins. A parameter costs 2 with AIC, and $\ln n$ with BIC, for example 5.5 for 250 rows.
+So BIC demands stronger evidence before it accepts a relation. AIC accepts weak evidence.
 
 *An example* with three columns and 250 rows. In the first table, the columns are independent. In the
 second one, they have no correlation, but their extreme values come together: on a wild day, everything
@@ -283,27 +296,43 @@ wild               aic           3 of 3     0.031
 
 In the independent table, AIC invents a relation, and this makes the forecast for new rows worse than no
 model at all. In the wild table, AIC finds all three relations, while BIC misses one. These are single
-tables. This is how often both call a pair related in many simulated tables:
+tables. We repeated this with 500 simulated tables of each kind and size, with three columns as above.
+This is how often both criteria call *a pair* related:
 
 | Table | Rows | BIC | AIC | Right answer |
 | --- | --- | --- | --- | --- |
-| Independent | 100 | 9% | 38% | Never |
+| Independent | 100 | 10% | 37% | Never |
 | Independent | 250 | 6% | 38% | Never |
-| Independent | 1,000 | 2% | 38% | Never |
-| Wild | 100 | 36% | 77% | Always |
-| Wild | 250 | 60% | 92% | Always |
-| Wild | 1,000 | 100% | 100% | Always |
+| Independent | 1,000 | 3% | 36% | Never |
+| Wild | 100 | 39% | 76% | Always |
+| Wild | 250 | 62% | 93% | Always |
+| Wild | 1,000 | 99% | 100% | Always |
+
+**With many columns, false relations add up.** The table is for *one* pair. But a model has many pairs,
+and each one is a new chance for a mistake. We counted the false relations in independent tables with 250
+rows. This is the average number for one table:
+
+| Columns | Pairs | BIC | AIC |
+| --- | --- | --- | --- |
+| 3 | 3 | 0.2 | 1.1 |
+| 10 | 45 | 2.9 | 16 |
+
+We used 500 tables with 3 columns, and 100 tables with 10 columns. With 3 columns, 16% of the tables had
+at least one false relation with BIC, and 77% with AIC. With 10 columns, it was 96% with BIC, and every
+table with AIC. So with many columns, do not read a single weak relation as a discovery, not even with
+BIC. Check it with new data.
 
 *When to choose which:*
 
-- You want to show **which columns are related**: take **BIC**. It rarely shows relations that do not
-  exist, and it becomes more reliable with more data. AIC does not.
+- You want to show **which columns are related**: take **BIC**. For a single pair, it rarely shows a
+  relation that does not exist, and it becomes more reliable with more data. AIC does not.
 - You must **not overlook** a weak relation or common extreme values, for example for a risk: take
   **AIC**.
 - For strong relations and many rows, both usually select the same.
 
 No criterion is always better. The default is only a reasonable start. The guide [AIC and BIC, step by
-step](../guides/model_selection_criteria.md) explains from the beginning where both formulas come from.
+step](../guides/model_selection_criteria.md) explains both formulas step by step: why a parameter costs
+2, and where $\ln n$ comes from.
 
 ### The seven families
 
@@ -320,7 +349,7 @@ Six families with the same strength (a Kendall rank correlation of 0.5).
 | --- | --- | --- |
 | `"independence"` | None; the density is 1 everywhere | None |
 | `"gaussian"` | Rare | Correlation |
-| `"student"` | Both low and both high | Correlation, degrees of freedom |
+| `"student"` | Both low and both high; also opposite corners | Correlation, degrees of freedom |
 | `"clayton"` | Both low | One; larger is stronger |
 | `"gumbel"` | Both high | One; larger is stronger |
 | `"frank"` | Rare | One; the sign is the direction |
@@ -328,8 +357,11 @@ Six families with the same strength (a Kendall rank correlation of 0.5).
 
 "Rare" has an exact meaning: if you look at more and more extreme values, they come together ever more
 rarely. The others, except for independence, have {term}`tail dependence`. For the Student family, it is
-stronger with fewer degrees of freedom. Tables 1 and 2 of Brechmann and Schepsmeier list this property
-and the formulas of all families {footcite:p}`brechmann-2013`.
+stronger with fewer degrees of freedom. This family also has common extremes in the two *opposite*
+corners, low with high. They are rarer if the correlation is positive. With the correlation 0, all four
+corners are equally frequent: the columns have no common direction, but they are extreme together. Tables
+1 and 2 of Brechmann and Schepsmeier list this property and the formulas of all families
+{footcite:p}`brechmann-2013`.
 
 Clayton, Gumbel, and Joe copulas can also be turned. `pair.rotation` is the angle. Turned by 180 degrees,
 low and high change places. Turned by 90 or 270 degrees, they describe variables that move in opposite
@@ -360,17 +392,24 @@ only through $h$. This is called the *simplifying assumption*. It is exactly tru
 multivariate normal or Student t-distribution, and for the Clayton copula of several variables (Stöber,
 Joe, and Czado, theorems 3.1 and 4.1 {footcite:p}`stober-2013`). In other cases, it is an approximation.
 
-It can fail badly. Suppose that a middle variable is a switch: if it is low, the other two move in
-opposite directions, and if it is high, in the same direction. We simulated 5,000 rows of this kind:
+It can fail badly. Suppose that a middle variable controls the relation of the other two. If it is low,
+they move in opposite directions, and if it is high, in the same direction. We simulated 5,000 rows of
+this kind. The position $u_2$ of the middle variable is random. The other two are normal, with a
+correlation that grows evenly from −0.9 to 0.9: it is $0.9 \cdot (2 u_2 - 1)$.
 
 | Density at | Truth | Vine copula |
 | --- | --- | --- |
-| (0.9, 0.95, 0.9) | 3.56 | 1.12 |
-| (0.9, 0.05, 0.9) | 0.002 | 1.12 |
+| (0.9, 0.95, 0.9) | 3.56 | 1.1 |
+| (0.9, 0.05, 0.9) | 0.002 | 1.1 |
 
-The model averages both cases and finds almost no relation. More data do not help. *A simple check:*
-divide the rows into three groups, by the size of the middle variable, and compare the relation of the
-other two in each group. If it is very different, do not use the model.
+The model has to use one shape for all rows, so it mixes both cases. It selects `"student"` for this
+pair, with a correlation close to 0 and about 3.5 degrees of freedom. So you do see a relation, but a
+wrong one: "extreme together, in any direction". Nothing in the result shows that the direction depends
+on the middle variable. More data do not help: with 50,000 rows, the result was the same.
+
+*A simple check:* divide the rows into three groups, by the size of the middle variable, and compare the
+relation of the other two in each group. Here, {term}`Kendall's tau` is −0.41, 0.00, and 0.42, but 0.00
+for all rows together. If the groups differ that much, do not use the model.
 
 ### When you get an error or NaN
 
@@ -436,7 +475,7 @@ for 20 on our computer.
 
 - **Units:** they do not matter, because only the order within a column counts.
 - **Number of pairs:** it grows quickly: 3 for 3 columns, 45 for 10, and 190 for 20. Each can add
-  parameters.
+  parameters, and each can show a relation that does not exist.
 - **Not all vines:** other structures than chains and stars exist. This function does not offer them.
 - **Time series:** the rows should be independent. Remove the influence of time first, or the model
   describes a mixture of both.
@@ -628,7 +667,8 @@ levels only weakly.
 
 A ferry company knows the wind speed, the wave height, and the delay of 500 days. *On a day on which the
 wind and the waves are both at the position 0.95, how likely is a delay that is among the longest 5%?*
-Such a wind is stronger than on 95% of all days, and such delays are longer than 57 minutes.
+Such a wind is stronger than on 95% of all days. In these 500 days, the longest 5% are the delays of more
+than 57 minutes.
 
 Only 7 of the 500 days were close to this, with both positions between 0.93 and 0.97. So counting does
 not help. A model must fill the gap. In the simple example, the order was known, and there was nothing to
@@ -831,6 +871,12 @@ it on ordinary days: 1.7% instead of 0.2%. It has a single correlation for calm 
 *The difference is not chance.* In 30 other tables with 500 days, the vine copula gave 0.32 to 0.39, and
 the normal model 0.26 to 0.30. The truth is 0.352.
 
+*The limit is an estimate too.* In the 500 days, the longest 5% begin at 57 minutes. In truth, they begin
+at 59.9 minutes, and the chance 0.352 belongs to this limit. For 57 minutes, the true chance is 0.418.
+The model knows only positions, so it answers the question "among the longest 5%". If you need the answer
+for a fixed number of minutes, the error of the limit is added to the error of the model. With 500 days,
+this limit has a typical error of 4 minutes.
+
 *The model got help.* The data come from a vine copula with families that the function knows. Real data
 do not follow any family exactly.
 
@@ -847,7 +893,10 @@ do not follow any family exactly.
 
 ## Tutorials
 
-This method does not have a tutorial yet.
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Risks that come together](../../tutorials/tutorial-20-dependent-risks.md): three ferries that are
+  late in the same storm, in the advanced notebook. It compares chain and star, and BIC and AIC.
 
 ## References and Further Reading
 

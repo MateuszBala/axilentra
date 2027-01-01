@@ -2709,6 +2709,8 @@ much larger differences can be chance (chapter 9). We can keep the model.
 high as usual. On a day with middle wind and waves, it is below 1%."
 
 We made these data, so we can look at the truth: 0.352 for the stormy day and 0.002 for the middle day.
+(This is the chance of a delay above the true limit for the longest 5%, which is 60 minutes. The 57 minutes
+are the limit in our 500 days, and only an estimate.)
 The vine copula came close. The normal copula says only 0.251 for the storm, and 0.017 for the middle
 day.
 

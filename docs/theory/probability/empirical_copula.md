@@ -243,12 +243,12 @@ this, because the same data would then give another result each time.
 
 ### The result is an estimate
 
-Another sample gives another result. We measured how much, with 4,000 simulated tables for each size and
-two independent variables. The table shows the standard deviation of the result at (0.5, 0.5):
+Another sample gives another result. We measured how much, with at least 20,000 simulated tables for each
+size and two independent variables. The table shows the standard deviation of the result at (0.5, 0.5):
 
 | Rows | 25 | 100 | 400 | 1,600 |
 | --- | --- | --- | --- | --- |
-| Measured | 0.0505 | 0.0251 | 0.0129 | 0.0063 |
+| Measured | 0.0507 | 0.0251 | 0.0125 | 0.0062 |
 | $0.25/\sqrt{n - 1}$ | 0.0510 | 0.0251 | 0.0125 | 0.0063 |
 
 Four times the data halve the error. This holds in general: if the rows are independent of each other,
@@ -642,7 +642,10 @@ reserve, and not a perfect one.
 
 ## Tutorials
 
-This method does not have a tutorial yet.
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Risks that come together](../../tutorials/tutorial-20-dependent-risks.md): wind and waves that are
+  extreme on the same day in the simple notebook, and a check of a model in the advanced one.
 
 ## References and Further Reading
 
