@@ -1909,11 +1909,12 @@ Without `look_at`, our run stops with this error:
 
 > ConvergenceError: The draws are not usable: the chains disagree: R-hat is 1.143 for 'v'; the draws are
 > worth only 16 independent ones for 'v'; 433 draw(s) diverged, so a part of the distribution may be
-> missing. Use more draws and warmup, or a target_accept closer to 1. If that does not help, write the
-> model in another form; see the theory page
+> missing. Use a target_accept closer to 1. If that does not help, write the model in another form; see the
+> theory page. The model has no data, so check whether the argument 'observed' of a variable is missing. The
+> attribute 'result' of this error contains the result, to find out what went wrong
 
-You can now read every word of it. Never hide such a message in real work. Here, we do it only to look at
-the draws.
+You can now read every word of it. (This model has no data on purpose.) Never hide such a message in real
+work. Here, we do it only to look at the draws.
 
 ### When the data cannot answer
 
@@ -2299,8 +2300,8 @@ need all earlier chapters.
   begins as if all of them were about 1. Widths from 0.001 to 1000 in the same model are no problem. If
   yours are much smaller or larger, write the model in other units.
 - *Time.* Each draw needs many calculations of the slope, and each of them uses all data. With a large
-  model and much data, this can take very long. [Variational inference](variational_inference.md) is
-  faster, but it gives only an approximation.
+  model and much data, this can take very long. [Variational inference](variational_inference.md) can
+  be faster then, but it gives only an approximation.
 - *Groups.* For estimates from several groups, you do not have to write a model. The guide to
   [hierarchical models](hierarchical_models.md) explains the function that Axilentra has for them.
 

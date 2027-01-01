@@ -11,9 +11,10 @@ assumptions.
 
 **Who it is for.** You have read [Bayesian sampling, step by step](bayesian_sampling.md), or you know its
 ideas. Chapters 1 to 7 of this guide need only its chapters
-[3](bayesian_sampling.md#prior-likelihood-and-posterior) and
-[4](bayesian_sampling.md#continuous-quantities): prior, likelihood, posterior, median, and the interval of
-95%. Chapters 8 and 9 also need the
+[3](bayesian_sampling.md#prior-likelihood-and-posterior),
+[4](bayesian_sampling.md#continuous-quantities), and
+[6](bayesian_sampling.md#averages-of-random-draws): prior, likelihood, posterior, median, the 95% interval,
+and the error of an average. Chapters 8 and 9 also need the
 [funnel](bayesian_sampling.md#divergent-steps-and-the-funnel) and the
 [first model in PyMC](bayesian_sampling.md#a-first-model-in-pymc). Each chapter says what it needs.
 
@@ -79,7 +80,8 @@ errors = np.array([5.0, 5.0, 10.0])  # kg
 **Goal.** You can say which part of the difference between groups may be chance.
 
 **You need** the normal distribution and the 95% interval, from
-[chapter 4 of the first guide](bayesian_sampling.md#continuous-quantities).
+[chapter 4 of the first guide](bayesian_sampling.md#continuous-quantities). The error of an average, and the
+rule that variances add up, are in [chapter 6](bayesian_sampling.md#averages-of-random-draws) there.
 
 ### Estimate and truth
 
@@ -376,7 +378,8 @@ This holds *on average over many regions*. A single region with an unusual effec
 
 **Goal.** You can estimate the mean $\mu$ of all groups, if you know only the spread $\tau$.
 
-**You need** chapters 2 and 3.
+**You need** chapters 2 and 3, and again the rule that variances add up, from chapter 1 or from
+[chapter 6 of the first guide](bayesian_sampling.md#averages-of-random-draws).
 
 ### The idea
 
@@ -565,7 +568,9 @@ line is the average with the probabilities from the left.
 ```
 
 The next function does the same for any number of candidates. It returns the likelihood, the best mean, and
-the variance of the mean for each spread.
+the variance of the mean for each spread. It works with a table that has a row for each spread and a column
+for each group. For this, `[:, np.newaxis]` turns the list of spreads into a column, and NumPy then combines
+each spread with each group.
 
 ```python
 def judge_spreads(estimates, errors, spreads):
@@ -817,10 +822,10 @@ large steps. Because the steps are not equal, we multiply each density by the wi
 def find_spread(estimates, errors, scale):
     """Return a grid of spreads and the posterior probability of each one."""
     smallest = min(scale, np.min(errors)) / 1e4
-    spreads = np.geomspace(smallest, np.max(errors) * 1e5, 20_001)
+    spreads = np.geomspace(smallest, np.max(errors) * 1e5, 20_001)  # equal factors
     likelihood, _, _ = judge_spreads(estimates, errors, spreads)
     prior = 1 / (1 + (spreads / scale) ** 2)
-    weight = prior * likelihood * np.gradient(spreads)
+    weight = prior * likelihood * np.gradient(spreads)  # times the width of each step
     return spreads, weight / np.sum(weight)
 
 
@@ -890,8 +895,9 @@ $$
 \qquad \text{and} \qquad L(\tau) \approx \frac{\text{constant}}{\tau^{J - 1}} .
 $$ (hm-tail)
 
-For two groups, this is $1 / \tau$. *By hand:* how much area does $1/\tau$ have between 1 and 2? It is $\ln
-2 = 0.693$. Between 2 and 4? It is $\ln 4 - \ln 2 = 0.693$ again. And between 4 and 8, the same. Each
+For two groups, this is $1 / \tau$. We use a known result without a proof: the area below $1/\tau$ between
+$a$ and $b$ is $\ln b - \ln a$. *By hand:* how much area is there between 1 and 2? It is $\ln 2 - \ln 1 =
+0.693$. Between 2 and 4? It is $\ln 4 - \ln 2 = 0.693$ again. And between 4 and 8, the same. Each
 doubling adds the same area, without end. So the total is infinite, and no probability can be calculated.
 With a flat prior and two groups, **there is no posterior**.
 
@@ -935,13 +941,22 @@ similar answers.
 ### One useless group must not decide
 
 A fourth laboratory reports 20 kg with the error 1000 kg. This result is worthless, so nothing should
-change. Our rule for $A$ uses the *median* of the errors, and the weights in $T$ are almost 0 for the new
-group. So $A$ changes only from 7.9 to 8.7. A rule that uses the average of the squared errors would give
-about 500. Then the prior would allow enormous spreads, and the mean of all regions would become very
-uncertain.
+change. What does our rule for $A$ do? *By hand:*
+
+- The errors are now 5, 5, 10, and 1000. Their median is the middle between 5 and 10, so 7.5 instead of 5.
+- The new weight is $1/1000^2$, which is almost 0. So $Q_0 = 4$ and the denominator 0.0533 stay the same. But
+  there are four groups now, so the surplus is $4 - 3 = 1$ instead of 2. Therefore, $T = 1/0.0533 = 18.75$
+  instead of 37.5.
+- $A = \sqrt{7.5^2 + 18.75} = \sqrt{75} = 8.66$.
+
+One part grows and the other one falls, and $A$ changes only from 7.9 to 8.7. A rule that uses the average
+of the squared errors would give about 500. Then the prior would allow enormous spreads, and the mean of
+all regions would become very uncertain.
 
 The next function calculates the 95% interval for the mean. For each spread, $\mu$ has a normal
-distribution from chapter 4. So we average its distribution functions.
+distribution from chapter 4. For a number $x$, we ask for the chance that $\mu$ is below $x$. This chance is
+called the *distribution function*, and `stats.norm.cdf` calculates it. We average it over all spreads, and
+look for the two $x$ at which the average is 2.5% and 97.5%.
 
 ```python
 from scipy import stats
@@ -1485,10 +1500,12 @@ one.
 
 ### Three mistakes with numbers
 
-**Mistake 1: the standard deviation instead of the standard error.** The fields of laboratory 1 had a
-standard deviation of 20 kg, and its standard error is 5 kg. If you enter 20, then for $\tau = 5$ the share
-of the mean is $B_1 = 400 / 425 = 0.94$ and not 0.5. The function believes that the laboratory knows almost
-nothing.
+**Mistake 1: the standard deviation instead of the standard error.** In chapter 1, single fields had a
+standard deviation of 20 kg in all three laboratories. The standard errors are 5, 5, and 10 kg, because the
+numbers of fields were 16, 16, and 4. If you enter 20 three times, two things go wrong. First, for $\tau =
+5$, the share of the mean is $B_1 = 400 / 425 = 0.94$ and not 0.5. The function believes that each
+laboratory knows almost nothing. Second, it no longer knows that laboratory 3 had fewer fields. So this
+laboratory counts as much as the others, and the mean of all regions rises to 20 kg.
 
 **Mistake 2: a scale in another unit.** You expect a spread of about 8 kg, but you enter it in tons:
 `spread_scale=0.008`. The prior then says that regions are practically equal. The data of three laboratories
@@ -1500,7 +1517,10 @@ smaller, the function can also stop with a `ConvergenceError` that names the sca
 distribution. Imagine six regions with effects near 0, and one region with a special soil and a result of
 20, all with the error 3. The model pulls the special region toward the others, although it is right.
 
-The code calculates all three with the exact grid.
+The code calculates all three with the exact grid. For mistakes 1 and 3, the scale comes from the rule in
+chapter 6, as the function would do it. In mistake 1, the misfit is only $Q_0 = 200/400 = 0.5$, so $T = 0$,
+and $A$ is the median error, 20. In mistake 3, the special region makes $T$ large: $T = 49.8$, and $A =
+\sqrt{9 + 49.8} = 7.67$.
 
 ```python
 def find_effects(estimates, errors, scale):
@@ -1512,7 +1532,7 @@ def find_effects(estimates, errors, scale):
 
 
 print("correct:                 ", find_effects(estimates, errors, 7.906).round(1))
-print("1. standard deviations:  ", find_effects(estimates, 4 * errors, 20).round(1))
+print("1. standard deviations:  ", find_effects(estimates, np.full(3, 20.0), 20).round(1))
 print("2. scale in tons:        ", find_effects(estimates, errors, 0.0079).round(1))
 
 special = np.array([0.0, 1.0, -1.0, 2.0, -2.0, 0.0, 20.0])
@@ -1521,7 +1541,7 @@ print("3. one different region: ", find_effects(special, np.full(7, 3.0), 7.67).
 
 ```text
 correct:                  [13.5 18.7 21.3]
-1. standard deviations:   [15.  17.8 18.8]
+1. standard deviations:   [17.3 20.  22.7]
 2. scale in tons:         [16.7 16.7 16.7]
 3. one different region:  [ 0.5  1.3 -0.4  2.1 -1.2  0.5 17.2]
 ```

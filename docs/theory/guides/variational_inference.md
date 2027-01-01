@@ -108,7 +108,8 @@ This is the typical danger: the best guess is right, but you are too sure of it.
 
 In the first guide, three of four seals held. The posterior of the share of good seals is $20 p^3 (1 - p)$.
 It has the mean 0.667 and the standard deviation 0.178, and it is not symmetric. Take the normal
-distribution with the same mean and the same standard deviation:
+distribution with the same mean and the same standard deviation. In the code, `sf(x)` is the probability of a
+value above $x$, and `cdf(x)` is the probability of a value below $x$:
 
 ```python
 share = stats.beta(4, 2)  # the distribution with the density 20 p^3 (1 - p)
@@ -227,7 +228,7 @@ shift by one standard deviation costs 0.5. This gives you a feeling for the size
 very good, 0.5 is a clear difference, and 2 is a bad fit.
 
 ```{figure} assets/variational_inference_distance.svg
-:alt: Two panels. Left, pairs of bars for the weather. The approximation has 0.8, 0.1, and 0.1, and the target has 0.5, 0.25, and 0.25. Below each pair, the contribution to the sum is written: plus 0.376, minus 0.092, and minus 0.092. Right, the divergence between a target of width 1 and an approximation of width w from 0.2 to 3. The curve with q in front rises slowly toward small widths and fast toward large widths. The curve with p in front does the opposite. Both are 0 at the width 1.
+:alt: Two panels. Left, pairs of bars for the weather. The approximation has 0.8, 0.1, and 0.1, and the target has 0.5, 0.25, and 0.25. Above each pair, the contribution to the sum is written: plus 0.376, minus 0.092, and minus 0.092. Right, the divergence between a target of width 1 and an approximation of width w from 0.2 to 3. The curve with q in front rises slowly toward small widths and fast toward large widths. The curve with p in front does the opposite. Both are 0 at the width 1.
 
 Left: the calculation by hand. Right: the KL between the target $N(0, 1)$ and $N(0, w^2)$ for both
 directions. With $q$ in front, a width that is too large costs much more.
@@ -283,8 +284,9 @@ formula: 0.4431, sum over bars: 0.4431
 **Goal.** You can calculate the lower bound for an approximation, and explain why the largest bound
 belongs to the best approximation.
 
-**You need** chapter 2. From the first guide, you need prior times likelihood in
-[chapter 3](bayesian_sampling.md#prior-likelihood-and-posterior) and the pipe in
+**You need** chapter 2. From the first guide, you need the two boxes in
+[chapter 2](bayesian_sampling.md#bayes-rule), prior times likelihood in
+[chapter 3](bayesian_sampling.md#prior-likelihood-and-posterior), and the pipe in
 [chapter 4](bayesian_sampling.md#continuous-quantities).
 
 ### The problem
@@ -369,6 +371,9 @@ The first two parts want $q$ close to 12 and close to 10, and as narrow as possi
 with the width. It is the minus average of $\ln q$, and it is called the *entropy*. Without it, the best
 $q$ would be a needle.
 
+Where does its $\frac12$ come from? We have $-\ln q = \ln(w \sqrt{2\pi}) + \frac{(\theta - m)^2}{2 w^2}$. By
+the fact above, with $a = m$, the average of $(\theta - m)^2$ is $w^2$. And $\frac{w^2}{2 w^2} = \frac12$.
+
 *Try the candidate* $N(12, 2^2)$, so $m = 12$ and $w = 2$. It simply believes the device.
 
 - Measurement: $-1.612 - \frac{0 + 4}{8} = -2.112$.
@@ -439,8 +444,19 @@ the best mean. It never crosses the dashed line, and it touches it at the exact 
 **Goal.** You can calculate how much uncertainty gets lost if the approximation ignores a relation between
 unknown numbers.
 
-**You need** chapters 2 and 3, and the idea of a correlation: a number from $-1$ to 1 that says how closely
-two numbers move together.
+**You need** chapters 2 and 3.
+
+### What is a correlation?
+
+A *correlation* is a number from $-1$ to 1. It says how closely two numbers move together. If both have the
+mean 0 and the standard deviation 1, it is simply the average of their product.
+
+*Example.* Draw ten pairs, in which each number is $+1$ or $-1$. In eight pairs, both numbers have the same
+sign: four times $(1, 1)$, and four times $(-1, -1)$. Their product is 1. In the other two pairs, $(1, -1)$
+and $(-1, 1)$, the product is $-1$. So the correlation is $(8 - 2)/10 = 0.6$.
+
+If both numbers always agree, the correlation is 1. If one tells you nothing about the other, it is 0. If
+one is usually high when the other one is low, it is negative. We write it as $\rho$ (rho).
 
 ### A bell curve for each number
 
@@ -453,8 +469,9 @@ $$ (vi-mean-field)
 
 (Here, $N(\theta; m, v)$ is the height of the curve at $\theta$.) This family is called *mean-field*. It is
 equation (15) of Blei and others {footcite:p}`blei-2017`, with normal curves. For 100 unknown numbers, it
-needs 200 numbers, a mean and a width for each. A family with all correlations would need 5,150. This is why
-the simple family is so popular.
+needs 200 numbers, a mean and a width for each. A family with all correlations would need 5,150: 100 means,
+100 widths, and a correlation for each of the $100 \cdot 99 / 2 = 4950$ pairs. This is why the simple family is
+so popular.
 
 The price: the approximation says "knowing $\theta_1$ tells you nothing about $\theta_2$". For many
 posteriors, this is false.
@@ -462,7 +479,7 @@ posteriors, this is false.
 ### What the best approximation does
 
 Let the target have two unknown numbers, each with the mean 0 and the standard deviation 1, and with the
-correlation $\rho$ (rho). Seen from above, the target is a tilted ellipse. The approximation is a circle or
+correlation $\rho$. Seen from above, the target is a tilted ellipse. The approximation is a circle or
 an ellipse without a tilt. Which one is the best?
 
 Remember chapter 2: the KL punishes $q$ hard for going where $p$ is small. A circle as wide as the whole
@@ -536,7 +553,8 @@ correlation  best width  formula     KL
 
 The single numbers are too certain. What about quantities that you calculate from them? For the sum of two
 numbers with the variance 1 and the correlation $\rho$, the variance is $2 + 2\rho$. For the difference, it
-is $2 - 2\rho$. The approximation believes that the correlation is 0.
+is $2 - 2\rho$. The reason is $(a + b)^2 = a^2 + b^2 + 2ab$: on average, $a^2$ and $b^2$ are 1, and $ab$ is
+$\rho$. For the difference, the last part is subtracted. The approximation believes that the correlation is 0.
 
 *By hand,* for $\rho = 0.8$. The approximation has the variance $w^2 = 0.36$ for each number.
 
@@ -596,7 +614,17 @@ The measurement pulls $m$ toward 12, and the prior pulls it toward 10. At $m = 1
 $0.1 - 0.1 = 0$.
 
 The width must stay positive. So we do not move $w$ itself, but its logarithm. A step can then never lead
-below 0. The slope for $\ln w$ is
+below 0.
+
+Which parts of {eq}`vi-pipe` contain $w$? The first two contain $-\frac{w^2}{8} - \frac{w^2}{32} =
+-\frac{5}{32} w^2$, and the third one contains $\ln w$. We need the slopes of both, if we move $\ln w$:
+
+- $\ln w$ itself has the slope 1.
+- $w^2$ has the slope $2 w^2$. Check it with a tiny step: if $\ln w$ grows by 0.001, then $w$ grows by the
+  factor $e^{0.001}$, and $w^2$ grows by the factor $e^{0.002} \approx 1.002$. So $w^2$ grows by $0.002 \,
+  w^2$, which is $2 w^2$ for each unit of $\ln w$.
+
+Together, this is $1 - \frac{5}{32} \cdot 2 w^2$:
 
 $$
 \text{slope for } \ln w: \quad 1 - \frac{5}{16} w^2 .
@@ -612,8 +640,15 @@ Start at $m = 0$ with the step 1.
 - The slope is $8.375/4 + 6.375/16 = 2.492$. So $m = 6.117$.
 - Continue: 7.831, 9.009, and so on, toward 11.6.
 
-Look at the distance from the top: 11.6, 7.975, 5.483, ... Each one is 0.6875 times the previous one. In
-general, the factor is $1 - \text{step} \cdot \frac{5}{16}$. So the step decides everything:
+Look at the distance from the top: 11.6, 7.975, 5.483, ... Each one is 0.6875 times the previous one. Why?
+Write the slope {eq}`vi-slope-mean` as one fraction:
+
+$$
+\frac{12 - m}{4} + \frac{10 - m}{16} = \frac{58 - 5m}{16} = \frac{5}{16} (11.6 - m) .
+$$
+
+So the slope is $\frac{5}{16}$ of the distance. A step takes away $\text{step} \cdot \frac{5}{16}$ of the
+distance, and the factor $1 - \text{step} \cdot \frac{5}{16}$ remains. The step decides everything:
 
 | Step | Factor | What happens |
 | --- | --- | --- |
@@ -663,14 +698,14 @@ of the top to the other. With the step 0.5, both are right.
 
 ### Exercises
 
-1. What is the factor for the step 3.2? And for the step 8? What does this mean?
+1. What is the factor for the step 5? And for the step 7? What does the search do in both cases?
 2. Start at $m = 12$ with the step 1. Calculate the next place.
 3. Why is a slope of almost 0 a better sign of the end than an ELBO that hardly changes?
 
 ### Solutions
 
-1. $1 - 3.2 \cdot 5/16 = 0$: the first step leads exactly to the top. $1 - 8 \cdot 5/16 = -1.5$: each step
-   makes the distance 1.5 times larger, and the search runs away.
+1. $1 - 5 \cdot 5/16 = -0.5625$: each step jumps over the top, but the distance shrinks to 56%. So the search
+   arrives. $1 - 7 \cdot 5/16 = -1.1875$: each step makes the distance 19% larger, and the search runs away.
 2. The slope is $0 - 2/16 = -0.125$. So $m = 11.875$.
 3. If the steps are tiny, the ELBO hardly changes, although the top is far away. The slope does not depend
    on the step. It is 0 only where the ground is flat. Chapter 7 uses this.
@@ -754,6 +789,13 @@ so they are too small at first. Adam corrects this by dividing by $1 - 0.9^t$ an
 | 2 | 2 | 2.95 | 10.0 | $0.1 \cdot 2.95 / 3.16 = 0.093$ |
 | 3 | $-1$ | 1.49 | 7.0 | $0.1 \cdot 1.49 / 2.64 = 0.056$ |
 
+The row $t = 2$ in detail. After the first step, $a = 0.1 \cdot 4 = 0.4$ and $b = 0.001 \cdot 16 = 0.016$.
+
+- $a = 0.9 \cdot 0.4 + 0.1 \cdot 2 = 0.56$. Corrected: $0.56 / (1 - 0.9^2) = 0.56 / 0.19 = 2.95$.
+- $b = 0.999 \cdot 0.016 + 0.001 \cdot 2^2 = 0.01998$. Corrected: $0.01998 / (1 - 0.999^2) = 0.01998 / 0.001999 =
+  10.0$.
+- The move is $0.1 \cdot 2.95 / \sqrt{10.0} = 0.093$.
+
 If all slopes were 1000 times larger, the moves would be the same. This is good, but it has a consequence:
 one step moves by about the rate, and hardly ever by much more. **If the target is far away, a small rate
 needs very many steps.**
@@ -815,8 +857,8 @@ although the true one is 1. (The slope of $\ln h$ for two numbers with a correla
 times the inverse of the table of variances. You can take it as given.)
 
 The last two lines show the danger of a far target. With the rate 0.1, 5,000 steps in the first quarter move
-by at most about 500. Then the rate falls, and the search stops on the way. Nothing in the path looks wrong.
-With the rate 1, it arrives.
+by at most about 500. While the rate falls, the remaining steps add at most about 220. So the search stops on
+the way, here at 653, and 1000 is out of reach. Nothing in the path looks wrong. With the rate 1, it arrives.
 
 ```{figure} assets/variational_inference_noise.svg
 :alt: Two panels with the mean of the pipe against the number of the step up to 2,000, and a dashed line at 11.6. Left, with the fixed rate 0.3, the curve rises quickly and then trembles around the line by about 0.5 until the end. Right, with a shrinking rate, it trembles at first, calms down after about 1,000 steps, and ends on the line.
@@ -839,8 +881,8 @@ shrinking rate does.
    is $-0.719$, so the slope is $0.281$. The exact one is $1 - \frac{5}{16} \cdot 4 = -0.25$. Two draws are
    really not enough.
 2. The same: 0.100, 0.093, and 0.056. Both $a$ and $\sqrt b$ are multiplied by 1000, and this cancels.
-3. No. In the first quarter, it moves by at most about 5,000, and later by less. Use another unit. In
-   thousands, the target is at 50.
+3. No. In the first quarter, it moves by at most about 5,000, and later by at most about 1,500 more. Use
+   another unit. In thousands, the target is at 50.
 
 (finished-and-good)=
 
@@ -889,8 +931,9 @@ a noisy ELBO for each step. Its last values are close to the exact $-2.517$ from
 
 At the top, the slopes are 0. So the function draws 50,000 values at the end and calculates the slopes once
 more, in units of the width. If one of them is above 0.25, the search has not arrived. Then the
-function stops with a `ConvergenceError`. The error contains the unfinished result in its attribute
-`result`, so that you can look at it.
+function stops with a `ConvergenceError`. It says that the search "has not settled, because its lower bound
+still changes". The error contains the unfinished result in its attribute `result`, so that you can look at
+it.
 
 Let us provoke it. The measurement is 1000 with the error 10, all values are equally plausible before, and
 the search starts at 0. We allow only 1,000 steps.
@@ -929,7 +972,10 @@ ratio says: "the target is much higher here than $q$ believes".
 
 *By hand.* Four draws have the values 0, 1, 2, and 3, and the ratios 1, 1, 1, and 5.
 
-**How equal are the ratios?** As in the first guide, ask how many draws really count:
+**How equal are the ratios?** If a few draws have much larger ratios than all others, only these few really
+count. So we ask: how many equally important draws would be worth as much? The question is the same as for
+the effective sample size in the first guide, but the reason and the formula are new. There, draws were
+worth less because they depended on each other. Here, they are independent, but not equally important:
 
 $$
 \frac{(\sum r)^2}{\sum r^2} = \frac{8^2}{1 + 1 + 1 + 25} = \frac{64}{28} = 2.29 .
@@ -957,6 +1003,10 @@ Pareto shape can be large by accident. So the function combines them. It gives a
 - if `pareto_shape` is above 0.7, and `relative_effective_size` is below 0.99.
 
 The limit 0.7 comes from the article. The other two come from trials of Axilentra.
+
+The warning says what was noticed, and what to do. If a mean or a standard deviation seems to be wrong, its
+first advice is to subtract the mean from the predictors of a regression. Chapter 10 shows how much this can
+help. Otherwise, use a sampler.
 
 ```python
 import warnings
@@ -1058,7 +1108,7 @@ you need a sampler.
    Here, the weights prefer the middle value, so the target is narrower than $q$.
 3. The search is finished, but the approximation is bad. More steps do not help. Use `no_u_turn_sampling`.
 4. Write `x = pm.MvNormal(...)`, and then `pm.Deterministic("total", pm.math.sum(x))`. The correction is now
-   about 0.6 to 0.7, and there is a warning. The standard deviation of the sum stays 4.3.
+   about 0.7, and there is a warning. The standard deviation of the sum stays 4.3.
 
 (is-the-uncertainty-always-too-small)=
 
@@ -1156,6 +1206,10 @@ calculation gives $w^2 = 1/a$, and a relative standard deviation of $\sqrt{e^{1/
 $\sqrt{1/a}$. For $a = 1$, this is 1.31 instead of 1. For $a = 50$, it is 0.1421 instead of 0.1414. The
 target has become almost a bell curve, and so the approximation is almost perfect. Posteriors often behave
 like this: with more data, they come closer to a bell curve.
+
+But be careful. This helps only against a wrong *shape*. With several unknown numbers, the posterior becomes
+a bell curve that can still be tilted, as in chapter 4. More data do not remove a correlation. Chapter 10 has
+an example.
 
 ### Exercises
 
@@ -1259,8 +1313,9 @@ school A    8.9 (6.2)    10.2 (7.2)
 warning: True
 ```
 
-Here, the approximation is not good enough. The mean of all schools is fine. But the spread is too small and
-much too certain, and so the effect in school A is pulled too far toward the others. The reason is the
+Here, the approximation is not good enough. For the mean of all schools, only the center is right. Its
+standard deviation is 4.0 instead of 4.7. The spread is too small and much too certain, and so the effect in
+school A is pulled too far toward the others. The reason is the
 structure of the model. The spread and all effects depend on each other, and the approximation ignores every
 relation. The function gives a warning.
 
@@ -1313,16 +1368,37 @@ good first look. For a conclusion that matters, run the sampler once as well.
 - **Sample by default.** If `no_u_turn_sampling` finishes in a time that you can accept, its result is better.
 - **Approximate for a first look.** While you still build a model, you may want to see quickly whether it makes
   sense.
-- **Approximate if sampling takes hours.** With very much data, a single slope takes long, and a sampler
-  needs many of them. Then also the posterior is often close to a bell curve, and the approximation is
-  good.
+- **Approximate if sampling takes hours,** and if the unknown numbers are not closely related. With very much
+  data, a single slope takes long, and a sampler needs many of them. Then the posterior is often close to a
+  bell curve. But the approximation is good only if this bell curve is not tilted. See the example below.
 - **Do not expect speed for small models.** In this guide, the approximation took about as long as the sampler,
   or longer. It makes 20,000 steps with 10 slopes each.
+
+### Much data, and still wrong
+
+Take the seals again, but test 10,000 of them at each pressure instead of 10. We tried this with invented
+data. Now write the line without subtracting 4.5, so as level plus steepness times pressure. The level is
+then the value at 0 bar, far away from all tests. A steeper line needs a lower level there, and the
+correlation between both is $-0.97$.
+
+Formula {eq}`vi-correlation` gives the factor $\sqrt{1 - 0.97^2} = 0.24$. So the standard deviations must be
+about four times too small, although there are 60,000 tests. And this is what happens:
+
+| | Sampling | Approximation |
+| --- | --- | --- |
+| Standard deviation of the level | 0.054 | 0.012 |
+| Standard deviation of the steepness | 0.0113 | 0.0025 |
+
+The function gives a warning, and it advises to subtract the mean from the predictors. This is right: with
+$\text{pressure} - 4.5$, the correlation is only $-0.16$, and both methods agree within about 4%.
 
 ### A checklist
 
 Before you use an approximation, answer these questions:
 
+- Are the data part of the model? If you forget the argument `observed`, the result is only what you assumed
+  before, and no warning has to appear.
+- Did I subtract the mean from the predictors of a regression?
 - Is there a `ConvergenceWarning`? Then use the sampler.
 - Are all quantities that I report part of the model?
 - Is one of my questions about rare, extreme values? Then the shape of the tail matters, and a bell curve
