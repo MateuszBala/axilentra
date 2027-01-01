@@ -552,6 +552,54 @@ def test_hyperbolic_probability_does_not_depend_on_the_settings_for_rounding() -
         assert distribution_cumulative(distribution, 11) == 1
 
 
+@pytest.mark.parametrize(
+    ("degrees_of_freedom", "point", "probability", "density"),
+    [
+        (0.1, 1e155, 1.3198724418623538e-16, 1.3198724418623539e-172),
+        (0.1, 1e300, 4.1738031371732017e-31, 0),
+        (0.5, 1e155, 1.0141455301466057e-78, 5.0707276507330287e-234),
+        (0.5, 1e300, 3.207009754142229e-151, 0),
+    ],
+)
+def test_student_t_very_far_from_the_center(
+    degrees_of_freedom: float, point: float, probability: float, density: float
+) -> None:
+    # Arrange
+    distribution = student_t_distribution(degrees_of_freedom)
+
+    # Act & Assert
+    with np.errstate(all="raise"):
+        found = distribution_cumulative(distribution, [-point, point])
+        np.testing.assert_allclose(found, [probability, 1 - probability], rtol=1e-12)
+        np.testing.assert_allclose(
+            distribution_density(distribution, [-point, point]), density, rtol=1e-12
+        )
+
+
+def test_tails_have_no_jump_where_the_formula_changes() -> None:
+    # Arrange: the formula changes at 1e150.
+    points = np.array([-1.001e150, -0.999e150])
+    ratio = 0.999 / 1.001
+
+    # Act & Assert
+    for nu in (0.1, 0.9, 1.5):
+        low, high = distribution_cumulative(student_t_distribution(nu), points)
+        assert low / high == pytest.approx(ratio**nu, rel=1e-12)
+    low, high = distribution_cumulative(skewed_student_t_distribution(2.01, 0.3), points)
+    assert low / high == pytest.approx(ratio**2.01, rel=1e-12)
+
+
+def test_johnson_su_density_very_far_from_the_center() -> None:
+    # Arrange
+    distribution = johnson_su_distribution(1, 0.05)
+    expected = [7.9308073491657553e-235, 1.3725926163446404e-228, 0, 0]
+
+    # Act & Assert
+    with np.errstate(all="raise"):
+        found = distribution_density(distribution, [1e155, -1e160, math.inf, -math.inf])
+    np.testing.assert_allclose(found, expected, rtol=1e-12)
+
+
 def test_wrong_results_of_scipy_become_errors() -> None:
     # Act & Assert
     for distribution, probability in (

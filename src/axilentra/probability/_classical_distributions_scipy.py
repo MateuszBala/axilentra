@@ -12,9 +12,10 @@ from scipy import special, stats
 from axilentra.errors import ConvergenceError, UnsupportedCapabilityError
 from axilentra.probability._distribution_backends import WHOLE_LINE, run_standard
 
-# SciPy gives 0 for the tail of Student's t-distribution beyond 1e154. For fewer degrees of
-# freedom, this tail is not negligible.
+# For fewer degrees of freedom, many quantiles exceed the range of double precision.
 _FEWEST_DEGREES_OF_FREEDOM = 0.1
+# SciPy squares the points, so it gives 0 beyond 1e154, also where the result is not negligible.
+_FAR = 1e150
 # For larger shapes, SciPy loses digits close to the center, because x**shape becomes 0.
 _LARGEST_SHAPE = 20.0
 
@@ -43,6 +44,39 @@ def _evaluate_scipy(
     function = {"density": family.pdf, "cumulative": family.cdf, "quantile": family.ppf}[quantity]
     with np.errstate(all="ignore"):
         return np.asarray(function(values, *shape), dtype=np.float64)
+
+
+def _evaluate_t(
+    quantity: str, points: NDArray[np.float64], degrees_of_freedom: float
+) -> NDArray[np.float64]:
+    """Compute the density or the cumulative probability of Student's t-distribution.
+
+    Far from the center, both tails are powers of the distance, so the result follows from the
+    one at a closer point.
+
+    Parameters
+    ----------
+    quantity : {"density", "cumulative"}
+        What to compute.
+    points : numpy.ndarray
+        Standardized points.
+    degrees_of_freedom : float
+        Degrees of freedom.
+
+    Returns
+    -------
+    numpy.ndarray
+        One result per point.
+    """
+    near = np.clip(points, -_FAR, _FAR)
+    result = _evaluate_scipy(stats.t, quantity, near, (degrees_of_freedom,))
+    far = np.abs(points) > _FAR
+    if quantity == "cumulative":
+        far &= points < 0  # on the other side, the result is 1
+    power = degrees_of_freedom + (quantity == "density")
+    with np.errstate(under="ignore"):
+        result[far] *= (_FAR / np.abs(points[far])) ** power
+    return result
 
 
 def _find_t_quantile(
@@ -74,8 +108,8 @@ def _find_t_quantile(
     """
     quantiles = _evaluate_scipy(stats.t, "quantile", levels, (degrees_of_freedom,))
     smaller = np.minimum(levels, 1 - levels)
-    tails = _evaluate_scipy(stats.t, "cumulative", -np.abs(quantiles), (degrees_of_freedom,))
-    # Close to the median, SciPy has errors of about 1e-8 for four degrees of freedom.
+    tails = _evaluate_t("cumulative", -np.abs(quantiles), degrees_of_freedom)
+    # Close to the median, SciPy has errors of about 1e-8 for 4 and 6 degrees of freedom.
     limits = np.where(smaller < 0.4, 1e-9, 1e-6)
     wrong = ~(np.abs(tails - smaller) <= limits * smaller)
     if wrong.any():
@@ -118,7 +152,7 @@ def _standard_student_t(
         return WHOLE_LINE
     if quantity == "quantile":
         return _find_t_quantile(values, degrees_of_freedom, values)
-    return _evaluate_scipy(stats.t, quantity, values, (degrees_of_freedom,))
+    return _evaluate_t(quantity, values, degrees_of_freedom)
 
 
 def _standard_skewed_student_t(
@@ -152,7 +186,6 @@ def _standard_skewed_student_t(
     shift = 4 * skew * peak * (variance / (degrees_of_freedom - 1))
     stretch = np.sqrt(1 + 3 * skew**2 - shift**2)
     unit = np.sqrt(variance / degrees_of_freedom)
-    shape = (degrees_of_freedom,)
     if quantity == "quantile":
         left = values < (1 - skew) / 2
         side = np.where(left, 1 - skew, 1 + skew)
@@ -163,14 +196,14 @@ def _standard_skewed_student_t(
         points = stretch * values + shift
         if quantity == "density":
             side = np.where(points < 0, 1 - skew, 1 + skew)
-            density = _evaluate_scipy(stats.t, "density", points / (unit * side), shape)
+            density = _evaluate_t("density", points / (unit * side), degrees_of_freedom)
             return stretch / unit * density
         # Each side uses the smaller tail, which keeps its digits.
-        left_tail = _evaluate_scipy(
-            stats.t, "cumulative", np.minimum(points, 0) / (unit * (1 - skew)), shape
+        left_tail = _evaluate_t(
+            "cumulative", np.minimum(points, 0) / (unit * (1 - skew)), degrees_of_freedom
         )
-        right_tail = _evaluate_scipy(
-            stats.t, "cumulative", -np.maximum(points, 0) / (unit * (1 + skew)), shape
+        right_tail = _evaluate_t(
+            "cumulative", -np.maximum(points, 0) / (unit * (1 + skew)), degrees_of_freedom
         )
         return np.where(points < 0, (1 - skew) * left_tail, 1 - (1 + skew) * right_tail)
 
@@ -230,7 +263,15 @@ def _standard_johnson_su(
     """
     if quantity == "support":
         return WHOLE_LINE
-    return _evaluate_scipy(stats.johnsonsu, quantity, values, (skew, tail))
+    result = _evaluate_scipy(stats.johnsonsu, quantity, values, (skew, tail))
+    if quantity == "density":
+        # The square of such a point exceeds double precision. Here, sqrt(1 + x**2) is |x|.
+        far = np.abs(values) > _FAR
+        normal = skew + tail * np.arcsinh(values[far])
+        with np.errstate(under="ignore", over="ignore"):
+            factor = np.exp(-(normal**2) / 2) / np.sqrt(2 * np.pi)
+            result[far] = factor * (tail / np.abs(values[far]))
+    return result
 
 
 def student_t_distribution(
