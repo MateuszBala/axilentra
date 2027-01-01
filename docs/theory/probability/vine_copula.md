@@ -429,16 +429,17 @@ The last limit is a rule of thumb, and data just below it also suffer. In two in
 simulations, and with 28% equal values in 47%. Without equal values, it was 3%.
 
 **An error after the fit.** The package is not reliable for very strong relations. It computes wrong
-numbers for large parameters of the Joe and Frank copulas. It also searches only up to 20 for Gumbel and
-28 for Clayton, and returns this end even if the data need a larger parameter. So the function stops if a
-parameter exceeds the limit: 15 for Joe, 19.9 for Gumbel, 20 for Frank, 27.9 for Clayton, or a correlation
-that differs from 1 or −1 by less than 0.000001. The message names the columns and the family. Remove one
-of the columns. Sometimes, another order or structure also helps. The package chooses the family, so the
-message can name a Joe copula, although the data are closer to another family.
+numbers for large parameters of the Joe and Frank copulas. Its search also ends at 20 for Gumbel, 28 for
+Clayton, and −35 for Frank, and it returns this end even if the data need a parameter beyond it. So the
+function stops if a parameter is above 15 for Joe, 19.9 for Gumbel, 20 for Frank, or 27.9 for Clayton, if
+it is below −34.9 for Frank, or if a correlation differs from 1 or −1 by less than 0.000001. The message
+names the columns and the family. Remove one of the columns. Sometimes, another order or structure also
+helps. The package chooses the family, so the message can name a Joe copula, although the data are closer
+to another family. So data from a Clayton copula with a parameter above about 15 are often refused too.
 
 **Two limits of the search without an error.** First, if a relation is even stronger, the package can
-choose another family instead, usually Student t with a correlation above 0.998. In five samples of 2,000
-rows from a Gumbel copula with the parameter 40, the density in the middle was 26 to 28 instead of 28.8.
+choose another family instead, usually Student t with a correlation above 0.998. In 40 samples of 2,000
+rows from a Gumbel copula with the parameter 40, the density in the middle was 25 to 29 instead of 28.8.
 Such columns carry nearly the same information, so use only one of them. Second, the package does not
 search below 2 degrees of freedom. For data with 1 degree of freedom, it returned 2, and a correlation of
 about 0.7 instead of 0.6. So a result of 2.00 means "2 or fewer", and then the model can be wrong about
@@ -462,15 +463,14 @@ the true density can be large. Always report how many results are `NaN`.
 `log_likelihood` is `NaN` if the sum over the data is unreliable. Then the families and the parameters
 are uncertain too. Remove columns that carry similar information.
 
-**How accurate are the other numbers?** We compared them with a calculation with many more digits. Where
-a density was returned by a model that was fitted to data, it was within about 2% in every check we made,
+**How accurate are the other numbers?** We compared them with a calculation with many more digits. Where a
+density was returned by a model that was fitted to data, it was within about 2% in every check we made,
 also when we searched for the worst points on purpose, and within 0.1% if all positions were at least
-0.0001 away from 0 and 1. For
-densities below 1, this means an error below 0.02 and 0.001. With two columns, a density below about
-1e-300 is only known to be that small. In an ordinary test with 25,000 random
-points, 3 to 6 columns, and moderate strength, the largest error was 0.0002%. The checks covered up to 20
-columns, but only a few models with so many. They are evidence, not a guarantee. This error concerns only
-the calculation. The error of the *model*, because of few data or a wrong assumption, is usually much
+0.0001 away from 0 and 1. For densities below 1, this means an error below 0.02 and 0.001. With two
+columns, a density below about 1e-300 is only known to be that small. In an ordinary test with 25,000
+random points, 3 to 6 columns, and moderate strength, the largest error was 0.0002%. The checks covered up
+to 20 columns, but only a few models with so many. They are evidence, not a guarantee. This error concerns
+only the calculation. The error of the *model*, because of few data or a wrong assumption, is usually much
 larger.
 
 ## Properties, computational characteristics, and limitations

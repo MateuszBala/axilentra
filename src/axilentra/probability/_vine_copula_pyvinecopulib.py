@@ -28,8 +28,10 @@ _FAMILIES = {
     pv.BicopFamily.joe: "joe",
 }
 # The package can return wrong densities for larger parameters of the Joe and Frank copulas. Its
-# search stops at 20 for Gumbel and at 28 for Clayton, even if the data need a larger parameter.
+# search stops at 20 for Gumbel, at 28 for Clayton, and at -35 for Frank, even if the data need a
+# parameter beyond this end.
 _LARGEST_PARAMETERS = {"joe": 15.0, "gumbel": 19.9, "frank": 20.0, "clayton": 27.9}
+_SMALLEST_FRANK_PARAMETER = -34.9
 _LARGEST_CORRELATION = 1 - 1e-6
 # With fewer rows, the package always selects independence.
 _SMALLEST_SAMPLE = 10
@@ -289,7 +291,9 @@ def _check_strength(pair: VinePair) -> None:
             "another order or structure may also help"
         )
     limit = _LARGEST_PARAMETERS.get(pair.family, np.inf)
-    if parameter > limit:
+    if parameter < 0:  # Only Frank, because the limit of the correlation is checked above.
+        limit = _SMALLEST_FRANK_PARAMETER if pair.family == "frank" else -np.inf
+    if abs(parameter) > abs(limit):
         raise ValueError(
             f"{name} depend on each other too strongly for an accurate density: remove one of "
             "them; another order or structure may also help (the best family for this pair is "

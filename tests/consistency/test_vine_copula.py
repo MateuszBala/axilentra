@@ -758,6 +758,7 @@ def test_strong_relations_within_the_limits_are_accurate(
         (("joe", 0, (28.0,)), "columns 0 and 1 depend .* joe with the parameter 28, .* is 15"),
         (("gumbel", 90, (40.0,)), "gumbel with the parameter 40, and the limit is 19.9"),
         (("clayton", 180, (27.95,)), "clayton with the parameter 27.95, and the limit is 27.9"),
+        (("frank", 0, (-34.95,)), "frank with the parameter -34.95, and the limit is -34.9"),
         (("frank", 0, (25.0,)), "frank with the parameter 25, and the limit is 20"),
         (("gaussian", 0, (-0.9999999,)), "columns 0 and 1 carry almost the same information"),
     ],
@@ -778,15 +779,43 @@ def test_too_strong_relations_raise(
         vine_copula(values, [[0.5] * 3], range(3))
 
 
-@pytest.mark.parametrize(("family", "parameter"), [("gumbel", 24.0), ("clayton", 28.0)])
-def test_parameter_at_the_end_of_the_search_raises(family: str, parameter: float) -> None:
-    # Arrange: the package stops at 20 for Gumbel and at 28 for Clayton.
-    member = getattr(pv.BicopFamily, family)
-    values = pv.Bicop(member, 0, np.array([[parameter]])).sample(2000, seeds=[1, 2, 3])
+def test_parameter_at_the_end_of_the_search_raises() -> None:
+    # Arrange: the package stops at 20 for Gumbel and at -35 for Frank. It cannot draw data from a
+    # Frank copula beyond this end, so they come from the inverse of the conditional probability.
+    member = pv.BicopFamily.gumbel
+    gumbel = pv.Bicop(member, 0, np.array([[24.0]])).sample(2000, seeds=[1, 2, 3])
+    u, p = np.random.default_rng(1).random((2, 2000))
+    a = 45.0  # The parameter -45 is the parameter 45 with one reversed column.
+    rest = (1 - p) * np.exp(-a * u)
+    v = -np.log((p * np.exp(-a) + rest) / (p + rest)) / a
 
     # Act & Assert
-    with pytest.raises(ValueError, match="columns 0 and 1 depend on each other too strongly"):
-        vine_copula(values, [[0.5, 0.5]], [0, 1])
+    with pytest.raises(ValueError, match="gumbel with the parameter 20, and the limit is 19.9"):
+        vine_copula(gumbel, [[0.5, 0.5]], [0, 1])
+    with pytest.raises(ValueError, match="frank with the parameter -35, and the limit is -34.9"):
+        vine_copula(np.column_stack([u, 1 - v]), [[0.5, 0.5]], [0, 1])
+
+
+@pytest.mark.parametrize("structure", STRUCTURES)
+def test_strong_opposite_relations_are_accurate(
+    structure: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    independent: Pair = ("independence", 0, ())
+    trees = [[("frank", 0, (-34.0,))] * 2, [independent]]
+    use_model(monkeypatch, trees, structure)
+    values = np.random.default_rng(1).random((20, 3))
+    middle = np.linspace(0.1, 0.9, 30)
+    points = np.column_stack([middle, 1 - middle, middle + 0.02])
+    if structure == "star":
+        points = points[:, [1, 0, 2]]
+
+    # Act
+    density = vine_copula(values, points, range(3), structure=structure).density
+
+    # Assert
+    expected = np.exp(compute_directly(trees, points, structure))
+    np.testing.assert_allclose(density, expected, rtol=1e-9)
 
 
 def test_density_beyond_the_range_of_numbers_is_nan(monkeypatch: pytest.MonkeyPatch) -> None:
