@@ -136,6 +136,8 @@ make check
 make test-release
 make docs-check
 make test-minimum
+make test-pymc PYMC_TEST_OPTIONS=
+make test-pymc-minimum PYMC_TEST_OPTIONS=
 make check-distribution ARTIFACT=wheel
 make check-distribution ARTIFACT=sdist
 ```

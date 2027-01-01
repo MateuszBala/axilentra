@@ -192,6 +192,36 @@ others. With `criterion="bic"`, the model contains fewer relations that do not e
 `criterion="aic"`, it misses fewer weak ones. The [theory page](../theory/probability/vine_copula.md)
 compares them with examples.
 
+**Learning unknown numbers from data**
+
+These methods need the extra `pymc`. Install it with `python -m pip install "axilentra[pymc]"`.
+
+| Method | What it does | Backends | Extra | Theory |
+| --- | --- | --- | --- | --- |
+| `no_u_turn_sampling` | Draws from the posterior distribution of a PyMC model. | `"pymc"` | `pymc` | [No-U-turn sampling](../theory/probability/no_u_turn_sampling.md) |
+| `hierarchical_normal_model` | Combines estimates of similar groups with a hierarchical normal model. | `"pymc"` | `pymc` | [Hierarchical normal model](../theory/probability/hierarchical_normal_model.md) |
+| `gaussian_variational_inference` | Approximates the posterior distribution of a PyMC model by normal ones. | `"pymc"` | `pymc` | [Gaussian variational inference](../theory/probability/gaussian_variational_inference.md) |
+
+The posterior distribution says which values of an unknown number are plausible after the data are
+known.
+
+**Which function?**
+
+- Choose `hierarchical_normal_model` if you have an estimate and its standard error for each of several
+  similar groups, such as schools or studies. You do not have to write a model.
+- Choose `no_u_turn_sampling` for any other model. You write it with PyMC.
+- Choose `gaussian_variational_inference` for a fast first look at such a model. Its means are often good,
+  but its standard deviations can be clearly wrong. Use `no_u_turn_sampling` for conclusions.
+
+All three check their own result. A problem that may change the result gives an
+`axilentra.errors.ConvergenceWarning`. If the result is not usable, they raise
+`axilentra.errors.ConvergenceError`, and you find the result in the attribute `result` of the error to
+see what went wrong. Without a warning, the result can still be wrong, for example if the distribution
+has a second peak that was never visited.
+
+The same `seed` gives the same result on the same computer with the same versions of the packages.
+Another computer can give slightly different numbers.
+
 **Comparing distributions and describing uncertain inputs**
 
 | Method | What it does | Backends | Extra | Theory |
@@ -260,6 +290,12 @@ These rules hold for every function:
 
 .. autofunction:: axilentra.probability.vine_copula
 
+.. autofunction:: axilentra.probability.no_u_turn_sampling
+
+.. autofunction:: axilentra.probability.hierarchical_normal_model
+
+.. autofunction:: axilentra.probability.gaussian_variational_inference
+
 .. autofunction:: axilentra.probability.hellinger_distance
 
 .. autofunction:: axilentra.probability.polynomial_chaos_basis
@@ -277,7 +313,13 @@ Methods with several results return one of these objects from `axilentra.results
 .. autoclass:: axilentra.results.Distribution
    :members: parameters
 
+.. autoclass:: axilentra.results.GaussianVariationalInference
+
+.. autoclass:: axilentra.results.HierarchicalNormalModel
+
 .. autoclass:: axilentra.results.Interval
+
+.. autoclass:: axilentra.results.MarkovChainSample
 
 .. autoclass:: axilentra.results.PolynomialChaosBasis
 

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Task: Test the methods that use PyMC in an isolated environment, and measure
+#       the coverage of their backends. The project environment (.venv) is not
+#       changed.
+# Arguments: [--minimum] [PYTEST_OPTION ...]
+#       --minimum uses the oldest version of PyMC that pyproject.toml allows.
+# Last edited: 2027-01-01
+# Script version: 1.0.0
+
+set -euo pipefail
+
+if ! command -v uv >/dev/null 2>&1; then
+  echo "Error: required tool 'uv' is not installed." >&2
+  exit 1
+fi
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+RUN=(uv run --isolated --no-default-groups --group pymc-test --extra pymc)
+if [[ "${1:-}" == "--minimum" ]]; then
+  shift
+  VERSION="$(sed -nE 's/^pymc = \["pymc>=([0-9.]+)"\]$/\1/p' pyproject.toml)"
+  if [[ -z "$VERSION" ]]; then
+    echo "Error: could not read the minimum version of PyMC from pyproject.toml." >&2
+    exit 1
+  fi
+  RUN+=(--with "pymc==$VERSION")
+fi
+
+"${RUN[@]}" python -c 'import numpy, pymc; print("PyMC", pymc.__version__, "NumPy", numpy.__version__)'
+# The options of pyproject.toml are replaced, because they leave these tests out.
+"${RUN[@]}" pytest -q -o addopts='' --doctest-modules \
+  --cov --cov-config=tests/pymc/coverage.toml --cov-report=term-missing \
+  "$@" tests/pymc \
+  tests/documentation/test_theory_pages.py::test_examples_with_pymc_print_nearly_the_documented_output \
+  src/axilentra/probability/_gaussian_variational_inference.py \
+  src/axilentra/probability/_hierarchical_normal_model.py \
+  src/axilentra/probability/_no_u_turn_sampling.py

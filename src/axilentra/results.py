@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -526,6 +526,113 @@ class VineCopula:
     pairs: tuple[VinePair, ...]
     log_likelihood: float
     parameter_count: int
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class MarkovChainSample:
+    """Hold draws from the posterior distribution of a model, and how reliable they are.
+
+    This result type is experimental and may change between releases. Fields cannot be
+    reassigned, but the dictionaries and arrays are mutable.
+
+    The keys of all dictionaries are the names of the variables of the model: first the unknown
+    variables, then the values that the model derives from them with ``pymc.Deterministic``.
+
+    Parameters
+    ----------
+    draws : dict of str to numpy.ndarray
+        Draws of each variable, with the shape ``(chains, draws, *shape of the variable)``.
+    divergences : numpy.ndarray
+        Booleans with the shape ``(chains, draws)``. ``True`` marks a step whose calculation
+        failed. Even a few can mean that a part of the distribution is missing.
+    convergence_ratios : dict of str to numpy.ndarray
+        R-hat of each element of a variable. It compares the chains with each other and is close
+        to 1 if they agree. It is ``NaN`` for a derived value that is constant.
+    effective_sizes : dict of str to numpy.ndarray
+        Number of independent draws that would be equally accurate. It is the smaller one of two
+        numbers, for the center and for the ends of the distribution.
+    standard_errors : dict of str to numpy.ndarray
+        Standard error of the mean of the draws. It comes only from the limited number of draws,
+        and says how many digits of the mean are reliable.
+    """
+
+    draws: dict[str, NDArray[Any]]
+    divergences: NDArray[np.bool_]
+    convergence_ratios: dict[str, NDArray[np.float64]]
+    effective_sizes: dict[str, NDArray[np.float64]]
+    standard_errors: dict[str, NDArray[np.float64]]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class HierarchicalNormalModel:
+    """Hold draws from the posterior distribution of a hierarchical normal model.
+
+    This result type is experimental and may change between releases. Fields cannot be
+    reassigned, but the arrays are mutable. The same row of all arrays belongs together.
+
+    Parameters
+    ----------
+    mean : numpy.ndarray
+        Draws of the mean of all possible groups, with the shape ``(draws,)``.
+    spread : numpy.ndarray
+        Draws of the standard deviation of the true effects between groups, with the shape
+        ``(draws,)``.
+    effects : numpy.ndarray
+        Draws of the true effect of each group, with the shape ``(draws, groups)``.
+    spread_scale : float
+        Expected spread that was used: the one of the caller, or the one from the data.
+    effective_size : float
+        Number of independent draws that would be equally accurate, from all internal draws. It is
+        the smaller one of the numbers for ``mean`` and ``spread``.
+    """
+
+    mean: NDArray[np.float64]
+    spread: NDArray[np.float64]
+    effects: NDArray[np.float64]
+    spread_scale: float
+    effective_size: float
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class GaussianVariationalInference:
+    """Hold an approximation of the posterior distribution of a model, and how good it is.
+
+    This result type is experimental and may change between releases. Fields cannot be
+    reassigned, but the dictionaries and arrays are mutable.
+
+    The keys of all dictionaries are the names of the variables of the model: first the unknown
+    variables, then the values that the model derives from them with ``pymc.Deterministic``.
+
+    Parameters
+    ----------
+    means : dict of str to numpy.ndarray
+        Mean of each variable in the approximation.
+    standard_deviations : dict of str to numpy.ndarray
+        Standard deviation of each variable in the approximation.
+    draws : dict of str to numpy.ndarray
+        Independent draws from the approximation, with the shape
+        ``(draws, *shape of the variable)``.
+    lower_bounds : numpy.ndarray
+        Noisy estimate of the lower bound of the log evidence after each iteration, with the shape
+        ``(iterations,)``. A plot shows whether the curve has become flat.
+    correction : float
+        Largest change of a mean or standard deviation of a variable of the model if the draws are
+        weighted by the exact density, as a share of the standard deviation. Small is good. It
+        does not cover quantities that you calculate from ``draws``.
+    pareto_shape : float
+        Shape of the distribution of the weights, k-hat. Above 0.7, the approximation can miss a
+        part of the distribution.
+    relative_effective_size : float
+        How equal the weights are, from 0 to 1. It is 1 if the approximation is exact.
+    """
+
+    means: dict[str, NDArray[np.float64]]
+    standard_deviations: dict[str, NDArray[np.float64]]
+    draws: dict[str, NDArray[Any]]
+    lower_bounds: NDArray[np.float64]
+    correction: float
+    pareto_shape: float
+    relative_effective_size: float
 
 
 @dataclass(frozen=True, slots=True, repr=False)

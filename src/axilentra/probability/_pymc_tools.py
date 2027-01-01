@@ -1,0 +1,321 @@
+"""Shared parts of the backends that use PyMC.
+
+PyMC is imported only inside functions, so that tests without PyMC can import this module.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+import warnings
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+
+from axilentra._warnings import hide_warnings
+from axilentra.errors import ConvergenceWarning
+
+# Limits of Vehtari et al. (2021) for a warning.
+_LARGEST_RATIO = 1.01
+_SMALLEST_EFFECTIVE_SIZE = 400
+# Above this ratio, the draws are not returned as a result. The limit comes from our own trials.
+_LARGEST_RATIO_OF_RESULT = 1.1
+
+_PACKAGE = str(Path(__file__).parents[1])
+
+_LOCK = threading.Lock()
+_FASTMATH = {"users": 0, "before": True}
+
+
+@contextmanager
+def exact_arithmetic() -> Iterator[None]:
+    """Make the calculations of PyTensor repeatable in a block.
+
+    With the setting `fastmath` of numba, the last bits of a result depend on whether the machine
+    code is new or comes from the cache. The setting is global, so the last of several threads
+    restores it. The block also hides the floating-point warnings of NumPy for this thread,
+    because PyMC itself has harmless underflows.
+
+    Yields
+    ------
+    None
+        Nothing.
+    """
+    import pytensor
+
+    with _LOCK:
+        if _FASTMATH["users"] == 0:
+            _FASTMATH["before"] = pytensor.config.numba__fastmath
+            pytensor.config.numba__fastmath = False
+        _FASTMATH["users"] += 1
+    try:
+        with np.errstate(all="ignore"):
+            yield
+    finally:
+        with _LOCK:
+            _FASTMATH["users"] -= 1
+            if _FASTMATH["users"] == 0:
+                pytensor.config.numba__fastmath = _FASTMATH["before"]
+
+
+@contextmanager
+def hide_log(name: str) -> Iterator[None]:
+    """Hide the messages of one logger in a block, only for the current thread.
+
+    Parameters
+    ----------
+    name : str
+        Name of the logger.
+
+    Yields
+    ------
+    None
+        Nothing.
+    """
+    thread = threading.get_ident()
+
+    def keep(record: logging.LogRecord) -> bool:
+        """Keep the messages of other threads.
+
+        Parameters
+        ----------
+        record : logging.LogRecord
+            Message to judge.
+
+        Returns
+        -------
+        bool
+            Whether another thread wrote the message.
+        """
+        return record.thread != thread
+
+    logger = logging.getLogger(name)
+    logger.addFilter(keep)
+    try:
+        yield
+    finally:
+        logger.removeFilter(keep)
+
+
+def warn_of_convergence(reasons: list[str], advice: str) -> None:
+    """Give one warning with all reasons, at the line of the caller of the library.
+
+    Parameters
+    ----------
+    reasons : list of str
+        What was noticed; without reasons, there is no warning.
+    advice : str
+        What may help, without a period at the end.
+    """
+    if reasons:
+        warnings.warn(
+            f"{'; '.join(reasons)}. {advice}", ConvergenceWarning, skip_file_prefixes=(_PACKAGE,)
+        )
+
+
+def check_model(model: object) -> None:
+    """Require a PyMC model with continuous unknown variables and a density with a slope.
+
+    Parameters
+    ----------
+    model : object
+        Model given by the caller.
+
+    Raises
+    ------
+    TypeError
+        If it is not a PyMC model.
+    ValueError
+        If it has no unknown variables, if one is discrete, or if the density has no derivative.
+    """
+    import pymc as pm
+
+    if not isinstance(model, pm.Model):
+        raise TypeError(f"model must be a pymc.Model, not {type(model).__name__}")
+    if not model.free_RVs:
+        raise ValueError("model has no unknown variables")
+    discrete = [v.name for v in model.free_RVs if np.dtype(v.dtype).kind != "f"]
+    if discrete:
+        message = f"model has discrete unknown variables: {', '.join(discrete)}. "
+        if any(name.endswith("_unobserved") for name in discrete):
+            message += "PyMC adds a variable '..._unobserved' for missing (NaN) data; remove them"
+        else:
+            message += "Sum the density over their values, for example with pymc.Mixture"
+        raise ValueError(message)
+    try:
+        with hide_warnings():
+            model.dlogp()
+    except Exception as error:  # PyTensor has several classes for this, without a common base
+        raise ValueError("the density of model has no derivative") from error
+
+
+class _InterruptedChain(Exception):
+    """Stop all chains after Ctrl+C.
+
+    PyMC catches `KeyboardInterrupt`, ends only the current chain, and starts the next one.
+    """
+
+
+def run_chains(
+    model: Any, draws: int, *, warmup: int, chains: int, target_accept: float, seed: int
+) -> tuple[dict[str, NDArray[Any]], NDArray[np.bool_]]:
+    """Draw with the no-U-turn sampler of PyMC, in one process and without any output.
+
+    Parameters
+    ----------
+    model : pymc.Model
+        Checked model.
+    draws : int
+        Number of draws of each chain.
+    warmup : int
+        Number of earlier steps of each chain that only adapt the sampler.
+    chains : int
+        Number of chains.
+    target_accept : float
+        Aim for the average acceptance probability, between 0 and 1.
+    seed : int
+        Non-negative seed of any size.
+
+    Returns
+    -------
+    values : dict of str to numpy.ndarray
+        Draws of each variable with the shape ``(chains, draws, *shape of the variable)``.
+    divergences : numpy.ndarray
+        Booleans with the shape ``(chains, draws)``.
+
+    Raises
+    ------
+    ValueError
+        If the density is not finite at the start.
+    KeyboardInterrupt
+        If the user stopped the calculation.
+    """
+    import pymc as pm
+    from pymc.exceptions import SamplingError
+
+    counts = [0] * chains
+
+    def count_steps(trace: object, draw: Any) -> None:
+        """Count the steps, and stop if the previous chain is incomplete.
+
+        Parameters
+        ----------
+        trace : object
+            Draws so far; not used.
+        draw : Any
+            Description of the last step by PyMC.
+        """
+        if counts[draw.chain] == 0 and any(0 < n < warmup + draws for n in counts):
+            raise _InterruptedChain
+        counts[draw.chain] += 1
+
+    try:
+        with exact_arithmetic():
+            tree = pm.sample(
+                draws,
+                tune=warmup,
+                chains=chains,
+                cores=1,
+                random_seed=np.random.default_rng(seed),
+                model=model,
+                nuts_sampler="pymc",  # the default would use nutpie if it is installed
+                target_accept=target_accept,
+                progressbar=False,
+                quiet=True,
+                compute_convergence_checks=False,
+                callback=count_steps,
+            )
+    except _InterruptedChain:
+        raise KeyboardInterrupt from None
+    except SamplingError as error:
+        raise ValueError(f"the density of model is not finite at the start: {error}") from error
+    if counts != [warmup + draws] * chains:
+        raise KeyboardInterrupt
+    variables = [*model.free_RVs, *model.deterministics]
+    values = {v.name: np.array(tree["posterior"][v.name].values) for v in variables}
+    return values, np.array(tree["sample_stats"]["diverging"].values, dtype=bool)
+
+
+def diagnose_chains(
+    values: NDArray[Any],
+) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+    """Measure how well the chains agree, and how accurate their mean is.
+
+    Parameters
+    ----------
+    values : numpy.ndarray
+        Draws of one variable with the shape ``(chains, draws, *shape of the variable)``.
+
+    Returns
+    -------
+    ratio : numpy.ndarray
+        R-hat of each element.
+    size : numpy.ndarray
+        Smaller one of the effective sizes for the center and for the ends.
+    error : numpy.ndarray
+        Standard error of the mean of the draws.
+    """
+    from arviz_stats.base import array_stats
+
+    table = np.asarray(values, dtype=np.float64)
+    axes = {"chain_axis": 0, "draw_axis": 1}
+    with np.errstate(all="ignore"):
+        ratio = array_stats.rhat(table, method="rank", **axes)
+        bulk = array_stats.ess(table, method="bulk", **axes)
+        tail = array_stats.ess(table, method="tail", prob=(0.05, 0.95), **axes)
+        error = array_stats.mcse(table, method="mean", **axes)
+    return np.asarray(ratio), np.asarray(np.minimum(bulk, tail)), np.asarray(error)
+
+
+def judge_chains(
+    ratios: Mapping[str, NDArray[Any]],
+    sizes: Mapping[str, NDArray[Any]],
+    divergences: int,
+    can_be_constant: Callable[[str], bool],
+) -> tuple[bool, list[str]]:
+    """Decide whether chains failed, and list the reasons for a warning.
+
+    Parameters
+    ----------
+    ratios : mapping of str to numpy.ndarray
+        R-hat of each element of each variable.
+    sizes : mapping of str to numpy.ndarray
+        Effective sizes with the same keys and shapes.
+    divergences : int
+        Number of divergent draws.
+    can_be_constant : callable
+        Tells for the name of a variable whether ``NaN`` is allowed.
+
+    Returns
+    -------
+    failed : bool
+        Whether the draws are not usable as a result.
+    reasons : list of str
+        Everything that the caller must know.
+    """
+    worst_ratio, worst_size = (0.0, ""), (np.inf, "")
+    for name in ratios:  # vectorization: ok - the variables have different shapes
+        ratio, size = np.ravel(ratios[name]), np.ravel(sizes[name])
+        if can_be_constant(name):
+            varies = ~np.isnan(ratio)
+            ratio, size = ratio[varies], size[varies]
+        if ratio.size:
+            # NaN is the worst case: every chain stays at one place.
+            worst_ratio = max(worst_ratio, (float(np.nan_to_num(ratio, nan=np.inf).max()), name))
+            worst_size = min(worst_size, (float(np.nan_to_num(size, nan=0).min()), name))
+    reasons = []
+    if worst_ratio[0] > _LARGEST_RATIO:
+        reasons.append(f"the chains disagree: R-hat is {worst_ratio[0]:.3f} for {worst_ratio[1]!r}")
+    if worst_size[0] < _SMALLEST_EFFECTIVE_SIZE:
+        reasons.append(
+            f"the draws are worth only {worst_size[0]:.0f} independent ones for {worst_size[1]!r}"
+        )
+    if divergences:
+        reasons.append(
+            f"{divergences} draw(s) diverged, so a part of the distribution may be missing"
+        )
+    return worst_ratio[0] > _LARGEST_RATIO_OF_RESULT, reasons

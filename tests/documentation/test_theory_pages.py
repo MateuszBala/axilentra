@@ -1,6 +1,7 @@
 """Checks that every method has a theory page, and that the examples of pages and guides run."""
 
 import re
+from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,16 @@ PAGES = {
 }
 GUIDES = [page for page in PAGES if page.startswith("guides/")]
 METHOD_PAGES = [page for page in PAGES if page not in GUIDES]
+PYMC_METHODS = [
+    method.id.split(".")[1] for method in list_methods() if method.default_backend == "pymc"
+]
+# Their examples run with the other tests of these methods, see `make test-pymc`.
+PYMC_PAGES = [
+    page
+    for page in PAGES
+    if re.search(rf"^(import pymc|from .* import .*({'|'.join(PYMC_METHODS)}))", PAGES[page], re.M)
+]
+NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 
 SUBSECTIONS = [
     "Problem statement",
@@ -96,19 +107,40 @@ def test_guide_and_theory_pages_link_each_other(guide: str) -> None:
     assert to_guide <= from_guide
 
 
-@pytest.mark.parametrize("page", PAGES)
-def test_theory_page_examples_print_the_documented_output(
-    page: str, capsys: pytest.CaptureFixture[str]
-) -> None:
-    # Arrange
+def _run_examples(page: str) -> str:
+    """Run all examples of a page one after the other, and return the documented output."""
     examples = re.findall(r"^```python\n(.*?)^```$", PAGES[page], re.MULTILINE | re.DOTALL)
     outputs = re.findall(r"^```text\n(.*?)^```$", PAGES[page], re.MULTILINE | re.DOTALL)
     namespace: dict[str, object] = {}
-
-    # Act
     for example in examples:
         exec(compile(example, page, "exec"), namespace)
+    assert examples
+    return "".join(outputs)
+
+
+@pytest.mark.parametrize("page", [page for page in PAGES if page not in PYMC_PAGES])
+def test_theory_page_examples_print_the_documented_output(
+    page: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Act
+    expected = _run_examples(page)
 
     # Assert
-    assert examples
-    assert capsys.readouterr().out == "".join(outputs)
+    assert capsys.readouterr().out == expected
+
+
+@pytest.mark.skipif(find_spec("pymc") is None, reason="PyMC has an environment of its own")
+@pytest.mark.parametrize("page", PYMC_PAGES)
+def test_examples_with_pymc_print_nearly_the_documented_output(
+    page: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Act
+    expected = _run_examples(page)
+    found = capsys.readouterr().out
+
+    # Assert: another processor or version of PyMC gives slightly different random draws.
+    assert NUMBER.sub("#", found) == NUMBER.sub("#", expected)
+    numbers = [float(number) for number in NUMBER.findall(expected)]
+    assert [float(number) for number in NUMBER.findall(found)] == pytest.approx(
+        numbers, rel=0.1, abs=0.05
+    )

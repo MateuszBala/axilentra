@@ -1,0 +1,161 @@
+"""Contract and reference tests of the hierarchical normal model."""
+
+import warnings
+
+import numpy as np
+import pymc as pm
+import pytest
+from conftest import assert_same
+from exact_hierarchical import Array, Exact
+
+from axilentra.errors import ConvergenceError, ConvergenceWarning
+from axilentra.probability import hierarchical_normal_model
+from axilentra.results import HierarchicalNormalModel
+
+SCHOOLS = (
+    np.array([28.0, 8, -3, 7, -1, 1, 18, 12]),
+    np.array([15.0, 10, 16, 11, 9, 11, 10, 18]),
+)
+
+
+def assert_quantiles(result: HierarchicalNormalModel, y: Array, s: Array, groups: int = 10) -> None:
+    """Compare three quantiles of all variables with the integration, in standard errors."""
+    exact = Exact(y, s, result.spread_scale)
+    for p in (0.1, 0.5, 0.9):
+        error = (p * (1 - p) / result.effective_size) ** 0.5
+        points = {"spread": exact.spread_quantile(p), "mean": exact.mean_quantile(p)}
+        for name, point in points.items():
+            assert abs(np.mean(getattr(result, name) < point) - p) < 5 * error, (name, p)
+        for group in range(min(len(y), groups)):
+            share = np.mean(result.effects[:, group] < exact.effect_quantile(group, p))
+            assert abs(share - p) < 5 * error, (group, p)
+
+
+@pytest.fixture(scope="module")
+def schools() -> HierarchicalNormalModel:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # good data give no warning
+        return hierarchical_normal_model(*SCHOOLS, 8000)
+
+
+def test_exact_calculation_agrees_with_known_values() -> None:
+    # Two-dimensional integration with another program: see the theory page.
+    exact = Exact(*SCHOOLS, 11.0)
+    mean = exact.center + exact.unit * float(exact.weights @ exact.mean)
+    first = exact.center + exact.unit * float(exact.weights @ exact.effects[:, 0])
+    assert mean == pytest.approx(7.861, abs=5e-4)
+    assert first == pytest.approx(10.22, abs=5e-3)
+
+
+def test_draws_agree_with_the_integration(schools: HierarchicalNormalModel) -> None:
+    assert_quantiles(schools, *SCHOOLS)
+
+
+def test_form_of_the_result(schools: HierarchicalNormalModel) -> None:
+    assert schools.spread_scale == pytest.approx(11)
+    assert schools.mean.shape == schools.spread.shape == (8000,)
+    assert schools.effects.shape == (8000, 8)
+    assert schools.effective_size > 1000
+
+
+def test_results_follow_the_units_and_a_shift(schools: HierarchicalNormalModel) -> None:
+    y, s = SCHOOLS
+    large = hierarchical_normal_model(y * 2.0**40, s * 2.0**40, 8000)
+    np.testing.assert_array_equal(large.effects, schools.effects * 2.0**40)
+    for factor, shift in ((1e150, 0), (1e-150, 1e-144)):
+        other = hierarchical_normal_model(y * factor + shift, s * factor, 8000)
+        effects = (other.effects - shift) / factor
+        np.testing.assert_allclose(effects, schools.effects, rtol=1e-6, atol=1e-6)
+
+
+def test_a_surrounding_model_of_the_caller_is_not_changed(
+    schools: HierarchicalNormalModel,
+) -> None:
+    with pm.Model() as model:
+        pm.Normal("x")
+        again = hierarchical_normal_model(*SCHOOLS, 8000)
+    assert_same(again, schools)
+    assert [v.name for v in model.free_RVs] == ["x"]
+
+
+def test_any_number_of_rows() -> None:
+    one = hierarchical_normal_model(*SCHOOLS, 1)
+    assert one.effects.shape == (1, 8)
+    assert one.effective_size > 1000  # from at least 8000 internal draws
+    many = hierarchical_normal_model([1, 4], [1, 2], 8001)
+    assert many.effects.shape == (8001, 2)
+
+
+def test_the_arguments_are_not_changed() -> None:
+    y, s = (numbers.copy() for numbers in SCHOOLS)
+    for numbers in (y, s):
+        numbers.flags.writeable = False
+    hierarchical_normal_model(y, s, 10)
+
+
+@pytest.mark.parametrize(
+    ("estimates", "errors"),
+    [
+        pytest.param([1.0, 4], [1.0, 2], id="two groups"),
+        pytest.param([5.0, 5], [1.0, 1], id="two equal groups"),
+        pytest.param([0.0, 50], [0.01, 100], id="two very different errors"),
+        pytest.param([10.0, 12, 11, 11], [1.0, 1, 1, 1000], id="one useless group"),
+        pytest.param([1.0, 2, 30, -100, 1.5], [0.01, 0.1, 10, 100, 1], id="many orders"),
+        pytest.param([5.0] * 6, [1.0, 2, 1, 3, 1, 2], id="equal estimates"),
+    ],
+)
+def test_difficult_data_agree_with_the_integration(
+    estimates: list[float], errors: list[float], capfd: pytest.CaptureFixture[str]
+) -> None:
+    # Arrange
+    y, s = np.array(estimates), np.array(errors)
+
+    # Act
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        result = hierarchical_normal_model(y, s, 8000)
+
+    # Assert
+    assert_quantiles(result, y, s)
+    assert capfd.readouterr() == ("", "")  # PyTensor can print long internal messages
+
+
+def test_a_scale_in_wrong_units_is_an_error() -> None:
+    # Act
+    with pytest.raises(ConvergenceError, match="units of estimates") as caught:
+        hierarchical_normal_model([0, 9], [1, 1], 1000, spread_scale=1e-10)
+
+    # Assert
+    assert isinstance(caught.value.result, HierarchicalNormalModel)
+    assert caught.value.result.mean.shape == (1000,)
+
+
+def test_a_scale_extremely_far_from_the_data_is_rejected() -> None:
+    with pytest.raises(ValueError, match="use the units of estimates"):
+        hierarchical_normal_model([0, 9], [1, 1], 1000, spread_scale=1e-200)
+
+
+def test_a_small_missing_part_gives_a_warning() -> None:
+    # Act: about 3% of the spread is near 3e-6, and the chains never go there.
+    with pytest.warns(ConvergenceWarning, match=r"0\.00% of them are below") as caught:
+        result = hierarchical_normal_model([0, 9], [1, 1], 8000, spread_scale=3e-6)
+
+    # Assert: without the warning, an interval of 95% would begin near 2 instead of 1e-5.
+    assert len(caught) == 1
+    assert "units of estimates" in str(caught[0].message)
+    assert np.quantile(result.spread, 0.025) > 0.5
+
+
+def test_an_overflow_is_an_error() -> None:
+    with pytest.raises(OverflowError, match="differences of estimates"):
+        hierarchical_normal_model([-1.7e308, 1.7e308], [1, 1], 10)
+
+
+@pytest.mark.slow
+def test_random_data_agree_with_the_integration() -> None:
+    rng = np.random.default_rng(0)
+    for seed in range(10):
+        size = (2, 3, 10, 300)[seed % 4]
+        s = 10 ** rng.uniform(-1, 1, size)
+        y = rng.normal(0, 2, size) + s * rng.standard_normal(size)
+        assert_quantiles(hierarchical_normal_model(y, s, 8000, seed=seed), y, s, groups=3)

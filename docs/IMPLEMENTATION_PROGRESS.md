@@ -454,7 +454,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0014)=
   <a name="c0014"></a>
-- [ ] **C0048** — Bayesian Inference (sampling) — ADAPTER? `pymc` — `0.5.0`
+- [x] **C0048** — Bayesian Inference (sampling) — FAMILY — `0.5.0`
 
   (c0048)=
   <a name="c0048"></a>
@@ -490,7 +490,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0258)=
   <a name="c0258"></a>
-- [ ] **C0263** — Hierarchical Bayesian Models (MCMC) — ADAPTER? `pymc` — `0.5.0`
+- [x] **C0263** — Hierarchical Bayesian Models (MCMC) — IMPLEMENTED — `pymc` — `0.5.0`
 
   (c0263)=
   <a name="c0263"></a>
@@ -502,7 +502,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0295)=
   <a name="c0295"></a>
-- [ ] **C0380** — MCMC — ADAPTER? `pymc` — `0.5.0`
+- [x] **C0380** — MCMC — IMPLEMENTED — `pymc` — `0.5.0`
 
   (c0380)=
   <a name="c0380"></a>
@@ -574,7 +574,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0708)=
   <a name="c0708"></a>
-- [ ] **C0710** — Variational Inference (I iterations, model cost) — ADAPTER? `pymc` — `0.5.0`
+- [x] **C0710** — Variational Inference (I iterations, model cost) — IMPLEMENTED — `pymc` — `0.5.0`
 
   (c0710)=
   <a name="c0710"></a>

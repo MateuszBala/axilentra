@@ -27,6 +27,7 @@ scipy = ["scipy>=1.18.0"]
 scikit-learn = ["scikit-learn>=1.8.0"]
 picard = ["python-picard>=0.8.1"]
 pyvinecopulib = ["pyvinecopulib>=1.0.1"]
+pymc = ["pymc>=6.5"]
 # Declared as an extra rather than a dependency group: ReadTheDocs installs
 # with pip and extra_requirements, and does not read PEP 735 groups.
 docs = [
@@ -62,6 +63,13 @@ dev = [
   "python-picard>=0.8.1",
   "pyvinecopulib>=1.0.1",
 ]
+# The tests of the methods with PyMC run in an environment of their own.
+pymc-test = ["pytest>=8", "pytest-cov>=5"]
+
+[tool.uv]
+# PyMC 6.5 needs NumPy below 2.6. Without this separation, uv would choose this older NumPy for
+# all tests.
+conflicts = [[{ extra = "pymc" }, { group = "dev" }]]
 
 [tool.ruff]
 line-length = 100
@@ -86,17 +94,32 @@ strict_optional = true
 
 [[tool.mypy.overrides]]
 # These packages do not publish type information.
-module = ["scipy.*", "sklearn.*", "picard.*", "pyvinecopulib.*"]
+module = ["scipy.*", "sklearn.*", "picard.*", "pyvinecopulib.*", "pymc.*", "pytensor.*", "arviz_stats.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 # The source is collected as well as the tests, for the examples in the
 # docstrings: they are published on the API pages, and nothing else runs them.
 testpaths = ["tests", "src"]
-addopts = "--cov=axilentra --cov-report=term-missing --doctest-modules --ignore=tests/release"
+# The examples of the methods with PyMC run with their tests, see `make test-pymc`.
+addopts = [
+  "--cov=axilentra",
+  "--cov-report=term-missing",
+  "--doctest-modules",
+  "--ignore=tests/release",
+  "--ignore=tests/pymc",
+  "--ignore=src/axilentra/probability/_gaussian_variational_inference.py",
+  "--ignore=src/axilentra/probability/_hierarchical_normal_model.py",
+  "--ignore=src/axilentra/probability/_no_u_turn_sampling.py",
+]
 markers = [
   "consistency: an analysis written with the package against one made outside it",
+  "slow: many random numbers or long chains; not part of the checks of each change",
 ]
+
+[tool.coverage.run]
+# `make test-pymc` measures these files, because they need PyMC.
+omit = ["*/probability/_*_pymc.py", "*/probability/_pymc_tools.py"]
 
 [tool.coverage.report]
 show_missing = true

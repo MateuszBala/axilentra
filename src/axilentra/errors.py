@@ -24,6 +24,41 @@ class ConvergenceError(AxilentraError, RuntimeError):
     The method returns no result in this case. If the underlying library raised
     an error, it is available as ``__cause__``. This exception is experimental
     and may change between releases.
+
+    Parameters
+    ----------
+    *args : object
+        Message of the error.
+    result : object, default None
+        Unreliable result, for methods that document it.
+
+    Attributes
+    ----------
+    result : object or None
+        Unreliable result of the calculation, to find out what went wrong. Do not
+        draw conclusions from it. It is ``None`` unless the method documents it.
+    """
+
+    def __init__(self, *args: object, result: object = None) -> None:
+        """Store the message and the unreliable result.
+
+        Parameters
+        ----------
+        *args : object
+            Message of the error.
+        result : object, default None
+            Unreliable result, or ``None``.
+        """
+        super().__init__(*args)
+        self.result = result
+
+
+class ConvergenceWarning(UserWarning):
+    """Indicate that the result of an iterative calculation may be inaccurate.
+
+    The message says what was noticed and what may help. To turn these warnings
+    into errors, use ``warnings.simplefilter("error", ConvergenceWarning)``. This
+    warning is experimental and may change between releases.
     """
 
 
