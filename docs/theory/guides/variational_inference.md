@@ -1386,10 +1386,10 @@ good first look. For a conclusion that matters, run the sampler once as well.
 - **Approximate if sampling takes hours,** and if the unknown numbers are not closely related. With very much
   data, a single slope takes long, and a sampler needs many of them. Then the posterior is often close to a
   bell curve. But the approximation is good only if this bell curve is not tilted. See the example below.
-- **Do not use it to escape from divergent steps.** They show that the sampler cannot reach a part of the
-  posterior, as in the funnel. A bell curve without relations does not fit such a shape either, and it has no
-  divergent steps that could tell you. Write the model in another form, as in
-  [chapter 8 of the second guide](hierarchical_models.md#two-ways-to-write-the-same-model).
+- **Do not use it to escape from divergent steps.** They warn that the sampler may not reach a part of
+  the posterior, as in the funnel. A bell curve without relations does not fit such a shape either, and it has
+  no divergent steps that could tell you. First try a larger `target_accept`. If that does not help, write the
+  model in another form, as in [chapter 8 of the second guide](hierarchical_models.md#two-ways-to-write-the-same-model).
 - **Do not expect speed for small models.** In this guide, the approximation took about as long as the
   sampler, or longer. It makes 20,000 steps with 10 slopes each.
 
@@ -1419,7 +1419,8 @@ Before you use an approximation, answer these questions:
   before, and no warning has to appear.
 - Did I subtract the mean from the predictors of a regression?
 - Is there a `ConvergenceWarning`? Then use the sampler.
-- Did the sampler have divergent steps with this model? Then change the model first.
+- Did the sampler have divergent steps with this model? Then solve this first, with a larger
+  `target_accept` or another form of the model.
 - Are all quantities that I report part of the model?
 - Is one of my questions about rare, extreme values? Then the shape of the tail matters, and a bell curve
   is a bad witness.
