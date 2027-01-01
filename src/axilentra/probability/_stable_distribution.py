@@ -94,9 +94,11 @@ def stable_distribution(
 
     **Backends.** The default ``"numpy"`` is an own algorithm, because `scipy.stats.levy_stable`
     (checked with SciPy 1.18.1) returns wrong values for ordinary parameters without a
-    warning: the cumulative probability is wrong by up to 0.002 near the center, and can drop
-    to 0 far in the tail. The density can be wrong by a factor of more than 2, and for a
-    stability close to 1, SciPy calculates another distribution.
+    warning. The cumulative probability is wrong by up to 0.002 near the center. With a
+    skewness and a stability from about 0.5 to 1.15, this happens up to at least three scales
+    away from the center. Far in the tail, the probability can drop to 0. The density can be
+    wrong by a factor of more than 2, and for a stability close to 1, SciPy calculates another
+    distribution.
 
     Choose ``"scipy"`` to compare results with other software that uses SciPy. That backend
     raises `axilentra.errors.ConvergenceError` when it detects a wrong result, but it cannot

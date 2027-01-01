@@ -347,7 +347,7 @@ mean: 6.18 euros
 The numbers agree with the solution above.
 
 ```{figure} assets/generalized_hyperbolic_distribution_example.svg
-:alt: Left, the density of the price change from minus 5 to 20 euros with the peak at 5 euros and a longer right tail. Dashed lines mark the location at 2, the peak at 5, and the mean at 6.2 euros. Right, the correct density next to the result of passing alpha and beta without multiplying them by delta. The wrong curve is much lower and wider.
+:alt: Left, the density of the price change from minus 6 to 20 euros with the peak at 5 euros and a longer right tail. Dashed lines mark the location at 2, the peak at 5, and the mean at 6.2 euros. Right, the correct density next to the result of passing alpha and beta without multiplying them by delta. The wrong curve is much lower and wider.
 
 Left: the location, the peak, and the mean are three different points. Right: what happens if $\alpha$ and
 $\beta$ are passed without a conversion.

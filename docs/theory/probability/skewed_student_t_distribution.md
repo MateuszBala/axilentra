@@ -227,6 +227,10 @@ degrees of freedom for each side for this case. Axilentra does not contain it.
 - **The peak:** the density has no jump and no corner at the peak. Only its curvature jumps there.
 - **Quantiles:** they are checked as for Student's t-distribution. For some extremely small probabilities,
   the function raises `ConvergenceError`.
+- **Accuracy:** up to 30 degrees of freedom, the relative error of the cumulative probability was about
+  $10^{-13}$ at most in our comparison with mpmath. Between 1,000 and 30,000 degrees, SciPy is less
+  accurate: the relative error reached $10^{-9}$ for probabilities above $10^{-12}$, and $3 \cdot 10^{-8}$
+  for extremely small ones.
 - **Parameters are not estimated:** the functions evaluate a distribution that you describe.
 - **Execution:** the calculation runs on the CPU. There is no streaming interface.
 

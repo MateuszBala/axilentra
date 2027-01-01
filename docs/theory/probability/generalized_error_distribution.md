@@ -7,13 +7,14 @@ in two directions: extreme errors can be more common than expected, or less comm
 distribution covers both. One number, the `shape`, sets how quickly large errors become rare.
 
 - With the shape 1, it is the *Laplace distribution*, with a sharp peak and heavier tails than normal.
+- With a shape below 1, the peak is even sharper and the tails are even heavier.
 - With the shape 2, it is the normal distribution.
 - With a large shape, it is nearly the uniform distribution: all errors up to a limit are equally common,
   and larger ones hardly occur.
 
 The distribution is symmetric. It is also called the *exponential power distribution* or the *generalized
-normal distribution*. Its tails are lighter than those of [Student's
-t-distribution](student_t_distribution.md), whatever the shape.
+normal distribution*. Far enough from the center, its tails are lighter than those of [Student's
+t-distribution](student_t_distribution.md), whatever the shape. But for a small shape, this can be very far.
 
 The largest trap is the notation. Several authors use the same symbols for different widths, and in one
 common notation the shape even runs in the opposite direction. This page shows how to convert them.
@@ -101,6 +102,16 @@ large error grows:
 For $p < 2$, the tails are heavier than normal. But for every $p$, all powers of the values have a finite
 average, because $e^{-|z|^p}$ decreases faster than any power of $|z|$ grows. This is the important
 difference from Student's t-distribution.
+
+So the t-distribution always has the heavier tails in the end. But "in the end" can be far away. The table
+compares both for the standard deviation 1, with 5 degrees of freedom for the t-distribution:
+
+| Shape | Excess kurtosis | Large values are more common than for the t-distribution up to |
+| --- | --- | --- |
+| 0.3 | 171 | 427 standard deviations |
+| 0.5 | 22.2 | 31 standard deviations |
+| 1 | 3 | 3.9 standard deviations |
+| 1.5 | 0.76 | 2.2 standard deviations |
 
 ### Everything follows from the gamma distribution
 
@@ -217,8 +228,9 @@ formula.
 - *Taking over parameters from another program without comparing the formulas.* Check one known value: with
   the shape 2 and the standard deviation 1, the 97.5% quantile must be 1.960.
 - *Passing a shape for which larger means heavier*, such as $\beta$ above.
-- *Expecting very heavy tails.* Even the Laplace distribution makes 10 standard deviations very rare. If the
-  data contain such values, use [Student's t-distribution](student_t_distribution.md).
+- *Expecting very heavy tails for a shape of 1 or more.* Even the Laplace distribution makes 10 standard
+  deviations very rare. If the data contain such values, use [Student's
+  t-distribution](student_t_distribution.md).
 
 ## When, where, and why to use the method
 
@@ -232,7 +244,8 @@ Use the distribution when:
 Avoid it, or take care, when:
 
 - the two sides differ. See the [skewed t-distribution](skewed_student_t_distribution.md);
-- single values are very far away, such as 10 standard deviations;
+- single values are very far away, such as 10 standard deviations. A shape well below 1 allows them, but it
+  also gives an extremely sharp peak;
 - the peak is round but the tails are heavy. For $p < 2$, this distribution is always more pointed than the
   normal one. Student's t-distribution keeps a round peak.
 

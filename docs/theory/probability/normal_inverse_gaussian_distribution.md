@@ -342,7 +342,7 @@ The means and the standard deviations agree with the solution above. A loss is m
 although the mean is 0, because the rare good weeks are better than the rare bad ones are bad.
 
 ```{figure} assets/normal_inverse_gaussian_distribution_example.svg
-:alt: Left, the density of the weekly result from minus 8 to 14 thousand. The peak is near minus 1, and the right tail is longer. The area below 0, 55.6 percent, is shaded. Dashed lines mark the location at minus 3 and the mean at 0. Right, the densities for one and for two weeks. The second one is lower, wider, and more symmetric, and both have the mean 0.
+:alt: Left, the density of the weekly result from minus 9 to 14 thousand. The peak is near minus 1, and the right tail is longer. The area below 0, 55.6 percent, is shaded. Dashed lines mark the location at minus 3 and the mean at 0. Right, the densities for one and for two weeks. The second one is lower, wider, and more symmetric, and both have the mean 0.
 
 Left: the result of one week with the probability of a loss. Right: one week and the sum of two weeks.
 ```
@@ -504,8 +504,10 @@ This tutorial uses the method in practice, with a simple and an advanced noteboo
 ## References and Further Reading
 
 Scott, Würtz, Dong, and Tran define the distribution in the section 6.1 as a member of the generalized
-hyperbolic family. Navas-Palencia describes its construction and the integrals for the cumulative
-probability in the section 2.
+hyperbolic family. Take care with their equation (37) for the fourth moment: the term $\beta^2$ in the
+brackets must be $4 \beta^2$. Also with this correction, it gives the fourth {term}`cumulant`, and not the
+average of $(X - E[X])^4$. Navas-Palencia describes the construction of the distribution and the integrals
+for the cumulative probability in the section 2.
 
 ```{footbibliography}
 ```

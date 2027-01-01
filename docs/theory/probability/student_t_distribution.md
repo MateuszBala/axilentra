@@ -308,6 +308,9 @@ $\mu = 0$, and $\sigma = 1$.
   example, but not for $10^{-160}$. Close to the median, the quantile has fewer correct digits: the
   comparison allows a relative error of the probability of one millionth there, and of one billionth
   elsewhere.
+- **Very close to the center:** SciPy has small errors for exactly 1 and 4 degrees of freedom. For 1 degree,
+  the cumulative probability was wrong by up to $2 \cdot 10^{-9}$, and for 4 degrees, the quantile by up to
+  $3 \cdot 10^{-8}$ scales. This matters only if you calculate the difference of two nearly equal results.
 - **Parameters are not estimated:** the functions evaluate a distribution that you describe. They do not fit
   it to data.
 - **Execution:** the calculation runs on the CPU. There is no streaming interface.
@@ -318,10 +321,14 @@ $\mu = 0$, and $\sigma = 1$.
 - *Calculating a small upper tail as 1 minus the cumulative probability.* Use the mirrored distribution.
 - *Reading the density as a probability.* The density of a single point says only how dense the values are
   there. With a small scale, it is above 1.
-- *Passing a percentage.* The 5% quantile is `distribution_quantile(distribution, 0.05)`. The number 5
-  raises an error, but 0.5, meant as "0.5%", is the median.
+- *Passing a percentage.* Probabilities are numbers from 0 to 1. The 1% quantile is
+  `distribution_quantile(distribution, 0.01)`. The number 1 means 100%, and the result is infinite. The
+  number 0.5, meant as "0.5%", gives the median. Only numbers above 1, such as 5, raise an error.
 - *Choosing the degrees of freedom from the number of values.* The rule $\nu = n - 1$ is for the mean of a
   normal sample, not for the tails of data.
+- *Choosing between fitted distributions by eye.* If you fitted several distributions to the same data,
+  compare them with [Akaike weights](akaike_weights.md). They take into account that a distribution with
+  more parameters always fits better.
 - *Trusting estimated tails too much.* The degrees of freedom depend mostly on a few extreme values. Repeat
   the calculation with several values of $\nu$.
 

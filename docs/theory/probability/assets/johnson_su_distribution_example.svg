@@ -1827,9 +1827,14 @@ L 354.6 26.16
      <use xlink:href="#DejaVuSans-16" transform="translate(470.265625 0)"/>
     </g>
    </g>
+   <g id="patch_7">
+    <path d="M 106.490009 163.064738 
+Q 138.729575 182.347707 170.969142 201.630675 
+" style="fill: none; stroke: #000000; stroke-linecap: round"/>
+   </g>
    <g id="text_16">
     <!-- 24.4% -->
-    <g transform="translate(153.088255 217.065691) scale(0.0833 -0.0833)">
+    <g transform="translate(77.18156 157.632787) scale(0.1 -0.1)">
      <defs>
       <path id="DejaVuSans-8" d="M 4653 2053 
 Q 4381 2053 4226 1822 
@@ -1886,7 +1891,7 @@ z
      <use xlink:href="#DejaVuSans-8" transform="translate(222.65625 0)"/>
     </g>
    </g>
-   <g id="patch_7">
+   <g id="patch_8">
     <path d="M 265.919701 181.402251 
 Q 247.325053 198.555922 228.730405 215.709592 
 " style="fill: none; stroke: #000000; stroke-linecap: round"/>
@@ -1933,7 +1938,7 @@ z
     </g>
    </g>
    <g id="legend_1">
-    <g id="patch_8">
+    <g id="patch_9">
      <path d="M 242.398805 146.163979 
 L 348.769 146.163979 
 Q 350.435 146.163979 350.435 144.497979 
@@ -2102,7 +2107,7 @@ z
    </g>
   </g>
   <g id="axes_2">
-   <g id="patch_9">
+   <g id="patch_10">
     <path d="M 409.042344 238.677656 
 L 709.2 238.677656 
 L 709.2 26.16 
@@ -3457,22 +3462,22 @@ L 695.55647 238.611514
 L 559.121172 26.16 
 " clip-path="url(#pa7ddcc5c42)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #000000"/>
    </g>
-   <g id="patch_10">
+   <g id="patch_11">
     <path d="M 409.042344 238.677656 
 L 409.042344 26.16 
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="patch_11">
+   <g id="patch_12">
     <path d="M 709.2 238.677656 
 L 709.2 26.16 
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="patch_12">
+   <g id="patch_13">
     <path d="M 409.042344 238.677656 
 L 709.2 238.677656 
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="patch_13">
+   <g id="patch_14">
     <path d="M 409.042344 26.16 
 L 709.2 26.16 
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>

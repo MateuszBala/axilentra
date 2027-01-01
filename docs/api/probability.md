@@ -72,7 +72,7 @@ print(round(distribution_quantile(distribution, 0.95), 3))  # 2.132: 95% of the 
 | --- | --- | --- | --- | --- |
 | `student_t_distribution` | Creates a distribution with two equal, heavy tails. | `"scipy"` | `scipy` | [Student's t-distribution](../theory/probability/student_t_distribution.md) |
 | `skewed_student_t_distribution` | Creates a t-distribution with two different sides. Its location and scale are the mean and the standard deviation. | `"scipy"` | `scipy` | [Skewed t-distribution](../theory/probability/skewed_student_t_distribution.md) |
-| `generalized_error_distribution` | Creates a distribution between the Laplace, the normal, and the uniform one. | `"scipy"` | `scipy` | [Generalized error distribution](../theory/probability/generalized_error_distribution.md) |
+| `generalized_error_distribution` | Creates a symmetric distribution: from a sharp peak with heavy tails, over the Laplace and the normal one, to nearly the uniform one. | `"scipy"` | `scipy` | [Generalized error distribution](../theory/probability/generalized_error_distribution.md) |
 | `johnson_su_distribution` | Creates a skewed, heavy-tailed distribution that a simple formula turns into the normal one. | `"scipy"` | `scipy` | [Johnson SU distribution](../theory/probability/johnson_su_distribution.md) |
 | `generalized_hyperbolic_distribution` | Creates a member of a large family with moderately heavy tails. | `"scipy"` | `scipy` | [Generalized hyperbolic distribution](../theory/probability/generalized_hyperbolic_distribution.md) |
 | `normal_inverse_gaussian_distribution` | Creates the member of this family whose sums stay in the family. | `"scipy"` | `scipy` | [Normal inverse Gaussian distribution](../theory/probability/normal_inverse_gaussian_distribution.md) |
@@ -105,9 +105,10 @@ all of these distributions. They use the backend that was selected when the dist
 
 Keep the default, `"numpy"`. It is an own algorithm of Axilentra. For the other distributions, Axilentra
 uses the established SciPy library. Here, SciPy 1.18.1 returns wrong numbers for ordinary parameters
-without a warning: the cumulative probability is wrong by up to 0.002 near the center, and can drop to 0
-far in the tail, so that very large losses seem impossible. The density can be wrong by a factor of more
-than 2, and for a stability close to 1, SciPy calculates another distribution.
+without a warning. The cumulative probability is wrong by up to 0.002 near the center, and for some skewed
+distributions also at ordinary points. Far in the tail, it can drop to 0, so that very large losses seem
+impossible. The density can be wrong by a factor of more than 2, and for a stability close to 1, SciPy
+calculates another distribution.
 
 Choose `backend="scipy"` to compare results with other software that uses SciPy. This backend raises an
 error when it detects a wrong result, but it cannot detect all of them, and it never checks a density. One

@@ -212,8 +212,8 @@ def draw_skewed_definition() -> None:
         right.fill_between(points[part], density, color=color, alpha=0.4, linewidth=0)
         right.plot(points[part], density, color=BLUE)
     right.plot(points, distribution_density(symmetric, points), "--", color=GRAY)
-    right.text(-0.35, 0.12, "0.25", ha="center")
-    right.text(0.85, 0.12, "0.75", ha="center")
+    right.text(-0.36, 0.045, "0.25", ha="center")
+    right.text(0.85, 0.045, "0.75", ha="center")
     right.annotate(
         "symmetric",
         (-1.2, 0.17),
@@ -375,7 +375,7 @@ def draw_johnson_example() -> None:
     )
     left.axvline(13, **LEVEL)
     left.text(13.8, 0.108, "median 13")
-    left.text(6.6, 0.012, "24.4%", ha="center", fontsize="small")
+    left.annotate("24.4%", (8, 0.02), (-13, 0.045), arrowprops={"arrowstyle": "-"})
     left.annotate("24.4%", (20, 0.012), (27, 0.035), arrowprops={"arrowstyle": "-"})
     left.set(xlabel="delay in ms", ylabel="density per ms", title="Delay", ylim=(0, 0.118))
     left.legend(fontsize="small", loc="center right")
@@ -399,7 +399,8 @@ def draw_johnson_advanced(example: Example) -> None:
     for (name, pair), color, style in zip(limits.items(), (ORANGE, BLUE), ("-", "--"), strict=True):
         left.axvline(pair[0], color=color, linestyle=style, label=name)
         left.axvline(pair[1], color=color, linestyle=style)
-    left.set(xlabel="difference in kelvins", ylabel="density", title="Differences")
+    # The wide axis keeps the legend away from the lines.
+    left.set(xlabel="difference in kelvins", ylabel="density", title="Differences", xlim=(-6, 72))
     left.legend(fontsize="small")
     draw_histogram(right, example["scores"], np.arange(-4.5, 4.6, 0.25))
     normal = {"standard normal": (create_normal(), BLUE, "-")}

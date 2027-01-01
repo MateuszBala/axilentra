@@ -16,6 +16,12 @@ values with one or two limits. This function covers only the unbounded one.
 A **positive** `skew` makes the **left** tail longer here. In all other distributions of Axilentra, a
 positive `skew` makes the right tail longer. The sign follows the usual formula of this distribution, so
 that parameters from papers and from SciPy can be used without a change.
+
+The **order** of the arguments differs too. Here, `skew` comes first and `tail` second. In
+`normal_inverse_gaussian_distribution` and `generalized_hyperbolic_distribution`, `tail` comes before
+`skew`. Nothing warns you if both numbers are positive: the median of `johnson_su_distribution(1, 3)` is
+−0.34, and that of `johnson_su_distribution(3, 1)` is −10.02. Give the names, as in
+`johnson_su_distribution(skew=1, tail=3)`.
 ```
 
 You need the normal distribution and its standard deviation. The page of [Student's
@@ -212,6 +218,7 @@ the scores look a little more normal than they are.
 
 - *Using the wrong sign of `skew`.* This is the most frequent one. Nothing warns you, and the two sides are
   exchanged.
+- *Exchanging `skew` and `tail`.* See the warning at the top of this page.
 - *Expecting heavier tails for a larger `tail`.* It is the opposite.
 - *Passing the mean and the standard deviation as `location` and `scale`.* They differ by {eq}`js-moments`.
 - *Using the distribution for values with a hard limit*, such as waiting times. It gives negative values a
@@ -322,7 +329,7 @@ median with the wrong sign: 7.0 ms
 The numbers agree with the solution above. With the wrong sign, the median lies on the other side of 10 ms.
 
 ```{figure} assets/johnson_su_distribution_example.svg
-:alt: Left, the density of the delay from minus 5 to 45 ms. The peak is near 11.5 ms, and the right tail is long. The areas below 10 ms and above 17.5 ms are shaded, each with 24.4 percent. A dashed line marks the median at 13 ms. A dotted curve shows the wrong sign, with the long tail on the left. Right, the normal density of the scores with the same areas shaded, below minus 0.69 and above 0.69. They are symmetric.
+:alt: Left, the density of the delay from minus 15 to 45 ms. The peak is near 11.5 ms, and the right tail is long. The areas below 10 ms and above 17.5 ms are shaded, each with 24.4 percent. A dashed line marks the median at 13 ms. A dotted curve shows the wrong sign, with the long tail on the left. Right, the normal density of the scores with the same areas shaded, below minus 0.69 and above 0.69. They are symmetric.
 
 Left: density of the delay, and the density with the wrong sign. Right: the same areas for the scores.
 ```
@@ -334,10 +341,10 @@ one is spread over a longer range. On the right, the transformation has made bot
 
 ### Problem statement
 
-A furnace is always a little hotter than its set temperature. A control chart shall raise an alarm if the
-difference is unusual. The usual rule takes the mean plus and minus 3 standard deviations. For normal data,
-this gives 135 false alarms per 100,000 measurements on each side. *How many are there for skewed data, and
-what is a better rule?*
+A furnace is usually hotter than its set temperature. A control chart shall raise an alarm if the difference
+is unusual. The usual rule takes the mean plus and minus 3 standard deviations. For normal data, this gives
+135 false alarms per 100,000 measurements on each side. *How many are there for skewed data, and what is a
+better rule?*
 
 From long experience, the differences in kelvins follow a Johnson SU distribution with the skew −1, the
 tail 1.5, the location 10, and the scale 4. The numbers are constructed for this example.
