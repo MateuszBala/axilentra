@@ -494,7 +494,8 @@ $$ (vi-correlation)
 
 The true standard deviation is 1. So the uncertainty is too small by the factor $\sqrt{1 - \rho^2}$. This
 width is not arbitrary. It is the standard deviation of $\theta_1$ *if you already know* $\theta_2$. The
-approximation reports how uncertain one number is while the other one is held fixed.
+approximation reports how uncertain one number is while the other one is held fixed. With more than two
+numbers, *all* others are held fixed.
 
 *By hand,* for $\rho = 0.6$: $w = \sqrt{1 - 0.36} = \sqrt{0.64} = 0.8$, and the KL is $-\frac12 \ln 0.64 =
 0.223$.
@@ -756,7 +757,10 @@ the next step uses new draws, and the errors cancel over many steps.
 With noise, a search with a fixed step never comes to rest. It reaches the top and then trembles around it.
 So make the steps smaller with time: large ones at the beginning, to come near the top, and small ones at
 the end, to calm down. Bottou and others explain this in their section 4: with a fixed step, an error
-remains, and with shrinking steps, it goes to 0 {footcite:p}`bottou-2018`.
+remains. With shrinking steps, it goes to 0, if they do not shrink too fast {footcite:p}`bottou-2018`.
+
+A real search has to end, so a little noise always remains. Our function stops shrinking at a small value,
+0.001. This is why it takes the average of the last steps at the end.
 
 ### Steps in the right unit
 
@@ -774,6 +778,8 @@ Then it moves by
 $$
 \text{rate} \cdot \frac{a}{\sqrt{b}} .
 $$ (vi-adam)
+
+(The original rule adds a tiny number to $\sqrt b$, so that nobody divides by 0. We leave it out.)
 
 If all recent slopes are equal, then $a$ is the slope, and $\sqrt b$ is its size. So the fraction is 1 or
 $-1$, and the move is exactly the *rate*. If the slopes change their sign again and again, $a$ is almost 0,
@@ -803,9 +809,11 @@ needs very many steps.**
 ### Your own variational inference
 
 Now we have everything. The function below starts at the mean 0 and the width 1. The rate is `first_rate`
-in the first quarter of the search, then falls to 0.001, and stays there in the last quarter. At the end, we
-average the last eighth of the steps, to remove the rest of the noise. The function of Axilentra uses the
-same plan. Only its start is different: PyMC begins at a typical value of the prior, such as its mean.
+in the first quarter of the search, then falls to 0.001, and stays there in the last quarter. At the end,
+we average the last eighth of the steps, to remove the rest of the noise. The function of Axilentra uses
+the same plan for the rate. Two details are different in PyMC. It starts at a typical value of the prior,
+such as its mean. And to keep the width positive, it does not move $\ln w$, but a number $r$ with $w =
+\ln(1 + e^r)$. The best approximation is the same.
 
 ```python
 def approximate(slope, size, steps=20_000, first_rate=1.0):
@@ -929,11 +937,11 @@ a noisy ELBO for each step. Its last values are close to the exact $-2.517$ from
 
 ### Question 1: has the search arrived?
 
-At the top, the slopes are 0. So the function draws 50,000 values at the end and calculates the slopes once
-more, in units of the width. A slope that is not 0 means that the bound would still change. If one of them
-is above 0.25, the search has not arrived. Then the function stops with a `ConvergenceError`. It says that the search "has not settled, because its lower bound
-still changes". The error contains the unfinished result in its attribute `result`, so that you can look at
-it.
+At the top, the slopes are 0. So the function draws 50,000 values at the end and calculates the slopes
+once more, in units of the width. A slope that is not 0 means that the bound would still change. If one of
+them is above 0.25, the search has not arrived. Then the function stops with a `ConvergenceError`. It says
+that the search "has not settled, because its lower bound still changes". The error contains the
+unfinished result in its attribute `result`, so that you can look at it.
 
 Let us provoke it. The measurement is 1000 with the error 10, all values are equally plausible before, and
 the search starts at 0. We allow only 1,000 steps.
@@ -1168,8 +1176,10 @@ Very long times are almost three times as common in the approximation. Very shor
 too rare. (For the approximation, compare $\ln 5 = 1.609$ with the center $-0.5$: the distance is 2.109
 widths, and 1.75% lies above this.)
 
-So the sentence "variational inference always gives too little uncertainty" is wrong. It is true for bell
-curves with a correlation. For skewed targets, the error can go in both directions.
+So the sentence "variational inference always gives too little uncertainty" is wrong. It is true for each
+single number if the target is a bell curve with correlations. But even then, a quantity that you
+calculate from several numbers can get too much uncertainty, such as the difference in chapter 4. And for
+skewed targets, the error of a single number can go in both directions.
 
 ```{figure} assets/variational_inference_skewed.svg
 :alt: Two panels. Left, the densities of a waiting time from 0 to 6. The exact curve starts at 1 and falls evenly. The approximation starts at 0, rises steeply to about 1.1 at 0.2, falls below the exact curve at about 0.9, and is slightly above it again beyond 4. Right, the same two distributions for the logarithm of the waiting time from -6 to 3. The exact curve leans to the right and has a long tail on the left, and the approximation is a symmetric bell curve around -0.5.
@@ -1314,10 +1324,13 @@ warning: True
 ```
 
 Here, the approximation is not good enough. For the mean of all schools, only the center is right. Its
-standard deviation is 4.0 instead of 4.7. The spread is too small and much too certain, and so the effect in
-school A is pulled too far toward the others. The reason is the
-structure of the model. The spread and all effects depend on each other, and the approximation ignores every
-relation. The function gives a warning.
+standard deviation is 4.0 instead of 4.7. The spread is too small and much too certain, and so the effect
+in school A is pulled too far toward the others.
+
+The reason is the structure of the model. Its unknown numbers are the mean, the spread, and the eight $z$.
+The data connect them: for example, a larger spread needs smaller $z$ for the same effects. The
+approximation treats them as independent. The effects are calculated from them, so in the approximation,
+they still depend on the mean and the spread. But they inherit the errors. The function gives a warning.
 
 ```{figure} assets/variational_inference_comparison.svg
 :alt: Two panels with horizontal 95% intervals, blue for sampling and orange for the approximation. Left, the seals: for the level, the steepness, and the chance at 4 bar, both intervals are nearly equal. Right, the eight schools: for the mean, the spread, and the effect in school A, the orange intervals are shorter than the blue ones, most clearly on the upper side of the spread and of school A.
@@ -1372,8 +1385,12 @@ good first look. For a conclusion that matters, run the sampler once as well.
 - **Approximate if sampling takes hours,** and if the unknown numbers are not closely related. With very much
   data, a single slope takes long, and a sampler needs many of them. Then the posterior is often close to a
   bell curve. But the approximation is good only if this bell curve is not tilted. See the example below.
-- **Do not expect speed for small models.** In this guide, the approximation took about as long as the sampler,
-  or longer. It makes 20,000 steps with 10 slopes each.
+- **Do not use it to escape from divergent steps.** They show that the sampler cannot reach a part of the
+  posterior, as in the funnel. A bell curve without relations does not fit such a shape either, and it has no
+  divergent steps that could tell you. Write the model in another form, as in
+  [chapter 8 of the second guide](hierarchical_models.md#two-ways-to-write-the-same-model).
+- **Do not expect speed for small models.** In this guide, the approximation took about as long as the
+  sampler, or longer. It makes 20,000 steps with 10 slopes each.
 
 ### Much data, and still wrong
 
@@ -1401,6 +1418,7 @@ Before you use an approximation, answer these questions:
   before, and no warning has to appear.
 - Did I subtract the mean from the predictors of a regression?
 - Is there a `ConvergenceWarning`? Then use the sampler.
+- Did the sampler have divergent steps with this model? Then change the model first.
 - Are all quantities that I report part of the model?
 - Is one of my questions about rare, extreme values? Then the shape of the tail matters, and a bell curve
   is a bad witness.

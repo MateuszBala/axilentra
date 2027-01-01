@@ -781,7 +781,8 @@ Left: both starts lead to 5/6. Right: 60 simulated days. Neighboring days are of
 ```
 
 Here is the plan for the next chapter. *Invent a chain whose stationary distribution is the posterior.*
-Walk for a long time, and write down all places. They are draws from the posterior, but dependent ones.
+Walk for a long time, and write down all places. As soon as the chain has forgotten its start, they are
+draws from the posterior, but dependent ones.
 
 ### What are dependent draws worth?
 
@@ -891,7 +892,9 @@ you visit high places often and low places rarely, and each one exactly as often
 
 The answer is from 1953 {footcite:p}`geyer-2011`:
 
-1. Choose a place near you at random. This is the *proposal*. Steps to both sides must be equally likely.
+1. Choose a place near you at random. This is the *proposal*. The step from here to there must be exactly
+   as likely as the step back from there to here. This is easy to reach: use the same rule at every place,
+   with steps to both sides equally likely.
 2. Calculate the ratio of the heights,
    $r = \frac{\text{height of the proposal}}{\text{height of your place}}$.
 3. If $r$ is 1 or more, go there. Otherwise, go there only with the probability $r$: take a random number
@@ -927,9 +930,23 @@ step, 10% of the people at one place get the other place as their proposal.
 - From 0.7 to 0.5: 102.9 people want to go. They go with the probability $0.0625 / 0.1029 = 0.607$. That
   is $102.9 \cdot 0.607 = 62.5$ people.
 
-The same number goes in both directions. This is true for each pair of places. So the distribution of the
-people does not change any more: it is the stationary distribution. And it is proportional to the height,
-which is what we wanted.
+The same number goes in both directions. This is true for each pair of places. So *once* the people stand
+as the heights demand, their distribution does not change any more. This is the stationary distribution,
+and it is proportional to the height, which is what we wanted.
+
+But you start at one single place. Does the walk also *get* to this distribution? The weather of chapter 7
+did, from both starts. For this, two more things are needed:
+
+- *You can come from every place to every other one*, perhaps in many steps. Otherwise, a part of the
+  landscape stays unknown.
+- *The walk does not go around in a fixed cycle.* Imagine weather that changes every day: sun, rain, sun,
+  rain. Half of all days are sunny, but the chance of sun for one day jumps between 0 and 1 forever. It
+  never comes closer to 1/2.
+
+Our walk meets both conditions. Its random steps can have any length, and sometimes it stays where it is,
+which breaks every cycle. So from every start, it comes closer and closer to the posterior. But nobody
+says how fast. If two hills are separated by a wide deep valley, it can take longer than you will ever
+wait. Chapter 11 shows such a case.
 
 All methods that draw with an invented Markov chain have a common name: *Markov chain Monte Carlo*, or
 *MCMC*.
@@ -997,9 +1014,22 @@ So a high share of accepted proposals is not a good sign by itself.
 The same posterior, three step sizes. Only the middle walk covers the whole range quickly.
 ```
 
-For one unknown number, this is good enough. For many, it is not. In a landscape with fifty directions,
-almost every random direction leads downhill. Only very small steps are accepted then, and the walk
-crawls. The next chapter uses more knowledge about the landscape than its height.
+For one unknown number, this is good enough. For many, it is not. Take a bell curve with the standard
+deviation 1 in each direction. Stand at a typical place, and make a step in a random direction. How often
+does it lead uphill?
+
+| Length of the step | 0.05 | 1 | 2.4 | 5 |
+| --- | --- | --- | --- | --- |
+| Share of steps that lead uphill | 49% | 31% | 12% | 0.6% |
+
+Very short steps lead uphill almost every second time. But almost every *long* step leads downhill, and
+mostly so far down that it is refused. This table is the same for one direction and for fifty. What
+changes is how far you have to go. With one direction, two typical places are about 1.4 apart, and a step
+of the length 2.4 crosses the whole landscape. With fifty directions, they are about 10 apart. (The
+difference has the variance $1 + 1 = 2$ in each direction. So the square of the distance is about
+$50 \cdot 2 = 100$.) Steps of this length are practically never accepted. The steps that are accepted are
+short compared with the landscape, and so the walk crawls. The next chapter uses more knowledge about the
+landscape than its height.
 
 ### Exercises
 
@@ -1367,8 +1397,9 @@ showed that this leads to a wrong distribution. The *no-U-turn sampler*, or *NUT
   extension doubles the length: 1, 2, 4, 8 steps, and so on.
 - It checks the dot product at *both* ends, and also inside the parts of the path. It stops at the first
   U-turn.
-- It does not take the end, but draws one of *all* points of the path. Points with a lower energy $H$ are
-  more likely.
+- It does not take the end, but draws one of the points of the path. Points with a lower energy $H$ are
+  more likely. If the path turns back *inside* the last extension, no point of this extension is used,
+  only the points before it.
 
 With this, the chain has exactly the posterior as its stationary distribution. PyMC, the program behind
 `no_u_turn_sampling`, uses a variant of these rules that has the same property.
@@ -1630,10 +1661,12 @@ draws should be there. Right: the same model in the new form.
 ### What the sampler does in the neck
 
 If a step is too long for the place where the ball is, the energy explodes, as in chapter 9 with the step
-2.1. The total energy $H$ should stay the same. If it grows by more than 1000, the sampler gives up this
+2.1. The total energy $H$ should stay the same. If it grows by more than 1000, the sampler stops this
 path. This is a *divergent step*, or a *divergence*.
 
-The path is not used, so no wrong draw gets into the result. Why is it still a problem? Because of
+The failed step itself never becomes a draw. The small sampler below then stays where it is. The
+no-U-turn sampler drops only the last extension of the path, the one that failed, and can still use an
+earlier point. So every single draw is a sensible place. Why is a divergence still a problem? Because of
 *where* it happens. The paths can start anywhere, but they fail when they roll into the neck. So the
 sampler does not get in, and the neck is missing in the result. Divergences are like smoke: the smoke
 itself is not the problem, but it tells you where the fire is. They are a very sensitive sign of such

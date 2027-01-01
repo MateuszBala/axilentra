@@ -198,10 +198,10 @@ $\sqrt{s_\text{min}^2 + \tau^2}$; without it, small spreads would be too frequen
 
 The half-Cauchy distribution with the scale $A$ has half of its probability below $A$. It has no peak
 away from 0, and it falls slowly above $A$. So it says "the spread is probably not much larger than $A$",
-but
-it gives way if the data clearly show a larger one. Gelman recommends it for a few groups
-{footcite:p}`gelman-2006`, and Röver and coauthors list it among the usual choices
-{footcite:p}`rover-2021`.
+but it gives way if the data clearly show a larger one. Gelman recommends it if there are few groups, or if
+very large spreads should be unlikely. For about five groups or more, he starts with a flat prior (pages 527
+and 528) {footcite:p}`gelman-2006`. This function uses the half-Cauchy distribution for any number of groups.
+Röver and coauthors list it among the usual choices {footcite:p}`rover-2021`.
 
 How much does $A$ matter? Here are the eight schools with different scales. The function chooses 11:
 

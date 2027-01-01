@@ -40,8 +40,9 @@ on paper, and solve the exercises before you look at the solutions.
 ### The story
 
 A new fertilizer should increase the harvest of potatoes. Three laboratories in three regions test it.
-Each one treats some fields, leaves others untreated, and reports the additional harvest in kilograms per
-100 square meters. The numbers are invented:
+Each one divides every field into two halves and treats only one of them. The difference between the halves
+is the additional harvest of this field. The laboratory reports the average of these differences, in
+kilograms per 100 square meters. The numbers are invented:
 
 | Laboratory | 1 | 2 | 3 |
 | --- | --- | --- | --- |
@@ -85,20 +86,22 @@ rule that variances add up, are in [chapter 6](bayesian_sampling.md#averages-of-
 
 ### Estimate and truth
 
-Think of region 1. If its laboratory treated thousands of fields, it would find the *true effect* of the
+Think of region 1. If its laboratory tested thousands of fields, it would find the *true effect* of the
 fertilizer in this region. We write it as $\theta_1$ (the Greek letter theta). The laboratory had only
 some fields. So its estimate $y_1 = 10$ differs from $\theta_1$ by chance.
 
-The *standard error* says how large this chance difference typically is. For the average of $n$ fields, it
+The *standard error* says how large this chance difference typically is. For the average of $n$ values, it
 is
 
 $$
-s = \frac{\text{standard deviation of the fields}}{\sqrt{n}} .
+s = \frac{\text{standard deviation of the single values}}{\sqrt{n}} .
 $$ (hm-standard-error)
 
-*By hand.* Single fields differ a lot, say with a standard deviation of 20 kg. With 16 fields, the
-standard error is $20 / \sqrt{16} = 5$. With only 4 fields, it is $20 / \sqrt{4} = 10$. This explains the
-numbers of laboratories 1 and 3.
+Here, each field gives one value: the difference between its two halves.
+
+*By hand.* These differences vary a lot from field to field, say with a standard deviation of 20 kg. With
+16 fields, the standard error is $20 / \sqrt{16} = 5$. With only 4 fields, it is $20 / \sqrt{4} = 10$.
+This explains the numbers of laboratories 1 and 3.
 
 Written as a formula, for the group number $j$:
 
@@ -120,6 +123,9 @@ $$ (hm-difference)
 
 A difference of 10 with an error of 7.07 is nothing special. It is only $10 / 7.07 = 1.4$ errors. Even if
 both true effects were equal, chance alone would often give as much.
+
+You need the same rule if a laboratory compares treated fields with *other* fields that are untreated. Then
+its estimate is a difference of two averages. Each one has an error of its own, and their variances add up.
 
 So the truth can lie anywhere between two stories. In the first one, the fertilizer works equally well in
 all three regions, and only chance made the numbers different. In the second one, the soils are different,
@@ -151,8 +157,8 @@ error of the difference between 1 and 2: 7.07 kg
 
 1. Laboratories 1 and 3 differ by 20 kg. Calculate the error of this difference. How many errors is the
    difference?
-2. A fourth laboratory has 25 fields, and single fields have a standard deviation of 15 kg. What is its
-   standard error?
+2. A fourth laboratory has 25 fields, and the differences of single fields have a standard deviation of
+   15 kg. What is its standard error?
 3. A colleague says: "The errors are 5 and 5, so the error of the difference is 10." What is wrong?
 
 ### Solutions
@@ -647,9 +653,13 @@ $\frac{2}{\pi} \cdot \frac{\pi}{4} = \frac{1}{2}$. So
 - about 80% lies below $3A$, because $\frac{2}{\pi} \arctan 3 = 0.795$;
 - 10% lies above $6.3 A$. So large spreads are unlikely, but far from impossible.
 
-Gelman recommends this family as a starting point, with a scale that is "high but not off the scale"
-(page 528) {footcite:p}`gelman-2006`. Röver and others include it in their review of such priors
-(section 3.3) {footcite:p}`rover-2021`.
+Is this the usual choice? For about five groups or more, Gelman starts with a prior that treats all spreads
+as equally plausible (page 527). Chapter 7 shows what goes wrong with it if there are fewer groups. For
+them, and whenever very large spreads should be unlikely, he recommends a family of distributions to which
+the half-Cauchy belongs. He calls it a reasonable starting point, with a scale that is "high but not off the
+scale" (page 528) {footcite:p}`gelman-2006`. Our function always uses the half-Cauchy distribution, for any
+number of groups. Röver and others include it in their review of such priors (section 3.3)
+{footcite:p}`rover-2021`.
 
 ```{figure} assets/hierarchical_models_prior.svg
 :alt: The density of the half-Cauchy distribution with the scale 7.9 kg for spreads from 0 to 50 kg. It starts at its highest point at 0, falls to one half of this height at 7.9, and then forms a long low tail. The area below 7.9 kg is marked with 50 percent, the area from there to 23.7 kg with 30 percent, and the long tail with 20 percent.
@@ -667,8 +677,8 @@ A = \sqrt{(\text{median of the } s_j)^2 + T}, \qquad
 T = \max\left(0, \; \frac{Q_0 - (J - 1)}{\sum w_j - \sum w_j^2 / \sum w_j}\right) .
 $$ (hm-scale)
 
-Here, $w_j = 1/s_j^2$, and $Q_0$ is the misfit for $\tau = 0$. The idea is simple. If all true effects were
-equal, the misfit $Q_0$ would be about $J - 1$. A larger misfit shows that groups really differ. $T$
+Here, $w_j = 1/s_j^2$, and $Q_0$ is the misfit for $\tau = 0$. The idea is simple. If all true effects
+were equal, the misfit $Q_0$ would be about $J - 1$. A larger misfit suggests that the groups differ. $T$
 translates the surplus into a variance. This part is a well-known formula of DerSimonian and Laird (given
 by Yang and others on page 2 of the preprint) {footcite:p}`yang-2025`. We add the typical error of a
 group, so that $A$ is never 0.
@@ -774,7 +784,7 @@ probability that the effect in A is above 28: 0.02
 ```
 
 ```{figure} assets/hierarchical_models_schools.svg
-:alt: Eight horizontal arrows for the schools A to H. They start at the estimates between -3 and 28 points and end between about 6 and 10 points, close to a dashed line at 7.9 points. The arrow of school A is the longest one, from 28 to 10.
+:alt: Eight horizontal arrows for the schools A to H. They start at the estimates between -3 and 28 points and end between about 6 and 10 points, close to a dashed line at 7.8 points. The arrow of school A is the longest one, from 28 to 10.
 
 From the estimate of each school to its improved estimate. The dashed line is the mean of all schools.
 ```
@@ -1399,8 +1409,10 @@ common mean -0.260, error 0.050
 misfit 23.3, expected about 21 for equal effects
 ```
 
-The misfit is a little larger than 21. So the trials differ slightly more than chance alone would give. The
-common mean ignores this. Its error is too small.
+The misfit is a little larger than 21, but this is nothing special. Even if all true effects were equal,
+chance alone would give such a misfit or a larger one in about one of three cases. So the data do not prove
+that the trials differ. They do not exclude it either. If the trials do differ, the error of the common mean
+is too small. The next model takes both possibilities into account.
 
 ### Step 4: the model
 
@@ -1474,7 +1486,7 @@ the three laboratories in chapter 7. Here, the data decide.
 ### Exercises
 
 1. Calculate $y$ and $s$ for trial 1 by hand: 3 of 38 patients died with the drug, and 3 of 39 without it.
-2. Why is the common mean with its error of 0.05 too certain?
+2. Why can the common mean with its error of 0.05 be too certain?
 3. In which trial does the estimate move most? Find it with the program, and explain it.
 4. The improved effects of all 22 trials are negative. Does this prove that the drug works in every trial?
 
@@ -1482,8 +1494,9 @@ the three laboratories in chapter 7. Here, the data decide.
 
 1. The odds are $3/35$ and $3/36$. Their ratio is $36/35$, so $y = \ln(36/35) = 0.028$. And $s = \sqrt{1/3 +
    1/35 + 1/3 + 1/36} = \sqrt{0.723} = 0.850$.
-2. It assumes that all trials have the same true effect, so it ignores the spread between trials. The
-   hierarchical model gives a standard deviation of about 0.06 for the mean.
+2. It takes for granted that all trials have the same true effect. The data do not prove this. If there is a
+   spread between trials, the error is larger. The hierarchical model considers all spreads that fit the
+   data, and gives a standard deviation of about 0.06 for the mean.
 3. `np.argmax(np.abs(trials.effects.mean(axis=0) - log_ratios))` gives 18. Python counts from 0, so this is
    trial 19. Only 3 and 6 patients died, so its error is 0.717. Its estimate of 0.44 means almost nothing.
 4. No. These are averages over the draws. For trial 14, the draws also contain positive effects. Look at
@@ -1500,12 +1513,12 @@ one.
 
 ### Three mistakes with numbers
 
-**Mistake 1: the standard deviation instead of the standard error.** In chapter 1, single fields had a
-standard deviation of 20 kg in all three laboratories. The standard errors are 5, 5, and 10 kg, because the
-numbers of fields were 16, 16, and 4. If you enter 20 three times, two things go wrong. First, for $\tau =
-5$, the share of the mean is $B_1 = 400 / 425 = 0.94$ and not 0.5. The function believes that each
-laboratory knows almost nothing. Second, it no longer knows that laboratory 3 had fewer fields. So this
-laboratory counts as much as the others, and the mean of all regions rises to 20 kg.
+**Mistake 1: the standard deviation instead of the standard error.** In chapter 1, the differences of
+single fields had a standard deviation of 20 kg in all three laboratories. The standard errors are 5, 5,
+and 10 kg, because the numbers of fields were 16, 16, and 4. If you enter 20 three times, two things go
+wrong. First, for $\tau = 5$, the share of the mean is $B_1 = 400 / 425 = 0.94$ and not 0.5. The function
+believes that each laboratory knows almost nothing. Second, it no longer knows that laboratory 3 had fewer
+fields. So this laboratory counts as much as the others, and the mean of all regions rises to 20 kg.
 
 **Mistake 2: a scale in another unit.** You expect a spread of about 8 kg, but you enter it in tons:
 `spread_scale=0.008`. The prior then says that regions are practically equal. The data of three laboratories
