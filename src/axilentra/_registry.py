@@ -2555,6 +2555,236 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="probability.student_t_distribution",
+        catalog_ids=("C0648",),
+        summary="Creates Student's t-distribution.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._classical_distributions_scipy:student_t_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least 0.1 degrees of freedom.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points.",
+                    assumptions="Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.skewed_student_t_distribution",
+        catalog_ids=("C0616",),
+        summary="Creates the skewed t-distribution of Hansen.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._classical_distributions_scipy:skewed_student_t_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="More than 2 degrees of freedom.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points.",
+                    assumptions="Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.generalized_error_distribution",
+        catalog_ids=("C0230",),
+        summary="Creates the generalized error distribution.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._classical_distributions_scipy:generalized_error_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A shape up to 20.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points.",
+                    assumptions="Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.johnson_su_distribution",
+        catalog_ids=("C0295",),
+        summary="Creates the Johnson SU distribution.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._classical_distributions_scipy:johnson_su_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A positive tail parameter.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points.",
+                    assumptions="Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.generalized_hyperbolic_distribution",
+        catalog_ids=("C0234",),
+        summary="Creates the generalized hyperbolic distribution.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._hyperbolic_distributions_scipy:generalized_hyperbolic_distribution",
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain=(
+                        "Orders from -10 to 10, tail parameters from 0.01 to 10,000, a skewness "
+                        "up to 99% of the tail parameter, and a standard deviation up to 5,000 "
+                        "times the scale."
+                    ),
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points and k of density evaluations for each.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.normal_inverse_gaussian_distribution",
+        catalog_ids=("C0431",),
+        summary="Creates the normal inverse Gaussian distribution.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._hyperbolic_distributions_scipy:generalized_hyperbolic_distribution",
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain=(
+                        "Tail parameters from 0.01 to 10,000, a skewness up to 99% of the tail "
+                        "parameter, and a standard deviation up to 5,000 times the scale."
+                    ),
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points and k of density evaluations for each.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.stable_distribution",
+        catalog_ids=("C0014", "C0581"),
+        summary="Creates a stable distribution, also called alpha-stable or Lévy stable.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._stable_distribution_numpy:stable_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale", "parameterization"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A stability from 0.1 to 2.",
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points and k of nodes for each.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+            ),
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._stable_distribution_scipy:stable_distribution",
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale", "parameterization"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A stability of 1, or from 0.1 to 2 and at least 0.007 away from 1.",
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points and k of density evaluations for each.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()

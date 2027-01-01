@@ -432,10 +432,12 @@ sample contributes one weight. A wide histogram means that a single weight is no
 
 ## Tutorials
 
-This tutorial uses the method in practice, with a simple and an advanced notebook:
+These tutorials use the method in practice, each with a simple and an advanced notebook:
 
 - [Combining several models](../../tutorials/tutorial-17-combining-models.md): weights for six
   curves through the same measurements, in the advanced notebook.
+- [Distributions with heavy tails](../../tutorials/tutorial-19-distributions-with-heavy-tails.md): weights
+  for seven distributions that were fitted to the same data, in the advanced notebook.
 
 ## References and Further Reading
 

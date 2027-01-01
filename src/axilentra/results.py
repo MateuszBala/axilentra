@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -454,3 +455,102 @@ class DempsterShaferCombination:
     belief: NDArray[np.float64]
     plausibility: NDArray[np.float64]
     conflict: float
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class Distribution:
+    """Describe a continuous distribution of one variable.
+
+    This result type is experimental and may change between releases. Create a distribution
+    with a function such as `axilentra.probability.student_t_distribution`, which checks the
+    parameters. This class checks only the structure of its fields: if you create it yourself,
+    wrong parameters can give wrong results without an error. Pass the distribution to
+    `axilentra.probability.distribution_density`, `axilentra.probability.distribution_cumulative`,
+    or `axilentra.probability.distribution_quantile`.
+
+    Two distributions are equal if the function, all parameters, and the backend are the
+    same. Different functions can describe the same distribution, but their results are not
+    equal. A distribution can be copied, pickled, and used as a key of a dictionary. A pickled
+    distribution may not work with another version of Axilentra.
+
+    Parameters
+    ----------
+    name : str
+        Name of the function that creates the distribution.
+    items : tuple of tuple
+        Name and value of each parameter, in the order of the function. A value is a
+        ``float``, a string, or another distribution.
+    backend : str
+        Name of the backend that does the calculations.
+
+    Raises
+    ------
+    TypeError
+        If a field has the wrong type.
+    ValueError
+        If ``name`` does not end with ``"_distribution"``, a parameter is repeated, or a
+        number is not finite.
+    """
+
+    name: str
+    items: tuple[tuple[str, float | str | Distribution], ...]
+    backend: str
+
+    def __post_init__(self) -> None:
+        """Validate the structure of the fields.
+
+        Parameters
+        ----------
+        self : Distribution
+            Distribution to validate.
+        """
+        for text, field_name in ((self.name, "name"), (self.backend, "backend")):
+            if not isinstance(text, str):
+                raise TypeError(f"{field_name} must be a string")
+        if not self.name.endswith("_distribution"):
+            raise ValueError(f"{self.name!r} is not the name of a distribution")
+        if not isinstance(self.items, tuple) or not all(
+            isinstance(pair, tuple) and len(pair) == 2 and isinstance(pair[0], str)
+            for pair in self.items
+        ):
+            raise TypeError("items must be a tuple of pairs of a name and a value")
+        if len(dict(self.items)) != len(self.items):
+            raise ValueError("items must not repeat the name of a parameter")
+        for parameter, value in self.items:
+            if type(value) is float:
+                if not math.isfinite(value):
+                    raise ValueError(f"{parameter} must be finite, not {value}")
+            elif not isinstance(value, str | Distribution):
+                raise TypeError(f"{parameter} must be a float, a string, or a Distribution")
+
+    @property
+    def parameters(self) -> dict[str, float | str | Distribution]:
+        """Return the value of each parameter by its name.
+
+        Parameters
+        ----------
+        self : Distribution
+            Distribution to describe.
+
+        Returns
+        -------
+        dict
+            New dictionary, so changing it does not change the distribution.
+        """
+        return dict(self.items)
+
+    def __repr__(self) -> str:
+        """Return the call that creates the distribution.
+
+        Parameters
+        ----------
+        self : Distribution
+            Distribution to describe.
+
+        Returns
+        -------
+        str
+            Python code of the call.
+        """
+        parameters = "".join(f"{parameter}={value!r}, " for parameter, value in self.items)
+        return f"{self.name}({parameters}backend={self.backend!r})"

@@ -47,6 +47,84 @@ print(round(density.sum() * step, 3))  # 0.149; the exact value is 0.151
 The grid must reach far enough that the density at its end is practically 0. The argument order
 differs: the expansions take the points first, and `gauss_hermite_series` takes the data first.
 
+**Describing the distribution of a variable**
+
+These distributions need the extra `scipy`, except for `stable_distribution` with its default backend.
+Install it with `python -m pip install "axilentra[scipy]"`.
+
+First, create a distribution. Then, pass it to one of the three functions for the results:
+
+```python
+from axilentra.probability import (
+    distribution_cumulative,
+    distribution_density,
+    distribution_quantile,
+    student_t_distribution,
+)
+
+distribution = student_t_distribution(4)
+print(round(distribution_density(distribution, 0), 3))  # 0.375: how dense the values are at 0
+print(round(distribution_cumulative(distribution, 1.5), 3))  # 0.896: probability up to 1.5
+print(round(distribution_quantile(distribution, 0.95), 3))  # 2.132: 95% of the values are below
+```
+
+| Method | What it does | Backends | Extra | Theory |
+| --- | --- | --- | --- | --- |
+| `student_t_distribution` | Creates a distribution with two equal, heavy tails. | `"scipy"` | `scipy` | [Student's t-distribution](../theory/probability/student_t_distribution.md) |
+| `skewed_student_t_distribution` | Creates a t-distribution with two different sides. Its location and scale are the mean and the standard deviation. | `"scipy"` | `scipy` | [Skewed t-distribution](../theory/probability/skewed_student_t_distribution.md) |
+| `generalized_error_distribution` | Creates a symmetric distribution: from a sharp peak with heavy tails, over the Laplace and the normal one, to nearly the uniform one. | `"scipy"` | `scipy` | [Generalized error distribution](../theory/probability/generalized_error_distribution.md) |
+| `johnson_su_distribution` | Creates a skewed, heavy-tailed distribution that a simple formula turns into the normal one. | `"scipy"` | `scipy` | [Johnson SU distribution](../theory/probability/johnson_su_distribution.md) |
+| `generalized_hyperbolic_distribution` | Creates a member of a large family with moderately heavy tails. | `"scipy"` | `scipy` | [Generalized hyperbolic distribution](../theory/probability/generalized_hyperbolic_distribution.md) |
+| `normal_inverse_gaussian_distribution` | Creates the member of this family whose sums stay in the family. | `"scipy"` | `scipy` | [Normal inverse Gaussian distribution](../theory/probability/normal_inverse_gaussian_distribution.md) |
+| `stable_distribution` | Creates a distribution with very heavy tails. Sums of such values have the same form. | `"numpy"`, `"scipy"` | — or `scipy` | [Stable distribution](../theory/probability/stable_distribution.md) |
+
+The functions `distribution_density`, `distribution_cumulative`, and `distribution_quantile` work with
+all of these distributions. They use the backend that was selected when the distribution was created.
+
+**Which distribution?**
+
+- Choose `student_t_distribution` for data with extreme values and two equal sides. It is a good first
+  choice.
+- Choose `skewed_student_t_distribution` if one side has longer tails than the other, for example for
+  returns of shares.
+- Choose `generalized_error_distribution` if the tails can also be lighter than those of the normal
+  distribution. For the normal distribution with the standard deviation `s`, use
+  `generalized_error_distribution(2, scale=s * 2**0.5)`. The scale is not the standard deviation.
+- Choose `johnson_su_distribution` if you also want to transform the data into normally distributed
+  values. A positive `skew` makes the left tail longer here, unlike in the other distributions. The order
+  of the arguments also differs: `skew` comes before `tail`.
+- Choose `normal_inverse_gaussian_distribution` if you add up independent values, for example daily
+  returns to monthly ones.
+- Choose `generalized_hyperbolic_distribution` if you need a member of this family with another order,
+  or have to reproduce results that were calculated with it.
+- Choose `stable_distribution` for sums of many independent values with such heavy tails that the variance
+  does not exist. The location has two common meanings, `parameterization="S1"` and `"S0"`. The default,
+  `"S1"`, is right for sums.
+
+**Which backend for the stable distribution?**
+
+Keep the default, `"numpy"`. It is an own algorithm of Axilentra. For the other distributions, Axilentra
+uses the established SciPy library. Here, SciPy 1.18.1 returns wrong numbers for ordinary parameters
+without a warning. The cumulative probability is wrong by up to 0.002 near the center, and for some skewed
+distributions also at ordinary points. Far in the tail, it can drop to 0, so that very large losses seem
+impossible. The density can be wrong by a factor of more than 2, and for a stability close to 1, SciPy
+calculates another distribution.
+
+Choose `backend="scipy"` to compare results with other software that uses SciPy. This backend raises an
+error when it detects a wrong result, but it cannot detect all of them, and it never checks a density. One
+wrong result stops the calculation for the whole array, which is common for quantiles of small
+probabilities. The [theory page](../theory/probability/stable_distribution.md) compares both backends with
+numbers.
+
+**Before you use the results**
+
+- The functions do not estimate the parameters from data.
+  [Tutorial 19](../tutorials/tutorial-19-distributions-with-heavy-tails.md) shows a simple way.
+  `akaike_weights` compares distributions that were fitted to the same data.
+- The scale is not the standard deviation, except for `skewed_student_t_distribution`. The theory pages give
+  the formula for each distribution.
+- Give a probability as a number from 0 to 1, also if your data are percentages: 1% is `0.01`, not `1`.
+
 **Combining models and intervals**
 
 | Method | What it does | Backends | Extra | Theory |
@@ -99,8 +177,9 @@ differs: the expansions take the points first, and `gauss_hermite_series` takes 
 These rules hold for every function:
 
 - The input is not modified.
-- `NaN` and masked arrays raise an error. Only `interval_intersection` accepts `NaN`, as an
-  interval that is empty or unknown.
+- `NaN` and masked arrays raise an error. There are two exceptions: `interval_intersection` accepts
+  `NaN` as an interval that is empty or unknown, and the three functions that evaluate a distribution
+  return `NaN` for a point that is `NaN`.
 - The expansions of a density are approximations. They can be negative.
 - Probabilities must have the sum 1, with a tolerance of 0.000001. A larger difference raises an error,
   because a wrong sum is usually a sign of wrong data. Within the tolerance, most functions use the
@@ -116,6 +195,26 @@ These rules hold for every function:
 .. autofunction:: axilentra.probability.gram_charlier_expansion
 
 .. autofunction:: axilentra.probability.gauss_hermite_series
+
+.. autofunction:: axilentra.probability.student_t_distribution
+
+.. autofunction:: axilentra.probability.skewed_student_t_distribution
+
+.. autofunction:: axilentra.probability.generalized_error_distribution
+
+.. autofunction:: axilentra.probability.johnson_su_distribution
+
+.. autofunction:: axilentra.probability.generalized_hyperbolic_distribution
+
+.. autofunction:: axilentra.probability.normal_inverse_gaussian_distribution
+
+.. autofunction:: axilentra.probability.stable_distribution
+
+.. autofunction:: axilentra.probability.distribution_density
+
+.. autofunction:: axilentra.probability.distribution_cumulative
+
+.. autofunction:: axilentra.probability.distribution_quantile
 
 .. autofunction:: axilentra.probability.akaike_weights
 
@@ -144,6 +243,9 @@ Methods with several results return one of these objects from `axilentra.results
 .. autoclass:: axilentra.results.BayesianModelAveraging
 
 .. autoclass:: axilentra.results.DempsterShaferCombination
+
+.. autoclass:: axilentra.results.Distribution
+   :members: parameters
 
 .. autoclass:: axilentra.results.Interval
 

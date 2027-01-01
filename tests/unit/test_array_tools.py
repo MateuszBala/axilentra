@@ -141,8 +141,10 @@ def test_check_declared_type_accepts_real_and_undeclared_data(values: Any) -> No
         (TIMES, "timedelta64"),
         (np.array([1j]), "complex128"),
         (np.array([1], dtype=object), "object"),
+        (np.array(["0.5"]), "not text$"),
+        (np.array([b"0.5"]), "not text$"),
     ],
-    ids=["masked", "times", "complex", "object"],
+    ids=["masked", "times", "complex", "object", "text", "bytes"],
 )
 def test_check_declared_type_rejects_other_data(values: Any, message: str) -> None:
     # Act & Assert

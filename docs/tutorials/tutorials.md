@@ -35,6 +35,10 @@ Axilentra can do. Choose a question:
 | What do several uncertain sources tell me together, and what if one of them is not always reliable? | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
 | What profit can I expect if I know the probabilities only as ranges? | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
 | Which of two decisions is better if I do not know the exact probabilities? | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
+| How rare is an extreme value, such as a very large loss? | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
+| Which distribution describes my data with extreme values, and how do I find its parameters? | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
+| What is the limit for a month if I know the distribution of a day? | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
+| What is the distribution of a sum if single values can be extremely large? | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
 
 ```{toctree}
 :hidden:
@@ -58,6 +62,7 @@ tutorial-15-curves-with-known-shape.md
 tutorial-16-sums-of-waiting-times.md
 tutorial-17-combining-models.md
 tutorial-18-incomplete-knowledge.md
+tutorial-19-distributions-with-heavy-tails.md
 ```
 
 ## Simple and advanced notebooks
@@ -124,7 +129,7 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Gram–Charlier expansion](../theory/probability/gram_charlier_expansion.md) | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 | [Gauss–Hermite series](../theory/probability/gauss_hermite_series.md) | [Sums of waiting times](tutorial-16-sums-of-waiting-times.md) |
 | [Hellinger distance](../theory/probability/hellinger_distance.md) | [Combining several models](tutorial-17-combining-models.md) |
-| [Akaike weights](../theory/probability/akaike_weights.md) | [Combining several models](tutorial-17-combining-models.md) |
+| [Akaike weights](../theory/probability/akaike_weights.md) | [Combining several models](tutorial-17-combining-models.md), [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
 | [Bayesian model averaging](../theory/probability/bayesian_model_averaging.md) | [Combining several models](tutorial-17-combining-models.md) |
 | [Inverse error weighting](../theory/probability/inverse_error_weighting.md) | [Combining several models](tutorial-17-combining-models.md) |
 | [Bates–Granger combination](../theory/probability/bates_granger_combination.md) | [Combining several models](tutorial-17-combining-models.md) |
@@ -132,6 +137,13 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Polynomial chaos basis](../theory/probability/polynomial_chaos_basis.md) | [Combining several models](tutorial-17-combining-models.md) |
 | [Dempster–Shafer combination](../theory/probability/dempster_shafer_combination.md) | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
 | [Interval probability expectation](../theory/probability/interval_probability_expectation.md) | [Deciding with incomplete knowledge](tutorial-18-incomplete-knowledge.md) |
+| [Student's t-distribution](../theory/probability/student_t_distribution.md) | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
+| [Skewed t-distribution](../theory/probability/skewed_student_t_distribution.md) | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
+| [Generalized error distribution](../theory/probability/generalized_error_distribution.md) | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
+| [Johnson SU distribution](../theory/probability/johnson_su_distribution.md) | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
+| [Generalized hyperbolic distribution](../theory/probability/generalized_hyperbolic_distribution.md) | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
+| [Normal inverse Gaussian distribution](../theory/probability/normal_inverse_gaussian_distribution.md) | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
+| [Stable distribution](../theory/probability/stable_distribution.md) | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
 
 ## Run the notebooks
 

@@ -33,6 +33,11 @@ catalog entry
     IDs identify extensions. An entry is not necessarily a distinct or
     implemented algorithm.
 
+characteristic function
+    A function that contains the same information about a distribution as its density. It can have a
+    simple formula when the density has none. See
+    [stable distribution](theory/probability/stable_distribution.md).
+
 confidence interval
     A range computed from data by a procedure that contains the true value in a chosen share
     of all repetitions, for example 95%. See
@@ -47,6 +52,11 @@ cumulant
     A number that describes a distribution, like a moment. The first two are the
     mean and the variance. The cumulants of independent quantities add up.
     See [cumulants](theory/statistics/cumulant.md).
+
+degrees of freedom
+    A number that sets how heavy the tails of Student's t-distribution are: fewer degrees mean
+    heavier tails. It does not have to be a whole number. See
+    [Student's t-distribution](theory/probability/student_t_distribution.md).
 
 density
     A curve that shows where the values of a quantity are frequent. The area below it
@@ -76,6 +86,11 @@ expected value
     The average of the values of all possible outcomes, weighted by their probabilities. See
     [interval probability expectation](theory/probability/interval_probability_expectation.md).
 
+heavy tails
+    Values far from the center are more common than for a normal distribution with the same
+    standard deviation. See
+    [Student's t-distribution](theory/probability/student_t_distribution.md).
+
 Hermite polynomials
     A sequence of polynomials that belongs to the normal distribution. Two forms are
     common, usually written $He_n$ and $H_n$. See
@@ -89,6 +104,10 @@ information criterion
 kurtosis
     A measure of heavy tails. Axilentra gives the *excess* kurtosis, which is 0
     for a normal distribution. See [kurtosis](theory/statistics/kurtosis.md).
+
+location
+    A parameter that shifts a distribution without changing its form. It is the mean or the
+    median only in some distributions. See {term}`scale`.
 
 mass
     In the Dempster–Shafer theory, the part of the evidence that points to a set of outcomes and
@@ -127,6 +146,14 @@ plausibility
 polynomial chaos expansion
     A description of an uncertain result by a sum of polynomials of its uncertain inputs. See
     [polynomial chaos basis](theory/probability/polynomial_chaos_basis.md).
+
+quantile
+    The point below which a given share of the values lies. The 0.5 quantile is the median. See
+    [quantile](theory/statistics/quantile.md).
+
+scale
+    A parameter that sets the width of a distribution. It is usually not the standard deviation.
+    See [Student's t-distribution](theory/probability/student_t_distribution.md).
 
 skewness
     A measure of asymmetry. It is 0 for symmetric distributions and usually

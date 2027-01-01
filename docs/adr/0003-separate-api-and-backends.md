@@ -75,6 +75,9 @@ English `summary` per method. From 0.2.0, a documented public read-only
 interface, `axilentra.registry`, provides discovery and lookup. It is
 experimental.
 
+From 0.5.0, the result of a method can remember its backend and use it for later
+calculations, as a `Distribution` does.
+
 ## Consequences
 
 The public method contract can remain separate from dependency-specific

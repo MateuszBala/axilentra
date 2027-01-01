@@ -65,6 +65,13 @@ statistics/distance_correlation_matrix.md
 probability/edgeworth_expansion.md
 probability/gram_charlier_expansion.md
 probability/gauss_hermite_series.md
+probability/student_t_distribution.md
+probability/skewed_student_t_distribution.md
+probability/generalized_error_distribution.md
+probability/johnson_su_distribution.md
+probability/generalized_hyperbolic_distribution.md
+probability/normal_inverse_gaussian_distribution.md
+probability/stable_distribution.md
 probability/akaike_weights.md
 probability/inverse_error_weighting.md
 probability/bates_granger_combination.md

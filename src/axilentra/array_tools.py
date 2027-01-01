@@ -208,9 +208,10 @@ def check_declared_type(values: object, name: str = "values") -> None:
     """
     if is_masked_array(values):
         raise TypeError(f"{name}: masked arrays are not supported")
-    dtype = getattr(values, "dtype", None)
+    dtype: Any = getattr(values, "dtype", None)
     if isinstance(getattr(dtype, "kind", None), str) and not is_real_dtype(dtype):
-        raise TypeError(f"{name} must be real numbers of at most 64 bits, not {dtype}")
+        kind = "text" if dtype.kind in ("U", "S", "T") else dtype
+        raise TypeError(f"{name} must be real numbers of at most 64 bits, not {kind}")
 
 
 def check_real_elements(values: Sequence[object] | NDArray[Any], name: str = "values") -> None:
@@ -729,7 +730,8 @@ def to_real_array(values: ArrayLike, name: str = "values") -> NDArray[Any]:
             # NumPy turns times in nanoseconds into integers without a unit
             # when it combines them with objects, so check them before that.
             if dtype.kind != "O" and not is_real_dtype(dtype):
-                raise TypeError(f"{name} must be real numbers of at most 64 bits, not {dtype}")
+                kind = "text" if dtype.kind in ("U", "S", "T") else dtype
+                raise TypeError(f"{name} must be real numbers of at most 64 bits, not {kind}")
         check_real_elements(array.ravel(), name)
         return array.astype(np.float64)
     check_declared_type(array, name)
