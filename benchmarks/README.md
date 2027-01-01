@@ -49,5 +49,6 @@ the results:
 ```bash
 UV_PROJECT_ENVIRONMENT=.venv-pymc uv sync --no-default-groups --extra pymc
 uv pip install --python ../.venv-pymc asv virtualenv
+../.venv-pymc/bin/asv machine --yes
 ../.venv-pymc/bin/asv run --python=same --quick --show-stderr --bench "Bayesian|HierarchicalNormal"
 ```

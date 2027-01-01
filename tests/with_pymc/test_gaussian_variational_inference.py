@@ -260,6 +260,11 @@ def test_the_number_of_draws_does_not_change_the_approximation(
     np.testing.assert_array_equal(other.means["x"], approximation.means["x"])
 
 
+def test_more_draws_than_the_checks_need_are_returned() -> None:
+    result = gaussian_variational_inference(build(_standard), draws=60_000, iterations=5000)
+    assert np.unique(result.draws["x"]).shape == (60_000,)
+
+
 @pytest.mark.parametrize(("body", "message"), WRONG_MODELS)
 def test_a_wrong_model_is_rejected(body: Callable[[], object], message: str) -> None:
     with pytest.raises(ValueError, match=message):

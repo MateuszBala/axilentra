@@ -267,6 +267,24 @@ def test_ctrl_c_stops_all_chains() -> None:
     assert time.perf_counter() - start < 15
 
 
+def test_an_incomplete_last_chain_is_an_interruption(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: after Ctrl+C in the last chain, PyMC returns the draws without an error.
+    sample = pm.sample
+
+    def sample_without_last_step(draws: int, *, callback: Any, **options: Any) -> Any:
+        def count(trace: object, draw: Any) -> None:
+            if draw.chain == 0 or draw.draw_idx < options["tune"] + draws - 1:
+                callback(trace, draw)
+
+        return sample(draws, callback=count, **options)
+
+    monkeypatch.setattr(pm, "sample", sample_without_last_step)
+
+    # Act & Assert
+    with pytest.raises(KeyboardInterrupt):
+        no_u_turn_sampling(build(lambda: pm.Normal("x", 0, 1)), 200, warmup=200, chains=2)
+
+
 # The draws of this model really change if the setting `fastmath` of numba stays on.
 _PROGRAM = """
 import pymc as pm
