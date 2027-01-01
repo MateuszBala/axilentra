@@ -238,7 +238,9 @@ def test_the_largest_change_of_a_mean_or_deviation_is_found() -> None:
     }
 
     # Act
-    changes = {name: backend._find_correction({name: x}, weights) for name, x in values.items()}
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        changes = {n: backend._find_correction({n: x}, weights) for n, x in values.items()}
 
     # Assert
     assert changes["same"] == (0, "same")

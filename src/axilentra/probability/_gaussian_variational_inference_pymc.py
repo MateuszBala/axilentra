@@ -199,13 +199,14 @@ def _find_correction(
     for name, table in values.items():  # vectorization: ok - the variables have different shapes
         flat = table.reshape(len(table), -1).astype(np.float64)
         flat = flat[:, np.isfinite(flat).all(axis=0)]
+        flat = flat[:, flat.std(axis=0) != 0]  # constants have no spread
         mean, deviation = flat.mean(axis=0), flat.std(axis=0)
         better = weights @ flat
         better_deviation = np.sqrt(weights @ (flat - better) ** 2)
         change = np.maximum(
             np.abs(better - mean) / deviation, np.abs(better_deviation / deviation - 1)
         )
-        change = np.nan_to_num(change[deviation != 0], nan=np.inf)  # constants have no spread
+        change = np.nan_to_num(change, nan=np.inf)
         largest = max(largest, (float(change.max(initial=0)), name))
     return largest
 

@@ -6,7 +6,6 @@ import signal
 import subprocess
 import sys
 import threading
-import time
 import warnings
 from collections.abc import Callable
 from pathlib import Path
@@ -254,17 +253,32 @@ def test_the_error_contains_the_draws() -> None:
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="the signal ends the process")
-def test_ctrl_c_stops_all_chains() -> None:
-    # Arrange
-    model = build(lambda: pm.Normal("x", 0, np.geomspace(0.01, 100, 50), shape=50))
-    timer = threading.Timer(4, os.kill, (os.getpid(), signal.SIGINT))
-    timer.start()
-    start = time.perf_counter()
+def test_ctrl_c_stops_all_chains(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: programs in the background of a script ignore Ctrl+C, so the handler is set here.
+    sample = pm.sample
+    steps = [0, 0, 0, 0]
+
+    def sample_with_ctrl_c(draws: int, *, callback: Any, **options: Any) -> Any:
+        def count(trace: object, draw: Any) -> None:
+            steps[draw.chain] += 1
+            if steps == [50, 0, 0, 0]:
+                os.kill(os.getpid(), signal.SIGINT)
+            callback(trace, draw)
+
+        return sample(draws, callback=count, **options)
+
+    monkeypatch.setattr(pm, "sample", sample_with_ctrl_c)
+    handler = signal.signal(signal.SIGINT, signal.default_int_handler)
 
     # Act & Assert
-    with pytest.raises(KeyboardInterrupt):
-        no_u_turn_sampling(model, 50_000, warmup=2000)
-    assert time.perf_counter() - start < 15
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            no_u_turn_sampling(build(lambda: pm.Normal("x", 0, 1)), 200, warmup=200)
+    finally:
+        signal.signal(signal.SIGINT, handler)
+    assert steps[0] < 60  # the first chain stops soon,
+    assert steps[1] <= 1  # and the others do not run
+    assert steps[2:] == [0, 0]
 
 
 def _ordered() -> None:
