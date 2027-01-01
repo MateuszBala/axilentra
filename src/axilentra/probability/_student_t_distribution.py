@@ -73,7 +73,7 @@ def student_t_distribution(
 
     Some quantiles for extremely small probabilities, such as 1e-164 for three degrees of
     freedom, cannot be computed and raise `axilentra.errors.ConvergenceError`. Very close to
-    the center, for 1 and 4 degrees of freedom, SciPy has errors up to about 5e-9 of the
+    the center, for 1 and 4 degrees of freedom, SciPy has errors up to about 3e-9 of the
     cumulative probability and 3e-8 scales of the quantile.
 
     See :doc:`/theory/probability/student_t_distribution` for the theory and worked

@@ -530,12 +530,14 @@ def test_quantile_close_to_the_median_is_accepted() -> None:
 
 def test_skewed_student_t_beyond_ordinary_numbers() -> None:
     # Arrange: the largest number is nearly a normal distribution.
-    distributions = [skewed_student_t_distribution(nu, 0.3) for nu in (1e10, 1e308, 1.7e308)]
+    largest = (1e10, 1e308, 1.7e308)
 
     # Act & Assert
-    results = [distribution_cumulative(distribution, 0) for distribution in distributions]
-    assert results == pytest.approx([results[0]] * 3, rel=1e-9)
     with np.errstate(all="raise"):
+        for skew in (0.3, 0.9, -0.9):
+            distributions = [skewed_student_t_distribution(nu, skew) for nu in largest]
+            results = [distribution_cumulative(distribution, 0) for distribution in distributions]
+            assert results == pytest.approx([results[0]] * 3, rel=1e-9)
         points = [5e-324, 1e-308, -3e61, 1e300]
         for evaluate in (distribution_cumulative, distribution_density):
             assert np.isfinite(evaluate(skewed_student_t_distribution(5, 0.3), points)).all()

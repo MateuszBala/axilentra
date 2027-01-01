@@ -324,9 +324,21 @@ def _find_lower_quantiles(
             Logarithm of the probability minus that of the level.
         slopes : numpy.ndarray
             Derivative by the position.
+
+        Raises
+        ------
+        axilentra.errors.ConvergenceError
+            If the probability at a point is not found.
         """
         with np.errstate(all="ignore"):
-            density, cumulative = _evaluate_points(np.sinh(positions), stability, skew)
+            points = np.sinh(positions)
+            try:
+                density, cumulative = _evaluate_points(points, stability, skew)
+            except PointError as error:
+                failed = rows[np.argmin(np.abs(points - error.point))]
+                raise ConvergenceError(
+                    f"the quantile for the probability {probabilities[failed]} did not converge"
+                ) from error
             differences = np.log(np.maximum(cumulative, 1e-320)) - np.log(levels[rows])
             return differences, density * np.cosh(positions) / cumulative
 

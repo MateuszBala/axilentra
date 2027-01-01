@@ -99,6 +99,12 @@ def _find_exponent(
     numpy.ndarray
         Exponent for each pair of points.
     """
+    if stability < 0.5:
+        # Close to the end of a distribution, the point and the tangent nearly cancel, and z is
+        # huge. So they are added first.
+        tangent = find_tangent(stability)
+        power = np.exp(stability * np.log(z))
+        return (1j * skew * tangent - 1) * power - 1j * (points + skew * tangent) * z
     return log_characteristic(z, np.log(z), stability, skew) - 1j * points * z
 
 

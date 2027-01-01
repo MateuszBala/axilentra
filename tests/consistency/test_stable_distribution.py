@@ -28,6 +28,7 @@ from axilentra.probability import (
     distribution_quantile,
     stable_distribution,
 )
+from axilentra.probability._stable_distribution_tools import find_end
 from axilentra.registry import get_method
 
 pytestmark = pytest.mark.consistency
@@ -102,6 +103,41 @@ def test_light_tail_has_a_small_relative_error(
     assert distribution_density(mirrored, -x) == pytest.approx(density, rel=1e-12)
     assert distribution_cumulative(mirrored, -x) == pytest.approx(tail, rel=1e-12)
     assert distribution_quantile(mirrored, tail) == pytest.approx(-x, rel=1e-12)
+
+
+@pytest.mark.parametrize("stability", [0.1, 0.10949277805899049, 0.12, 0.2, 0.4])
+def test_values_close_to_the_end_match_another_formula(stability: float) -> None:
+    # Arrange: this integral for positive stable variables (Kanter, 1975) has no oscillations.
+    # The distance from the end needs the same rounding of the end as in the package.
+    end = find_end(stability, 1)
+    points = end + np.geomspace(1e-16, 10, 200)
+    distances = (points - end)[points > end]
+    nodes, weights = np.polynomial.legendre.leggauss(300)
+    angles, weights = (nodes + 1) * math.pi / 2, weights / 2
+    power = stability / (1 - stability)
+    factors = (
+        (np.sin(stability * angles) / np.sin(angles)) ** (1 / (1 - stability))
+        * np.sin((1 - stability) * angles)
+        / np.sin(stability * angles)
+    )
+    scaled = distances * math.cos(math.pi / 2 * stability) ** (1 / stability)
+    exponents = scaled[:, None] ** -power * factors
+    cumulative = np.exp(-exponents) @ weights
+    density = power / distances * ((exponents * np.exp(-exponents)) @ weights)
+    distribution = stable_distribution(stability, 1, parameterization="S0")
+
+    # Act
+    results = [
+        evaluate(distribution, points[points > end])
+        for evaluate in (distribution_cumulative, distribution_density)
+    ]
+
+    # Assert
+    for result, expected in zip(results, (cumulative, density), strict=True):
+        ordinary = expected > 1e-250
+        assert ordinary.sum() > 50
+        np.testing.assert_allclose(result[ordinary], expected[ordinary], rtol=1e-10)
+        assert (result[~ordinary] < 1e-240).all()
 
 
 def test_exact_values(backend: str) -> None:
@@ -442,6 +478,14 @@ def raise_error(values: Any) -> Any:
             distribution_quantile,
             "no quantile for the probability 0.25",
         ),
+        # SciPy returns no number at a point that the caller did not name.
+        (
+            {"cdf": lambda x: x * 0 + 1e-20, "pdf": lambda x: np.where(x < -2, np.nan, 0.1)},
+            distribution_cumulative,
+            "tail at the point -2;",
+        ),
+        ({"cdf": lambda x: x * np.nan}, distribution_quantile, "the probability 0.25"),
+        ({"pdf": lambda x: x * np.nan}, distribution_quantile, "the probability 0.25"),
     ],
 )
 def test_wrong_results_of_scipy_become_errors(
@@ -457,7 +501,7 @@ def test_wrong_results_of_scipy_become_errors(
 
     # Act & Assert
     with pytest.raises(ConvergenceError, match=message) as captured:
-        evaluate(distribution, 0.25)
+        evaluate(distribution, -2 if "point -2" in message else 0.25)
     assert "use the backend 'numpy'" in str(captured.value)
 
 
@@ -496,6 +540,8 @@ def test_failures_of_the_own_algorithm_become_errors(monkeypatch: pytest.MonkeyP
         patch.setattr(_stable_distribution_numpy, "_LARGEST_EXPONENT", -1e9)
         with pytest.raises(ConvergenceError, match="point 0.25 did not converge"):
             distribution_density(distribution, 0.25)
+        with pytest.raises(ConvergenceError, match="probability 0.3 did not converge"):
+            distribution_quantile(distribution, 0.3)
         moved = stable_distribution(1.5, 0.5, location=1000, scale=10)
         with pytest.raises(ConvergenceError, match="point -5000 did not converge"):
             distribution_density(moved, -5000)

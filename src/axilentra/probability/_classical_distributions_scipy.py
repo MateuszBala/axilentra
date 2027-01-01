@@ -149,7 +149,7 @@ def _standard_skewed_student_t(
         return WHOLE_LINE
     variance = degrees_of_freedom - 2
     peak = special.poch(0.5 * degrees_of_freedom, 0.5) / (np.sqrt(np.pi) * np.sqrt(variance))
-    shift = 4 * skew * peak * variance / (degrees_of_freedom - 1)
+    shift = 4 * skew * peak * (variance / (degrees_of_freedom - 1))
     stretch = np.sqrt(1 + 3 * skew**2 - shift**2)
     unit = np.sqrt(variance / degrees_of_freedom)
     shape = (degrees_of_freedom,)

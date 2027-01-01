@@ -29,7 +29,12 @@ _SMALLEST_DISTANCE = 0.007
 
 
 def _call_scipy(
-    name: str, values: NDArray[np.float64], stability: float, skew: float
+    name: str,
+    values: NDArray[np.float64],
+    stability: float,
+    skew: float,
+    *,
+    check: bool = True,
 ) -> NDArray[np.float64]:
     """Call a function of `scipy.stats.levy_stable` in the form S0.
 
@@ -43,6 +48,8 @@ def _call_scipy(
         Stability parameter.
     skew : float
         Skewness parameter.
+    check : bool, default True
+        Whether to raise an error if a result is not finite.
 
     Returns
     -------
@@ -66,7 +73,7 @@ def _call_scipy(
         ) from error
     result = result.reshape(values.shape)
     wrong = ~np.isfinite(result)
-    if wrong.any():
+    if check and wrong.any():
         message = "SciPy returned no finite number for the "
         if name == "ppf":
             raise ConvergenceError(f"{message}probability {values[wrong][0]}{_ADVICE}")
@@ -75,7 +82,7 @@ def _call_scipy(
 
 
 def _find_density(
-    points: NDArray[np.float64], stability: float, skew: float
+    points: NDArray[np.float64], stability: float, skew: float, *, check: bool = True
 ) -> NDArray[np.float64]:
     """Compute the density.
 
@@ -87,6 +94,8 @@ def _find_density(
         Stability parameter.
     skew : float
         Skewness parameter.
+    check : bool, default True
+        Whether to raise an error if SciPy returns no finite number.
 
     Returns
     -------
@@ -98,7 +107,8 @@ def _find_density(
     if stability < 1 and abs(skew) == 1:
         inside = skew * (points - find_end(stability, skew)) > 0
     if inside.any():
-        result[inside] = np.maximum(_call_scipy("pdf", points[inside], stability, skew), 0)
+        density = _call_scipy("pdf", points[inside], stability, skew, check=check)
+        result[inside] = np.maximum(density, 0)
     return result
 
 
@@ -124,12 +134,12 @@ def _bound_tail(
     Returns
     -------
     numpy.ndarray
-        Lower limit of each probability.
+        Lower limit of each probability, or ``NaN`` if SciPy returned no density.
     """
     center = 0.0 if stability == 1 else -skew * find_tangent(stability)
     lengths = np.maximum(np.abs(points - center), 1)
-    near = _find_density(points, stability, skew)
-    far = _find_density(points + sides * lengths, stability, skew)
+    near = _find_density(points, stability, skew, check=False)
+    far = _find_density(points + sides * lengths, stability, skew, check=False)
     return np.asarray(lengths * np.minimum(near, far), dtype=np.float64)
 
 
@@ -167,7 +177,8 @@ def _find_cumulative(
     suspicious = inside & (np.minimum(result, 1 - result) < _SMALLEST_TAIL)
     if suspicious.any():
         sides = np.where(result[suspicious] < 0.5, -1.0, 1.0)
-        lost = _bound_tail(points[suspicious], sides, stability, skew) > _SMALLEST_TAIL
+        bounds = _bound_tail(points[suspicious], sides, stability, skew)
+        lost = ~(bounds <= _SMALLEST_TAIL)
         if lost.any():
             raise PointError(
                 f"SciPy lost the probability of the tail at the point {{point}}{_ADVICE}",
@@ -202,11 +213,12 @@ def _find_quantile(
     """
     quantiles = _call_scipy("ppf", probabilities, stability, skew)
     smaller = np.minimum(probabilities, 1 - probabilities)
-    differences = np.abs(_call_scipy("cdf", quantiles, stability, skew) - probabilities)
+    found = _call_scipy("cdf", quantiles, stability, skew, check=False)
+    differences = np.abs(found - probabilities)
     wrong = ~(differences <= _LARGEST_MISMATCH * smaller + _ROUNDING_ERROR)
     # The cumulative probability itself can be wrong, so the density must also fit.
     sides = np.where(probabilities < 0.5, -1.0, 1.0)
-    wrong |= _bound_tail(quantiles, sides, stability, skew) > smaller + _ROUNDING_ERROR
+    wrong |= ~(_bound_tail(quantiles, sides, stability, skew) <= smaller + _ROUNDING_ERROR)
     if wrong.any():
         raise ConvergenceError(
             f"SciPy found no quantile for the probability {probabilities[wrong][0]}{_ADVICE}"
