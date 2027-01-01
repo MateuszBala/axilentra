@@ -200,8 +200,8 @@ and no skew, it approaches the normal distribution with the standard deviation $
   cumulative probabilities or 1,000 quantiles take one to two seconds. For a long list of random numbers,
   use {eq}`ni-mixture` instead of quantiles. The function `wald` of NumPy draws $W$.
 - **Rare refusals:** for a few ordinary parameters, SciPy cannot integrate the density, and the function raises
-  `ConvergenceError`. This happened for 2 of about 180,000 random parameters. A tiny change of a parameter,
-  such as 0.0001%, usually helps.
+  `UnsupportedCapabilityError`. This happened for 2 of about 180,000 random parameters. A tiny change of a
+  parameter, such as 0.0001%, usually helps.
 - **Mirroring:** if $X$ has the parameters $b$ and $\mu$, then $-X$ has $-b$ and $-\mu$.
 - **Another unit:** if you multiply the data by a positive number, multiply `location` and `scale` by it
   too. `tail` and `skew` stay.
