@@ -51,12 +51,19 @@ jobs:
         run: make test-minimum
 
   pymc:
-    name: pymc (Python ${{ matrix.python-version }})
+    name: pymc ${{ matrix.version }} (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.13", "3.14"]
+        # These tests take minutes, so each job runs them once.
+        include:
+          - python-version: "3.14"
+            version: newest
+            target: test-pymc
+          - python-version: "3.13"
+            version: minimum
+            target: test-pymc-minimum
 
     steps:
       - name: Checkout repository
@@ -73,10 +80,7 @@ jobs:
           enable-cache: true
 
       - name: Test the methods with PyMC
-        run: make test-pymc
-
-      - name: Test with the minimum supported version of PyMC
-        run: make test-pymc-minimum
+        run: make ${{ matrix.target }}
 
   package-install:
     name: install ${{ matrix.artifact }} (Python ${{ matrix.python-version }})
