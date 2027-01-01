@@ -27,8 +27,9 @@ _FAMILIES = {
     pv.BicopFamily.frank: "frank",
     pv.BicopFamily.joe: "joe",
 }
-# The package can return wrong numbers for larger parameters.
-_LARGEST_PARAMETERS = {"joe": 15.0, "gumbel": 30.0, "frank": 20.0}
+# The package can return wrong densities for larger parameters of the Joe and Frank copulas. Its
+# search stops at 20 for Gumbel and at 28 for Clayton, even if the data need a larger parameter.
+_LARGEST_PARAMETERS = {"joe": 15.0, "gumbel": 19.9, "frank": 20.0, "clayton": 27.9}
 _LARGEST_CORRELATION = 1 - 1e-6
 # With fewer rows, the package always selects independence.
 _SMALLEST_SAMPLE = 10

@@ -24,9 +24,9 @@ def empirical_copula(
         Table with one observation per row and one variable per column. It needs at least one
         row and two columns. Only the order within each column matters, so any units are
         suitable, and infinite values are the largest or smallest ones. Elements are booleans,
-        integers or floating-point numbers of at most 64 bits; Python integers of any size are
-        converted to ``float``. Masked arrays, and complex, text and object data are not
-        accepted.
+        integers or floating-point numbers of at most 64 bits. All are converted to ``float``,
+        so different integers above 2**53 can become equal. Masked arrays, and complex, text and
+        object data are not accepted.
     points : array_like
         Table with one point per row and the same columns. Each number is a position within a
         variable, from 0 to 1, and not a value in its unit: 0.1 means the lowest 10%. Write a

@@ -33,10 +33,11 @@ def vine_copula(
         Table with one observation per row and one variable per column. It needs at least 10
         rows and two columns, without ``NaN``. Only the order within each column matters, so any
         units are suitable. Elements are booleans, integers or floating-point numbers of at most
-        64 bits; Python integers of any size are converted to ``float``. Masked arrays, and
-        complex, text and object data are not accepted. Leave out a column that repeats another
-        one, such as the same quantity in a second unit. The function finds such a column only if
-        most rows have exactly the same order, and not after rounding.
+        64 bits. All are converted to ``float``, so different integers above 2**53 can become
+        equal. Masked arrays, and complex, text and object data are not accepted. Leave out a
+        column that repeats another one, such as the same quantity in a second unit. The
+        function finds such a column only if most rows have exactly the same order, and not
+        after rounding.
     points : array_like
         Table with one point per row and the same columns as ``values``, not in the order of
         ``order``. Each number is a position within a variable, from 0 to 1, like ``rank / (n + 1)``

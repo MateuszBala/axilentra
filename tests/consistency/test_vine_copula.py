@@ -653,7 +653,8 @@ def test_errors_of_the_package_are_found_by_moving_the_probabilities(
     exact: float,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Arrange
+    # Arrange: the limits are higher here, because the fit does not return such a strong pair.
+    monkeypatch.setitem(backend._LARGEST_PARAMETERS, "gumbel", 30.0)
     use_model(monkeypatch, repeat_pair(pair, len(point)), structure)
     values = np.random.default_rng(1).random((20, len(point)))
     model = build_model(repeat_pair(pair, len(point)), structure)
@@ -712,7 +713,7 @@ def test_strong_relations_within_the_limits_are_accurate(
     points = np.clip(np.linspace(0.1, 0.9, 30)[:, None] + [0, 0.02, -0.03, 0.01], 0.05, 0.95)
 
     # Act & Assert
-    for pair in (("frank", 0, (20.0,)), ("joe", 0, (14.0,)), ("gumbel", 0, (20.0,))):
+    for pair in (("frank", 0, (20.0,)), ("joe", 0, (14.0,)), ("gumbel", 0, (19.0,))):
         trees = [[pair] * 3, [("gaussian", 0, (0.3,))] * 2, [("clayton", 90, (0.5,))]]
         use_model(monkeypatch, trees, structure)
         density = vine_copula(values, points, range(4), structure=structure).density
@@ -726,7 +727,8 @@ def test_strong_relations_within_the_limits_are_accurate(
     ("pair", "message"),
     [
         (("joe", 0, (28.0,)), "columns 0 and 1 depend .* joe with the parameter 28, .* is 15"),
-        (("gumbel", 90, (40.0,)), "gumbel with the parameter 40, and the limit is 30"),
+        (("gumbel", 90, (40.0,)), "gumbel with the parameter 40, and the limit is 19.9"),
+        (("clayton", 180, (27.95,)), "clayton with the parameter 27.9, and the limit is 27.9"),
         (("frank", 0, (25.0,)), "frank with the parameter 25, and the limit is 20"),
         (("gaussian", 0, (-0.9999999,)), "columns 0 and 1 carry almost the same information"),
     ],
@@ -745,6 +747,17 @@ def test_too_strong_relations_raise(
     use_model(monkeypatch, [[independent] * 2, [pair]], "chain")
     with pytest.raises(ValueError, match="columns 0 and 2, given column 1, "):
         vine_copula(values, [[0.5] * 3], range(3))
+
+
+@pytest.mark.parametrize(("family", "parameter"), [("gumbel", 24.0), ("clayton", 28.0)])
+def test_parameter_at_the_end_of_the_search_raises(family: str, parameter: float) -> None:
+    # Arrange: the package stops at 20 for Gumbel and at 28 for Clayton.
+    member = getattr(pv.BicopFamily, family)
+    values = pv.Bicop(member, 0, np.array([[parameter]])).sample(2000, seeds=[1, 2, 3])
+
+    # Act & Assert
+    with pytest.raises(ValueError, match="columns 0 and 1 depend on each other too strongly"):
+        vine_copula(values, [[0.5, 0.5]], [0, 1])
 
 
 def test_density_beyond_the_range_of_numbers_is_nan(monkeypatch: pytest.MonkeyPatch) -> None:
