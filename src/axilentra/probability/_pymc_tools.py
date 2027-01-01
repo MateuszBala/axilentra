@@ -192,7 +192,7 @@ def _check_variables(model: Any) -> None:
 
 
 def _check_start(model: Any) -> None:
-    """Require a finite density at the start.
+    """Require unknown numbers, and a density that can be calculated.
 
     Parameters
     ----------
@@ -202,22 +202,42 @@ def _check_start(model: Any) -> None:
     Raises
     ------
     ValueError
-        If there are no unknown numbers, if shapes do not fit together, or if the density is not
-        finite.
+        If there are no unknown numbers, or if shapes do not fit together.
     """
     try:
         start = model.initial_point()
-        values = model.point_logps(start)
+        model.point_logps(start)
     except Exception as error:  # PyTensor has several classes for this, without a common base
         raise _shape_error(error) from error
     if not sum(np.size(value) for value in start.values()):
         raise ValueError("all unknown variables of model are empty")
+
+
+def describe_start(model: Any) -> str:
+    """Name the variables that make the start of a checked model impossible.
+
+    The no-U-turn sampler moves the start at random, so it can often use such a model.
+
+    Parameters
+    ----------
+    model : pymc.Model
+        Model that passed `check_model`.
+
+    Returns
+    -------
+    str
+        Message for an error, or an empty text if the density is finite at the start.
+    """
+    with hide_warnings(), exact_arithmetic():
+        values = model.point_logps(model.initial_point())
     wrong = [name for name, value in values.items() if not np.isfinite(value)]
-    if wrong:
-        raise ValueError(
-            f"the density of model is not finite at the start because of {', '.join(wrong)}. Check "
-            "that the data are possible, and that no standard deviation can be negative"
-        )
+    if not wrong:
+        return ""
+    return (
+        f"the density of model is not finite at the start because of {', '.join(wrong)}. Check "
+        "that the data are possible, and that no standard deviation is 0 or negative, or choose "
+        "another start with the argument initval of a variable"
+    )
 
 
 def _shape_error(error: Exception) -> ValueError:
@@ -254,8 +274,7 @@ def check_model(model: object) -> None:
         If it is not a PyMC model.
     ValueError
         If it has no unknown numbers, if one is discrete, or if the density cannot be calculated,
-        has no derivative, does not depend on one of the variables, is random, or is not finite at
-        the start.
+        has no derivative, does not depend on one of the variables, or is random.
     """
     import pymc as pm
     import pytensor
@@ -294,7 +313,7 @@ def check_model(model: object) -> None:
 
 
 def describe_undefined(
-    values: Mapping[str, NDArray[Any]], names: Iterable[str], axes: int
+    values: Mapping[str, NDArray[Any]], names: Iterable[str], axes: int, *, draws: str = "draws"
 ) -> list[str]:
     """Describe the derived values that are infinite or ``NaN`` in some draws.
 
@@ -306,6 +325,8 @@ def describe_undefined(
         Derived values to judge.
     axes : int
         Number of leading axes that count the draws.
+    draws : str, default "draws"
+        Name of the draws in the message.
 
     Returns
     -------
@@ -314,7 +335,7 @@ def describe_undefined(
     """
     return [
         f"the derived value {name!r} is infinite or NaN in {count} of "
-        f"{np.prod(values[name].shape[:axes])} draws, so check its formula"
+        f"{np.prod(values[name].shape[:axes])} {draws}, so check its formula"
         for name, count in find_undefined(values, names, axes).items()
     ]
 
@@ -426,7 +447,8 @@ def run_chains(
     except _InterruptedChain:
         raise KeyboardInterrupt from None
     except SamplingError as error:
-        raise ValueError(f"the density of model is not finite at the start: {error}") from error
+        reason = describe_start(model) or f"the sampler finds no possible start: {error}"
+        raise ValueError(reason) from error
     if counts != [warmup + draws] * chains:
         raise KeyboardInterrupt
     variables = [*model.free_RVs, *model.deterministics]

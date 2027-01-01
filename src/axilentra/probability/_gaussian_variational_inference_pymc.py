@@ -10,6 +10,7 @@ from numpy.typing import NDArray
 from axilentra.errors import ConvergenceError
 from axilentra.probability._pymc_tools import (
     check_model,
+    describe_start,
     describe_undefined,
     exact_arithmetic,
     failure,
@@ -240,6 +241,8 @@ def gaussian_variational_inference(
     from arviz_stats.base import array_stats
 
     check_model(model)
+    if problem := describe_start(model):
+        raise ValueError(problem)
     seeds = np.random.default_rng(seed).integers(2**32, size=2)
     with exact_arithmetic():
         approximation, location, scale = _fit(model, iterations, int(seeds[0]))
@@ -285,7 +288,9 @@ def gaussian_variational_inference(
             "model is a regression, subtract the mean from its predictors" + find_hint(model),
             result,
         )
-    undefined = describe_undefined(values, [v.name for v in model.deterministics], 1)
+    undefined = describe_undefined(
+        values, [v.name for v in model.deterministics], 1, draws="internal draws"
+    )
     reasons = []
     advice = _ADVICE
     if not name and not np.isfinite(correction):
@@ -301,5 +306,6 @@ def gaussian_variational_inference(
     elif not shape <= _LARGEST_SHAPE and not relative_size >= _SMALLEST_RELATIVE_SIZE:
         reasons.append(f"the approximation misses a part of the distribution (shape {shape:.2f})")
     # Nothing that the advice names can repair a formula.
-    warn_of_convergence(reasons + undefined, advice if reasons else "All other values are usable")
+    advice = advice + find_hint(model) if reasons else "All other values are usable"
+    warn_of_convergence(reasons + undefined, advice)
     return result

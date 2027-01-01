@@ -267,6 +267,21 @@ def test_ctrl_c_stops_all_chains() -> None:
     assert time.perf_counter() - start < 15
 
 
+def _ordered() -> None:
+    x = pm.Normal("x", 0, 1, shape=2)
+    pm.Potential("order", pt.switch(x[0] < x[1], 0.0, -np.inf))
+
+
+def test_a_model_that_is_impossible_only_at_the_start_is_sampled() -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ConvergenceWarning)  # the edge of the region
+        result = no_u_turn_sampling(build(_ordered), 1000)
+    first, second = np.moveaxis(result.draws["x"], -1, 0)
+    assert (first < second).all()
+    # The smaller one of two standard normal numbers has the mean -1 / sqrt(pi).
+    assert first.mean() == pytest.approx(-1 / np.sqrt(np.pi), abs=0.1)
+
+
 def test_an_incomplete_last_chain_is_an_interruption(monkeypatch: pytest.MonkeyPatch) -> None:
     # Arrange: after Ctrl+C in the last chain, PyMC returns the draws without an error.
     sample = pm.sample

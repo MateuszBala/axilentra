@@ -263,8 +263,8 @@ exact distribution, and starts at about 2.0 for the draws. So do not ignore this
 
 **Often, there is no warning.** If the data do not clearly contradict the scale, the function cannot
 notice the mistake. With `spread_scale=0.011` instead of 11, all eight schools get almost the same effect,
-7.8. The interval of 95% for the first one is from about 0 to 16, and not from −2 to 27. So compare
-`result.spread_scale` with the differences between your estimates.
+about 7.7. The interval of 95% for the first one is from about 0 to 16, and not from −2 to 27. So
+compare `result.spread_scale` with the differences between your estimates.
 
 ## Properties, computational characteristics, and limitations
 

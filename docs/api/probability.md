@@ -210,8 +210,8 @@ known.
 - Choose `hierarchical_normal_model` if you have an estimate and its standard error for each of several
   similar groups, such as schools or studies. You do not have to write a model.
 - Choose `no_u_turn_sampling` for any other model. You write it with PyMC.
-- Choose `gaussian_variational_inference` only if `no_u_turn_sampling` has problems with such a model or
-  takes too long. It is not always faster, and it was clearly faster only for a model for which it warned.
+- Choose `gaussian_variational_inference` only if `no_u_turn_sampling` takes too long for such a model.
+  If draws diverge, change the model instead. The approximation is not always faster, and it was clearly faster only for a model for which it warned.
   Its means are often good, but its standard deviations can be clearly wrong.
 
 All three check their own result. A problem that may change the result gives an

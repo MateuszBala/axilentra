@@ -14,8 +14,9 @@ a problem of drawing becomes a problem of searching for the best values.
 
 The price is accuracy. The centers are often good. The widths, and thus the uncertainty, can be clearly
 wrong. The method is also not always faster: [in our measurements](#variational-time), it often took
-longer. **Start with no-U-turn sampling. Use this method only if the sampling has problems or takes too
-long, and do not base conclusions on its widths.**
+longer. **Start with no-U-turn sampling. Use this method only if the sampling takes too long, and do
+not base conclusions on its widths.** If draws diverge, [change the model](no_u_turn_sampling.md#nuts-rewrite)
+instead: this method has trouble with the same models.
 
 The input is a model written with [PyMC](https://www.pymc.io). The result contains the means, the
 standard deviations, draws from the approximation, and three numbers that help to judge it. You need to
@@ -294,7 +295,8 @@ sampling](no_u_turn_sampling.md).
   need the same density each time. Use all data.
 - **Other models that cannot work** also raise `ValueError`, for example a lone `pm.Flat` or data that are
   impossible at the start. The [table for no-U-turn sampling](no_u_turn_sampling.md#nuts-refused) is valid
-  here too.
+  here too. This function does not move the start at random. If the density is 0 exactly at the start,
+  choose another start with the argument `initval` of a variable.
 - **Same seed, same result** on the same computer with the same versions of the packages.
 - **`lower_bounds` is for a plot, not for choosing a model.** A model with a larger bound can be worse,
   because the distance between the bound and the evidence is unknown. See [Bayesian model
@@ -341,7 +343,7 @@ So this method was clearly faster only in the case in which its widths were unus
 
 Use it if
 
-- no-U-turn sampling takes too long for your model or has problems with it,
+- no-U-turn sampling takes too long for your model,
 - you have measured that this method is really faster there,
 - a rough answer is useful, and you need mostly the means.
 

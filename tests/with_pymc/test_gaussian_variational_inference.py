@@ -8,6 +8,7 @@ from typing import Any
 
 import numpy as np
 import pymc as pm
+import pytensor.tensor as pt
 import pytest
 from conftest import WRONG_MODELS, assert_same, build, measurement, undefined
 
@@ -102,8 +103,12 @@ def test_derived_values_that_are_not_finite_are_named() -> None:
     # Assert: the variable x itself is approximated exactly.
     message = str(caught[0].message)
     assert len(caught) == 1
-    assert re.search(r"'root' is infinite or NaN in 2[45]\d\d\d of 50000 draws, so check", message)
-    assert "the derived value 'inverse' is infinite or NaN in 50000 of 50000 draws" in message
+    assert re.search(
+        r"'root' is infinite or NaN in 2[45]\d\d\d of 50000 internal draws, so check", message
+    )
+    assert (
+        "the derived value 'inverse' is infinite or NaN in 50000 of 50000 internal draws" in message
+    )
     assert message.endswith("All other values are usable")
     assert "density" not in message
     assert result.correction < 0.05
@@ -269,6 +274,27 @@ def test_more_draws_than_the_checks_need_are_returned() -> None:
 def test_a_wrong_model_is_rejected(body: Callable[[], object], message: str) -> None:
     with pytest.raises(ValueError, match=message):
         gaussian_variational_inference(build(body))
+
+
+def test_another_start_helps_if_the_density_is_0_at_the_usual_one() -> None:
+    def without_0(start: float | None) -> None:
+        x = pm.Normal("x", 0, 1, initval=start)
+        pm.Potential("hole", pt.switch(pt.eq(x, 0), -np.inf, 0.0))
+
+    with pytest.raises(ValueError, match="because of hole.* the argument initval"):
+        gaussian_variational_inference(build(lambda: without_0(None)))
+    result = gaussian_variational_inference(build(lambda: without_0(1.0)))
+    assert result.means["x"] == pytest.approx(0, abs=0.05)
+    assert result.standard_deviations["x"] == pytest.approx(1, rel=0.05)
+
+
+def test_a_warning_about_a_model_without_data_says_so() -> None:
+    def related() -> None:
+        x = pm.Normal("x", 0, 1)
+        pm.Normal("y", x, 0.3)
+
+    with pytest.warns(ConvergenceWarning, match="The model has no data, so check whether"):
+        gaussian_variational_inference(build(related))
 
 
 def test_something_else_than_a_model_is_rejected() -> None:

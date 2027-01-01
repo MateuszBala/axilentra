@@ -24,9 +24,9 @@ def gaussian_variational_inference(
 
     The function does not draw from the posterior distribution. It searches for the normal
     distributions that are closest to it. The means are often good, but the standard deviations are
-    wrong if variables are related. Use the result as a first look, and `no_u_turn_sampling` for
-    conclusions. The function is experimental and may change between releases. It needs the extra
-    ``pymc``.
+    wrong if variables are related. Start with `no_u_turn_sampling`, and use this function only if
+    the sampling takes too long. The function is experimental and may change between releases. It
+    needs the extra ``pymc``.
 
     Parameters
     ----------

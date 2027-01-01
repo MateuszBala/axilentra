@@ -249,8 +249,8 @@ standard deviation. For one more correct digit, you need 100 times more draws.
 
 **Did a path fail?** These are the divergent draws above.
 
-If $\hat R$ of an unknown variable is above 1.1, or one of its draws is not a finite number, the function
-raises `ConvergenceError`. The draws are in the attribute `result` of the error, so that you can look for
+If any $\hat R$ is above 1.1, also that of a derived value, or if a draw of an unknown variable is not a
+finite number, the function raises `ConvergenceError`. The draws are in the attribute `result` of the error, so that you can look for
 the reason. Do not draw conclusions from them.
 
 For a derived value, an infinite or missing number (`NaN`) gives only a warning, because the draws of the
@@ -344,7 +344,7 @@ model](hierarchical_normal_model.md) uses a form without this problem.
 (nuts-refused)=
 ### Models that the function refuses
 
-The function checks the model before the first step. These problems raise a `ValueError` that names the
+The function checks the model at the beginning. These problems raise a `ValueError` that names the
 reason:
 
 | Problem | Example | What to do |
@@ -353,9 +353,10 @@ reason:
 | The density itself is random | `pm.Minibatch` | Use all data |
 | No unknown number | All variables have size 0 | Check the shapes |
 | Shapes do not fit | 3 effects, 4 measurements | Check the shapes |
-| The start is impossible | 12 successes in 10 trials | Check the data |
+| The start is impossible | 12 successes in 10 trials | Check the data, or choose another start with the argument `initval` of a variable |
 
-For an impossible start, the message names the variable. Without these checks, the sampler could return
+For an impossible start, the message names the variable. The sampler moves the start at random and tries
+it several times, so a model that is impossible only at a single point is not refused. Without these checks, the sampler could return
 numbers that look normal but mean nothing. A variable without any influence on the density, for example,
 has no distribution that could be sampled.
 
@@ -408,6 +409,8 @@ and then another form of the model.
 the logarithm or the square root of a number that can be negative, and a division by a number that can
 be 0. Either the formula is wrong, or the model allows values that are impossible in reality. In the
 second case, give the variable a distribution without these values, for example `pm.HalfNormal`.
+If such a formula is a part of the density itself, the function sees only the consequences, such as
+divergent draws. So check these formulas before you follow the advice of a message.
 
 ## Illustrations of the theory
 
