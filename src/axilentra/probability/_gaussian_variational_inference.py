@@ -61,8 +61,9 @@ def gaussian_variational_inference(
     TypeError
         If an argument has an unsupported type.
     ValueError
-        If a number is outside its limits. Also if the model has no unknown variables or a discrete
-        one, or if its density has no derivative or is not finite at the start.
+        If a number is outside its limits. Also if the model has no unknown numbers or a discrete
+        one, or if its density has no derivative, does not depend on one of the variables, is
+        random, or is not finite at the start.
     axilentra.errors.ConvergenceError
         If the optimizer did not reach the best approximation. If there is a result, the attribute
         ``result`` of the error contains it.

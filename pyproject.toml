@@ -107,7 +107,7 @@ addopts = [
   "--cov-report=term-missing",
   "--doctest-modules",
   "--ignore=tests/release",
-  "--ignore=tests/pymc",
+  "--ignore=tests/with_pymc",
   "--ignore=src/axilentra/probability/_gaussian_variational_inference.py",
   "--ignore=src/axilentra/probability/_hierarchical_normal_model.py",
   "--ignore=src/axilentra/probability/_no_u_turn_sampling.py",

@@ -456,6 +456,8 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   <a name="c0014"></a>
 - [x] **C0048** — Bayesian Inference (sampling) — FAMILY — `0.5.0`
 
+  A group of methods without a function of its own. Delivered member: [C0380](#c0380) MCMC.
+
   (c0048)=
   <a name="c0048"></a>
 - [x] **C0049** — Bayesian Model Averaging — IMPLEMENTED — `numpy` — `0.5.0`

@@ -1,6 +1,7 @@
 """Contract and reference tests of the Gaussian variational inference."""
 
 import logging
+import re
 import warnings
 from collections.abc import Callable
 from typing import Any
@@ -8,7 +9,7 @@ from typing import Any
 import numpy as np
 import pymc as pm
 import pytest
-from conftest import WRONG_MODELS, assert_same, build, measurement
+from conftest import WRONG_MODELS, assert_same, build, measurement, undefined
 
 from axilentra.errors import ConvergenceError, ConvergenceWarning
 from axilentra.probability import gaussian_variational_inference
@@ -90,6 +91,44 @@ def test_only_a_sum_within_the_model_is_judged() -> None:
     assert quiet.draws["x"].sum(axis=1).std() < 0.7 * cov.sum() ** 0.5
     with pytest.warns(ConvergenceWarning, match="'total'"):
         gaussian_variational_inference(build(lambda: body(True)))
+
+
+def test_derived_values_that_are_not_finite_are_named() -> None:
+    # Act
+    with pytest.warns(ConvergenceWarning) as caught:
+        result = gaussian_variational_inference(build(undefined))
+
+    # Assert: the variable x itself is approximated exactly.
+    message = str(caught[0].message)
+    assert len(caught) == 1
+    assert re.search(r"'root' is infinite or NaN in (49|50)\.\d\d% of the draws", message)
+    assert "the derived value 'inverse' is infinite or NaN in 100.00% of the draws" in message
+    assert "density" not in message
+    assert result.correction < 0.05
+
+
+def test_too_large_values_are_named() -> None:
+    # Arrange
+    def body() -> None:
+        pm.Deterministic("huge", 1e200 * pm.Normal("x", 0, 1))
+
+    # Act & Assert
+    with pytest.warns(ConvergenceWarning, match="'huge' are too large to judge"):
+        gaussian_variational_inference(build(body))
+
+
+def test_only_the_shape_of_the_weights_can_give_a_warning() -> None:
+    # Arrange: many weak relations hardly change a single variable, but the sum of all.
+    cov = np.full((40, 40), 0.12) + 0.88 * np.eye(40)
+    model = build(lambda: pm.MvNormal("x", np.zeros(40), cov=cov))
+
+    # Act
+    with pytest.warns(ConvergenceWarning, match="misses a part of the distribution"):
+        result = gaussian_variational_inference(model)
+
+    # Assert
+    assert result.correction < 0.15
+    assert result.pareto_shape > 0.7
 
 
 def test_a_skewed_distribution_gets_a_too_large_deviation() -> None:

@@ -9,6 +9,7 @@ __pycache__/
 htmlcov/
 docs/_build/
 .venv/
+.venv-pymc/
 venv/
 .env
 .tmp/

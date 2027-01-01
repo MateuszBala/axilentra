@@ -547,7 +547,7 @@ class MarkovChainSample:
         failed. Even a few can mean that a part of the distribution is missing.
     convergence_ratios : dict of str to numpy.ndarray
         R-hat of each element of a variable. It compares the chains with each other and is close
-        to 1 if they agree. It is ``NaN`` for a derived value that is constant.
+        to 1 if they agree. It is ``NaN`` for a derived value that is constant or not finite.
     effective_sizes : dict of str to numpy.ndarray
         Number of independent draws that would be equally accurate. It is the smaller one of two
         numbers, for the center and for the ends of the distribution.

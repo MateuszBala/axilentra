@@ -11,10 +11,10 @@ import numpy as np
 from numpy.typing import NDArray
 
 from axilentra.array_tools import check_overflow
-from axilentra.errors import ConvergenceError
 from axilentra.probability._hierarchical_tools import find_mismatch, find_scale
 from axilentra.probability._pymc_tools import (
     diagnose_chains,
+    failure,
     judge_chains,
     run_chains,
     warn_of_convergence,
@@ -181,7 +181,6 @@ def hierarchical_normal_model(
             "it has the units of estimates, or leave it out"
         )
     if failed:
-        message = f"The draws are not usable: {'; '.join(reasons)}. {advice}"
-        raise ConvergenceError(message, result=result)
+        raise failure("The draws are not usable", reasons, advice, result)
     warn_of_convergence(reasons, advice)
     return result

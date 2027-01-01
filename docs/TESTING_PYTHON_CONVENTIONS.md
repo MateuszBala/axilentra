@@ -151,9 +151,12 @@ and [numerical validation standard](NUMERICAL_VALIDATION_STANDARD.md).
   tests and static checks. Tests in `tests/release/` are excluded from normal
   pytest collection and run explicitly with `make test-release` when preparing
   a release or validating changes to those tests.
-- Tests that need PyMC are in `tests/pymc/`. `make check` leaves them out,
+- Tests that need PyMC are in `tests/with_pymc/`. `make check` leaves them out,
   because PyMC cannot be installed together with the development dependencies.
   Run `make test-pymc` after a change that affects them. Put a test there only
   if it really needs PyMC. The command also runs the examples of theory pages and
   guides that use PyMC, and compares their numbers with a small tolerance.
+  For an environment with PyMC to work in, run
+  `UV_PROJECT_ENVIRONMENT=.venv-pymc uv sync --no-default-groups --extra pymc --group pymc-test`.
+  Without the first part, the command would replace `.venv`.
 - If the tests cannot be run, report this together with a justification.

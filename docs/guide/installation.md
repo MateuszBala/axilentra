@@ -17,7 +17,7 @@ The installation includes NumPy 2.1 or newer, the only required dependency. The
 Some methods need SciPy 1.18 or newer, and others scikit-learn 1.8 or newer. An alternative backend of
 the independent component analysis needs python-picard 0.8.1 or newer. The vine copula needs
 pyvinecopulib 1.0.1 or newer, which also installs Matplotlib, NetworkX, and pydot. The extras `scipy`,
-`scikit-learn`, `picard`, `pyvinecopulib`, and `pymc` install these packages. The API references for
+`scikit-learn`, `picard`, and `pyvinecopulib` install these packages. The API references for
 [statistics](../api/statistics.md) and [probability](../api/probability.md) name the methods:
 
 ```bash

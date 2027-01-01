@@ -74,10 +74,30 @@ def _impossible() -> None:
     pm.Potential("p", pt.log(0 * pm.Normal("x", 0, 1)))
 
 
+def _unlimited() -> None:
+    pm.Normal("y", 0, 1)
+    pm.Flat("x")
+
+
+def _subset() -> None:
+    data = pm.Minibatch(np.arange(100.0), batch_size=10)
+    pm.Normal("y", pm.Normal("x", 0, 1), 1, observed=data, total_size=100)
+
+
+def undefined() -> None:
+    """Create two derived values: one is NaN for about half of the draws, one is infinite."""
+    x = pm.Normal("x", 0, 1)
+    pm.Deterministic("root", pt.sqrt(x))
+    pm.Deterministic("inverse", 1 / (0 * x))
+
+
 WRONG_MODELS = [
     pytest.param(lambda: pm.Normal("y", 0, 1, observed=1.0), "no unknown variables", id="known"),
     pytest.param(_discrete, "discrete unknown variables: count. Sum the density", id="discrete"),
     pytest.param(_missing_counts, "missing .NaN. data; remove them", id="missing"),
     pytest.param(_without_slope, "no derivative", id="slope"),
+    pytest.param(_unlimited, "does not depend on x. Give a prior", id="unlimited"),
+    pytest.param(_subset, "random, for example because of pymc.Minibatch", id="subset"),
+    pytest.param(lambda: pm.Normal("x", 0, 1, shape=0), "variables .* are empty", id="empty"),
     pytest.param(_impossible, "not finite at the start", id="impossible"),
 ]

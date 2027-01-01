@@ -86,6 +86,57 @@ def test_any_number_of_rows() -> None:
     assert many.effects.shape == (8001, 2)
 
 
+def test_effects_follow_their_distribution_for_each_row_and_seed() -> None:
+    # Arrange: with equal errors, the noise of a row can be calculated back from the result.
+    y, s = np.array([0.0, 10, 20]), np.array([2.0, 2, 2])
+
+    def noise(seed: int) -> Array:
+        result = hierarchical_normal_model(y, s, 8000, seed=seed)
+        mean, spread = result.mean[:, np.newaxis], result.spread[:, np.newaxis]
+        weight = spread**2 / (spread**2 + s**2)
+        center = weight * y + (1 - weight) * mean
+        return np.asarray((result.effects - center) / (s * np.sqrt(weight)))
+
+    # Act
+    first, second = noise(0), noise(1)
+
+    # Assert
+    for numbers in (first, second):
+        assert abs(numbers.mean()) < 0.03
+        assert numbers.std() == pytest.approx(1, abs=0.03)
+        assert abs(np.corrcoef(numbers.T) - np.eye(3)).max() < 0.05
+    assert abs(np.corrcoef(first.ravel(), second.ravel())[0, 1]) < 0.05
+
+
+def test_few_rows_come_from_the_whole_length_of_all_chains(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: the mean of each draw is its number, so that the chosen rows are visible.
+    name = "axilentra.probability._hierarchical_normal_model_pymc._draw_mean_and_spread"
+    lengths = []
+
+    def numbered(
+        y: Array, s: Array, scale: float, length: int, seed: int
+    ) -> tuple[Array, Array, Array]:
+        lengths.append(length)
+        table = np.arange(4.0 * length).reshape(4, length)
+        return table, 1 + 0 * table, np.zeros((4, length), dtype=bool)
+
+    monkeypatch.setattr(name, numbered)
+
+    # Act: these draws are no good sample, so the function raises an error with the result.
+    with pytest.raises(ConvergenceError) as caught:
+        hierarchical_normal_model([0, 1], [1, 1], 20)
+    assert caught.value.result is not None
+    rows = np.asarray(caught.value.result.mean)
+
+    # Assert
+    length = lengths[0]
+    chains, places = np.divmod(np.rint(rows), length)
+    np.testing.assert_array_equal(chains, np.tile(np.arange(4), 5))
+    np.testing.assert_array_equal(places, np.repeat(np.arange(5) * (length // 5), 4))
+
+
 def test_the_arguments_are_not_changed() -> None:
     y, s = (numbers.copy() for numbers in SCHOOLS)
     for numbers in (y, s):
@@ -144,6 +195,11 @@ def test_a_small_missing_part_gives_a_warning() -> None:
     assert len(caught) == 1
     assert "units of estimates" in str(caught[0].message)
     assert np.quantile(result.spread, 0.025) > 0.5
+
+
+def test_a_result_beyond_double_precision_is_an_error() -> None:
+    with pytest.raises(OverflowError):
+        hierarchical_normal_model([1.7e308, 1e308], [1e307, 1e308], 8000)
 
 
 def test_an_overflow_is_an_error() -> None:

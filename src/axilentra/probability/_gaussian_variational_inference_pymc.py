@@ -11,6 +11,8 @@ from axilentra.errors import ConvergenceError
 from axilentra.probability._pymc_tools import (
     check_model,
     exact_arithmetic,
+    failure,
+    find_undefined,
     hide_log,
     warn_of_convergence,
 )
@@ -186,13 +188,15 @@ def _find_correction(
     Returns
     -------
     correction : float
-        Largest change, as a share of the standard deviation.
+        Largest change, as a share of the standard deviation. Elements that are infinite or
+        ``NaN`` in a draw are left out.
     name : str
         Name of the variable.
     """
     largest = (0.0, "")
     for name, table in values.items():  # vectorization: ok - the variables have different shapes
         flat = table.reshape(len(table), -1).astype(np.float64)
+        flat = flat[:, np.isfinite(flat).all(axis=0)]
         mean, deviation = flat.mean(axis=0), flat.std(axis=0)
         better = weights @ flat
         better_deviation = np.sqrt(weights @ (flat - better) ** 2)
@@ -275,19 +279,26 @@ def gaussian_variational_inference(
         )
     # The conditions are negated, so that NaN is never accepted.
     if not slope <= _LARGEST_SLOPE:
-        raise ConvergenceError(
-            f"The approximation did not settle (slope {slope:.2g}, and at most {_LARGEST_SLOPE} is "
-            "allowed). Use more iterations, units in which the variables of model are about 1, and "
-            "subtract the mean from predictors of a regression",
-            result=result,
+        raise failure(
+            "The approximation is not usable",
+            [f"its slope is {slope:.2g} instead of at most {_LARGEST_SLOPE}, so it did not settle"],
+            "Use more iterations and units in which the variables of model are about 1. Subtract "
+            "the mean from the predictors of a regression",
+            result,
         )
-    reasons = []
-    if not correction <= _LARGEST_CORRECTION:
+    undefined = find_undefined(values, [v.name for v in model.deterministics], 1)
+    reasons = [
+        f"the derived value {n!r} is infinite or NaN in {count / size:.2%} of the draws"
+        for n, count in undefined.items()
+    ]
+    if not name and not np.isfinite(correction):
+        reasons.append("the density of model is 0 or infinite for a part of the approximation")
+    elif not np.isfinite(correction):
+        reasons.append(f"the values of {name!r} are too large to judge the approximation")
+    elif not correction <= _LARGEST_CORRECTION:
         reasons.append(
             f"the mean or standard deviation of {name!r} may be wrong by about {correction:.0%} of "
             "its standard deviation"
-            if np.isfinite(correction)
-            else "the density of model is 0 or infinite for a part of the approximation"
         )
     elif not shape <= _LARGEST_SHAPE and not relative_size >= _SMALLEST_RELATIVE_SIZE:
         reasons.append(f"the approximation misses a part of the distribution (shape {shape:.2f})")

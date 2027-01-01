@@ -2870,7 +2870,7 @@ _METHODS: tuple[MethodInfo, ...] = (
                 ),
                 complexity=Complexity(
                     time="O(c (w + n) L g)",
-                    auxiliary_space="O(c n d)",
+                    auxiliary_space="O(c (w + n) d)",
                     variables=(
                         "c is the number of chains, w of steps of warmup, n of draws, L of steps "
                         "per path, at most 1023, and d of variables; g is the time for one "

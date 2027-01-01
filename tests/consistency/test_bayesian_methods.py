@@ -1,4 +1,4 @@
-"""Tests of the Bayesian methods that do not need PyMC. The others are in `tests/pymc`."""
+"""Tests of the Bayesian methods that do not need PyMC. The others are in `tests/with_pymc`."""
 
 from collections.abc import Callable
 from importlib.util import find_spec

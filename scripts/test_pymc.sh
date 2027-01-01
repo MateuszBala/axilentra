@@ -31,8 +31,8 @@ fi
 "${RUN[@]}" python -c 'import numpy, pymc; print("PyMC", pymc.__version__, "NumPy", numpy.__version__)'
 # The options of pyproject.toml are replaced, because they leave these tests out.
 "${RUN[@]}" pytest -q -o addopts='' --doctest-modules \
-  --cov --cov-config=tests/pymc/coverage.toml --cov-report=term-missing \
-  "$@" tests/pymc \
+  --cov --cov-config=tests/with_pymc/coverage.toml --cov-report=term-missing \
+  "$@" tests/with_pymc \
   tests/documentation/test_theory_pages.py::test_examples_with_pymc_print_nearly_the_documented_output \
   src/axilentra/probability/_gaussian_variational_inference.py \
   src/axilentra/probability/_hierarchical_normal_model.py \

@@ -10,13 +10,14 @@ import time
 import warnings
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pymc as pm
 import pytensor
 import pytensor.tensor as pt
 import pytest
-from conftest import WRONG_MODELS, assert_same, build, measurement
+from conftest import WRONG_MODELS, assert_same, build, measurement, undefined
 
 from axilentra.errors import ConvergenceError, ConvergenceWarning
 from axilentra.probability import no_u_turn_sampling
@@ -54,11 +55,12 @@ def test_form_of_the_result(sample: MarkovChainSample) -> None:
 
 def test_same_seed_repeats_the_result_without_lasting_effects(
     sample: MarkovChainSample,
+    monkeypatch: pytest.MonkeyPatch,
     capfd: pytest.CaptureFixture[str],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    # Arrange
-    setting = pytensor.config.numba__fastmath
+    # Arrange: the value that the function changes, and not the one that it left earlier.
+    monkeypatch.setattr(pytensor.config, "numba__fastmath", True)
     state = np.random.get_state()[1].copy()  # type: ignore[index, union-attr]
 
     # Act
@@ -67,7 +69,7 @@ def test_same_seed_repeats_the_result_without_lasting_effects(
 
     # Assert
     assert_same(sample, again)
-    assert pytensor.config.numba__fastmath is setting
+    assert pytensor.config.numba__fastmath is True
     np.testing.assert_array_equal(np.random.get_state()[1], state)  # type: ignore[index]
     assert capfd.readouterr() == ("", "")
     assert not caplog.records
@@ -85,6 +87,85 @@ def test_too_few_draws_give_one_warning_at_the_line_of_the_caller(
     assert caught[0].filename == __file__
     assert other.draws["x"].shape == (2, 100)
     assert not np.array_equal(other.draws["x"][0], sample.draws["x"][0, :100])
+
+
+def test_all_options_reach_pymc(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    sample, options = pm.sample, {}
+
+    def spy(draws: int, **given: Any) -> Any:
+        options.update(given, draws=draws)
+        return sample(draws, **given)
+
+    monkeypatch.setattr(pm, "sample", spy)
+
+    # Act
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # so few draws give a warning
+        no_u_turn_sampling(measurement(), 130, warmup=140, chains=2, target_accept=0.93)
+
+    # Assert
+    expected = {"draws": 130, "tune": 140, "chains": 2, "target_accept": 0.93, "cores": 1}
+    assert {name: options[name] for name in expected} == expected
+    assert options["nuts_sampler"] == "pymc"  # and not nutpie, if it is installed
+
+
+def test_derived_values_that_are_not_finite_give_a_warning() -> None:
+    # Act
+    with pytest.warns(ConvergenceWarning) as caught:
+        result = no_u_turn_sampling(build(undefined), 1000)
+
+    # Assert
+    count = int(np.isnan(result.draws["root"]).sum())
+    assert 1000 < count < 3000
+    assert len(caught) == 1
+    message = str(caught[0].message)
+    assert f"the derived value 'root' is infinite or NaN in {count} of 4000 draws" in message
+    assert "the derived value 'inverse' is infinite or NaN in 4000 of 4000 draws" in message
+    assert np.isnan(result.convergence_ratios["root"])
+
+
+@pytest.mark.parametrize("value", [np.nan, np.inf])
+def test_an_unknown_variable_that_is_not_finite_is_an_error(
+    value: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    draws = np.random.default_rng(0).standard_normal((4, 500))
+    draws[2, 7] = value
+    values = {"x": draws}
+    monkeypatch.setattr(
+        "axilentra.probability._no_u_turn_sampling_pymc.run_chains",
+        lambda *_, **__: (values, np.zeros((4, 500), dtype=bool)),
+    )
+
+    # Act & Assert
+    with pytest.raises(ConvergenceError, match="some draws are not finite"):
+        no_u_turn_sampling(build(lambda: pm.Normal("x", 0, 1)), 500)
+
+
+def test_an_unknown_variable_that_never_moves_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    monkeypatch.setattr(
+        "axilentra.probability._no_u_turn_sampling_pymc.run_chains",
+        lambda *_, **__: ({"x": np.ones((4, 500))}, np.zeros((4, 500), dtype=bool)),
+    )
+
+    # Act & Assert
+    with pytest.raises(ConvergenceError, match="R-hat is inf for 'x'"):
+        no_u_turn_sampling(build(lambda: pm.Normal("x", 0, 1)), 500)
+
+
+def test_effective_size_includes_the_ends_of_the_distribution() -> None:
+    # Arrange: independent signs and sizes, but the large sizes come in long blocks.
+    rng = np.random.default_rng(0)
+    large = np.repeat(rng.random((4, 20)) < 0.1, 100, axis=1)
+    table = rng.standard_normal((4, 2000)) * np.where(large, 10, 1)
+
+    # Act
+    size = diagnose_chains(table)[1]
+
+    # Assert: 20 blocks for each chain say little about the ends.
+    assert size < 400
 
 
 def test_diagnostics_of_independent_and_separate_chains() -> None:
@@ -119,7 +200,7 @@ def _funnel() -> None:
 
 
 def test_a_narrow_funnel_is_an_error() -> None:
-    with pytest.raises(ConvergenceError, match="diverged"):
+    with pytest.raises(ConvergenceError, match="diverged.* Use a target_accept closer to 1"):
         no_u_turn_sampling(build(_funnel), 500)
 
 
@@ -132,6 +213,8 @@ def test_the_error_contains_the_draws() -> None:
         no_u_turn_sampling(model, 200, chains=8)
 
     # Assert
+    assert "Use more draws and warmup" in str(caught.value)
+    assert "The attribute 'result' of this error" in str(caught.value)
     assert isinstance(caught.value.result, MarkovChainSample)
     assert caught.value.result.draws["x"].shape == (8, 200)
 
@@ -150,13 +233,20 @@ def test_ctrl_c_stops_all_chains() -> None:
     assert time.perf_counter() - start < 15
 
 
+# The draws of this model really change if the setting `fastmath` of numba stays on.
 _PROGRAM = """
 import pymc as pm
+from axilentra.errors import ConvergenceError
 from axilentra.probability import no_u_turn_sampling
 with pm.Model() as model:
-    x = pm.Normal("x", 0, 1)
-    pm.StudentT("y", nu=4, mu=x, sigma=pm.HalfNormal("s", 1), observed=[1.0, 2.5, -1.0])
-print(no_u_turn_sampling(model, 500, target_accept=0.95).draws["s"].tobytes().hex()[-64:])
+    effects = pm.Normal("effects", pm.Normal("mean", 0, 20), pm.HalfCauchy("spread", 10), shape=8)
+    errors = [15.0, 10, 16, 11, 9, 11, 10, 18]
+    pm.Normal("y", effects, errors, observed=[28.0, 8, -3, 7, -1, 1, 18, 12])
+try:
+    result = no_u_turn_sampling(model, 500)
+except ConvergenceError as error:
+    result = error.result
+print(result.draws["mean"].tobytes().hex()[-64:])
 """
 
 

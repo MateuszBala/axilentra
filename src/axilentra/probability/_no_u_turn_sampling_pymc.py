@@ -4,22 +4,18 @@ from __future__ import annotations
 
 from typing import Any
 
-import numpy as np
-
-from axilentra.errors import ConvergenceError
 from axilentra.probability._pymc_tools import (
     check_model,
     diagnose_chains,
+    failure,
+    find_undefined,
     judge_chains,
     run_chains,
     warn_of_convergence,
 )
 from axilentra.results import MarkovChainSample
 
-_ADVICE = (
-    "Use more draws and warmup, or a target_accept closer to 1. If that does not help, write "
-    "the model in another form; see the theory page"
-)
+_ADVICE = "{}. If that does not help, write the model in another form; see the theory page"
 
 
 def no_u_turn_sampling(
@@ -64,17 +60,25 @@ def no_u_turn_sampling(
         effective_sizes={name: numbers[1] for name, numbers in found.items()},
         standard_errors={name: numbers[2] for name, numbers in found.items()},
     )
-    unknown = {v.name for v in model.free_RVs}
+    unknown = [v.name for v in model.free_RVs]
     failed, reasons = judge_chains(
         result.convergence_ratios,
         result.effective_sizes,
         int(divergences.sum()),
         lambda name: name not in unknown,  # a derived value can be constant
     )
-    if not all(np.isfinite(values[name]).all() for name in unknown):
+    if find_undefined(values, unknown, 2):
         failed, reasons = True, ["some draws are not finite", *reasons]
+    undefined = find_undefined(values, [v.name for v in model.deterministics], 2)
+    reasons += [
+        f"the derived value {name!r} is infinite or NaN in {count} of {divergences.size} draws"
+        for name, count in undefined.items()
+    ]
+    # More draws do not help if the steps are too long for a part of the distribution.
+    advice = _ADVICE.format(
+        "Use a target_accept closer to 1" if divergences.any() else "Use more draws and warmup"
+    )
     if failed:
-        message = f"The draws are not usable: {'; '.join(reasons)}. {_ADVICE}"
-        raise ConvergenceError(message, result=result)
-    warn_of_convergence(reasons, _ADVICE)
+        raise failure("The draws are not usable", reasons, advice, result)
+    warn_of_convergence(reasons, advice)
     return result

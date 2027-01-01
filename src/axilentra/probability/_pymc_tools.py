@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 import threading
 import warnings
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -17,7 +17,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from axilentra._warnings import hide_warnings
-from axilentra.errors import ConvergenceWarning
+from axilentra.errors import ConvergenceError, ConvergenceWarning
 
 # Limits of Vehtari et al. (2021) for a warning.
 _LARGEST_RATIO = 1.01
@@ -117,6 +117,32 @@ def warn_of_convergence(reasons: list[str], advice: str) -> None:
         )
 
 
+def failure(problem: str, reasons: list[str], advice: str, result: object) -> ConvergenceError:
+    """Create the error for a result that is not usable.
+
+    Parameters
+    ----------
+    problem : str
+        What is not usable, without a colon at the end.
+    reasons : list of str
+        What was noticed.
+    advice : str
+        What may help, without a period at the end.
+    result : object
+        Result to look at.
+
+    Returns
+    -------
+    ConvergenceError
+        Error that contains the result and says where it is.
+    """
+    return ConvergenceError(
+        f"{problem}: {'; '.join(reasons)}. {advice}. The attribute 'result' of this error contains "
+        "the result, to find out what went wrong",
+        result=result,
+    )
+
+
 def check_model(model: object) -> None:
     """Require a PyMC model with continuous unknown variables and a density with a slope.
 
@@ -130,9 +156,13 @@ def check_model(model: object) -> None:
     TypeError
         If it is not a PyMC model.
     ValueError
-        If it has no unknown variables, if one is discrete, or if the density has no derivative.
+        If it has no unknown numbers, if one is discrete, if the density has no derivative, if it
+        does not depend on one of the variables, or if it is random.
     """
     import pymc as pm
+    import pytensor
+    from pytensor.graph.traversal import ancestors
+    from pytensor.tensor.random.type import RandomType
 
     if not isinstance(model, pm.Model):
         raise TypeError(f"model must be a pymc.Model, not {type(model).__name__}")
@@ -148,9 +178,56 @@ def check_model(model: object) -> None:
         raise ValueError(message)
     try:
         with hide_warnings():
-            model.dlogp()
+            density = model.logp()
+            slopes = pytensor.grad(
+                density,
+                model.value_vars,
+                disconnected_inputs="ignore",
+                return_disconnected="none",
+            )
+            start = model.initial_point()
     except Exception as error:  # PyTensor has several classes for this, without a common base
         raise ValueError("the density of model has no derivative") from error
+    if not sum(np.size(value) for value in start.values()):
+        raise ValueError("all unknown variables of model are empty")
+    free = [v.name for v, slope in zip(model.free_RVs, slopes, strict=True) if slope is None]
+    if free:
+        raise ValueError(
+            f"the density of model does not depend on {', '.join(free)}. Give a prior distribution "
+            "other than pymc.Flat, or connect the variable with the data"
+        )
+    if any(isinstance(part.type, RandomType) for part in ancestors([density])):
+        raise ValueError(
+            "the density of model is random, for example because of pymc.Minibatch. Use all data"
+        )
+
+
+def find_undefined(
+    values: Mapping[str, NDArray[Any]], names: Iterable[str], axes: int
+) -> dict[str, int]:
+    """Count the draws in which a variable is infinite or ``NaN``.
+
+    Parameters
+    ----------
+    values : mapping of str to numpy.ndarray
+        Draws of each variable.
+    names : iterable of str
+        Variables to judge.
+    axes : int
+        Number of leading axes that count the draws. The others belong to the variable.
+
+    Returns
+    -------
+    dict of str to int
+        Number of such draws for each variable that has any.
+    """
+    counts = {}
+    for name in names:  # vectorization: ok - the variables have different shapes
+        finite = np.isfinite(values[name])
+        count = int((~finite.all(axis=tuple(range(axes, finite.ndim)))).sum())
+        if count:
+            counts[name] = count
+    return counts
 
 
 class _InterruptedChain(Exception):
@@ -288,7 +365,8 @@ def judge_chains(
     divergences : int
         Number of divergent draws.
     can_be_constant : callable
-        Tells for the name of a variable whether ``NaN`` is allowed.
+        Tells for the name of a variable whether ``NaN`` is allowed, because the variable can be
+        constant. Values that are not finite need `find_undefined`.
 
     Returns
     -------

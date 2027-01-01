@@ -38,3 +38,16 @@ To compare two commits, run ASV for both on the same machine, then use
 benchmark or report results. Benchmarks of methods that a commit does not have
 yet fail for that commit; the others run. Versions before 0.5.0 have no
 `axilentra.probability`, and versions before 0.3.0 only have `mean`.
+
+## Benchmarks with PyMC
+
+PyMC needs an older NumPy than the other methods, so the environments of ASV do not
+contain it, and ASV skips `BayesianMethods` and `HierarchicalNormalModel`. Measure them
+in an environment of their own. These commands measure the working tree and do not store
+the results:
+
+```bash
+UV_PROJECT_ENVIRONMENT=.venv-pymc uv sync --no-default-groups --extra pymc
+uv pip install --python ../.venv-pymc asv virtualenv
+../.venv-pymc/bin/asv run --python=same --quick --show-stderr --bench "Bayesian|HierarchicalNormal"
+```
