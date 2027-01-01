@@ -289,7 +289,7 @@ yourself whether your model *can* have two answers. Typical examples are mixture
 in which two unknown numbers can exchange their roles.
 
 (nuts-rewrite)=
-### If draws diverge, write the model differently
+### If smaller steps do not help, write the model differently
 
 Many models have groups: schools, patients, or machines. Each group has its own effect, and the effects
 vary around a common mean with an unknown spread. The direct way to write this is:

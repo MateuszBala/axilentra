@@ -1192,7 +1192,8 @@ translated back into kilograms. You do not notice any of this.
 1. $8 - 8 = 0$, $8 + 2 = 10$, and $8 + 4 = 12$. For 28: $z = (28 - 8) / 4 = 5$.
 2. The centered one. The effects are almost known, and the spread is far from 0.
 3. Divergent steps are a signal that the sampler does not get into the neck, so small spreads are
-   missing. Removing some draws does not bring them back. Write the model in the other form.
+   missing. Removing some draws does not bring them back. Use a larger `target_accept` first. If this does
+   not help, write the model in the other form.
 
 (how-the-function-calculates)=
 

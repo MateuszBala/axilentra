@@ -220,8 +220,8 @@ description, and still fits worse. But it is not useless.
 
 - The columns follow each other in time or space: take the **chain**.
 - One measured column influences all others: take the **star**, with this column first.
-- You do not know: fit both with the same data and the same `criterion`, and compare the BIC. Do not take
-  a small difference seriously, such as 2 or 3.
+- You do not know: fit both with the same data and the same `criterion`, and compare the BIC. If
+  the difference is below 2, the data do not decide. From 2 to 6, you have only a hint.
 - With two or three columns, both can describe the same models. Then only the order matters.
 - All pairs are related in the same way: on average, it does not matter. We simulated 200 tables with 400
   rows and four normal columns that share one common influence. The star had the lower BIC 106 times, and

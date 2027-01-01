@@ -147,7 +147,7 @@ average of the estimates with these weights. $Q$ says how much the groups differ
 errors. If there are no real differences, it is about $J - 1$, and then $T$ is 0.
 
 $T$ is a well-known estimate of the variance between groups, by DerSimonian and Laird
-{footcite:p}`dersimonian-1986` (p. 183). Yang and coauthors repeat it in modern notation
+{footcite:p}`dersimonian-1986`. Yang and coauthors repeat it in modern notation
 {footcite:p}`yang-2025`. **The rest of the rule is our own choice** and does not come from a publication:
 we add the squared median standard error, so that $A$ is never 0, and we take the median, so that one
 very inaccurate group has little influence.

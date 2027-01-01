@@ -312,7 +312,7 @@ backend `"scipy"` always uses the defaults.
 
 **What our solution costs.** To be fair, it has disadvantages too:
 
-- It is about 730 lines of difficult code, with comments, that Axilentra must maintain. SciPy has many more
+- It is almost 800 lines of difficult code, with comments, that Axilentra must maintain. SciPy has many more
   users who can find mistakes. To compensate for this, the tests compare our results with exact formulas,
   with values from mpmath, and with SciPy in the range where SciPy is right. At 91 random points with a
   stability from 0.6 to 2, the largest difference from mpmath was $2 \cdot 10^{-16}$.
