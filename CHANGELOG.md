@@ -60,6 +60,8 @@ series, the public API may change between releases.
 
 - `axilentra.statistics.kernel_density` returned 0 at a point whose difference from the mean
   exceeds double precision, although the density is larger than 0.
+- With NumPy 2.1 and 2.2, arguments that must be integers, such as `axis`, accepted the NumPy booleans
+  `numpy.True_` and `numpy.False_`. They now raise `TypeError`, as with newer versions of NumPy.
 
 ## [0.4.0] - 2026-12-31
 
