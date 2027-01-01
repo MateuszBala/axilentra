@@ -470,8 +470,8 @@ $$ (vi-mean-field)
 (Here, $N(\theta; m, v)$ is the height of the curve at $\theta$.) This family is called *mean-field*. It is
 equation (15) of Blei and others {footcite:p}`blei-2017`, with normal curves. For 100 unknown numbers, it
 needs 200 numbers, a mean and a width for each. A family with all correlations would need 5,150: 100 means,
-100 widths, and a correlation for each of the $100 \cdot 99 / 2 = 4950$ pairs. This is why the simple family is
-so popular.
+100 widths, and a correlation for each of the $100 \cdot 99 / 2 = 4950$ pairs. This is why the simple family
+is so popular.
 
 The price: the approximation says "knowing $\theta_1$ tells you nothing about $\theta_2$". For many
 posteriors, this is false.
@@ -792,8 +792,8 @@ so they are too small at first. Adam corrects this by dividing by $1 - 0.9^t$ an
 The row $t = 2$ in detail. After the first step, $a = 0.1 \cdot 4 = 0.4$ and $b = 0.001 \cdot 16 = 0.016$.
 
 - $a = 0.9 \cdot 0.4 + 0.1 \cdot 2 = 0.56$. Corrected: $0.56 / (1 - 0.9^2) = 0.56 / 0.19 = 2.95$.
-- $b = 0.999 \cdot 0.016 + 0.001 \cdot 2^2 = 0.01998$. Corrected: $0.01998 / (1 - 0.999^2) = 0.01998 / 0.001999 =
-  10.0$.
+- $b = 0.999 \cdot 0.016 + 0.001 \cdot 2^2 = 0.01998$. Corrected:
+  $0.01998 / (1 - 0.999^2) = 0.01998 / 0.001999 = 10.0$.
 - The move is $0.1 \cdot 2.95 / \sqrt{10.0} = 0.093$.
 
 If all slopes were 1000 times larger, the moves would be the same. This is good, but it has a consequence:
@@ -930,8 +930,8 @@ a noisy ELBO for each step. Its last values are close to the exact $-2.517$ from
 ### Question 1: has the search arrived?
 
 At the top, the slopes are 0. So the function draws 50,000 values at the end and calculates the slopes once
-more, in units of the width. If one of them is above 0.25, the search has not arrived. Then the
-function stops with a `ConvergenceError`. It says that the search "has not settled, because its lower bound
+more, in units of the width. A slope that is not 0 means that the bound would still change. If one of them
+is above 0.25, the search has not arrived. Then the function stops with a `ConvergenceError`. It says that the search "has not settled, because its lower bound
 still changes". The error contains the unfinished result in its attribute `result`, so that you can look at
 it.
 
@@ -1365,9 +1365,10 @@ good first look. For a conclusion that matters, run the sampler once as well.
 
 ### Recommendations
 
-- **Sample by default.** If `no_u_turn_sampling` finishes in a time that you can accept, its result is better.
-- **Approximate for a first look.** While you still build a model, you may want to see quickly whether it makes
-  sense.
+- **Sample by default.** If `no_u_turn_sampling` finishes in a time that you can accept, its result is
+  better.
+- **Approximate for a first look,** if the sampler is slow for your model. While you still build the model, a
+  rough answer can be enough.
 - **Approximate if sampling takes hours,** and if the unknown numbers are not closely related. With very much
   data, a single slope takes long, and a sampler needs many of them. Then the posterior is often close to a
   bell curve. But the approximation is good only if this bell curve is not tilted. See the example below.
@@ -1377,9 +1378,10 @@ good first look. For a conclusion that matters, run the sampler once as well.
 ### Much data, and still wrong
 
 Take the seals again, but test 10,000 of them at each pressure instead of 10. We tried this with invented
-data. Now write the line without subtracting 4.5, so as level plus steepness times pressure. The level is
-then the value at 0 bar, far away from all tests. A steeper line needs a lower level there, and the
-correlation between both is $-0.97$.
+data, for which the line is $-0.3 + 1.5 \cdot (\text{pressure} - 4.5)$. Now write
+the line without subtracting 4.5, so as level plus steepness times pressure. The level is then the value at
+0 bar, far away from all tests. A steeper line needs a lower level there, and the correlation between both
+is $-0.97$.
 
 Formula {eq}`vi-correlation` gives the factor $\sqrt{1 - 0.97^2} = 0.24$. So the standard deviations must be
 about four times too small, although there are 60,000 tests. And this is what happens:
