@@ -122,7 +122,7 @@ def test_derived_values_that_are_not_finite_give_a_warning() -> None:
     assert f"the derived value 'root' is infinite or NaN in {count} of 4000 draws" in message
     assert "the derived value 'inverse' is infinite or NaN in 4000 of 4000 draws" in message
     assert "so check its formula" in message
-    assert message.endswith("All other values are usable")
+    assert message.endswith("The checks found no problem with the other values")
     assert np.isnan(result.convergence_ratios["root"])
 
 
@@ -279,6 +279,19 @@ def test_ctrl_c_stops_all_chains(monkeypatch: pytest.MonkeyPatch) -> None:
     assert steps[0] < 60  # the first chain stops soon,
     assert steps[1] <= 1  # and the others do not run
     assert steps[2:] == [0, 0]
+
+
+def test_an_error_names_missing_data_and_undefined_values_too() -> None:
+    def far_peaks() -> None:
+        x = pm.NormalMixture("x", [0.5, 0.5], [-40, 40], [1, 1])
+        pm.Deterministic("root", pt.sqrt(x))
+
+    with pytest.raises(ConvergenceError) as caught:
+        no_u_turn_sampling(build(far_peaks), 200, warmup=200, chains=8)
+    message = str(caught.value)
+    assert "the chains disagree" in message
+    assert "'root' is infinite or NaN in" in message
+    assert "The model has no data, so check whether" in message
 
 
 def _ordered() -> None:

@@ -255,8 +255,8 @@ def _shape_error(error: Exception) -> ValueError:
     """
     first = (str(error).splitlines() or [type(error).__name__])[0]
     return ValueError(
-        "the density of model cannot be calculated. Check that the data and the variables have "
-        f"shapes that fit together. PyTensor says: {first}"
+        f"the density of model cannot be calculated. PyTensor says: {first.rstrip('.')}. A "
+        "frequent reason is that the data and the variables have shapes that do not fit together"
     )
 
 
@@ -310,6 +310,13 @@ def check_model(model: object) -> None:
                 "data"
             )
         _check_start(model)
+
+
+# Advice if only derived values are undefined. A comparison with NaN, for example, gives False.
+UNDEFINED_ADVICE = (
+    "Values that are calculated from it can be wrong, too. The checks found no problem with the "
+    "other values"
+)
 
 
 def describe_undefined(

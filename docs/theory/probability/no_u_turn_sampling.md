@@ -255,7 +255,8 @@ the reason. Do not draw conclusions from them.
 
 For a derived value, an infinite or missing number (`NaN`) gives only a warning, because the draws of the
 unknown variables can still be good. The warning contains the name of the value and the number of such
-draws. The mean, $\hat R$, and the effective size of this value are then not usable.
+draws. The mean, $\hat R$, and the effective size of this value are then not usable. Values that are
+calculated from it can be wrong too, even if they are finite: a comparison with `NaN` is always false.
 
 ### What the checks cannot see
 

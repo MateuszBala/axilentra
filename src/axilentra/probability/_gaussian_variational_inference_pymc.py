@@ -9,6 +9,7 @@ from numpy.typing import NDArray
 
 from axilentra.errors import ConvergenceError
 from axilentra.probability._pymc_tools import (
+    UNDEFINED_ADVICE,
     check_model,
     describe_start,
     describe_undefined,
@@ -307,6 +308,6 @@ def gaussian_variational_inference(
     elif not shape <= _LARGEST_SHAPE and not relative_size >= _SMALLEST_RELATIVE_SIZE:
         reasons.append(f"the approximation misses a part of the distribution (shape {shape:.2f})")
     # Nothing that the advice names can repair a formula.
-    advice = advice + find_hint(model) if reasons else "All other values are usable"
+    advice = advice + find_hint(model) if reasons else UNDEFINED_ADVICE
     warn_of_convergence(reasons + undefined, advice)
     return result

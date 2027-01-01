@@ -124,16 +124,20 @@ def test_exact_draws_match_and_wrong_ones_do_not(groups: int) -> None:
 @pytest.mark.parametrize("groups", [3, 10_000])
 def test_evenly_placed_draws_match_almost_exactly(groups: int) -> None:
     # Arrange: quantiles of the exact distribution, which is very narrow for many groups.
-    y, s = np.random.default_rng(3).normal(0, 1.5, groups), np.ones(groups)
-    points = np.linspace(-0.3, 0.3, 4001) if groups > 10 else np.linspace(-20, 20, 40001)
+    y, s = np.random.default_rng(0).normal(0, 1.5, groups), np.ones(groups)
+    points = np.linspace(-0.3, 0.6, 6001) if groups > 10 else np.linspace(-20, 20, 40001)
     logs = find_log_density(points, y, s, 1.0)
     density = np.exp(logs - logs.max())
     density /= density.sum()
     cumulative = np.cumsum(density) - density / 2
     draws = np.exp(np.interp((np.arange(4000) + 0.5) / 4000, cumulative, points))
 
-    # Act & Assert
-    assert find_mismatch(draws, y, s, 1.0).difference < 0.003
+    # Act
+    mismatch = find_mismatch(draws, y, s, 1.0)
+
+    # Assert: without quantiles in the grid, 10,000 groups give 0.0013 and 4.2.
+    assert mismatch.difference < 0.001
+    assert mismatch.entropy * 4000 < 2.5
 
 
 def test_missing_large_peak_is_found() -> None:

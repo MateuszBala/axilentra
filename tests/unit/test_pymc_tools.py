@@ -5,12 +5,18 @@ import pickle
 import subprocess
 import sys
 import threading
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 from axilentra.errors import AxilentraError, ConvergenceError, ConvergenceWarning
-from axilentra.probability._pymc_tools import hide_log, judge_chains, warn_of_convergence
+from axilentra.probability._pymc_tools import (
+    find_hint,
+    hide_log,
+    judge_chains,
+    warn_of_convergence,
+)
 
 
 def _never(name: str) -> bool:
@@ -31,7 +37,7 @@ def test_good_chains_give_no_reason() -> None:
 
 def test_every_problem_gives_a_reason() -> None:
     # Arrange
-    ratios = {"x": np.array(1.0), "y": np.array([1.0, 1.02])}
+    ratios = {"x": np.array(1.0), "y": np.array([1.0, 1.011])}
     sizes = {"x": np.array(399.0), "y": np.array([800.0, 900])}
 
     # Act
@@ -40,7 +46,7 @@ def test_every_problem_gives_a_reason() -> None:
     # Assert
     assert not failed
     assert reasons == [
-        "the chains disagree: R-hat is 1.020 for 'y'",
+        "the chains disagree: R-hat is 1.011 for 'y'",
         "the draws are worth only 399 independent ones for 'x'",
         "3 draw(s) diverged, so a part of the distribution may be missing",
     ]
@@ -64,6 +70,19 @@ def test_nan_is_a_failure_unless_the_value_can_be_constant() -> None:
 def test_a_variable_without_elements_is_ignored() -> None:
     # Act & Assert
     assert judge_chains({"x": np.empty(0)}, {"x": np.empty(0)}, 0, _never) == (False, [])
+
+
+@pytest.mark.parametrize(
+    ("observed", "potentials", "expected"), [([], [], True), ([1], [], False), ([], [1], False)]
+)
+def test_only_a_model_without_data_gets_the_hint(
+    observed: list[int], potentials: list[int], expected: bool
+) -> None:
+    # Arrange
+    model = SimpleNamespace(observed_RVs=observed, potentials=potentials)
+
+    # Act & Assert
+    assert ("no data" in find_hint(model)) is expected
 
 
 def test_one_warning_contains_all_reasons() -> None:

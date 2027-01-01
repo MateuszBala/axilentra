@@ -141,7 +141,7 @@ def find_mismatch(
     low = np.log(min(scale, standard_errors.min())) - 16
     high = np.log(max(scale, standard_errors.max(), np.ptp(estimates))) + 16
     # With many groups, the peak can be narrower than a step of the grid. Quantiles of the draws
-    # make sure that it is not overlooked.
+    # are points within it, which makes the error of the grid up to four times smaller.
     quantiles = np.quantile(draws, np.linspace(0, 1, 101))
     points = np.unique(np.append(np.linspace(low, high, 2001), quantiles))
     logs = find_log_density(points, estimates, standard_errors, scale)

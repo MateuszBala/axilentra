@@ -115,6 +115,10 @@ WRONG_MODELS = [
     pytest.param(_impossible, "not finite at the start because of p", id="impossible"),
     pytest.param(_too_many_failures, "because of failures. Check that the data", id="data"),
     pytest.param(lambda: pm.Binomial("count", 9, 0.5), "'observed' .* is missing", id="no data"),
-    pytest.param(_different_lengths, r"shapes that fit .*\(5,\), \(6,\)", id="lengths"),
-    pytest.param(_different_lengths_of_containers, "shapes that fit", id="containers"),
+    pytest.param(_different_lengths, r"\(5,\), \(6,\).* shapes that do not fit", id="lengths"),
+    pytest.param(
+        _different_lengths_of_containers,
+        "axis 0. A frequent .* shapes that do not fit",
+        id="containers",
+    ),
 ]

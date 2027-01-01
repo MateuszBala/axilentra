@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from axilentra.probability._pymc_tools import (
+    UNDEFINED_ADVICE,
     check_model,
     describe_undefined,
     diagnose_chains,
@@ -80,5 +81,5 @@ def no_u_turn_sampling(
     if failed:
         raise failure("The draws are not usable", reasons + undefined, advice, result)
     # Nothing that the advice names can repair a formula.
-    warn_of_convergence(reasons + undefined, advice if reasons else "All other values are usable")
+    warn_of_convergence(reasons + undefined, advice if reasons else UNDEFINED_ADVICE)
     return result

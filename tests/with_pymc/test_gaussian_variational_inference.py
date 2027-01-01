@@ -109,7 +109,7 @@ def test_derived_values_that_are_not_finite_are_named() -> None:
     assert (
         "the derived value 'inverse' is infinite or NaN in 50000 of 50000 internal draws" in message
     )
-    assert message.endswith("All other values are usable")
+    assert message.endswith("The checks found no problem with the other values")
     assert "density" not in message
     assert result.correction < 0.05
 
@@ -188,7 +188,7 @@ def test_the_mean_and_the_width_must_both_have_settled(
     if expected:
         gaussian_variational_inference(model, iterations=5000)
     else:
-        with pytest.raises(ConvergenceError, match="has not settled"):
+        with pytest.raises(ConvergenceError, match="has not settled.* The model has no data"):
             gaussian_variational_inference(model, iterations=5000)
 
 
@@ -248,6 +248,11 @@ def test_the_largest_change_of_a_mean_or_deviation_is_found() -> None:
     assert changes["width"] == (pytest.approx(1 - 1 / 41**0.5), "width")
     assert changes["undefined"] == (pytest.approx(0, abs=1e-12), "undefined")
     assert backend._find_correction(values, weights)[1] == "mean"
+
+    # Here, both change, and the change of the deviation is larger: from 10 to 1.
+    both = np.array([-15.0, 7, 7, 9])
+    change = backend._find_correction({"both": both}, weights)
+    assert change == (pytest.approx(1 - 1 / both.std()), "both")
 
 
 def test_the_seed_changes_the_draws() -> None:
