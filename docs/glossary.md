@@ -48,6 +48,11 @@ conflict
     contradict each other. It does not measure how much they disagree. See
     [Dempster–Shafer combination](theory/probability/dempster_shafer_combination.md).
 
+copula
+    The function that describes how several variables belong together, without saying anything about
+    each variable alone. It uses the position of a value within its variable instead of the value. See
+    [empirical copula](theory/probability/empirical_copula.md).
+
 cumulant
     A number that describes a distribution, like a moment. The first two are the
     mean and the variance. The cumulants of independent quantities add up.
