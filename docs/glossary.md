@@ -74,9 +74,19 @@ discounting
     outcomes, because the source could be useless. See
     [Dempster–Shafer combination](theory/probability/dempster_shafer_combination.md).
 
+divergent draw
+    A draw of [no-U-turn sampling](theory/probability/no_u_turn_sampling.md) whose calculation failed,
+    because a part of the distribution is too narrow for the steps. Even a few can mean that this part
+    is missing in the draws.
+
 dtype
     The data type of the elements in an array, such as `float32` or
     `float64`. It is separate from the shape of the array.
+
+effective sample size
+    The number of independent draws that would be equally accurate. Draws that depend on each other
+    contain less information. See
+    [no-U-turn sampling](theory/probability/no_u_turn_sampling.md).
 
 empirical distribution function
     For each number, the share of the values of a sample that are at most as large. See
@@ -114,6 +124,11 @@ Kendall's tau
     It does not depend on units. See
     [vine copulas, step by step](theory/guides/vine_copulas.md#two-variables-do-they-move-together).
 
+Kullback–Leibler divergence
+    A number that says how different two distributions are. It is 0 if they are equal. It changes if you
+    exchange the two. See
+    [Gaussian variational inference](theory/probability/gaussian_variational_inference.md).
+
 kurtosis
     A measure of heavy tails. Axilentra gives the *excess* kurtosis, which is 0
     for a normal distribution. See [kurtosis](theory/statistics/kurtosis.md).
@@ -121,6 +136,10 @@ kurtosis
 location
     A parameter that shifts a distribution without changing its form. It is the mean or the
     median only in some distributions. See {term}`scale`.
+
+Markov chain Monte Carlo
+    MCMC, a family of methods that draw values from a distribution. Each draw starts from the previous
+    one. See [no-U-turn sampling](theory/probability/no_u_turn_sampling.md).
 
 mass
     In the Dempster–Shafer theory, the part of the evidence that points to a set of outcomes and
@@ -160,17 +179,41 @@ polynomial chaos expansion
     A description of an uncertain result by a sum of polynomials of its uncertain inputs. See
     [polynomial chaos basis](theory/probability/polynomial_chaos_basis.md).
 
+posterior distribution
+    In Bayesian statistics, which values of an unknown number are plausible after the data are known.
+    It combines the {term}`prior distribution` with the data. See
+    [no-U-turn sampling](theory/probability/no_u_turn_sampling.md).
+
+prior distribution
+    In Bayesian statistics, which values of an unknown number are plausible before the data are known.
+    Compare {term}`posterior distribution`.
+
 quantile
     The point below which a given share of the values lies. The 0.5 quantile is the median. See
     [quantile](theory/statistics/quantile.md).
+
+R-hat
+    A number that compares several runs of a sampler. It is close to 1 if they agree. This does not
+    prove that they are right. See
+    [no-U-turn sampling](theory/probability/no_u_turn_sampling.md).
 
 scale
     A parameter that sets the width of a distribution. It is usually not the standard deviation.
     See [Student's t-distribution](theory/probability/student_t_distribution.md).
 
+shrinkage
+    Moving an uncertain estimate towards a more certain one, for example the result of one group
+    towards the mean of all groups. See
+    [hierarchical normal model](theory/probability/hierarchical_normal_model.md).
+
 skewness
     A measure of asymmetry. It is 0 for symmetric distributions and usually
     positive if the longer tail is on the right. See [skewness](theory/statistics/skewness.md).
+
+standard error
+    The standard deviation of an estimate, which says how accurate it is. For the mean of $n$ values,
+    it is their standard deviation divided by $\sqrt{n}$. See
+    [hierarchical normal model](theory/probability/hierarchical_normal_model.md).
 
 tail dependence
     Extreme values of two variables that occur together, however extreme they are. See
