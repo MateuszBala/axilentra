@@ -15,12 +15,13 @@ The installation includes NumPy 2.1 or newer, the only required dependency. The
 `numpy` extra of versions 0.2.0 and 0.2.1 is no longer needed.
 
 Some methods need SciPy 1.18 or newer, and others scikit-learn 1.8 or newer. An alternative backend of
-the independent component analysis needs python-picard 0.8.1 or newer. The extras `scipy`,
-`scikit-learn`, and `picard` install them. The
-[API reference](../api/statistics.md) names the methods:
+the independent component analysis needs python-picard 0.8.1 or newer. The vine copula needs
+pyvinecopulib 1.0.1 or newer, which also installs Matplotlib, NetworkX, and pydot. The extras `scipy`,
+`scikit-learn`, `picard`, and `pyvinecopulib` install these packages. The API references for
+[statistics](../api/statistics.md) and [probability](../api/probability.md) name the methods:
 
 ```bash
-python -m pip install "axilentra[scipy,scikit-learn,picard]"
+python -m pip install "axilentra[scipy,scikit-learn,picard,pyvinecopulib]"
 ```
 
 In an environment created with uv, use `uv pip install` instead of `python -m pip install`.
