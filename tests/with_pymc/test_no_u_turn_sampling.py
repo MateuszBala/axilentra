@@ -122,6 +122,8 @@ def test_derived_values_that_are_not_finite_give_a_warning() -> None:
     message = str(caught[0].message)
     assert f"the derived value 'root' is infinite or NaN in {count} of 4000 draws" in message
     assert "the derived value 'inverse' is infinite or NaN in 4000 of 4000 draws" in message
+    assert "so check its formula" in message
+    assert message.endswith("All other values are usable")
     assert np.isnan(result.convergence_ratios["root"])
 
 

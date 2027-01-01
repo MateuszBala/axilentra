@@ -80,7 +80,13 @@ plausible description of the world. To compare two groups, subtract their column
 | `result.spread` | $\tau$ | Draws of the standard deviation between the true effects | Shape $(n,)$ | Not applicable |
 | `result.effects` | $\theta_j$ | Draws of the true effect of each group | Shape $(n, J)$ | Not applicable |
 | `result.spread_scale` | $A$ | The scale that was used | Units of `estimates` | Not applicable |
-| `result.effective_size` | $n_\text{eff}$ | Number of independent draws that would be equally accurate | Larger is better | Not applicable |
+| `result.effective_size` | $n_\text{eff}$ | Number of independent draws that would be as accurate as all draws of the sampler | Larger is better | Not applicable |
+
+**`effective_size` belongs to all draws of the sampler, not to your rows.** The sampler always makes at
+least 8000 draws, and the function returns $n$ of them. With `draws=100`, `effective_size` can be 2500,
+but an average of these 100 rows is only as accurate as about 100 independent draws. So for the error of
+an average, divide the standard deviation by the square root of the smaller number: `effective_size` or
+`draws`.
 
 ## Mathematical formulation
 
@@ -133,6 +139,7 @@ average of the estimates with these weights. $Q$ says how much the groups differ
 errors. If there are no real differences, it is about $J - 1$, and then $T$ is 0.
 
 $T$ is a well-known estimate of the variance between groups, by DerSimonian and Laird
+{footcite:p}`dersimonian-1986` (p. 183). Yang and coauthors repeat it in modern notation
 {footcite:p}`yang-2024`. **The rest of the rule is our own choice** and does not come from a publication:
 we add the squared median standard error, so that $A$ is never 0, and we take the median, so that one
 very inaccurate group has little influence.
@@ -254,6 +261,11 @@ warns:
 Only 3% are missing, but this changes the interval of 95% completely: it is from 0.00 to 26.7 for the
 exact distribution, and starts at about 2.0 for the draws. So do not ignore this warning.
 
+**Often, there is no warning.** If the data do not clearly contradict the scale, the function cannot
+notice the mistake. With `spread_scale=0.011` instead of 11, all eight schools get almost the same effect,
+7.8. The interval of 95% for the first one is from about 0 to 16, and not from −2 to 27. So compare
+`result.spread_scale` with the differences between your estimates.
+
 ## Properties, computational characteristics, and limitations
 
 - **Units do not matter.** If you multiply the estimates, the errors, and `spread_scale` by the same
@@ -296,11 +308,11 @@ counted how often the interval of 95% for the mean contained the true value:
 4. **Mixing up the mean and the next group.** `mean` is the average of all possible groups. A new group
    differs from it by the spread. The advanced example shows the difference.
 5. **Using the model for a group that is really different.** The model assumes normal effects. If five
-   groups have the estimates 9 to 12 with the error 1, and a sixth has 18 with the error 4, its effect
-   becomes 11.0. This is right if the 18 is luck, and wrong if this group is special.
+   groups have the estimates 9, 10, 10, 11, and 12 with the error 1, and a sixth has 18 with the error 4,
+   its effect becomes 11.0. This is right if the 18 is luck, and wrong if this group is special.
 6. **Exchanging the arguments or mixing units.** If all numbers are positive, the function cannot notice
-   it. Compare the effects with the estimates: the average of each effect lies between the estimate of
-   its group and the average of `mean`.
+   it. Compare the effects with the estimates: apart from small differences, the average of each effect
+   lies between the estimate of its group and the average of `mean`.
 
 ## When, where, and why to use the method
 
@@ -335,7 +347,7 @@ the average of the upper lines with these weights.
 ```
 
 ```{figure} assets/hierarchical_normal_model_units.svg
-:alt: Density of the logarithm of the spread with two separate peaks, a small one at about 0.00001 and a large one at about 5. The histogram of the draws covers only the large one.
+:alt: Density of the logarithm of the spread with two separate peaks, a small one at about 0.000003 and a large one at about 5. The histogram of the draws covers only the large one.
 
 The mistake in the units: two groups with the estimates 0 and 9, and a scale of $3 \cdot 10^{-6}$. The
 exact density (line) has a small second peak on the left, which is hard to see and contains 3% of the
@@ -588,9 +600,10 @@ between about 0.57 and 1.07. The chance that the drug helps there is 95%, and no
 Both numbers are right. They answer different questions. Somebody who decides about the drug for a whole
 country needs the first one. A single hospital needs the second one.
 
-The gray points for the trials 14 and 19 suggest that the drug does harm there. After the model has seen
-all trials, their expected effects are negative like all others. This does not prove that the drug helps
-there. It says that these two results are easily explained by chance.
+Six gray points are right of the dashed line: the trials 1, 5, 14, 17, 18, and 19. They suggest that the
+drug does harm there. After the model has seen all trials, their expected effects are negative like all
+others. This does not prove that the drug helps there. It says that these six results are easily explained
+by chance.
 
 **Before you use this with your own data,** check four things:
 
@@ -607,8 +620,7 @@ there. It says that these two results are easily explained by chance.
 This tutorial uses the method in practice, with a simple and an advanced notebook:
 
 - [Learning from few data](../../tutorials/tutorial-21-learning-from-few-data.md): eight schools with the
-  same
-  course, in the advanced notebook.
+  same course, in the advanced notebook.
 
 ## References and Further Reading
 

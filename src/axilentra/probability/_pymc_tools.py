@@ -293,6 +293,32 @@ def check_model(model: object) -> None:
         _check_start(model)
 
 
+def describe_undefined(
+    values: Mapping[str, NDArray[Any]], names: Iterable[str], axes: int
+) -> list[str]:
+    """Describe the derived values that are infinite or ``NaN`` in some draws.
+
+    Parameters
+    ----------
+    values : mapping of str to numpy.ndarray
+        Draws of each variable.
+    names : iterable of str
+        Derived values to judge.
+    axes : int
+        Number of leading axes that count the draws.
+
+    Returns
+    -------
+    list of str
+        One reason for a warning for each such value.
+    """
+    return [
+        f"the derived value {name!r} is infinite or NaN in {count} of "
+        f"{np.prod(values[name].shape[:axes])} draws, so check its formula"
+        for name, count in find_undefined(values, names, axes).items()
+    ]
+
+
 def find_undefined(
     values: Mapping[str, NDArray[Any]], names: Iterable[str], axes: int
 ) -> dict[str, int]:

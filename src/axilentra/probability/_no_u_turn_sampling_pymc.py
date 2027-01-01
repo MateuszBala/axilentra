@@ -6,6 +6,7 @@ from typing import Any
 
 from axilentra.probability._pymc_tools import (
     check_model,
+    describe_undefined,
     diagnose_chains,
     failure,
     find_hint,
@@ -70,17 +71,14 @@ def no_u_turn_sampling(
     )
     if find_undefined(values, unknown, 2):
         failed, reasons = True, ["some draws are not finite", *reasons]
-    undefined = find_undefined(values, [v.name for v in model.deterministics], 2)
-    reasons += [
-        f"the derived value {name!r} is infinite or NaN in {count} of {divergences.size} draws"
-        for name, count in undefined.items()
-    ]
+    undefined = describe_undefined(values, [v.name for v in model.deterministics], 2)
     # More draws do not help if the steps are too long for a part of the distribution.
     advice = _ADVICE.format(
         "Use a target_accept closer to 1" if divergences.any() else "Use more draws and warmup"
     )
     advice += find_hint(model)
     if failed:
-        raise failure("The draws are not usable", reasons, advice, result)
-    warn_of_convergence(reasons, advice)
+        raise failure("The draws are not usable", reasons + undefined, advice, result)
+    # Nothing that the advice names can repair a formula.
+    warn_of_convergence(reasons + undefined, advice if reasons else "All other values are usable")
     return result

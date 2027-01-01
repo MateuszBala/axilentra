@@ -65,8 +65,9 @@ what you believe before the data. This is the *prior distribution*. A variable w
 data.
 
 **Ask for derived values in the model or later.** `pm.Deterministic("name", ...)` adds a value that the
-model calculates, and the function also checks it. You can also calculate it from the draws afterwards.
-Keep the draws of all variables in the same order, because numbers in the same place belong together.
+model calculates, and the function also checks it. If it is infinite or `NaN` in some draws, you get a
+warning with its name. You can also calculate the value from the draws afterwards. Keep the draws of all
+variables in the same order, because numbers in the same place belong together.
 
 ## API arguments and mathematical notation
 
@@ -123,7 +124,20 @@ For each draw, the method does the following:
 1. Give the ball a new random momentum from a normal distribution with the variance $M$.
 2. Follow the path forwards and backwards in time, with 1, 2, 4, 8, … new steps.
 3. Stop if the path starts to turn back, if a step fails, or after 1023 steps.
-4. Choose one point of the path. A point with the energy $H$ has a chance proportional to $e^{-H}$.
+4. Use one point of the path as the draw.
+
+How is this point chosen? Each point with the energy $H$ has the weight $e^{-H}$, so plausible points
+count more. The choice is made in parts, while the path grows:
+
+- Inside the steps that were just added, the chance of a point is proportional to its weight.
+- The chosen point then replaces the previous choice with the chance
+  $\min(1, W_\text{new} / W_\text{old})$. Here, $W_\text{new}$ is the sum of the weights of the new
+  steps, and $W_\text{old}$ the sum for the path before them.
+- If the path turns back inside the new steps, or if one of them fails, none of them is used.
+
+Betancourt calls this *biased progressive sampling* {footcite:p}`betancourt-2017` (p. 59). It prefers new
+steps, which are usually farther from the start. So the draws depend less on each other, and the
+distribution stays correct.
 
 With $S$, the sum of the momenta of all points of the path, the path turns back if
 
@@ -138,7 +152,7 @@ in this direction.
 Hoffman and Gelman {footcite:p}`hoffman-2014` describe a slightly different one:
 
 - Their algorithm 6 first draws a random limit for the energy, and then chooses among the points below
-  this limit. PyMC chooses with the weights $e^{-H}$.
+  this limit. PyMC has no such limit and uses the weights $e^{-H}$ instead.
 - Their condition (4) compares the direction of the ends with the line between them. PyMC uses
   {eq}`nuts-turn`, and checks it also where two parts of the path meet.
 - They keep $M$ the same for all variables, while PyMC learns a scale for each variable during the
@@ -235,9 +249,13 @@ standard deviation. For one more correct digit, you need 100 times more draws.
 
 **Did a path fail?** These are the divergent draws above.
 
-If $\hat R$ is above 1.1, or a draw is not a finite number, the function raises `ConvergenceError`. The
-draws are in the attribute `result` of the error, so that you can look for the reason. Do not draw
-conclusions from them.
+If $\hat R$ of an unknown variable is above 1.1, or one of its draws is not a finite number, the function
+raises `ConvergenceError`. The draws are in the attribute `result` of the error, so that you can look for
+the reason. Do not draw conclusions from them.
+
+For a derived value, an infinite or missing number (`NaN`) gives only a warning, because the draws of the
+unknown variables can still be good. The warning contains the name of the value and the number of such
+draws. The mean, $\hat R$, and the effective size of this value are then not usable.
 
 ### What the checks cannot see
 
@@ -304,7 +322,9 @@ non-centered form repairs the problem. Two of its 10 runs warned, because of 2 o
 `target_accept=0.99` is the right answer.
 
 The non-centered form is not always better. If each group has a lot of data, the data fix its effect, and
-then the centered form is the good one. Betancourt advises to try the other form if draws diverge. For
+then the centered form is the good one. If smaller steps do not remove the divergent draws, Betancourt
+recommends changing the model itself, for example with stronger prior distributions or another form. He
+names the change between these two forms as a common example {footcite:p}`betancourt-2017` (p. 45). For
 groups with known standard errors, you do not have to do this yourself: the [hierarchical normal
 model](hierarchical_normal_model.md) uses a form without this problem.
 
@@ -314,17 +334,36 @@ model](hierarchical_normal_model.md) uses a form without this problem.
   model*. They say nothing about whether the model itself is right.
 - **Time.** The calculation takes $O(c \, (w + n) \, L \, g)$ for paths of $L$ steps, at most 1023, and
   the time $g$ for one gradient. PyMC first compiles the model, which usually takes a few seconds.
-- **Memory.** All draws of all variables are kept: $O(c \, n)$ for each number in the model, also for
-  derived ones.
+- **Memory.** The calculation needs $O(c \, (w + n))$ for each number in the model, also for derived ones.
+  The draws of the warmup are not in the result, but they are kept until the end of the calculation.
 - **One processor core.** The chains run one after the other. The same seed gives the same draws on the
   same computer with the same versions of the packages. Elsewhere, they can differ slightly.
 - **Only continuous variables.** The ball needs a slope. A model with an unknown whole number raises
   `ValueError`. Often, you can sum over its values instead, as `pm.NormalMixture` does.
 
+(nuts-refused)=
+### Models that the function refuses
+
+The function checks the model before the first step. These problems raise a `ValueError` that names the
+reason:
+
+| Problem | Example | What to do |
+| --- | --- | --- |
+| A variable without influence | `pm.Flat` without data | Add a prior distribution or data |
+| The density itself is random | `pm.Minibatch` | Use all data |
+| No unknown number | All variables have size 0 | Check the shapes |
+| Shapes do not fit | 3 effects, 4 measurements | Check the shapes |
+| The start is impossible | 12 successes in 10 trials | Check the data |
+
+For an impossible start, the message names the variable. Without these checks, the sampler could return
+numbers that look normal but mean nothing. A variable without any influence on the density, for example,
+has no distribution that could be sampled.
+
 ### Frequent mistakes
 
-1. **Ignoring a warning because the numbers look reasonable.** In the table above, the centered form
-   gives a good mean of the effects, while small spreads are almost missing.
+1. **Ignoring a warning because the numbers look reasonable.** In the 10 runs above with the centered form
+   and `target_accept=0.9`, the common mean was between 7.3 and 7.7. This is close to the exact 7.45. But
+   in most of these runs, small spreads were almost missing.
 2. **Trusting the result because there is no warning.** See the two peaks above.
 3. **Using huge or tiny units.** Write the model so that the unknown numbers are roughly between 0.01 and 100.
    In our test, a single normal variable with the standard deviation $10^{150}$ had not finished after
@@ -337,7 +376,7 @@ model](hierarchical_normal_model.md) uses a form without this problem.
 6. **Comparing the function with other programs draw by draw.** Two samplers agree only within their
    standard errors.
 7. **Forgetting `observed`.** Without this argument, a variable is unknown, and the model has no data.
-   The function then returns only what you assumed before the measurement, without a warning.
+   The function then returns only what you assumed before the measurement, often without a warning.
 
 ## When, where, and why to use the method
 
@@ -352,8 +391,9 @@ Other methods can be better:
 - For groups with an estimate and a standard error each, use the [hierarchical normal
   model](hierarchical_normal_model.md). You do not have to write a model, and it contains an additional
   check.
-- For a fast first look at a large model, use [Gaussian variational
-  inference](gaussian_variational_inference.md). Its uncertainty can be clearly wrong.
+- If the sampling takes too long, you can try [Gaussian variational
+  inference](gaussian_variational_inference.md). It is not always faster, and its uncertainty can be
+  clearly wrong.
 - For one or two unknown numbers, a fine grid is simple and exact. The advanced example uses one as a
   check.
 - To combine the predictions of several finished models, use [Bayesian model
@@ -363,6 +403,11 @@ Other methods can be better:
 is usually enough. For the ends of an interval, use 2000 or more. If you get a warning about the
 effective size, double the draws. If you get one about divergent draws, first try `target_accept=0.99`,
 and then another form of the model.
+
+**A derived value is infinite or `NaN`?** More draws do not help. Check its formula. Typical reasons are
+the logarithm or the square root of a number that can be negative, and a division by a number that can
+be 0. Either the formula is wrong, or the model allows values that are impossible in reality. In the
+second case, give the variable a distribution without these values, for example `pm.HalfNormal`.
 
 ## Illustrations of the theory
 
@@ -626,10 +671,9 @@ which 5% of the seals break. Half of them are below 2.8 bar. Only 5% of them are
 pressure.
 ```
 
-Half of the seals break at about 4.7 bar, and this is well known: between 4.2 and 5.2. The pressure at
+Half of the seals break at about 4.7 bar, and this is well known: between 4.2 and 5.3. The pressure at
 which 5% break is much less certain. Its median is 2.8 bar, but it can also be 1.4. So the factory may
-allow about 1.7 bar, and not 2.8. The exact calculation on the grid
-gives the same pressure.
+allow about 1.7 bar, and not 2.8. The exact calculation on the grid gives the same pressure.
 
 The median would have been the natural mistake. It answers another question: "which pressure is as likely
 too high as too low?"
@@ -652,8 +696,7 @@ therefore not a better calculation, but more tests between 1.5 and 3 bar.
 This tutorial uses the method in practice, with a simple and an advanced notebook:
 
 - [Learning from few data](../../tutorials/tutorial-21-learning-from-few-data.md): the failure curve of
-  seals in the
-  simple notebook, and two forms of one model in the advanced one.
+  seals in the simple notebook, and two forms of one model in the advanced one.
 
 ## References and Further Reading
 

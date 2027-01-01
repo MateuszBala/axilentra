@@ -102,8 +102,9 @@ def test_derived_values_that_are_not_finite_are_named() -> None:
     # Assert: the variable x itself is approximated exactly.
     message = str(caught[0].message)
     assert len(caught) == 1
-    assert re.search(r"'root' is infinite or NaN in (49|50)\.\d\d% of the draws", message)
-    assert "the derived value 'inverse' is infinite or NaN in 100.00% of the draws" in message
+    assert re.search(r"'root' is infinite or NaN in 2[45]\d\d\d of 50000 draws, so check", message)
+    assert "the derived value 'inverse' is infinite or NaN in 50000 of 50000 draws" in message
+    assert message.endswith("All other values are usable")
     assert "density" not in message
     assert result.correction < 0.05
 

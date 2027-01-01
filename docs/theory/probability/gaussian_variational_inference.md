@@ -4,16 +4,18 @@
 
 You have a model with unknown numbers and some data. The *posterior distribution* says which values of
 these numbers are plausible now. Usually, no formula describes it. [No-U-turn
-sampling](no_u_turn_sampling.md) explores it with thousands of draws, and this can take long if the model
-is large.
+sampling](no_u_turn_sampling.md) explores it with thousands of draws. This can take long if the model is
+large, or if the unknown numbers are closely related.
 
-Gaussian variational inference takes a shortcut. It does not explore the distribution. It *replaces* it
+Gaussian variational inference works differently. It does not explore the distribution. It *replaces* it
 by a simple one: a normal distribution for each unknown number, all independent of each other. Then it
 searches for the centers and widths with which this simple distribution comes closest to the real one. So
-a problem of drawing becomes a problem of searching for the best values, and computers are good at this.
+a problem of drawing becomes a problem of searching for the best values.
 
 The price is accuracy. The centers are often good. The widths, and thus the uncertainty, can be clearly
-wrong. **Use the result as a first look, and no-U-turn sampling for conclusions.**
+wrong. The method is also not always faster: [in our measurements](#variational-time), it often took
+longer. **Start with no-U-turn sampling. Use this method only if the sampling has problems or takes too
+long, and do not base conclusions on its widths.**
 
 The input is a model written with [PyMC](https://www.pymc.io). The result contains the means, the
 standard deviations, draws from the approximation, and three numbers that help to judge it. You need to
@@ -72,7 +74,7 @@ wrong. The [simple example](#worked-practical-example) shows it.
 | `result.standard_deviations` | Not applicable | Standard deviation of each variable | Units of the variable | Not applicable |
 | `result.draws` | $q$ | Draws from the approximation | Number of draws, then the shape of the variable | Not applicable |
 | `result.lower_bounds` | $\text{ELBO}(q)$ | Noisy value of the bound in each step | Shape $(I,)$ | Not applicable |
-| `result.correction` | Not applicable | How wrong a mean or a standard deviation seems to be, as a share of the standard deviation | 0 is best | Not applicable |
+| `result.correction` | Not applicable | How wrong a mean or a standard deviation seems to be, as a share of the standard deviation. Large errors can be larger than this | 0 is best | Not applicable |
 | `result.pareto_shape` | $\hat k$ | How extreme the largest weights are | Below 0.7 is good | Not applicable |
 | `result.relative_effective_size` | $r_\text{eff}$ | How equal the weights are | 0 to 1; 1 is best | Not applicable |
 
@@ -151,8 +153,17 @@ iterations. This removes most of the remaining noise.
 
 Then it checks whether the search has arrived. At the best place, the slope of the ELBO is 0. The
 function estimates the slope again, with 50,000 points. If it is above 0.25, measured in widths, it
-raises `ConvergenceError`. A typical reason is a variable in very large or very small units. If the
-search produced a result, it is in the attribute `result` of the error.
+raises `ConvergenceError`. The message says that the search has not settled. There are three typical
+reasons, and the message names a remedy for each:
+
+- The search was too short. Use more `iterations`.
+- A variable has very large or very small units. Write the model so that the unknown numbers are about 1.
+- The model is a regression, and its level and slopes are closely related. Subtract the mean from its
+  predictors.
+
+The unfinished result is in the attribute `result` of the error, so that you can look for the reason. If
+the search breaks off because a number becomes infinite or `NaN`, there is another message and no result.
+The remedy is usually the units.
 
 ### When the standard deviation is too small
 
@@ -203,15 +214,39 @@ summarize them:
 
 - **`correction`.** The function calculates the means and standard deviations again, now with the
   weights. This is the largest change, divided by the standard deviation. If it is 0.3, some mean or
-  standard deviation is probably wrong by about 30%. Before this, the largest weights are smoothed, so
-  that a few of them do not decide everything.
+  standard deviation is probably wrong by about 30% or more. Before this, the largest weights are
+  smoothed, so that a few of them do not decide everything.
 - **`pareto_shape`.** It describes how extreme the largest weights are. Above 0.7, even the corrected
   numbers are not reliable {footcite:p}`yao-2018`.
 - **`relative_effective_size`.** It is 1 if all weights are equal, and close to 0 if a few points have
   almost all of the weight.
 
-You get a `ConvergenceWarning` if `correction` is above 0.15, or if `pareto_shape` is above 0.7 and
-`relative_effective_size` below 0.99. The limit 0.7 is from Yao and coauthors. The limits 0.15 and 0.99
+You get a `ConvergenceWarning` in three cases:
+
+1. `correction` is above 0.15. The message names the variable. If the model is a regression, first subtract
+   the mean from its predictors. Otherwise, use no-U-turn sampling.
+2. `pareto_shape` is above 0.7 and `relative_effective_size` is below 0.99.
+3. A derived value is infinite or `NaN` in some draws. The message names it. Check its formula: a typical
+   reason is the logarithm of a number that can be negative. `correction` leaves out such values, so a
+   small `correction` says nothing about them.
+
+There is also a warning if the function cannot calculate the weights, for example because the density is 0
+for a part of the approximation. Then `correction` is infinite.
+
+**If the error is large, `correction` is too small.** The weights can only correct what the points from $q$ have seen. If
+$q$ is much too narrow, almost no point lies in the outer part of the real distribution. For two normal
+variables with the standard deviation 1, we found with three seeds:
+
+| Correlation | Needed change of the standard deviation | `correction` |
+| --- | --- | --- |
+| 0.5 | 15% | 14–16% |
+| 0.7 | 40% | 31–36% |
+| 0.9 | 129% | 58–70% |
+
+Therefore, the message says, for example, "may be wrong by about 69% or more of its standard deviation".
+Read `correction` as an alarm, and not as the size of the error. Do not use it to repair the result.
+
+The limit 0.7 is from Yao and coauthors. The limits 0.15 and 0.99
 are our own, from tests with known distributions. The last one is necessary because the shape has no
 meaning if all weights are almost equal.
 
@@ -247,17 +282,43 @@ sampling](no_u_turn_sampling.md).
 ## Properties, computational characteristics, and limitations
 
 - **Time.** The calculation takes $O((10 I + S) \, g)$ for $I$ iterations, $S = 50{,}000$ points for the
-  checks, and the time $g$ for one slope of the density. Small models need a few seconds. For them,
-  no-U-turn sampling is usually just as fast, and better.
+  checks, and the time $g$ for one slope of the density. This is not always less than for no-U-turn
+  sampling, see [below](#variational-time).
 - **One peak only.** A normal distribution has one peak. Which one the search finds can depend on the
   seed.
 - **The form of the model matters.** The same model in other variables gives another approximation,
   because "independent" and "normal" then mean something else.
 - **Only continuous variables.** A model with an unknown whole number raises `ValueError`.
+- **No random parts of the data.** Other programs often use this method with `pm.Minibatch`, which takes
+  a few random rows of the data in each step. This function raises `ValueError` for it, because its checks
+  need the same density each time. Use all data.
+- **Other models that cannot work** also raise `ValueError`, for example a lone `pm.Flat` or data that are
+  impossible at the start. The [table for no-U-turn sampling](no_u_turn_sampling.md#nuts-refused) is valid
+  here too.
 - **Same seed, same result** on the same computer with the same versions of the packages.
 - **`lower_bounds` is for a plot, not for choosing a model.** A model with a larger bound can be worse,
   because the distance between the bound and the evidence is unknown. See [Bayesian model
   averaging](bayesian_model_averaging.md) for the use of the evidence.
+
+(variational-time)=
+### Is it faster than no-U-turn sampling?
+
+Often not. We measured regressions with simulated data, 20,000 iterations here and 4 chains of 1000 draws
+there. The times include the compilation of the model. They are from two runs on one processor core, and
+another computer gives other numbers. The correlation is the one between the predictors. The last column
+compares the widths of this method with those of the sampling. For example, 33% means that they are only a
+third as large:
+
+| Rows, predictors | Correlation | This method | Sampling | Widths |
+| --- | --- | --- | --- | --- |
+| 200, 5 | 0 | 6–8 s | 4 s | Right |
+| 1000, 20 | 0 | 9–20 s | 3–5 s | Right |
+| 1000, 20 | 0.9 | 9–10 s | 11–13 s | 33%, with a warning |
+| 2000, 10 | 0.99 | 10–11 s | 45–49 s | 10%, with a warning |
+
+The reason is simple. The search always takes the same number of steps, also for an easy model. No-U-turn
+sampling needs short paths for an easy model, and long ones if the unknown numbers are closely related.
+So this method was clearly faster only in the case in which its widths were unusable.
 
 ### Frequent mistakes
 
@@ -273,14 +334,16 @@ sampling](no_u_turn_sampling.md).
    `pm.Normal("new", level + slope * 3, noise)`.
 6. **Increasing `iterations` after a warning about the correction.** The search has already found the
    best approximation of this form. More steps help only after a `ConvergenceError`.
+7. **Forgetting `observed`.** Without this argument, the model has no data. The result is then only what
+   you assumed before the measurement, often without a warning.
 
 ## When, where, and why to use the method
 
 Use it if
 
-- a model is so large that sampling takes hours, and a rough answer is useful now,
-- you are still changing the model and want to see quickly whether it makes sense,
-- you need mostly the means.
+- no-U-turn sampling takes too long for your model or has problems with it,
+- you have measured that this method is really faster there,
+- a rough answer is useful, and you need mostly the means.
 
 Do not use it if the uncertainty decides, for example for risks, safety limits, or intervals in a report.
 

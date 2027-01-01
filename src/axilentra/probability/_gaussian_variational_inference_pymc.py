@@ -10,10 +10,10 @@ from numpy.typing import NDArray
 from axilentra.errors import ConvergenceError
 from axilentra.probability._pymc_tools import (
     check_model,
+    describe_undefined,
     exact_arithmetic,
     failure,
     find_hint,
-    find_undefined,
     hide_log,
     warn_of_convergence,
 )
@@ -285,11 +285,8 @@ def gaussian_variational_inference(
             "model is a regression, subtract the mean from its predictors" + find_hint(model),
             result,
         )
-    undefined = find_undefined(values, [v.name for v in model.deterministics], 1)
-    reasons = [
-        f"the derived value {n!r} is infinite or NaN in {count / size:.2%} of the draws"
-        for n, count in undefined.items()
-    ]
+    undefined = describe_undefined(values, [v.name for v in model.deterministics], 1)
+    reasons = []
     advice = _ADVICE
     if not name and not np.isfinite(correction):
         reasons.append("the density of model is 0 or infinite for a part of the approximation")
@@ -303,5 +300,6 @@ def gaussian_variational_inference(
         advice = f"If the model is a regression, subtract the mean from its predictors. {_ADVICE}"
     elif not shape <= _LARGEST_SHAPE and not relative_size >= _SMALLEST_RELATIVE_SIZE:
         reasons.append(f"the approximation misses a part of the distribution (shape {shape:.2f})")
-    warn_of_convergence(reasons, advice)
+    # Nothing that the advice names can repair a formula.
+    warn_of_convergence(reasons + undefined, advice if reasons else "All other values are usable")
     return result

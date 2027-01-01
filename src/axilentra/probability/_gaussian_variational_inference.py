@@ -108,8 +108,8 @@ def gaussian_variational_inference(
     has no data, and the result is only what you assumed before.
 
     The function is not always faster than `no_u_turn_sampling`. In our measurements, it needed
-    between a third of its time and twice its time. It was clearly faster only for closely related
-    unknown numbers, for which the standard deviations were wrong, with a warning.
+    between a quarter of its time and four times its time. It was clearly faster only for closely
+    related unknown numbers, for which the standard deviations were wrong, with a warning.
 
     During the calculation, the function switches off the PyTensor setting ``numba__fastmath``, and
     then restores its previous value. The whole program shares this setting. If another thread uses
