@@ -5,14 +5,17 @@ Find out which values of an unknown number are still plausible after a few tests
 Each notebook contains the data, the code, the plots, and their explanation. You can read the notebooks on GitHub or
 [run them yourself](tutorials.md#run-the-notebooks). Both end with exercises and their solutions.
 
+Both notebooks need the `pymc` extra: `pip install "axilentra[pymc]"`. It does not work with NumPy 2.6 yet, so the
+installation replaces a newer NumPy with version 2.5. The
+[installation guide](../guide/installation.md#requirements) explains how to avoid this.
+
 ## Simple tutorial
 
 **Notebook:** [Will The New Seals Hold?](https://github.com/MateuszBala/axilentra/blob/main/tutorials/notebooks/notebooks/simple/tutorial-21-learning-from-few-data.ipynb)
 
 A workshop tested ten seals at each of six pressures. May the factory use them at 3 bar? You write a small model
 with PyMC, draw plausible failure curves, and check the draws. The result is a curve with a band of uncertainty, and
-the probability that the rule of the factory is met. The data are invented. The notebook needs the `pymc` extra:
-`pip install "axilentra[pymc]"`.
+the probability that the rule of the factory is met. The data are invented.
 
 ## Advanced tutorial
 
@@ -21,7 +24,7 @@ the probability that the rule of the factory is met. The data are invented. The 
 Eight schools measured the effect of a course, and one result is much better than the others. Is it luck? You
 combine the schools with a ready function, and then write the same model yourself in two forms. One of them fails,
 and you find the reason in the failed draws. At the end, you compare all results, and an approximation, with exact
-numbers. The data are from a textbook. The notebook needs the `pymc` extra: `pip install "axilentra[pymc]"`.
+numbers. The data are from a textbook.
 
 ## Theory
 

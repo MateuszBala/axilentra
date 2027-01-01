@@ -30,6 +30,13 @@ identifier is `probability.gaussian_variational_inference` and the source catalo
 
 ## Axilentra usage
 
+The function needs PyMC, which the `pymc` extra installs. This extra does not work with NumPy 2.6 yet, see the
+[installation guide](../../guide/installation.md#requirements).
+
+```bash
+python -m pip install "axilentra[pymc]"
+```
+
 ```python
 import pymc as pm
 
@@ -57,7 +64,7 @@ hand.
 The full signature is
 `gaussian_variational_inference(model, *, iterations=20_000, draws=4000, seed=0, backend=None)`. See the
 [API reference](../../api/probability.md) for accepted types and errors. The function is available from
-version 0.5.0. It needs the extra `pymc`, which you install with `pip install "axilentra[pymc]"`.
+version 0.5.0.
 
 **Put every quantity that you need into the model.** The function judges only the variables of the model.
 Sums and differences that you calculate later from `draws` are not checked, and their uncertainty can be

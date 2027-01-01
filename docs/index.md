@@ -18,6 +18,9 @@ mathematical, scientific, and numerical computing.
 - find a simple structure in tables: patterns, noise, wrong readings, groups, and sources;
 - estimate curves, limits, and probabilities under a condition;
 - approximate a density from a few numbers or from data;
+- describe quantities with rare large values by distributions with heavy tails;
+- describe how several variables depend on each other, also in extreme situations;
+- learn unknown numbers from few data, with a model of your own or for similar groups;
 - combine several models, intervals, or sources of evidence, and limit an expected value;
 - compare distributions and describe uncertain inputs.
 

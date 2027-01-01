@@ -29,6 +29,13 @@ No-U-turn sampling, or NUTS, is the member of this family that Axilentra offers.
 
 ## Axilentra usage
 
+The function needs PyMC, which the `pymc` extra installs. This extra does not work with NumPy 2.6 yet, see the
+[installation guide](../../guide/installation.md#requirements).
+
+```bash
+python -m pip install "axilentra[pymc]"
+```
+
 Seven of ten seeds have grown. What do we know about the share of all such seeds that grow? Before the
 experiment, every share from 0 to 1 was equally plausible.
 
@@ -59,8 +66,7 @@ The exact values are 0.667, 0.131, and 0.887. The last line shows why draws are 
 The full signature is
 `no_u_turn_sampling(model, draws, *, warmup=1000, chains=4, target_accept=0.9, seed=0, backend=None)`.
 See the [API reference](../../api/probability.md) for accepted types and errors. The function is
-available from version 0.5.0. It needs the extra `pymc`, which you install with
-`pip install "axilentra[pymc]"`.
+available from version 0.5.0.
 
 **The model describes everything.** A variable without `observed` is unknown, and its distribution says
 what you believe before the data. This is the *prior distribution*. A variable with `observed` holds the

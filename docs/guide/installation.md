@@ -175,5 +175,9 @@ Axilentra with pip from the checkout, not from a Conda channel.
 - **`ModuleNotFoundError: No module named 'axilentra'`:** use `uv run` from
   the checkout if you installed with uv. If you used pip, activate the
   environment in which you ran `python -m pip install .` before importing.
+- **`ImportError: Numba needs NumPy 2.5 or less`:** NumPy was updated after you installed
+  the extra `pymc`, which does not work with NumPy 2.6 yet. Run
+  `python -m pip install "axilentra[pymc]" "numpy<2.6"`, or use a separate environment for
+  the methods with PyMC.
 
 Once the import works, continue to [Getting started](getting_started.md).

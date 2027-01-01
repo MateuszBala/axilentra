@@ -87,6 +87,9 @@ Some methods need SciPy or scikit-learn. To install them too:
 python -m pip install "axilentra[scipy,scikit-learn]"
 ```
 
+A few methods need other packages, such as PyMC. The
+[installation guide](https://axilentra.readthedocs.io/en/latest/guide/installation.html) lists all extras.
+
 To try unreleased changes, install from source.
 
 ### Install From Source

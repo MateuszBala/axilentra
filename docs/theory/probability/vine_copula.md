@@ -28,6 +28,12 @@ In Axilentra, the method identifier is `probability.vine_copula` and the source 
 
 ## Axilentra usage
 
+The function needs the package pyvinecopulib, which the `pyvinecopulib` extra installs:
+
+```bash
+python -m pip install "axilentra[pyvinecopulib]"
+```
+
 ```python
 import numpy as np
 
@@ -58,8 +64,7 @@ columns 0 and 2 have no relation of their own: the column 1 explains it complete
 
 The full signature is `vine_copula(values, points, order, *, structure="chain", criterion="bic",
 backend=None)`. See the [API reference](../../api/probability.md) for accepted types and errors. The
-function is available from version 0.5.0. It needs the extra `pyvinecopulib`, which you install with `pip
-install "axilentra[pyvinecopulib]"`.
+function is available from version 0.5.0.
 
 **Points are positions, not values.** A position is a number from 0 to 1, as on the page of the empirical
 copula. Write the positions of a point in the order of the columns of `values`, and not in the order of
