@@ -45,12 +45,12 @@ _LARGEST_POSITION = 709.0
 _MOST_STEPS = 200
 
 
-def _find_direction(angles: NDArray[np.float64]) -> NDArray[np.complex128]:
+def _find_direction(angles: NDArray[np.float64] | np.float64) -> NDArray[np.complex128]:
     """Compute the direction of each ray.
 
     Parameters
     ----------
-    angles : numpy.ndarray
+    angles : numpy.ndarray or numpy.float64
         Angles below the real axis.
 
     Returns
@@ -162,7 +162,7 @@ def _integrate_rays(
     cumulative : numpy.ndarray
         Probability of a value up to each point.
     """
-    log_size = np.log(np.maximum(np.abs(points), 1))
+    log_size = np.log(np.maximum(np.abs(points), 1.0))
     low = -np.log(_START / min(stability, 1))
     step = (_find_last_position(ends + log_size) - low) / _INTERVALS
     w = low + step[:, None] * np.arange(_INTERVALS + 1)
@@ -260,7 +260,7 @@ def _evaluate_points(
         inside = skew * (points - find_end(stability, skew)) > 0
         cumulative[~inside] = 0 if skew == 1 else 1
     with np.errstate(all="ignore"):
-        sizes = np.ceil(np.log10(np.maximum(np.abs(points), 1)))
+        sizes = np.ceil(np.log10(np.maximum(np.abs(points), 1.0)))
         for size in np.unique(sizes[inside]):
             members = np.flatnonzero(inside & (sizes == size))
             for start in range(0, members.size, _BLOCK_SIZE):

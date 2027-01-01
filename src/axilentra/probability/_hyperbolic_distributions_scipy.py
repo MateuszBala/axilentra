@@ -115,7 +115,7 @@ class _StandardDistribution:
         with np.errstate(all="ignore"):
             near = self.shape[1] * np.hypot(1, points) <= _LARGEST_ARGUMENT
             density = stats.genhyperbolic.pdf(np.where(near, points, 0), *self.shape)
-        return np.where(near, density, 0)
+        return np.asarray(np.where(near, density, 0), dtype=np.float64)
 
     def _find_tails(
         self, points: NDArray[np.float64], upper: NDArray[np.bool_], *, strict: bool = True
