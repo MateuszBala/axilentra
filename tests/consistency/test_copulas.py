@@ -118,10 +118,10 @@ def test_copula_joins_the_distributions_of_the_variables() -> None:
     rng = np.random.default_rng(3)
     values = rng.multivariate_normal([0, 0], [[1, 0.7], [0.7, 1]], 80).round(1)
     n = len(values)
-    shares = np.array([(values <= row).mean(axis=0) for row in values])
+    counts = np.array([(values <= row).sum(axis=0) for row in values])
 
     # Act
-    result = empirical_copula(values, shares * n / (n + 1))
+    result = empirical_copula(values, counts / (n + 1))
 
     # Assert
     expected = [(values <= row).all(axis=1).mean() for row in values]

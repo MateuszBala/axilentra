@@ -78,6 +78,7 @@ def empirical_copula(
     The result is an estimate. Its random error is about :math:`0.25 / \sqrt{n}` in the
     middle for two independent variables. It is a probability, not a density. A computed point
     such as ``1 - 0.9`` can be slightly below 0.1 and miss an observation exactly at this limit.
+    Calculate the position of the rank ``k`` as ``k / (n + 1)``, as the function does.
 
     The calculation takes :math:`O(d \, n \log n + m \, n \, d)` time for :math:`m` points and
     :math:`O(n d + m d)` additional memory.
