@@ -106,7 +106,8 @@ def no_u_turn_sampling(
     off the PyTensor setting ``numba__fastmath``, and then restores its previous value. The whole
     program shares the settings of PyTensor, so calls in several threads run one after the other. If
     another thread uses PyMC directly at the same time, its results can differ slightly, and
-    PyTensor can stay slow until the program ends. Use separate processes in this case.
+    PyTensor can stay slow until the program ends. Use separate processes in this case, and start
+    them before the calculations.
 
     The calculation takes :math:`O(c (w + n) L g)` time for :math:`c` chains, :math:`w` steps of
     warmup, :math:`n` draws, :math:`L` steps per path, at most 1023, and the time :math:`g` for one

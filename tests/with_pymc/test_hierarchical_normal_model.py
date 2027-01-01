@@ -41,20 +41,27 @@ def schools() -> HierarchicalNormalModel:
 
 
 def test_exact_calculation_agrees_with_known_values() -> None:
+    # Act
     # Two-dimensional integration with another program: see the theory page.
     exact = Exact(*SCHOOLS, 11.0)
     mean = exact.center + exact.unit * float(exact.weights @ exact.mean)
     first = exact.center + exact.unit * float(exact.weights @ exact.effects[:, 0])
+
+    # Assert
     assert mean == pytest.approx(7.861, abs=5e-4)
     assert first == pytest.approx(10.22, abs=5e-3)
 
 
 def test_draws_agree_with_the_integration(schools: HierarchicalNormalModel) -> None:
+    # Assert
     assert_quantiles(schools, *SCHOOLS)
 
 
 def test_a_given_scale_is_used_in_the_units_of_the_data() -> None:
+    # Act
     result = hierarchical_normal_model(*SCHOOLS, 8000, spread_scale=3.0)
+
+    # Assert
     assert result.spread_scale == 3
     assert_quantiles(result, *SCHOOLS)
 
@@ -117,7 +124,10 @@ def test_limits_for_a_missing_part(
 
 
 def test_divergent_draws_give_a_warning(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
     _replace_draws(monkeypatch, divergences=3)
+
+    # Act & Assert
     with pytest.warns(ConvergenceWarning, match="3 draw.s. diverged"):
         hierarchical_normal_model(*SCHOOLS, 100)
 
@@ -125,7 +135,10 @@ def test_divergent_draws_give_a_warning(monkeypatch: pytest.MonkeyPatch) -> None
 def test_chains_that_disagree_are_an_error_although_the_spread_is_almost_right(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # Arrange
     _replace_draws(monkeypatch, low=0.02, shift=3)
+
+    # Act & Assert
     with pytest.raises(ConvergenceError, match="0.00% of them are below.* R-hat .* 'mean'"):
         hierarchical_normal_model(*SCHOOLS, 100)
 
@@ -139,6 +152,7 @@ def test_effective_size_is_the_smaller_one(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_form_of_the_result(schools: HierarchicalNormalModel) -> None:
+    # Assert
     assert schools.spread_scale == pytest.approx(11)
     assert schools.mean.shape == schools.spread.shape == (8000,)
     assert schools.effects.shape == (8000, 8)
@@ -146,7 +160,10 @@ def test_form_of_the_result(schools: HierarchicalNormalModel) -> None:
 
 
 def test_results_follow_the_units_and_a_shift(schools: HierarchicalNormalModel) -> None:
+    # Arrange
     y, s = SCHOOLS
+
+    # Act & Assert
     large = hierarchical_normal_model(y * 2.0**40, s * 2.0**40, 8000)
     np.testing.assert_array_equal(large.effects, schools.effects * 2.0**40)
     for factor, shift in ((1e150, 0), (1e-150, 1e-144)):
@@ -158,14 +175,18 @@ def test_results_follow_the_units_and_a_shift(schools: HierarchicalNormalModel) 
 def test_a_surrounding_model_of_the_caller_is_not_changed(
     schools: HierarchicalNormalModel,
 ) -> None:
+    # Act
     with pm.Model() as model:
         pm.Normal("x")
         again = hierarchical_normal_model(*SCHOOLS, 8000)
+
+    # Assert
     assert_same(again, schools)
     assert [v.name for v in model.free_RVs] == ["x"]
 
 
 def test_any_number_of_rows() -> None:
+    # Act & Assert
     one = hierarchical_normal_model(*SCHOOLS, 1)
     assert one.effects.shape == (1, 8)
     assert one.effective_size > 1000  # from at least 8000 internal draws
@@ -225,9 +246,12 @@ def test_few_rows_come_from_the_whole_length_of_all_chains(
 
 
 def test_the_arguments_are_not_changed() -> None:
+    # Arrange
     y, s = (numbers.copy() for numbers in SCHOOLS)
     for numbers in (y, s):
         numbers.flags.writeable = False
+
+    # Act
     hierarchical_normal_model(y, s, 10)
 
 
@@ -269,6 +293,7 @@ def test_a_scale_in_wrong_units_is_an_error() -> None:
 
 
 def test_a_scale_extremely_far_from_the_data_is_rejected() -> None:
+    # Act & Assert
     with pytest.raises(ValueError, match="use the units of estimates"):
         hierarchical_normal_model([0, 9], [1, 1], 1000, spread_scale=1e-200)
 
@@ -285,18 +310,23 @@ def test_a_small_missing_part_gives_a_warning() -> None:
 
 
 def test_a_result_beyond_double_precision_is_an_error() -> None:
+    # Act & Assert
     with pytest.raises(OverflowError):
         hierarchical_normal_model([1.7e308, 1e308], [1e307, 1e308], 8000)
 
 
 def test_an_overflow_is_an_error() -> None:
+    # Act & Assert
     with pytest.raises(OverflowError, match="differences of estimates"):
         hierarchical_normal_model([-1.7e308, 1.7e308], [1, 1], 10)
 
 
 @pytest.mark.slow
 def test_random_data_agree_with_the_integration() -> None:
+    # Arrange
     rng = np.random.default_rng(0)
+
+    # Act & Assert
     for seed in range(10):
         size = (2, 3, 10, 300)[seed % 4]
         s = 10 ** rng.uniform(-1, 1, size)

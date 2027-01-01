@@ -35,7 +35,10 @@ _LOCK = threading.RLock()
 
 
 def _renew_lock() -> None:
-    """Replace the lock in a new process, where the thread that holds it does not exist."""
+    """Replace the lock in a copied process, where the thread that holds it does not exist.
+
+    The copy keeps the temporary settings of this thread.
+    """
     global _LOCK
     _LOCK = threading.RLock()
 
@@ -64,8 +67,8 @@ def exact_arithmetic() -> Iterator[None]:
 
     with _LOCK:
         before = pytensor.config.numba__fastmath
-        pytensor.config.numba__fastmath = False
         try:
+            pytensor.config.numba__fastmath = False
             with np.errstate(all="ignore"):
                 yield
         finally:

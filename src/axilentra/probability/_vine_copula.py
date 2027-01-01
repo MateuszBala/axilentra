@@ -9,7 +9,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from axilentra._dispatch import resolve_backend
-from axilentra.array_tools import check_integer, check_table
+from axilentra.array_tools import check_choice, check_integer, check_table
 from axilentra.results import VineCopula
 
 
@@ -152,13 +152,8 @@ def vine_copula(
         columns = [check_integer(column, "order", minimum=0) for column in order]
     except TypeError as error:
         raise TypeError(message) from error
-    for name, choice in (("structure", structure), ("criterion", criterion)):
-        if not isinstance(choice, str):
-            raise TypeError(f"{name} must be a string")
-    if structure not in ("chain", "star"):
-        raise ValueError(f"structure must be 'chain' or 'star', not {structure!r}")
-    if criterion not in ("bic", "aic"):
-        raise ValueError(f"criterion must be 'bic' or 'aic', not {criterion!r}")
+    check_choice(structure, "structure", ("chain", "star"))
+    check_choice(criterion, "criterion", ("bic", "aic"))
     run = resolve_backend(
         "probability.vine_copula", backend, dimensions=2, parameters=("structure", "criterion")
     )

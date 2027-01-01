@@ -245,6 +245,26 @@ def test_count_dimensions_describes_an_array_without_dimensions() -> None:
     # Act & Assert
     with pytest.raises(TypeError, match="such as a list, not an array without dimensions"):
         array_tools.count_dimensions(np.array(1.0))
+    with pytest.raises(TypeError, match="such as a list, not float64"):
+        array_tools.count_dimensions(np.float64(1.0))
+
+
+def test_to_double_array_rejects_booleans() -> None:
+    # Act & Assert
+    assert array_tools.to_double_array([[1, 2]], "p").tolist() == [[1.0, 2.0]]
+    assert array_tools.to_double_array(np.float32(0.5), "p").dtype == np.float64
+    with pytest.raises(TypeError, match="p must be real numbers, not booleans"):
+        array_tools.to_double_array([[True, False]], "p")
+
+
+def test_check_choice() -> None:
+    # Act & Assert
+    array_tools.check_choice("b", "kind", ("a", "b"))
+    with pytest.raises(ValueError, match="kind must be 'a' or 'b', not 'c'"):
+        array_tools.check_choice("c", "kind", ("a", "b"))
+    for wrong in (None, 1, ["a"]):
+        with pytest.raises(TypeError, match="kind must be a string"):
+            array_tools.check_choice(wrong, "kind", ("a", "b"))
 
 
 @pytest.mark.parametrize("dtype", ["bool", "boolean"])

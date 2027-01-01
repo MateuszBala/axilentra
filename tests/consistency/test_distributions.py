@@ -9,6 +9,8 @@ import inspect
 import math
 import pickle
 import sys
+import threading
+import warnings
 from collections.abc import Callable
 from typing import Any
 
@@ -589,6 +591,45 @@ def test_tails_have_no_jump_where_the_formula_changes() -> None:
     assert low / high == pytest.approx(ratio**2.01, rel=1e-12)
 
 
+def test_hyperbolic_distributions_of_several_threads_keep_warnings_visible(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: the first call waits until the second one hides the warnings, too, and the second one
+    # ends last.
+    stats = pytest.importorskip("scipy.stats")
+    distribution = generalized_hyperbolic_distribution(1, 1.5, 0.3)
+    second_started, first_ended = threading.Event(), threading.Event()
+    calls: list[int] = []
+    integrate = stats.genhyperbolic.cdf
+
+    def wait(*args: Any) -> Any:
+        calls.append(threading.get_ident())
+        if len(calls) == 1:
+            second_started.wait(1)
+        else:
+            second_started.set()
+            first_ended.wait(1)
+        return integrate(*args)
+
+    def evaluate() -> None:
+        distribution_cumulative(distribution, -1)
+        first_ended.set()
+
+    monkeypatch.setattr(stats.genhyperbolic, "cdf", wait)
+    filters = list(warnings.filters)
+    threads = [threading.Thread(target=evaluate) for _ in range(2)]
+
+    # Act
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    # Assert
+    assert len(set(calls)) == 2
+    assert list(warnings.filters) == filters
+
+
 def test_johnson_su_density_very_far_from_the_center() -> None:
     # Arrange
     distribution = johnson_su_distribution(1, 0.05)
@@ -597,6 +638,7 @@ def test_johnson_su_density_very_far_from_the_center() -> None:
     # Act & Assert
     with np.errstate(all="raise"):
         found = distribution_density(distribution, [1e155, -1e160, math.inf, -math.inf])
+        assert distribution_density(johnson_su_distribution(0, 1e306), 1e155) == 0
     np.testing.assert_allclose(found, expected, rtol=1e-12)
 
 

@@ -29,6 +29,8 @@ descriptions say so.
 .. autofunction:: axilentra.array_tools.to_sample_and_points
 
 .. autofunction:: axilentra.array_tools.to_numbers
+
+.. autofunction:: axilentra.array_tools.to_double_array
 ```
 
 ## Check input
@@ -45,6 +47,8 @@ These functions raise an error for unsuitable input.
 .. autofunction:: axilentra.array_tools.check_integer
 
 .. autofunction:: axilentra.array_tools.check_number
+
+.. autofunction:: axilentra.array_tools.check_choice
 
 .. autofunction:: axilentra.array_tools.check_single_variable
 

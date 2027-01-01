@@ -60,6 +60,8 @@ series, the public API may change between releases.
   document it.
 - `axilentra.array_tools.check_distribution` and `axilentra.array_tools.PROBABILITY_TOLERANCE`: a
   check of probabilities that must have the sum 1, and its tolerance.
+- `axilentra.array_tools.check_choice` and `axilentra.array_tools.to_double_array`: a check of an option
+  given as text, and a conversion that rejects booleans.
 - `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and
   the spread of the sample, without overflow.
 

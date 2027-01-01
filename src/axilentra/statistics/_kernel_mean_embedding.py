@@ -8,7 +8,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from axilentra._dispatch import resolve_backend
-from axilentra.array_tools import check_declared_type, check_number, count_dimensions
+from axilentra.array_tools import check_choice, check_declared_type, check_number, count_dimensions
 
 
 def kernel_mean_embedding(
@@ -103,10 +103,7 @@ def kernel_mean_embedding(
     check_declared_type(values)
     dimensions = count_dimensions(values)
     width = check_number(bandwidth, "bandwidth", above=0)
-    if not isinstance(kernel, str):
-        raise TypeError("kernel must be a string")
-    if kernel not in ("gaussian", "laplacian"):
-        raise ValueError(f"kernel must be 'gaussian' or 'laplacian', not {kernel!r}")
+    check_choice(kernel, "kernel", ("gaussian", "laplacian"))
     run = resolve_backend(
         "statistics.kernel_mean_embedding", backend, dimensions=dimensions, parameters=("kernel",)
     )

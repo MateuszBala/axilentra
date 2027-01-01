@@ -115,7 +115,7 @@ def gaussian_variational_inference(
     then restores its previous value. The whole program shares the settings of PyTensor, so calls in
     several threads run one after the other. If another thread uses PyMC directly at the same time,
     its results can differ slightly, and PyTensor can stay slow until the program ends. Use separate
-    processes in this case.
+    processes in this case, and start them before the calculations.
 
     The calculation takes :math:`O((10 I + S) g)` time for :math:`I` iterations, at least
     :math:`S = 50000` draws for the diagnostics, and the time :math:`g` for one derivative of the

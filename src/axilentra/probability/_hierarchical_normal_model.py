@@ -133,7 +133,7 @@ def hierarchical_normal_model(
     then restores its previous value. The whole program shares the settings of PyTensor, so calls in
     several threads run one after the other. If another thread uses PyMC directly at the same time,
     its results can differ slightly, and PyTensor can stay slow until the program ends. Use separate
-    processes in this case.
+    processes in this case, and start them before the calculations.
 
     The calculation takes :math:`O(S J + n J)` time and :math:`O(S + n J)` memory for :math:`J`
     groups, :math:`n` draws, and :math:`S` steps of the sampler.

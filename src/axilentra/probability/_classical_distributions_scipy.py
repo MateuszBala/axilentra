@@ -267,8 +267,8 @@ def _standard_johnson_su(
     if quantity == "density":
         # The square of such a point exceeds double precision. Here, sqrt(1 + x**2) is |x|.
         far = np.abs(values) > _FAR
-        normal = skew + tail * np.arcsinh(values[far])
         with np.errstate(under="ignore", over="ignore"):
+            normal = skew + tail * np.arcsinh(values[far])
             factor = np.exp(-(normal**2) / 2) / np.sqrt(2 * np.pi)
             result[far] = factor * (tail / np.abs(values[far]))
     return result

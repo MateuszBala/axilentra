@@ -32,7 +32,10 @@ def sample() -> MarkovChainSample:
 
 
 def test_draws_agree_with_the_exact_distribution(sample: MarkovChainSample) -> None:
+    # Arrange
     error = float(sample.standard_errors["x"])
+
+    # Assert
     assert abs(sample.draws["x"].mean() - 58 / 5) < 5 * error
     assert error < 0.1
     assert sample.draws["x"].std() == pytest.approx((16 / 5) ** 0.5, rel=0.08)
@@ -40,7 +43,10 @@ def test_draws_agree_with_the_exact_distribution(sample: MarkovChainSample) -> N
 
 
 def test_form_of_the_result(sample: MarkovChainSample) -> None:
+    # Arrange
     names = ["x", "table", "empty", "double", "constant", "large"]
+
+    # Assert
     for field in ("draws", "convergence_ratios", "effective_sizes", "standard_errors"):
         assert list(getattr(sample, field)) == names
     assert sample.draws["table"].shape == (4, 1000, 2, 3)
@@ -218,11 +224,13 @@ def test_diagnostics_of_independent_and_separate_chains() -> None:
 
 @pytest.mark.parametrize(("body", "message"), WRONG_MODELS)
 def test_a_wrong_model_is_rejected(body: Callable[[], object], message: str) -> None:
+    # Act & Assert
     with pytest.raises(ValueError, match=message):
         no_u_turn_sampling(build(body), 100)
 
 
 def test_something_else_than_a_model_is_rejected() -> None:
+    # Act & Assert
     with pytest.raises(TypeError, match="model must be a pymc.Model, not int"):
         no_u_turn_sampling(5, 100)  # type: ignore[arg-type]
 
@@ -233,6 +241,7 @@ def _funnel() -> None:
 
 
 def test_a_narrow_funnel_is_an_error() -> None:
+    # Act & Assert
     with pytest.raises(ConvergenceError, match="diverged.* Use a target_accept closer to 1"):
         no_u_turn_sampling(build(_funnel), 500)
 
@@ -282,13 +291,17 @@ def test_ctrl_c_stops_all_chains(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_an_error_names_missing_data_and_undefined_values_too() -> None:
+    # Arrange
     def far_peaks() -> None:
         x = pm.NormalMixture("x", [0.5, 0.5], [-40, 40], [1, 1])
         pm.Deterministic("root", pt.sqrt(x))
 
+    # Act & Assert
     with pytest.raises(ConvergenceError) as caught:
         no_u_turn_sampling(build(far_peaks), 200, warmup=200, chains=8)
     message = str(caught.value)
+
+    # Assert
     assert "the chains disagree" in message
     assert "'root' is infinite or NaN in" in message
     assert "The model has no data, so check whether" in message
@@ -300,10 +313,13 @@ def _ordered() -> None:
 
 
 def test_a_model_that_is_impossible_only_at_the_start_is_sampled() -> None:
+    # Act
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", ConvergenceWarning)  # the edge of the region
         result = no_u_turn_sampling(build(_ordered), 1000)
     first, second = np.moveaxis(result.draws["x"], -1, 0)
+
+    # Assert
     assert (first < second).all()
     # The smaller one of two standard normal numbers has the mean -1 / sqrt(pi).
     assert first.mean() == pytest.approx(-1 / np.sqrt(np.pi), abs=0.1)
