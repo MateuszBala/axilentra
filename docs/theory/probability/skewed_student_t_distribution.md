@@ -228,9 +228,10 @@ degrees of freedom for each side for this case. Axilentra does not contain it.
 - **Quantiles:** they are checked as for Student's t-distribution. For some extremely small probabilities,
   the function raises `ConvergenceError`.
 - **Accuracy:** up to 30 degrees of freedom, the relative error of the cumulative probability was about
-  $10^{-13}$ at most in our comparison with mpmath. Between 1,000 and 30,000 degrees, SciPy is less
-  accurate: the relative error reached $10^{-9}$ for probabilities above $10^{-12}$, and $3 \cdot 10^{-8}$
-  for extremely small ones.
+  $10^{-13}$ at most in our comparison with mpmath. For more degrees, SciPy is less accurate. For
+  probabilities above $10^{-12}$, the relative error reached $2 \cdot 10^{-11}$ up to 1,000 degrees, and
+  $10^{-9}$ up to 30,000. For extremely small probabilities, it reached $2 \cdot 10^{-10}$ and
+  $3 \cdot 10^{-8}$.
 - **Parameters are not estimated:** the functions evaluate a distribution that you describe.
 - **Execution:** the calculation runs on the CPU. There is no streaming interface.
 

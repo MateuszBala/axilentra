@@ -309,7 +309,7 @@ $\mu = 0$, and $\sigma = 1$.
   comparison allows a relative error of the probability of one millionth there, and of one billionth
   elsewhere.
 - **Very close to the center:** SciPy has small errors for exactly 1 and 4 degrees of freedom. For 1 degree,
-  the cumulative probability was wrong by up to $2 \cdot 10^{-9}$, and for 4 degrees, the quantile by up to
+  the cumulative probability was wrong by up to $3 \cdot 10^{-9}$, and for 4 degrees, the quantile by up to
   $3 \cdot 10^{-8}$ scales. This matters only if you calculate the difference of two nearly equal results.
 - **Parameters are not estimated:** the functions evaluate a distribution that you describe. They do not fit
   it to data.

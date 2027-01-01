@@ -222,7 +222,7 @@ location. For `skew=0`, it is also the center of S0. The distances are for the s
 | Where | SciPy itself | Backend `"scipy"` |
 | --- | --- | --- |
 | Reliable range, see below | Right | Right |
-| Less than 0.0071 from the center | Wrong by up to 0.002 | Wrong, **no warning** |
+| Very close to the center: less than 0.001 to 0.007, depending on the stability | Wrong by up to 0.002 | Wrong, **no warning** |
 | Stability 0.5 to 1.15 with a skew | Partly wrong, up to 0.002 | Wrong, **no warning** |
 | Stability less than 0.007 from 1 | Another distribution | Refused |
 | Far tail | Drops to 0 | Error |
@@ -238,10 +238,10 @@ The details, from our measurements:
   often as large ones. At 8,914 such points, SciPy and our algorithm never differed by more than $10^{-14}$.
 - *Stability 0.5 to 1.15 with a skew:* the errors occur on one side of the center. For a positive skew, this
   is the right side below the stability 1, and the left side above it. The range grows the closer the
-  stability is to 1. For the stability 0.9 and the skew 0.8, it reaches 0.3 from the center, for 0.95 and
-  0.8 it reaches 1.8, and even closer to 1 it reaches 3. A stability below about 0.7 is affected only if the
-  skew is almost 1 or −1. Few values lie on this side, so a test with random values hardly ever shows the
-  problem. But if you ask about this side, the error can be more than a quarter of the probability.
+  stability is to 1. For the skew 0.8, it reaches 0.4 from the center for the stability 0.9, 1.8 for 0.95,
+  10 for 0.98, and 43 for 0.9925. A stability below about 0.7 is affected only if the skew is almost 1 or −1.
+  Few values lie on this side, so a test with random values hardly ever shows the problem. But if you ask
+  about this side, the error can be more than half of the probability.
 - *Stability less than 0.007 from 1*, but not equal to 1: below a difference of 0.005, SciPy calculates with
   the stability 1 instead. The quantiles for 1% and 99% are then wrong by up to about 2%. Between 0.005 and
   0.007, it does not do this, but many numbers are wrong. The backend raises `UnsupportedCapabilityError`.
@@ -296,13 +296,13 @@ two reasons: `piecewise_x_tol_near_zeta` and `piecewise_alpha_tol_near_one`. Bot
 
 | Situation | Wrong by default | Wrong with both settings 0 |
 | --- | --- | --- |
-| Less than 0.006 from the center | 300 of 300 | 18 of 300 |
+| Very close to the center, any stability from 0.5 to 1.95 | 300 of 300 | 71 of 300 |
 | Stability 0.0005 to 0.005 from 1 | 300 of 300 | 280 of 300 |
 | Skewed, stability 0.75 to 0.99 | 73 of 300 | 73 of 300 |
 | Far tail | 200 of 200 | 200 of 200 |
 
-- *Near the center*, the first setting helps, and the remaining errors were at most 0.00015. But the density
-  then became wrong by up to 0.2 at 3 of the 300 points. Before, its largest error was 0.0007.
+- *Near the center*, the first setting helps, and the remaining errors were at most 0.0004. But the density
+  then became wrong by up to 0.2 at 4 of the 300 points. Before, its largest error was 0.003.
 - *Near the stability 1*, the second setting makes things worse. SciPy returned no number for 270 points,
   and for 10 others a number that was wrong by up to 0.8.
 - *The missed narrow range* has no setting.
@@ -500,9 +500,10 @@ is smallest on the imaginary axis. All calculations use the form S0, because it 
   combined. S0 does not have this problem.
 - **Extreme quantiles:** for a small stability, they can exceed the largest number of `float64`. The
   function raises `OverflowError` then.
-- **Quantiles at the end of a distribution:** for a stability of about 0.1 to 0.15 and the skew 1 or −1, the
-  values have a limit on one side. Quantiles extremely close to it raise `ConvergenceError`. For the
-  stability 0.1, this starts at a probability of about $10^{-7}$, and for 0.14 at about $10^{-16}$.
+- **Quantiles at the end of a distribution:** for a stability below 1 and the skew 1 or −1, the values have a
+  limit on one side. For a stability close to 0.1, some quantiles are so close to this limit that the distance
+  has only a few correct digits. They raise `ConvergenceError`. For the stability 0.1, this starts at a
+  probability of about $10^{-5}$, for 0.12 at $10^{-7}$, for 0.14 at $10^{-12}$, and for 0.16 at $10^{-17}$.
 - **Equality:** two distributions with different backends or different forms are not equal, even if they
   describe the same curve.
 - **Parameters are not estimated:** the functions evaluate a distribution that you describe.
