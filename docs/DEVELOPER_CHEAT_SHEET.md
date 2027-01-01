@@ -44,7 +44,7 @@ pyenv install 3.13.12
 
 `3.13.12` is an example of an exact version. Use the patch release you need
 to reproduce an environment, or a current patch release in one of the
-minor series tested by Axilentra (3.12, 3.13, or 3.14).
+minor series tested by Axilentra (3.13 or 3.14).
 
 ## Use that Python for Axilentra
 

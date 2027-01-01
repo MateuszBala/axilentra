@@ -33,7 +33,7 @@ notebooks/
 
 ## Quick Start
 
-Use Python 3.12 or later and [uv](https://docs.astral.sh/uv/). The notebooks need a checkout
+Use Python 3.13 or later and [uv](https://docs.astral.sh/uv/). The notebooks need a checkout
 of the repository, because the PyPI package does not contain them:
 
 ```bash

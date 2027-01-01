@@ -3,7 +3,7 @@ name = "axilentra"
 version = "0.4.0"
 description = "Pre-alpha foundation of a unified Python API for mathematical, scientific, and numerical computing"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Mateusz Jakub Bała" }]
@@ -11,7 +11,6 @@ dependencies = ["numpy>=2.1"]
 keywords = ["math",]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "License :: OSI Approved :: MIT License",
@@ -75,7 +74,7 @@ conflicts = [[{ extra = "pymc" }, { group = "dev" }]]
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py313"
 extend-exclude = ["*.md", "**/*.md"]
 
 [tool.ruff.lint]
@@ -86,7 +85,7 @@ select = ["E", "W", "F", "I", "B", "C4", "UP"]
 # whichever interpreter runs the check. The pin also applies to third-party
 # stubs, which is why it has to track `requires-python`: the numpy stubs use
 # PEP 695 syntax and are rejected under an older target.
-python_version = "3.12"
+python_version = "3.13"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true

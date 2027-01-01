@@ -5,8 +5,9 @@ checkout to try unreleased changes.
 
 ## Requirements
 
-- Python 3.12 or newer. Continuous integration tests Python 3.12, 3.13, and
-  3.14 on Ubuntu; other platforms are not currently covered by that matrix.
+- Python 3.13 or newer. Continuous integration tests Python 3.13 and 3.14
+  on Ubuntu; other platforms are not currently covered by that matrix.
+  Version 0.4.0 is the last one that supports Python 3.12.
 - [uv](https://docs.astral.sh/uv/) or pip to install the package into an
   isolated Python environment. Installing from source also needs Git to clone
   the repository.
@@ -44,7 +45,7 @@ requirements are maintained.
 
 Check for a site-provided Python before building your own. If the cluster
 uses environment modules, run `module avail python` or consult its software
-catalog. Load a module supplying Python 3.12 or newer using the site's
+catalog. Load a module supplying Python 3.13 or newer using the site's
 instructions and verify the version before creating a virtual environment.
 Use the same module when running the environment in a batch job.
 
@@ -98,7 +99,7 @@ interactive shell setup, downloads, or builds in the job.
 
 ## Install from PyPI
 
-In an activated virtual environment with Python 3.12 or newer, install the
+In an activated virtual environment with Python 3.13 or newer, install the
 latest release and verify it:
 
 ```bash
@@ -132,7 +133,7 @@ as well, run `uv sync --extra docs`.
 
 ### With pip
 
-From the repository root, create a virtual environment using Python 3.12 or
+From the repository root, create a virtual environment using Python 3.13 or
 newer and activate it. On Linux or macOS:
 
 ```bash
@@ -158,7 +159,7 @@ To add extras, name them after the dot, for example `python -m pip install ".[sc
 or `python -m pip install ".[pymc]"`.
 
 If you already use Conda, you can create an isolated environment with
-`conda create -n axilentra python=3.12 pip`, activate it with
+`conda create -n axilentra python=3.13 pip`, activate it with
 `conda activate axilentra`, and run the same two commands. This installs
 Axilentra with pip from the checkout, not from a Conda channel.
 
@@ -168,9 +169,11 @@ Axilentra with pip from the checkout, not from a Conda channel.
   index may not mirror PyPI. Check the
   [released versions](https://pypi.org/project/axilentra/), or
   [install from source](#install-from-source).
+- **Version 0.4.0 is installed instead of a newer one:** you use Python 3.12. Newer
+  versions need Python 3.13 or later.
 - **Python version rejected:** check the version used to create the
   environment with `python --version` (or `python3 --version`). Recreate the
-  environment with Python 3.12 or later. If the cluster's default Python is
+  environment with Python 3.13 or later. If the cluster's default Python is
   too old, see [Choosing Python on a computing cluster](#choosing-python-on-a-computing-cluster).
 - **`ModuleNotFoundError: No module named 'axilentra'`:** use `uv run` from
   the checkout if you installed with uv. If you used pip, activate the
