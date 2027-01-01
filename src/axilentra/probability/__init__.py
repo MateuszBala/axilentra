@@ -29,6 +29,7 @@ from axilentra.probability._polynomial_chaos_basis import polynomial_chaos_basis
 from axilentra.probability._skewed_student_t_distribution import skewed_student_t_distribution
 from axilentra.probability._stable_distribution import stable_distribution
 from axilentra.probability._student_t_distribution import student_t_distribution
+from axilentra.probability._vine_copula import vine_copula
 
 __all__ = [
     "akaike_weights",
@@ -54,4 +55,5 @@ __all__ = [
     "skewed_student_t_distribution",
     "stable_distribution",
     "student_t_distribution",
+    "vine_copula",
 ]

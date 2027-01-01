@@ -578,7 +578,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0710)=
   <a name="c0710"></a>
-- [ ] **C0715** — Vine Copulas (fixed structure O(In d²)) — ADAPTER? `pyvinecopulib` — `0.5.0`
+- [x] **C0715** — Vine Copulas (fixed structure O(In d²)) — IMPLEMENTED — `pyvinecopulib` — `0.5.0`
 
   (c0715)=
   <a name="c0715"></a>

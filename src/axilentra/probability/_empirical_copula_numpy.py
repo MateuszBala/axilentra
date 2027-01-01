@@ -6,7 +6,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from axilentra.array_tools import to_sample_and_points
-from axilentra.probability._copula_tools import check_positions, find_positions
+from axilentra.probability._copula_tools import check_positions, find_ranks
 
 _BLOCK_SIZE = 2**20
 
@@ -42,7 +42,7 @@ def empirical_copula(values: ArrayLike, points: ArrayLike) -> NDArray[np.float64
             "values must have at least two columns: a copula describes the relation of variables"
         )
     check_positions(targets)
-    positions = find_positions(sample)
+    positions = find_ranks(sample) / (len(sample) + 1)
     if np.isnan(positions).any():
         return np.full(len(targets), np.nan)
     counts = np.empty(len(targets), dtype=np.int64)

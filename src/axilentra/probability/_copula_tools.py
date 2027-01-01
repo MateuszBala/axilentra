@@ -6,8 +6,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 
-def find_positions(sample: NDArray[np.float64]) -> NDArray[np.float64]:
-    """Replace each value by its position within its column.
+def find_ranks(sample: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Replace each value by its rank within its column.
 
     Parameters
     ----------
@@ -17,15 +17,16 @@ def find_positions(sample: NDArray[np.float64]) -> NDArray[np.float64]:
     Returns
     -------
     numpy.ndarray
-        Rank divided by the number of rows plus 1, between 0 and 1. Equal values get the mean
-        of their ranks. A column that contains ``NaN`` has no order, so it becomes ``NaN``.
+        Ranks from 1 to the number of rows. Equal values get the mean of their ranks, which is
+        an exact number in double precision. A column that contains ``NaN`` has no order, so it
+        becomes ``NaN``.
     """
     ordered = np.sort(sample, axis=0)
     result = np.empty(sample.shape)
     for column in range(sample.shape[1]):
         below = np.searchsorted(ordered[:, column], sample[:, column], side="left")
         up_to = np.searchsorted(ordered[:, column], sample[:, column], side="right")
-        result[:, column] = (below + 1 + up_to) / 2 / (len(sample) + 1)
+        result[:, column] = (below + 1 + up_to) / 2
     result[:, np.isnan(ordered[-1])] = np.nan
     return result
 

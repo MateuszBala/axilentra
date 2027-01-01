@@ -457,6 +457,77 @@ class DempsterShaferCombination:
     conflict: float
 
 
+@dataclass(frozen=True, slots=True)
+class VinePair:
+    """Describe how two variables depend on each other in a vine copula.
+
+    This result type is experimental and may change between releases.
+
+    Parameters
+    ----------
+    variables : tuple of int
+        Column numbers of the two variables, in the order of the model. In a star, the first one
+        is the center.
+    given : tuple of int
+        Columns whose influence has been removed. It is empty for a pair that the model describes
+        directly.
+    family : str
+        Family of the copula: ``"independence"``, ``"gaussian"``, ``"student"``, ``"clayton"``,
+        ``"gumbel"``, ``"frank"``, or ``"joe"``.
+    rotation : int
+        Angle by which the density is rotated. For positions ``u`` and ``v`` of the two variables,
+        the density is ``c(u, v)`` for 0, ``c(1 - u, v)`` for 90, ``c(1 - u, 1 - v)`` for 180, and
+        ``c(u, 1 - v)`` for 270. Only Clayton, Gumbel, and Joe copulas are rotated.
+    parameters : tuple of float
+        Parameters of the family: none for independence, the correlation for ``"gaussian"``, the
+        correlation and the degrees of freedom for ``"student"``, and one parameter that grows
+        with the strength of the relation for the others.
+    """
+
+    variables: tuple[int, int]
+    given: tuple[int, ...]
+    family: str
+    rotation: int
+    parameters: tuple[float, ...]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class VineCopula:
+    """Hold a model of the dependence of several variables, and its density.
+
+    This result type is experimental and may change between releases. Fields cannot be
+    reassigned, but the array is mutable. Compare the arrays, not the results: two results are
+    equal only if they are the same object.
+
+    Parameters
+    ----------
+    density : numpy.ndarray
+        Density of the copula at each point, and ``NaN`` where it cannot be calculated accurately.
+    structure : str
+        ``"chain"`` or ``"star"``.
+    order : tuple of int
+        Column numbers in the order of the structure: neighbors in a chain, or the centers of a
+        star one after the other.
+    pairs : tuple of VinePair
+        One entry for each pair of variables. First come the pairs that the model describes
+        directly, then those with one given variable, and so on.
+    log_likelihood : float
+        Natural logarithm of the density of all observations, at their positions. It is ``NaN`` if
+        the sum is unreliable.
+    parameter_count : int
+        Number of parameters of all pairs. For ``n`` rows, BIC is
+        ``parameter_count * log(n) - 2 * log_likelihood``, and AIC is
+        ``2 * parameter_count - 2 * log_likelihood``.
+    """
+
+    density: NDArray[np.float64]
+    structure: str
+    order: tuple[int, ...]
+    pairs: tuple[VinePair, ...]
+    log_likelihood: float
+    parameter_count: int
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class Distribution:
     """Describe a continuous distribution of one variable.

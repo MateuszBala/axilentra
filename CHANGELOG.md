@@ -42,6 +42,8 @@ series, the public API may change between releases.
   point, and the quantile of such a distribution.
 - `axilentra.probability.empirical_copula`: how often several variables are low at the same time. It is
   also the method for the catalog entry C0096.
+- `axilentra.probability.vine_copula`: a model of the dependence of several variables, with one copula
+  for each pair. It returns `axilentra.results.VineCopula` and needs the new extra `pyvinecopulib`.
 - `axilentra.array_tools.check_distribution` and `axilentra.array_tools.PROBABILITY_TOLERANCE`: a
   check of probabilities that must have the sum 1, and its tolerance.
 - `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and
