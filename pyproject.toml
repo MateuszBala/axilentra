@@ -26,6 +26,7 @@ numpy = []
 scipy = ["scipy>=1.18.0"]
 scikit-learn = ["scikit-learn>=1.8.0"]
 picard = ["python-picard>=0.8.1"]
+pyvinecopulib = ["pyvinecopulib>=1.0.1"]
 # Declared as an extra rather than a dependency group: ReadTheDocs installs
 # with pip and extra_requirements, and does not read PEP 735 groups.
 docs = [
@@ -59,6 +60,7 @@ dev = [
   "scipy>=1.18.0",
   "scikit-learn>=1.8.0",
   "python-picard>=0.8.1",
+  "pyvinecopulib>=1.0.1",
 ]
 
 [tool.ruff]
@@ -84,7 +86,7 @@ strict_optional = true
 
 [[tool.mypy.overrides]]
 # These packages do not publish type information.
-module = ["scipy.*", "sklearn.*", "picard.*"]
+module = ["scipy.*", "sklearn.*", "picard.*", "pyvinecopulib.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

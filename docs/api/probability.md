@@ -167,6 +167,31 @@ numbers.
   their values. Subtracting two results can give limits that are too wide.
 - Choose `interval_intersection` if several sources give a range for the same number.
 
+**Describing how variables depend on each other**
+
+| Method | What it does | Backends | Extra | Theory |
+| --- | --- | --- | --- | --- |
+| `empirical_copula` | Computes how often several variables are low at the same time. | `"numpy"` | — | [Empirical copula](../theory/probability/empirical_copula.md) |
+| `vine_copula` | Describes the dependence of several variables by a copula for each pair. | `"pyvinecopulib"` | `pyvinecopulib` | [Vine copula](../theory/probability/vine_copula.md) |
+
+**Which function?**
+
+- Choose `empirical_copula` to ask how often variables are low together. It needs no model, but it can
+  say little about events that are rarer than one in your number of rows.
+- Choose `vine_copula` for a model of the dependence. It shows which variables are related, and how
+  strongly, and it also describes points between and beyond your observations.
+
+For both functions, the points are positions within each variable, from 0 to 1, and not values in their
+units. For example, `[[0.1, 0.1]]` stands for the limit of the lowest 10% of two variables. The results
+differ: `empirical_copula` returns a share of the rows, and `vine_copula` a density, which can be larger
+than 1.
+
+`vine_copula` gives you two choices. With `structure="chain"`, each column is connected with the next one,
+which suits data with a natural order. With `structure="star"`, one main column is connected with all
+others. With `criterion="bic"`, the model contains fewer relations that do not exist, and with
+`criterion="aic"`, it misses fewer weak ones. The [theory page](../theory/probability/vine_copula.md)
+compares them with examples.
+
 **Comparing distributions and describing uncertain inputs**
 
 | Method | What it does | Backends | Extra | Theory |
@@ -177,9 +202,10 @@ numbers.
 These rules hold for every function:
 
 - The input is not modified.
-- `NaN` and masked arrays raise an error. There are two exceptions: `interval_intersection` accepts
-  `NaN` as an interval that is empty or unknown, and the three functions that evaluate a distribution
-  return `NaN` for a point that is `NaN`.
+- `NaN` and masked arrays raise an error. There are three exceptions for `NaN`: `interval_intersection` accepts
+  `NaN` as an interval that is empty or unknown, the three functions that evaluate a distribution
+  return `NaN` for a point that is `NaN`, and `empirical_copula` returns only `NaN` if the data contain
+  `NaN`.
 - The expansions of a density are approximations. They can be negative.
 - Probabilities must have the sum 1, with a tolerance of 0.000001. A larger difference raises an error,
   because a wrong sum is usually a sign of wrong data. Within the tolerance, most functions use the
@@ -230,6 +256,10 @@ These rules hold for every function:
 
 .. autofunction:: axilentra.probability.interval_probability_expectation
 
+.. autofunction:: axilentra.probability.empirical_copula
+
+.. autofunction:: axilentra.probability.vine_copula
+
 .. autofunction:: axilentra.probability.hellinger_distance
 
 .. autofunction:: axilentra.probability.polynomial_chaos_basis
@@ -250,4 +280,8 @@ Methods with several results return one of these objects from `axilentra.results
 .. autoclass:: axilentra.results.Interval
 
 .. autoclass:: axilentra.results.PolynomialChaosBasis
+
+.. autoclass:: axilentra.results.VineCopula
+
+.. autoclass:: axilentra.results.VinePair
 ```

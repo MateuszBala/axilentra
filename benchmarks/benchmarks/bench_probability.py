@@ -210,3 +210,41 @@ class StableDistributionMemory:
     def peakmem_cumulative(self, points):
         """Measure the peak of the whole process, including input and imports."""
         probability.distribution_cumulative(self.distribution, self.points)
+
+
+class EmpiricalCopula:
+    """Count observations at many points. Time grows with the product of both numbers."""
+
+    params = [[100, 10_000, 100_000], [1, 1000], [2, 5]]
+    param_names = ["observations", "points", "variables"]
+
+    def setup(self, observations, points, variables):
+        rng = np.random.default_rng(SEED)
+        self.values = rng.normal(size=(observations, variables))
+        self.points = rng.random((points, variables))
+        probability.empirical_copula(self.values[:2], self.points[:1])
+
+    def time_copula(self, observations, points, variables):
+        probability.empirical_copula(self.values, self.points)
+
+    def peakmem_copula(self, observations, points, variables):
+        """Measure the peak of the whole process, including input and imports."""
+        probability.empirical_copula(self.values, self.points)
+
+
+class VineCopula:
+    """Fit a model and compute 1000 densities. The number of pairs grows with the square."""
+
+    params = [["chain", "star"], [200, 1000], [2, 5, 10]]
+    param_names = ["structure", "observations", "variables"]
+
+    def setup(self, structure, observations, variables):
+        rng = np.random.default_rng(SEED)
+        cause = rng.normal(size=(observations, 1))
+        self.values = cause + rng.normal(size=(observations, variables))
+        self.points = rng.random((1000, variables))
+        self.order = list(range(variables))
+        probability.vine_copula(self.values[:, :2], self.points[:1, :2], [0, 1])
+
+    def time_copula(self, structure, observations, variables):
+        probability.vine_copula(self.values, self.points, self.order, structure=structure)

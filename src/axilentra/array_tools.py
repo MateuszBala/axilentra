@@ -264,7 +264,7 @@ def check_axis(axis: object, dimensions: int) -> int:
     ValueError
         If ``axis`` is out of range.
     """
-    if isinstance(axis, bool) or not hasattr(axis, "__index__"):
+    if isinstance(axis, bool | np.bool_) or not hasattr(axis, "__index__"):
         raise TypeError("axis must be an integer")
     index = operator.index(cast(Any, axis))
     if not -dimensions <= index < dimensions:
@@ -296,7 +296,7 @@ def check_integer(value: object, name: str, *, minimum: int) -> int:
     ValueError
         If ``value`` is smaller than ``minimum``.
     """
-    if isinstance(value, bool) or not hasattr(value, "__index__"):
+    if isinstance(value, bool | np.bool_) or not hasattr(value, "__index__"):
         raise TypeError(f"{name} must be an integer")
     number = operator.index(cast(Any, value))
     if number < minimum:

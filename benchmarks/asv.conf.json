@@ -51,6 +51,7 @@
         "numpy": [],
         "packaging": [],
         "python-picard": [],
+        "pyvinecopulib": [],
         "scikit-learn": [],
         "scipy": []
     },

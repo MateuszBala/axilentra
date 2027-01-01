@@ -8,6 +8,7 @@ from axilentra.probability._distribution_cumulative import distribution_cumulati
 from axilentra.probability._distribution_density import distribution_density
 from axilentra.probability._distribution_quantile import distribution_quantile
 from axilentra.probability._edgeworth_expansion import edgeworth_expansion
+from axilentra.probability._empirical_copula import empirical_copula
 from axilentra.probability._gauss_hermite_series import gauss_hermite_series
 from axilentra.probability._generalized_error_distribution import generalized_error_distribution
 from axilentra.probability._generalized_hyperbolic_distribution import (
@@ -28,6 +29,7 @@ from axilentra.probability._polynomial_chaos_basis import polynomial_chaos_basis
 from axilentra.probability._skewed_student_t_distribution import skewed_student_t_distribution
 from axilentra.probability._stable_distribution import stable_distribution
 from axilentra.probability._student_t_distribution import student_t_distribution
+from axilentra.probability._vine_copula import vine_copula
 
 __all__ = [
     "akaike_weights",
@@ -38,6 +40,7 @@ __all__ = [
     "distribution_density",
     "distribution_quantile",
     "edgeworth_expansion",
+    "empirical_copula",
     "gauss_hermite_series",
     "generalized_error_distribution",
     "generalized_hyperbolic_distribution",
@@ -52,4 +55,5 @@ __all__ = [
     "skewed_student_t_distribution",
     "stable_distribution",
     "student_t_distribution",
+    "vine_copula",
 ]

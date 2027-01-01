@@ -1,4 +1,4 @@
-"""Checks that every method has a theory page whose examples run."""
+"""Checks that every method has a theory page, and that the examples of pages and guides run."""
 
 import re
 from pathlib import Path
@@ -12,6 +12,8 @@ PAGES = {
     page.relative_to(THEORY).as_posix(): page.read_text(encoding="utf-8")
     for page in sorted(THEORY.glob("*/*.md"))
 }
+GUIDES = [page for page in PAGES if page.startswith("guides/")]
+METHOD_PAGES = [page for page in PAGES if page not in GUIDES]
 
 SUBSECTIONS = [
     "Problem statement",
@@ -25,14 +27,14 @@ SUBSECTIONS = [
 @pytest.mark.parametrize("method", list_methods(), ids=lambda method: method.id)
 def test_method_has_one_theory_page_that_names_its_identifiers(method) -> None:
     # Act
-    pages = [text for text in PAGES.values() if f"`{method.id}`" in text]
+    pages = [PAGES[page] for page in METHOD_PAGES if f"`{method.id}`" in PAGES[page]]
 
     # Assert
     assert len(pages) == 1
     assert all(catalog_id in pages[0] for catalog_id in method.catalog_ids)
 
 
-@pytest.mark.parametrize("page", PAGES)
+@pytest.mark.parametrize("page", METHOD_PAGES)
 def test_theory_page_ends_with_tutorials_and_references(page: str) -> None:
     # Act
     headings = re.findall(r"^## (.+)$", PAGES[page], re.MULTILINE)
@@ -41,7 +43,7 @@ def test_theory_page_ends_with_tutorials_and_references(page: str) -> None:
     assert headings[-2:] == ["Tutorials", "References and Further Reading"]
 
 
-@pytest.mark.parametrize("page", PAGES)
+@pytest.mark.parametrize("page", METHOD_PAGES)
 def test_theory_page_has_a_simple_and_an_advanced_example(page: str) -> None:
     # Act
     sections = re.split(r"^## ", PAGES[page], flags=re.MULTILINE)
@@ -58,6 +60,40 @@ def test_theory_page_has_a_simple_and_an_advanced_example(page: str) -> None:
         data = example.split("#### The data\n")
         assert len(data) == 2
         assert "```{figure}" in data[1].split("\n#### ")[0]
+
+
+def test_every_page_is_in_the_table_of_contents() -> None:
+    # Act
+    contents = (THEORY / "theory.md").read_text(encoding="utf-8")
+    listed = re.findall(r"^(\w+/\w+\.md)$", contents, re.MULTILINE)
+
+    # Assert
+    assert sorted(listed) == sorted(PAGES)
+
+
+@pytest.mark.parametrize("guide", GUIDES)
+def test_guide_has_numbered_chapters_with_exercises(guide: str) -> None:
+    # Act
+    sections = re.split(r"^## ", PAGES[guide], flags=re.MULTILINE)[1:]
+    chapters = [section for section in sections if re.match(r"\d+\. ", section)]
+
+    # Assert
+    assert [int(chapter.split(".")[0]) for chapter in chapters] == [*range(1, len(chapters) + 1)]
+    for chapter in chapters:
+        headings = re.findall(r"^### (.+)$", chapter, re.MULTILINE)
+        assert headings[-2:] == ["Exercises", "Solutions"], chapter.splitlines()[0]
+    assert sections[-1].startswith("References and Further Reading\n")
+
+
+@pytest.mark.parametrize("guide", GUIDES)
+def test_guide_and_theory_pages_link_each_other(guide: str) -> None:
+    # Act
+    from_guide = {f"{page}.md" for page in re.findall(r"\(\.\./(\w+/\w+)\.md", PAGES[guide])}
+    to_guide = {page for page in METHOD_PAGES if f"../{guide}" in PAGES[page]}
+
+    # Assert
+    assert to_guide
+    assert to_guide <= from_guide
 
 
 @pytest.mark.parametrize("page", PAGES)

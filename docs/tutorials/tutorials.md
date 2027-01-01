@@ -39,6 +39,9 @@ Axilentra can do. Choose a question:
 | Which distribution describes my data with extreme values, and how do I find its parameters? | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
 | What is the limit for a month if I know the distribution of a day? | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
 | What is the distribution of a sum if single values can be extremely large? | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
+| How often are two quantities extreme on the same day? | [Risks that come together](tutorial-20-dependent-risks.md) |
+| How do I describe the relation of several quantities, and which model should I choose? | [Risks that come together](tutorial-20-dependent-risks.md) |
+| How likely are several problems at the same time under rare conditions? | [Risks that come together](tutorial-20-dependent-risks.md) |
 
 ```{toctree}
 :hidden:
@@ -63,6 +66,7 @@ tutorial-16-sums-of-waiting-times.md
 tutorial-17-combining-models.md
 tutorial-18-incomplete-knowledge.md
 tutorial-19-distributions-with-heavy-tails.md
+tutorial-20-dependent-risks.md
 ```
 
 ## Simple and advanced notebooks
@@ -144,6 +148,8 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Generalized hyperbolic distribution](../theory/probability/generalized_hyperbolic_distribution.md) | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
 | [Normal inverse Gaussian distribution](../theory/probability/normal_inverse_gaussian_distribution.md) | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
 | [Stable distribution](../theory/probability/stable_distribution.md) | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
+| [Empirical copula](../theory/probability/empirical_copula.md) | [Risks that come together](tutorial-20-dependent-risks.md) |
+| [Vine copula](../theory/probability/vine_copula.md) | [Risks that come together](tutorial-20-dependent-risks.md) |
 
 ## Run the notebooks
 

@@ -40,6 +40,10 @@ series, the public API may change between releases.
 - `axilentra.probability.distribution_density`, `axilentra.probability.distribution_cumulative`, and
   `axilentra.probability.distribution_quantile`: the density, the probability of a value up to a
   point, and the quantile of such a distribution.
+- `axilentra.probability.empirical_copula`: how often several variables are low at the same time. It is
+  also the method for the catalog entry C0096.
+- `axilentra.probability.vine_copula`: a model of the dependence of several variables, with one copula
+  for each pair. It returns `axilentra.results.VineCopula` and needs the new extra `pyvinecopulib`.
 - `axilentra.array_tools.check_distribution` and `axilentra.array_tools.PROBABILITY_TOLERANCE`: a
   check of probabilities that must have the sum 1, and its tolerance.
 - `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and
@@ -56,6 +60,8 @@ series, the public API may change between releases.
 
 - `axilentra.statistics.kernel_density` returned 0 at a point whose difference from the mean
   exceeds double precision, although the density is larger than 0.
+- With NumPy 2.1 and 2.2, arguments that must be integers, such as `axis`, accepted the NumPy booleans
+  `numpy.True_` and `numpy.False_`. They now raise `TypeError`, as with newer versions of NumPy.
 
 ## [0.4.0] - 2026-12-31
 

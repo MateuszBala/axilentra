@@ -182,7 +182,7 @@ def test_check_axis_returns_a_python_integer(axis: Any) -> None:
     assert result == axis
 
 
-@pytest.mark.parametrize("axis", [True, 1.0, "0", None, (0,)])
+@pytest.mark.parametrize("axis", [True, np.True_, 1.0, "0", None, (0,)])
 def test_check_axis_rejects_other_types(axis: Any) -> None:
     # Act & Assert
     with pytest.raises(TypeError, match="axis must be an integer"):
@@ -425,7 +425,14 @@ def test_check_integer_returns_a_python_integer(value: Any) -> None:
 
 
 @pytest.mark.parametrize(
-    ("value", "error"), [(1.0, TypeError), ("1", TypeError), (True, TypeError), (1, ValueError)]
+    ("value", "error"),
+    [
+        (1.0, TypeError),
+        ("1", TypeError),
+        (True, TypeError),
+        (np.True_, TypeError),
+        (1, ValueError),
+    ],
 )
 def test_check_integer_rejects_other_values(value: Any, error: type[Exception]) -> None:
     # Act & Assert

@@ -2785,6 +2785,68 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="probability.empirical_copula",
+        catalog_ids=("C0170", "C0096"),
+        summary="Computes how often several variables are low at the same time.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._empirical_copula_numpy:empirical_copula",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least two variables, and points from 0 to 1.",
+                ),
+                complexity=Complexity(
+                    time="O(d n log n + m n d)",
+                    auxiliary_space="O(n d + m d)",
+                    variables="n is the number of observations, d of variables, and m of points.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.vine_copula",
+        catalog_ids=("C0715",),
+        summary="Describes the dependence of several variables by a copula for each pair.",
+        default_backend="pyvinecopulib",
+        backends=(
+            BackendInfo(
+                name="pyvinecopulib",
+                implementation="axilentra.probability._vine_copula_pyvinecopulib:vine_copula",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("structure", "criterion"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least 10 rows, and points from 0 to 1.",
+                ),
+                complexity=Complexity(
+                    time="O(s n d^2 + m d^2)",
+                    auxiliary_space="O(n d + m d + d^2)",
+                    variables=(
+                        "n is the number of observations, d of variables, m of points, and s of "
+                        "steps of the optimization."
+                    ),
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(
+                    package="pyvinecopulib", import_name="pyvinecopulib", extra="pyvinecopulib"
+                ),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()
