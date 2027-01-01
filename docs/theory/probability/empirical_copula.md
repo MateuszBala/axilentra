@@ -302,7 +302,8 @@ values.
 | Input dimensions | Exactly 2 for `values` and for `points` |
 | Processes arrays in bulk | Yes |
 
-10,000 rows and 10,000 points with two variables took about 0.24 seconds on our computer.
+10,000 rows and 10,000 points with two variables took about 0.12 seconds [on our
+computer](../../guide/performance.md#times-on-the-theory-pages).
 
 - **Only the order matters:** any strictly increasing transformation of a column changes nothing, as long
   as the rounding of numbers does not make different values equal.

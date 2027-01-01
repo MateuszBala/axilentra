@@ -192,10 +192,10 @@ The number of polynomials grows quickly:
 | 20 | 4 | 10,626 |
 | 50 | 5 | 3,478,761 |
 
-- **Memory:** the last case needs 29 GB for 1000 points: 27.8 GB for the values and 1.4 GB for the
-  degrees. The function calculates the size first and
-  raises `MemoryError` if the memory cannot be reserved. Some systems promise more memory than they
-  have, so check large cases with {eq}`chaos-count` yourself.
+- **Memory:** the last case needs about 33 GB for 1000 points: 27.8 GB for the values, 1.4 GB for the
+  degrees, and 3.5 GB for the final check of the values. The function calculates the size first and raises
+  `MemoryError` if the memory cannot be reserved. Some systems promise more memory than they have, so check
+  large cases with {eq}`chaos-count` yourself.
 - **Calculation:** the function uses a recursion for the normalized Hermite polynomials, $\psi_{k+1} =
   (x \psi_k - \sqrt{k}\, \psi_{k-1}) / \sqrt{k+1}$. Dividing $He_k$ by $\sqrt{k!}$ at the end would fail
   for high degrees, because $171!$ is already too large for double precision.

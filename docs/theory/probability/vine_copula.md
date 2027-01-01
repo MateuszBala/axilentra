@@ -487,8 +487,8 @@ larger.
 | Processes arrays in bulk | Yes; one step for each pair |
 | Random numbers | None: the same input gives the same result |
 
-With 500 rows and 1,000 points, the function took 0.1 seconds for 3 columns, 0.4 for 5, 1.7 for 10, and 7
-for 20 on our computer.
+With 500 rows and 1,000 points, the function took 0.1 seconds for 3 columns, 0.3 for 5, 1.4 for 10, and 6
+for 20 [on our computer](../../guide/performance.md#times-on-the-theory-pages).
 
 - **Units:** they do not matter, because only the order within a column counts.
 - **Number of pairs:** it grows quickly: 3 for 3 columns, 45 for 10, and 190 for 20. Each can add

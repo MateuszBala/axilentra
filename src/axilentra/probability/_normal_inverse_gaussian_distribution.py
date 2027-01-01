@@ -86,7 +86,7 @@ def normal_inverse_gaussian_distribution(
 
     SciPy computes one point after another, and it integrates the density for the cumulative
     probability and the quantile. So 20,000 points of the cumulative probability or 1,000
-    quantiles take one to two seconds.
+    quantiles take about one second. :doc:`/guide/performance` describes the computer.
 
     See :doc:`/theory/probability/normal_inverse_gaussian_distribution` for the theory and worked
     examples.

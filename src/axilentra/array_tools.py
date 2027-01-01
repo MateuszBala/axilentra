@@ -766,8 +766,10 @@ def to_real_array(values: ArrayLike, name: str = "values") -> NDArray[Any]:
                 kind = "text" if dtype.kind in ("U", "S", "T") else dtype
                 raise TypeError(f"{name} must be real numbers of at most 64 bits, not {kind}")
         check_real_elements(array.ravel(), name)
-        # pandas also uses objects for a table of nullable booleans.
-        return array.astype(np.bool_ if set(map(type, array.flat)) == {bool} else np.float64)
+        # pandas also uses objects for a table of nullable booleans. For numbers, this search ends
+        # at the first element.
+        only_booleans = array.size > 0 and all(type(element) is bool for element in array.flat)
+        return array.astype(np.bool_ if only_booleans else np.float64)
     check_declared_type(array, name)
     return array
 

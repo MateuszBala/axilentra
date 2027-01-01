@@ -212,8 +212,9 @@ the order is hardly visible in ordinary samples.
 | Processes arrays in bulk | Only the density |
 
 - **Slow cumulative probabilities:** there is no simple formula. SciPy integrates the density for each point
-  separately. About 20,000 cumulative probabilities or 1,000 quantiles take one to two seconds. For a long
-  list of random numbers, use {eq}`gh-mixture` instead of quantiles.
+  separately. [On our computer](../../guide/performance.md#times-on-the-theory-pages), 20,000
+  cumulative probabilities took 0.8 seconds, and 1,000 quantiles 0.5 seconds. For a long list of random
+  numbers, use {eq}`gh-mixture` instead of quantiles.
 - **Rare refusals:** for a few ordinary parameters, SciPy cannot integrate the density, and the function raises
   `UnsupportedCapabilityError`. This happened for 2 of about 180,000 random parameters. A tiny change of a
   parameter, such as 0.0001%, usually helps.
