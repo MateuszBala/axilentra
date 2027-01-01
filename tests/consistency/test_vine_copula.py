@@ -2,6 +2,7 @@
 
 import itertools
 import math
+import sys
 from fractions import Fraction
 from typing import Any
 
@@ -10,7 +11,11 @@ import pytest
 from numpy.typing import NDArray
 
 from axilentra import vectorization_checks as checks
-from axilentra.errors import UnknownBackendError, UnsupportedCapabilityError
+from axilentra.errors import (
+    BackendUnavailableError,
+    UnknownBackendError,
+    UnsupportedCapabilityError,
+)
 from axilentra.probability import vine_copula
 from axilentra.registry import get_method
 from axilentra.results import VineCopula
@@ -507,6 +512,35 @@ def test_best_family_is_selected(structure: str, criterion: str) -> None:
             assert moved < chosen + 1e-6
 
 
+@pytest.mark.parametrize(
+    ("family", "parameters"),
+    [
+        ("gaussian", [0.7]),
+        ("student", [0.6, 3]),
+        ("clayton", [3]),
+        ("gumbel", [2.5]),
+        ("frank", [8]),
+        ("joe", [3]),
+    ],
+)
+def test_family_of_simulated_data_is_found(family: str, parameters: list[float]) -> None:
+    # Arrange
+    rotations = (0, 90, 180, 270) if family in ("clayton", "gumbel", "joe") else (0,)
+    member = getattr(pv.BicopFamily, family)
+    # A turned Joe copula looks nearly like a Clayton copula, and the data cannot always tell.
+    similar = {"clayton": "joe", "joe": "clayton"}.get(family)
+
+    # Act & Assert
+    for rotation in rotations:
+        true = pv.Bicop(member, rotation, np.array(parameters, dtype=float)[:, None])
+        values = true.sample(1000, seeds=[1, 2, 3])
+        for structure in STRUCTURES:
+            (pair,) = vine_copula(values, [[0.5, 0.5]], [0, 1], structure=structure).pairs
+            if (pair.family, pair.rotation) != (similar, (rotation + 180) % 360):
+                assert (pair.family, pair.rotation) == (family, rotation)
+                assert pair.parameters[0] == pytest.approx(parameters[0], rel=0.15)
+
+
 def test_criteria_can_select_different_models() -> None:
     # Arrange: independent data, in which AIC finds relations that do not exist
     values = np.random.default_rng(0).standard_normal((1000, 4))
@@ -636,6 +670,22 @@ def test_errors_of_the_package_are_found_by_moving_the_probabilities(
     assert np.isnan(result.density).all()
 
 
+def test_one_of_both_attempts_is_enough_to_refuse_a_point(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: the first attempt changes the logarithm by 0.0003 and the second one by 0.034.
+    trees = repeat_pair(("joe", 180, (11.123102416249994,)), 4)
+    use_model(monkeypatch, trees, "chain")
+    point = [0.2858765898711052, 0.9714943276058248, 0.2939542187603511, 0.2904620695705711]
+    values = np.random.default_rng(1).random((20, 4))
+
+    # Act
+    changes = backend._evaluate_model(build_model(trees, "chain"), np.array([point]), "chain")[2]
+    density = vine_copula(values, [point], range(4)).density
+
+    # Assert
+    assert 0.01 < changes[0] < 0.1
+    assert math.isnan(density[0])
+
+
 @pytest.mark.parametrize("structure", STRUCTURES)
 @pytest.mark.parametrize("columns", [4, 10])
 def test_ordinary_points_are_not_refused(columns: int, structure: str) -> None:
@@ -697,6 +747,34 @@ def test_too_strong_relations_raise(
         vine_copula(values, [[0.5] * 3], range(3))
 
 
+def test_density_beyond_the_range_of_numbers_is_nan(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: each of the 119 pairs multiplies the density by about 707.
+    independent: Pair = ("independence", 0, ())
+    trees = [[("gaussian", 0, (1 - 1e-6,))] * 119]
+    trees += [[independent] * count for count in range(118, 0, -1)]
+    use_model(monkeypatch, trees, "chain")
+    values = np.random.default_rng(1).random((20, 120))
+
+    # Act
+    density = vine_copula(values, [[0.5] * 120], range(120)).density
+
+    # Assert
+    assert math.isnan(density[0])
+
+
+def test_likelihood_of_impossible_rows_is_nan(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: the density of some rows is below the smallest number of the package.
+    use_model(monkeypatch, [[("gaussian", 0, (0.999,))]], "chain")
+    values = np.random.default_rng(1).random((20, 2))
+
+    # Act
+    result = vine_copula(values, [[0.5, 0.5]], [0, 1])
+
+    # Assert
+    assert math.isnan(result.log_likelihood)
+    assert math.isfinite(result.density[0])
+
+
 def test_unreliable_likelihood_is_nan(monkeypatch: pytest.MonkeyPatch) -> None:
     # Arrange: the package moves the argument 1e-12 to 1e-10, and the error is 125.
     trees: list[list[Pair]] = [[("clayton", 0, (2.0,))] * 2, [("joe", 90, (3.0,))]]
@@ -739,12 +817,38 @@ def test_one_column_with_few_different_values_is_allowed(structure: str) -> None
         assert np.isfinite(result.density).all()
 
 
+def test_limits_for_equal_values() -> None:
+    # Arrange: ratings in equal steps, first from 1 to 5 and then from 1 to 10
+    related = draw_normal(1000)[:, 1:]
+    positions = stats.rankdata(related, axis=0) / 1001
+
+    # Act & Assert
+    with pytest.raises(ValueError, match="columns 0, 1, 2 .* equal values .* less rounded data"):
+        vine_copula(np.ceil(positions * 5), [[0.5] * 3], range(3))
+    assert np.isfinite(vine_copula(np.ceil(positions * 10), [[0.5] * 3], range(3)).density)
+
+
+def test_limit_for_the_same_order() -> None:
+    # Arrange: the second column repeats a part of the first one, and the rest is moved by one row.
+    first = np.random.default_rng(2).permutation(200).astype(float)
+
+    def repeat(share: float) -> NDArray[np.float64]:
+        second, rest = first.copy(), int(200 * (1 - share))
+        second[:rest] = np.roll(first[:rest], 1)
+        return np.column_stack([first, second])
+
+    # Act & Assert
+    assert len(vine_copula(repeat(0.5), [[0.5, 0.5]], [0, 1]).pairs) == 1
+    with pytest.raises(ValueError, match="columns 0 and 1 of values have the same"):
+        vine_copula(repeat(0.85), [[0.5, 0.5]], [0, 1])
+
+
 @pytest.mark.parametrize(
     ("change", "message"),
     [
         (lambda table: table[:9], "at least 10 rows, not 9"),
         (lambda table: np.where(table == table[3, 1], np.nan, table), "must not contain NaN"),
-        (lambda table: table * [1, 1, 0], "column 2 of values is constant"),
+        (lambda table: table * [1, 1, 0], "column 2 of values is constant: remove it"),
         (lambda table: np.column_stack([table[:, :2] > 0, table[:, 2]]), "columns 0, 1 .* equal"),
         (lambda table: np.where(table > 0.8, table, 0), "columns 0, 1, 2 .* equal values"),
         (lambda table: np.column_stack([table[:, :2], -table[:, 0]]), "columns 0 and 2 .* order"),
@@ -768,9 +872,13 @@ def test_unsuitable_data_raise(structure: str, change: Any, message: str) -> Non
         ({"order": [1, 2, 3]}, ValueError, "from 0 to 2 once"),
         ({"order": [0, 1]}, ValueError, "from 0 to 2 once"),
         ({"order": [0, 1, -1]}, ValueError, "order must be at least 0"),
-        ({"order": [0.0, 1.0, 2.0]}, TypeError, "order must be an integer"),
-        ({"order": [False, True, 2]}, TypeError, "order must be an integer"),
-        ({"order": np.array([False, True, True])}, TypeError, "order must be an integer"),
+        ({"order": [0.0, 1.0, 2.0]}, TypeError, "list of column numbers"),
+        ({"order": [False, True, 2]}, TypeError, "list of column numbers"),
+        ({"order": np.array([False, True, True])}, TypeError, "list of column numbers"),
+        ({"order": ["a", "b", "c"]}, TypeError, "list of column numbers, such as .* names"),
+        ({"order": None}, TypeError, "list of column numbers"),
+        ({"structure": None}, TypeError, "structure must be a string"),
+        ({"criterion": np.array(["bic", "aic"])}, TypeError, "criterion must be a string"),
         ({"structure": "C-vine"}, ValueError, "'chain' or 'star', not 'C-vine'"),
         ({"criterion": "BIC"}, ValueError, "'bic' or 'aic', not 'BIC'"),
         ({"points": [[0.5, 0.5, 1.2]]}, ValueError, "from 0 to 1, not 1.2"),
@@ -795,6 +903,16 @@ def test_invalid_arguments_raise_before_the_model_is_fitted(
     # Act & Assert
     with pytest.raises(error, match=message):
         vine_copula(**(valid | arguments))
+
+
+def test_missing_package_raises_an_error_with_the_extra(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    monkeypatch.setitem(sys.modules, "pyvinecopulib", None)
+    monkeypatch.delitem(sys.modules, backend.__name__)
+
+    # Act & Assert
+    with pytest.raises(BackendUnavailableError, match=r"axilentra\[pyvinecopulib\]"):
+        vine_copula(draw_normal(50), [[0.5] * 4], range(4))
 
 
 def test_registration_and_vectorization() -> None:

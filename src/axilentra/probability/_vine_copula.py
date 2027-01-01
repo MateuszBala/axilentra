@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import cast
+from typing import Literal, cast
 
 from numpy.typing import ArrayLike
 
@@ -17,8 +17,8 @@ def vine_copula(
     points: ArrayLike,
     order: Sequence[int],
     *,
-    structure: str = "chain",
-    criterion: str = "bic",
+    structure: Literal["chain", "star"] = "chain",
+    criterion: Literal["bic", "aic"] = "bic",
     backend: str | None = None,
 ) -> VineCopula:
     r"""Describe how several variables depend on each other by a copula for each pair.
@@ -34,7 +34,9 @@ def vine_copula(
         rows and two columns, without ``NaN``. Only the order within each column matters, so any
         units are suitable. Elements are booleans, integers or floating-point numbers of at most
         64 bits; Python integers of any size are converted to ``float``. Masked arrays, and
-        complex, text and object data are not accepted.
+        complex, text and object data are not accepted. Leave out a column that repeats another
+        one, such as the same quantity in a second unit. The function finds such a column only if
+        most rows have exactly the same order, and not after rounding.
     points : array_like
         Table with one point per row and the same columns as ``values``, not in the order of
         ``order``. Each number is a position within a variable, from 0 to 1, like ``rank / (n + 1)``
@@ -72,9 +74,11 @@ def vine_copula(
     ValueError
         If there are fewer than 10 rows or two columns, the numbers of columns differ, ``order``
         does not contain each column once, ``structure`` or ``criterion`` is unknown, or a point is
-        ``NaN``, below 0, or above 1. Also if a value is ``NaN``, a column is constant, at least
-        two columns have many equal values, or two columns depend on each other too strongly for
-        an accurate density. The message names these columns.
+        ``NaN``, below 0, or above 1. Also if a value is ``NaN``, a column is constant, or two
+        columns depend on each other too strongly for an accurate density. Also if at least two
+        columns have many equal values, such as ratings from 1 to 5. This means that one value
+        fills more than 40% of the rows, or that the repeated smallest and the repeated largest
+        value together fill more than 30%. The message names these columns.
     OverflowError
         If a Python integer exceeds the range of double precision.
     axilentra.errors.UnknownBackendError
@@ -106,8 +110,9 @@ def vine_copula(
     mean that the variables have such positions together more often. To get the density of the data
     in their own units, multiply it by the densities of the single variables.
 
-    The families are the independence, normal, t, Clayton, Gumbel, Frank, and Joe copulas. The
-    package pyvinecopulib selects them and estimates their parameters. Each call fits the model
+    The families are the independence, normal (``"gaussian"``), t (``"student"``), Clayton,
+    Gumbel, Frank, and Joe copulas. The package pyvinecopulib selects them and estimates their
+    parameters. Each call fits the model
     again, so pass all points together. The rows should be independent observations.
 
     The calculation takes :math:`O(s \, n d^2 + m d^2)` time for :math:`n` rows, :math:`d` columns,
@@ -138,7 +143,15 @@ def vine_copula(
     """
     check_table(values, "values", "give a table with one variable per column")
     check_table(points, "points", "write a single point as [[0.5, 0.5]]")
-    columns = [check_integer(column, "order", minimum=0) for column in order]
+    try:
+        columns = [check_integer(column, "order", minimum=0) for column in order]
+    except TypeError as error:
+        raise TypeError(
+            "order must be a list of column numbers, such as [0, 1, 2], and not of names"
+        ) from error
+    for name, choice in (("structure", structure), ("criterion", criterion)):
+        if not isinstance(choice, str):
+            raise TypeError(f"{name} must be a string")
     if structure not in ("chain", "star"):
         raise ValueError(f"structure must be 'chain' or 'star', not {structure!r}")
     if criterion not in ("bic", "aic"):

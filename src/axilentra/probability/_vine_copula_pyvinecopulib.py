@@ -142,14 +142,17 @@ def _rank_data(sample: NDArray[np.float64]) -> NDArray[np.float64]:
     for column in range(columns):
         counts = np.unique(ranks[:, column], return_counts=True)[1]
         if counts.size == 1:
-            raise ValueError(f"column {column} of values is constant")
+            raise ValueError(
+                f"column {column} of values is constant: remove it, because a constant has no "
+                "relation to other variables"
+            )
         ends = counts[[0, -1]]
         if counts.max() > 0.4 * rows or ends[ends > 1].sum() > 0.3 * rows:
             repeated.append(column)
     if len(repeated) > 1:
         raise ValueError(
-            f"columns {_join(repeated)} of values have too many equal values: "
-            "their dependence cannot be estimated"
+            f"columns {_join(repeated)} of values have too many equal values for a reliable "
+            "model: use less rounded data, or keep only one of these columns"
         )
     for first, second in combinations(range(columns), 2):
         same = np.mean(ranks[:, first] == ranks[:, second])
