@@ -64,7 +64,7 @@ def test_related_variables_give_too_small_deviations_and_a_warning() -> None:
     model = build(lambda: pm.MvNormal("x", np.zeros(2), cov=cov))
 
     # Act
-    with pytest.warns(ConvergenceWarning, match="standard deviation of 'x'") as caught:
+    with pytest.warns(ConvergenceWarning, match="Subtract the mean") as caught:
         result = gaussian_variational_inference(model)
 
     # Assert

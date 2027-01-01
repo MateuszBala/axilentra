@@ -298,6 +298,9 @@ counted how often the interval of 95% for the mean contained the true value:
 5. **Using the model for a group that is really different.** The model assumes normal effects. If five
    groups have the estimates 9 to 12 with the error 1, and a sixth has 18 with the error 4, its effect
    becomes 11.0. This is right if the 18 is luck, and wrong if this group is special.
+6. **Exchanging the arguments or mixing units.** If all numbers are positive, the function cannot notice
+   it. Compare the effects with the estimates: the average of each effect lies between the estimate of
+   its group and the average of `mean`.
 
 ## When, where, and why to use the method
 

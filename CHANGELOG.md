@@ -49,7 +49,7 @@ series, the public API may change between releases.
   `pymc`.
 - `axilentra.probability.hierarchical_normal_model`: better estimates for similar groups, such as
   schools or studies, returned as `axilentra.results.HierarchicalNormalModel`. It needs the extra `pymc`.
-- `axilentra.probability.gaussian_variational_inference`: a fast approximation of the posterior
+- `axilentra.probability.gaussian_variational_inference`: a normal approximation of the posterior
   distribution of a PyMC model, returned as `axilentra.results.GaussianVariationalInference`. It needs
   the extra `pymc`.
 - `axilentra.errors.ConvergenceWarning`: a warning that the result of an iterative calculation may be

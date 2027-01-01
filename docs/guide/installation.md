@@ -154,6 +154,9 @@ python -m pip install .
 python -c "import axilentra; print(axilentra.__version__)"
 ```
 
+To add extras, name them after the dot, for example `python -m pip install ".[scipy,scikit-learn]"`
+or `python -m pip install ".[pymc]"`.
+
 If you already use Conda, you can create an isolated environment with
 `conda create -n axilentra python=3.12 pip`, activate it with
 `conda activate axilentra`, and run the same two commands. This installs

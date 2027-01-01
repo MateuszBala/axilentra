@@ -330,12 +330,14 @@ model](hierarchical_normal_model.md) uses a form without this problem.
    In our test, a single normal variable with the standard deviation $10^{150}$ had not finished after
    one minute.
 4. **Reading a mean that does not exist.** Some distributions have such heavy tails that they have no
-mean. An example is the Cauchy distribution. In eight runs, the mean was anywhere between −3.4 and 1.9,
+   mean. An example is the Cauchy distribution. In eight runs, the mean was anywhere between −3.4 and 1.9,
    and three of these runs gave no warning. The median is reliable. Use it and other quantiles.
 5. **Too many digits.** Look at `standard_errors`. If it is 0.05, the second decimal place of the mean is
    chance.
 6. **Comparing the function with other programs draw by draw.** Two samplers agree only within their
    standard errors.
+7. **Forgetting `observed`.** Without this argument, a variable is unknown, and the model has no data.
+   The function then returns only what you assumed before the measurement, without a warning.
 
 ## When, where, and why to use the method
 

@@ -51,7 +51,7 @@ def assert_same(first: Any, second: Any) -> None:
 
 
 def _discrete() -> None:
-    pm.Normal("x", pm.Poisson("count", 3), 1)
+    pm.Normal("y", pm.Poisson("count", 3), 1, observed=2.0)
 
 
 def _missing_counts() -> None:
@@ -84,6 +84,19 @@ def _subset() -> None:
     pm.Normal("y", pm.Normal("x", 0, 1), 1, observed=data, total_size=100)
 
 
+def _different_lengths() -> None:
+    pm.Normal("y", pm.Normal("x", 0, 1) * np.arange(6.0), 1, observed=np.arange(5.0))
+
+
+def _different_lengths_of_containers() -> None:
+    points = pm.Data("points", np.arange(6.0))
+    pm.Normal("y", pm.Normal("x", 0, 1) * points, 1, observed=pm.Data("data", np.arange(5.0)))
+
+
+def _too_many_failures() -> None:
+    pm.Binomial("failures", 10, pm.Beta("p", 1, 1), observed=[3, 11])
+
+
 def undefined() -> None:
     """Create two derived values: one is NaN for about half of the draws, one is infinite."""
     x = pm.Normal("x", 0, 1)
@@ -99,5 +112,9 @@ WRONG_MODELS = [
     pytest.param(_unlimited, "does not depend on x. Give a prior", id="unlimited"),
     pytest.param(_subset, "random, for example because of pymc.Minibatch", id="subset"),
     pytest.param(lambda: pm.Normal("x", 0, 1, shape=0), "variables .* are empty", id="empty"),
-    pytest.param(_impossible, "not finite at the start", id="impossible"),
+    pytest.param(_impossible, "not finite at the start because of p", id="impossible"),
+    pytest.param(_too_many_failures, "because of failures. Check that the data", id="data"),
+    pytest.param(lambda: pm.Binomial("count", 9, 0.5), "'observed' .* is missing", id="no data"),
+    pytest.param(_different_lengths, r"shapes that fit .*\(5,\), \(6,\)", id="lengths"),
+    pytest.param(_different_lengths_of_containers, "shapes that fit", id="containers"),
 ]

@@ -104,7 +104,12 @@ def gaussian_variational_inference(
     noise of a single measurement.
 
     No warning does not prove that the standard deviations are right. Heavy tails and a missed
-    separate peak can stay hidden.
+    separate peak can stay hidden. If you forget the argument ``observed`` of a variable, the model
+    has no data, and the result is only what you assumed before.
+
+    The function is not always faster than `no_u_turn_sampling`. In our measurements, it needed
+    between a third of its time and twice its time. It was clearly faster only for closely related
+    unknown numbers, for which the standard deviations were wrong, with a warning.
 
     During the calculation, the function switches off the PyTensor setting ``numba__fastmath``, and
     then restores its previous value. The whole program shares this setting. If another thread uses

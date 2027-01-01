@@ -46,14 +46,16 @@ def hierarchical_normal_model(
     standard_errors : array_like
         Positive standard error of each estimate, in the same order and units. For a mean of ``n``
         values, it is their standard deviation divided by ``sqrt(n)``, and not the standard
-        deviation itself.
+        deviation itself. If both arguments are exchanged and all numbers are positive, the function
+        cannot notice it.
     draws : int
         Number of rows of the result, at least 1. Use some thousands for intervals. The function
         always calculates at least 8000 draws, and checks all of them.
     spread_scale : float or None, default None
         Expected difference between groups, in the units of ``estimates``. ``None`` calculates it
         from the data. It matters most for two or three groups. If you know from other sources how
-        much such groups differ, give a slightly larger number.
+        much such groups differ, give a slightly larger number. A much too small number makes the
+        groups almost equal and the intervals too short, often without a warning.
     seed : int, default 0
         Non-negative seed of the random numbers. On the same computer, with the same versions of
         the packages, the same seed gives the same draws.

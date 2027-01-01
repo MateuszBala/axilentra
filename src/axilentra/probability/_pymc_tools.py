@@ -143,6 +143,103 @@ def failure(problem: str, reasons: list[str], advice: str, result: object) -> Co
     )
 
 
+def find_hint(model: Any) -> str:
+    """Return a sentence for messages about a model without data, and otherwise nothing.
+
+    Parameters
+    ----------
+    model : pymc.Model
+        Model given by the caller.
+
+    Returns
+    -------
+    str
+        Empty text, or a sentence that continues a text without a period.
+    """
+    if model.observed_RVs or model.potentials:
+        return ""
+    return (
+        ". The model has no data, so check whether the argument 'observed' of a variable is missing"
+    )
+
+
+def _check_variables(model: Any) -> None:
+    """Require continuous unknown variables.
+
+    Parameters
+    ----------
+    model : pymc.Model
+        Model given by the caller.
+
+    Raises
+    ------
+    ValueError
+        If the model has no unknown variables, or a discrete one.
+    """
+    if not model.free_RVs:
+        raise ValueError("model has no unknown variables")
+    discrete = [v.name for v in model.free_RVs if np.dtype(v.dtype).kind != "f"]
+    if discrete:
+        message = f"model has discrete unknown variables: {', '.join(discrete)}"
+        hint = find_hint(model)
+        if any(name.endswith("_unobserved") for name in discrete):
+            message += ". PyMC adds a variable '..._unobserved' for missing (NaN) data; remove them"
+        elif hint:
+            message += hint
+        else:
+            message += ". Sum the density over their values, for example with pymc.Mixture"
+        raise ValueError(message)
+
+
+def _check_start(model: Any) -> None:
+    """Require a finite density at the start.
+
+    Parameters
+    ----------
+    model : pymc.Model
+        Model with continuous unknown variables.
+
+    Raises
+    ------
+    ValueError
+        If there are no unknown numbers, if shapes do not fit together, or if the density is not
+        finite.
+    """
+    try:
+        start = model.initial_point()
+        values = model.point_logps(start)
+    except Exception as error:  # PyTensor has several classes for this, without a common base
+        raise _shape_error(error) from error
+    if not sum(np.size(value) for value in start.values()):
+        raise ValueError("all unknown variables of model are empty")
+    wrong = [name for name, value in values.items() if not np.isfinite(value)]
+    if wrong:
+        raise ValueError(
+            f"the density of model is not finite at the start because of {', '.join(wrong)}. Check "
+            "that the data are possible, and that no standard deviation can be negative"
+        )
+
+
+def _shape_error(error: Exception) -> ValueError:
+    """Create the error for a density that cannot be calculated.
+
+    Parameters
+    ----------
+    error : Exception
+        Error of PyTensor.
+
+    Returns
+    -------
+    ValueError
+        Error with the first line of the original text, which names the shapes.
+    """
+    first = (str(error).splitlines() or [type(error).__name__])[0]
+    return ValueError(
+        "the density of model cannot be calculated. Check that the data and the variables have "
+        f"shapes that fit together. PyTensor says: {first}"
+    )
+
+
 def check_model(model: object) -> None:
     """Require a PyMC model with continuous unknown variables and a density with a slope.
 
@@ -156,8 +253,9 @@ def check_model(model: object) -> None:
     TypeError
         If it is not a PyMC model.
     ValueError
-        If it has no unknown numbers, if one is discrete, if the density has no derivative, if it
-        does not depend on one of the variables, or if it is random.
+        If it has no unknown numbers, if one is discrete, or if the density cannot be calculated,
+        has no derivative, does not depend on one of the variables, is random, or is not finite at
+        the start.
     """
     import pymc as pm
     import pytensor
@@ -166,40 +264,33 @@ def check_model(model: object) -> None:
 
     if not isinstance(model, pm.Model):
         raise TypeError(f"model must be a pymc.Model, not {type(model).__name__}")
-    if not model.free_RVs:
-        raise ValueError("model has no unknown variables")
-    discrete = [v.name for v in model.free_RVs if np.dtype(v.dtype).kind != "f"]
-    if discrete:
-        message = f"model has discrete unknown variables: {', '.join(discrete)}. "
-        if any(name.endswith("_unobserved") for name in discrete):
-            message += "PyMC adds a variable '..._unobserved' for missing (NaN) data; remove them"
-        else:
-            message += "Sum the density over their values, for example with pymc.Mixture"
-        raise ValueError(message)
-    try:
-        with hide_warnings():
+    _check_variables(model)
+    with hide_warnings(), exact_arithmetic():
+        try:
             density = model.logp()
+        except Exception as error:  # as in _check_start
+            raise _shape_error(error) from error
+        try:
             slopes = pytensor.grad(
                 density,
                 model.value_vars,
                 disconnected_inputs="ignore",
                 return_disconnected="none",
             )
-            start = model.initial_point()
-    except Exception as error:  # PyTensor has several classes for this, without a common base
-        raise ValueError("the density of model has no derivative") from error
-    if not sum(np.size(value) for value in start.values()):
-        raise ValueError("all unknown variables of model are empty")
-    free = [v.name for v, slope in zip(model.free_RVs, slopes, strict=True) if slope is None]
-    if free:
-        raise ValueError(
-            f"the density of model does not depend on {', '.join(free)}. Give a prior distribution "
-            "other than pymc.Flat, or connect the variable with the data"
-        )
-    if any(isinstance(part.type, RandomType) for part in ancestors([density])):
-        raise ValueError(
-            "the density of model is random, for example because of pymc.Minibatch. Use all data"
-        )
+        except Exception as error:  # as in _check_start
+            raise ValueError("the density of model has no derivative") from error
+        free = [v.name for v, slope in zip(model.free_RVs, slopes, strict=True) if slope is None]
+        if free:
+            raise ValueError(
+                f"the density of model does not depend on {', '.join(free)}. Give a prior "
+                "distribution other than pymc.Flat, or connect the variable with the data"
+            )
+        if any(isinstance(part.type, RandomType) for part in ancestors([density])):
+            raise ValueError(
+                "the density of model is random, for example because of pymc.Minibatch. Use all "
+                "data"
+            )
+        _check_start(model)
 
 
 def find_undefined(

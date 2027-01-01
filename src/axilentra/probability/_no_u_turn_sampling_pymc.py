@@ -8,6 +8,7 @@ from axilentra.probability._pymc_tools import (
     check_model,
     diagnose_chains,
     failure,
+    find_hint,
     find_undefined,
     judge_chains,
     run_chains,
@@ -78,6 +79,7 @@ def no_u_turn_sampling(
     advice = _ADVICE.format(
         "Use a target_accept closer to 1" if divergences.any() else "Use more draws and warmup"
     )
+    advice += find_hint(model)
     if failed:
         raise failure("The draws are not usable", reasons, advice, result)
     warn_of_convergence(reasons, advice)

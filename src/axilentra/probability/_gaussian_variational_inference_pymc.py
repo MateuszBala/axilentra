@@ -12,6 +12,7 @@ from axilentra.probability._pymc_tools import (
     check_model,
     exact_arithmetic,
     failure,
+    find_hint,
     find_undefined,
     hide_log,
     warn_of_convergence,
@@ -237,15 +238,10 @@ def gaussian_variational_inference(
         If the optimizer did not reach the best approximation.
     """
     from arviz_stats.base import array_stats
-    from pymc.exceptions import SamplingError
 
     check_model(model)
     seeds = np.random.default_rng(seed).integers(2**32, size=2)
     with exact_arithmetic():
-        try:
-            model.check_start_vals(model.initial_point())
-        except SamplingError as error:
-            raise ValueError(f"the density of model is not finite at the start: {error}") from error
         approximation, location, scale = _fit(model, iterations, int(seeds[0]))
         size = max(_SIZE, draws)
         noise = np.random.default_rng(int(seeds[1])).standard_normal((size, len(location)))
@@ -281,9 +277,12 @@ def gaussian_variational_inference(
     if not slope <= _LARGEST_SLOPE:
         raise failure(
             "The approximation is not usable",
-            [f"its slope is {slope:.2g} instead of at most {_LARGEST_SLOPE}, so it did not settle"],
+            [
+                "the search has not settled, because its lower bound still changes "
+                f"({slope:.2g} instead of at most {_LARGEST_SLOPE})"
+            ],
             "Use more iterations and units in which the variables of model are about 1. Subtract "
-            "the mean from the predictors of a regression",
+            "the mean from the predictors of a regression" + find_hint(model),
             result,
         )
     undefined = find_undefined(values, [v.name for v in model.deterministics], 1)
@@ -291,6 +290,7 @@ def gaussian_variational_inference(
         f"the derived value {n!r} is infinite or NaN in {count / size:.2%} of the draws"
         for n, count in undefined.items()
     ]
+    advice = _ADVICE
     if not name and not np.isfinite(correction):
         reasons.append("the density of model is 0 or infinite for a part of the approximation")
     elif not np.isfinite(correction):
@@ -300,7 +300,8 @@ def gaussian_variational_inference(
             f"the mean or standard deviation of {name!r} may be wrong by about {correction:.0%} of "
             "its standard deviation"
         )
+        advice = f"Subtract the mean from the predictors of a regression. {_ADVICE}"
     elif not shape <= _LARGEST_SHAPE and not relative_size >= _SMALLEST_RELATIVE_SIZE:
         reasons.append(f"the approximation misses a part of the distribution (shape {shape:.2f})")
-    warn_of_convergence(reasons, _ADVICE)
+    warn_of_convergence(reasons, advice)
     return result

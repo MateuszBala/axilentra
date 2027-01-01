@@ -97,7 +97,8 @@ def no_u_turn_sampling(
     the surface is so steep that a part of the distribution may be missing.
 
     No warning does not prove that the result is right. If all chains miss the same separate peak of
-    the distribution, nothing shows it.
+    the distribution, nothing shows it. If you forget the argument ``observed`` of a variable, the
+    model has no data, and the result is only what you assumed before.
 
     All chains run one after the other in one process. During the calculation, the function switches
     off the PyTensor setting ``numba__fastmath``, and then restores its previous value. The whole
