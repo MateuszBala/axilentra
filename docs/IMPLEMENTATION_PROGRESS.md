@@ -466,7 +466,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0050)=
   <a name="c0050"></a>
-- [ ] **C0096** — Copula Functions (empirical copula) — ADAPTER? `copulae` — `0.5.0`
+- [x] **C0096** — Copula Functions (empirical copula) — ALIAS — [C0170](#c0170), as `probability.empirical_copula` — `0.5.0`
 
   (c0096)=
   <a name="c0096"></a>
@@ -474,7 +474,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0117)=
   <a name="c0117"></a>
-- [ ] **C0170** — Empirical Copula — ADAPTER? `copulae` — `0.5.0`
+- [x] **C0170** — Empirical Copula — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0170)=
   <a name="c0170"></a>

@@ -167,6 +167,15 @@ numbers.
   their values. Subtracting two results can give limits that are too wide.
 - Choose `interval_intersection` if several sources give a range for the same number.
 
+**Describing how variables depend on each other**
+
+| Method | What it does | Backends | Extra | Theory |
+| --- | --- | --- | --- | --- |
+| `empirical_copula` | Computes how often several variables are low at the same time. | `"numpy"` | — | [Empirical copula](../theory/probability/empirical_copula.md) |
+
+The points for `empirical_copula` are positions within each variable, from 0 to 1, and not values in
+their units. For example, `[[0.1, 0.1]]` asks how often two variables are both among their lowest 10%.
+
 **Comparing distributions and describing uncertain inputs**
 
 | Method | What it does | Backends | Extra | Theory |
@@ -177,9 +186,10 @@ numbers.
 These rules hold for every function:
 
 - The input is not modified.
-- `NaN` and masked arrays raise an error. There are two exceptions: `interval_intersection` accepts
-  `NaN` as an interval that is empty or unknown, and the three functions that evaluate a distribution
-  return `NaN` for a point that is `NaN`.
+- `NaN` and masked arrays raise an error. There are three exceptions: `interval_intersection` accepts
+  `NaN` as an interval that is empty or unknown, the three functions that evaluate a distribution
+  return `NaN` for a point that is `NaN`, and `empirical_copula` returns only `NaN` if the data contain
+  `NaN`.
 - The expansions of a density are approximations. They can be negative.
 - Probabilities must have the sum 1, with a tolerance of 0.000001. A larger difference raises an error,
   because a wrong sum is usually a sign of wrong data. Within the tolerance, most functions use the
@@ -229,6 +239,8 @@ These rules hold for every function:
 .. autofunction:: axilentra.probability.dempster_shafer_combination
 
 .. autofunction:: axilentra.probability.interval_probability_expectation
+
+.. autofunction:: axilentra.probability.empirical_copula
 
 .. autofunction:: axilentra.probability.hellinger_distance
 

@@ -40,6 +40,8 @@ series, the public API may change between releases.
 - `axilentra.probability.distribution_density`, `axilentra.probability.distribution_cumulative`, and
   `axilentra.probability.distribution_quantile`: the density, the probability of a value up to a
   point, and the quantile of such a distribution.
+- `axilentra.probability.empirical_copula`: how often several variables are low at the same time. It is
+  also the method for the catalog entry C0096.
 - `axilentra.array_tools.check_distribution` and `axilentra.array_tools.PROBABILITY_TOLERANCE`: a
   check of probabilities that must have the sum 1, and its tolerance.
 - `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and

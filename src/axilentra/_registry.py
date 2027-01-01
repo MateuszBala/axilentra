@@ -2785,6 +2785,34 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="probability.empirical_copula",
+        catalog_ids=("C0170", "C0096"),
+        summary="Computes how often several variables are low at the same time.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._empirical_copula_numpy:empirical_copula",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least two variables, and points from 0 to 1.",
+                ),
+                complexity=Complexity(
+                    time="O(d n log n + m n d)",
+                    auxiliary_space="O(n d + m d)",
+                    variables="n is the number of observations, d of variables, and m of points.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()
