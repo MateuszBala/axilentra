@@ -29,9 +29,11 @@ def test_empty_registry_has_no_methods() -> None:
 
 
 def test_product_methods_refer_to_existing_implementations() -> None:
-    # Act
+    # Act: the backends with PyMC import it only when they run, so it does not have to be installed.
     implementations = [
-        load_backend(method, backend) for method in METHOD_REGISTRY for backend in method.backends
+        load_backend(method, replace(backend, dependency=None))
+        for method in METHOD_REGISTRY
+        for backend in method.backends
     ]
 
     # Assert

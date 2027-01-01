@@ -24,6 +24,15 @@ pyvinecopulib 1.0.1 or newer, which also installs Matplotlib, NetworkX, and pydo
 python -m pip install "axilentra[scipy,scikit-learn,picard,pyvinecopulib]"
 ```
 
+Three methods learn unknown numbers from data with [PyMC](https://www.pymc.io) 6.5 or newer. It installs
+about 30 packages, among them a compiler for numerical code, and it does not work with NumPy 2.6 yet.
+Together with this extra, pip or uv therefore installs NumPy 2.5. If you need the newest NumPy for other
+work, install the extra in an environment of its own:
+
+```bash
+python -m pip install "axilentra[pymc]"
+```
+
 In an environment created with uv, use `uv pip install` instead of `python -m pip install`.
 
 Without the extra, these methods raise an error that names it. All other methods work.
@@ -144,6 +153,9 @@ Then install the local checkout and verify it with the same interpreter:
 python -m pip install .
 python -c "import axilentra; print(axilentra.__version__)"
 ```
+
+To add extras, name them after the dot, for example `python -m pip install ".[scipy,scikit-learn]"`
+or `python -m pip install ".[pymc]"`.
 
 If you already use Conda, you can create an isolated environment with
 `conda create -n axilentra python=3.12 pip`, activate it with

@@ -2847,6 +2847,109 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="probability.no_u_turn_sampling",
+        catalog_ids=("C0380",),
+        summary="Draws from the posterior distribution of a PyMC model.",
+        default_backend="pymc",
+        backends=(
+            BackendInfo(
+                name="pymc",
+                implementation=(
+                    "axilentra.probability._no_u_turn_sampling_pymc:no_u_turn_sampling"
+                ),
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=0,
+                    dtypes=("model",),
+                    parameters=("warmup", "chains", "target_accept", "seed"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A PyMC model with continuous unknown variables.",
+                ),
+                complexity=Complexity(
+                    time="O(c (w + n) L g)",
+                    auxiliary_space="O(c (w + n) d)",
+                    variables=(
+                        "c is the number of chains, w of steps of warmup, n of draws, L of steps "
+                        "per path, at most 1023, and d of variables; g is the time for one "
+                        "derivative of the density."
+                    ),
+                    assumptions="The number of steps per path depends on the model.",
+                ),
+                dependency=OptionalDependency(package="pymc", import_name="pymc", extra="pymc"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.hierarchical_normal_model",
+        catalog_ids=("C0263",),
+        summary="Combines estimates of similar groups with a hierarchical normal model.",
+        default_backend="pymc",
+        backends=(
+            BackendInfo(
+                name="pymc",
+                implementation=(
+                    "axilentra.probability._hierarchical_normal_model_pymc:hierarchical_normal_model"
+                ),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("spread_scale", "seed"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least two groups, and positive standard errors.",
+                ),
+                complexity=Complexity(
+                    time="O(S J + n J)",
+                    auxiliary_space="O(S + n J)",
+                    variables=(
+                        "J is the number of groups, n of draws, and S of steps of the sampler."
+                    ),
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(package="pymc", import_name="pymc", extra="pymc"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.gaussian_variational_inference",
+        catalog_ids=("C0710",),
+        summary="Approximates the posterior distribution of a PyMC model by normal ones.",
+        default_backend="pymc",
+        backends=(
+            BackendInfo(
+                name="pymc",
+                implementation=(
+                    "axilentra.probability._gaussian_variational_inference_pymc:gaussian_variational_inference"
+                ),
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=0,
+                    dtypes=("model",),
+                    parameters=("iterations", "draws", "seed"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A PyMC model with continuous unknown variables.",
+                ),
+                complexity=Complexity(
+                    time="O((10 I + S) g)",
+                    auxiliary_space="O(I + S d)",
+                    variables=(
+                        "I is the number of iterations, S of draws for the diagnostics, at least "
+                        "50000, and d of variables; g is the time for one derivative of the "
+                        "density."
+                    ),
+                    assumptions="The number of iterations is fixed by the caller.",
+                ),
+                dependency=OptionalDependency(package="pymc", import_name="pymc", extra="pymc"),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()

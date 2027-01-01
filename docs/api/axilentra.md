@@ -77,6 +77,8 @@ use a different backend, select it explicitly.
 .. autoclass:: axilentra.errors.BackendUnavailableError
 
 .. autoclass:: axilentra.errors.ConvergenceError
+
+.. autoclass:: axilentra.errors.ConvergenceWarning
 ```
 
 ## Experimental optimization result

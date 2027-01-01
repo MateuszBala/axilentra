@@ -78,6 +78,9 @@ probability/akaike_weights.md
 probability/inverse_error_weighting.md
 probability/bates_granger_combination.md
 probability/bayesian_model_averaging.md
+probability/no_u_turn_sampling.md
+probability/hierarchical_normal_model.md
+probability/gaussian_variational_inference.md
 probability/interval_intersection.md
 probability/dempster_shafer_combination.md
 probability/interval_probability_expectation.md

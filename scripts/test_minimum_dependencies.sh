@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Task: Test the package with the oldest versions of its dependencies that
 #       pyproject.toml allows and that have wheels for the current Python.
-#       The project environment (.venv) is not changed.
+#       The project environment (.venv) is not changed. PyMC has a test of its
+#       own, see scripts/test_pymc.sh.
 # Arguments: None
-# Last edited: 2026-12-29
-# Script version: 1.1.0
+# Last edited: 2027-01-01
+# Script version: 1.2.0
 
 set -euo pipefail
 
@@ -22,7 +23,7 @@ PINS="$WORK_DIR/minimum.txt"
 EXTRAS_TEXT="$(uv run --isolated python scripts/verify_installation.py --list-extras)"
 EXTRA_OPTIONS=()
 while IFS= read -r extra; do
-  if [[ -n "$extra" ]]; then
+  if [[ -n "$extra" && "$extra" != "pymc" ]]; then
     EXTRA_OPTIONS+=(--extra "$extra")
   fi
 done <<< "$EXTRAS_TEXT"

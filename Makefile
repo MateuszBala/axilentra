@@ -4,6 +4,7 @@
 # USAGE:
 #   make init | install | install-user | test | test-release | lint | format | typecheck | check
 #   make test-minimum
+#   make test-pymc | test-pymc-minimum
 #   make check-distribution ARTIFACT=wheel|sdist
 #   make worktree BRANCH_NAME=feature/description
 #   make switch-to-worktree BRANCH_NAME=feature/description
@@ -14,7 +15,7 @@ SHELL := /bin/bash
 WORKTREE_ROOT ?= ./worktrees
 WORKTREE_LOCKS_DIR ?= .tmp/worktree-locks
 
-.PHONY: init install install-user test test-release test-minimum check-distribution lint format typecheck check docs docs-check worktree switch-to-worktree
+.PHONY: init install install-user test test-release test-minimum test-pymc test-pymc-minimum check-distribution lint format typecheck check docs docs-check worktree switch-to-worktree
 
 # Install dependencies and create the virtual environment (uv).
 init:
@@ -43,6 +44,16 @@ test-release:
 # Test the backends with the oldest supported versions of their dependencies.
 test-minimum:
 	bash scripts/test_minimum_dependencies.sh
+
+# Test the methods that use PyMC, in an environment of their own. PyMC needs an
+# older NumPy than the other tests use. An empty PYMC_TEST_OPTIONS adds the slow ones.
+PYMC_TEST_OPTIONS ?= -m "not slow"
+test-pymc:
+	bash scripts/test_pymc.sh $(PYMC_TEST_OPTIONS)
+
+# The same tests with the oldest supported version of PyMC.
+test-pymc-minimum:
+	bash scripts/test_pymc.sh --minimum $(PYMC_TEST_OPTIONS)
 
 # Build, install, and verify a distribution in a temporary environment.
 ARTIFACT ?= wheel

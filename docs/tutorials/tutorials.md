@@ -42,6 +42,9 @@ Axilentra can do. Choose a question:
 | How often are two quantities extreme on the same day? | [Risks that come together](tutorial-20-dependent-risks.md) |
 | How do I describe the relation of several quantities, and which model should I choose? | [Risks that come together](tutorial-20-dependent-risks.md) |
 | How likely are several problems at the same time under rare conditions? | [Risks that come together](tutorial-20-dependent-risks.md) |
+| Are a few tests enough to be sure that a product is safe? | [Learning from few data](tutorial-21-learning-from-few-data.md) |
+| Which of several similar groups is really the best, if each result is uncertain? | [Learning from few data](tutorial-21-learning-from-few-data.md) |
+| What can I do if a sampler warns or fails? | [Learning from few data](tutorial-21-learning-from-few-data.md) |
 
 ```{toctree}
 :hidden:
@@ -67,6 +70,7 @@ tutorial-17-combining-models.md
 tutorial-18-incomplete-knowledge.md
 tutorial-19-distributions-with-heavy-tails.md
 tutorial-20-dependent-risks.md
+tutorial-21-learning-from-few-data.md
 ```
 
 ## Simple and advanced notebooks
@@ -150,6 +154,9 @@ arguments and errors, see the [API reference](../api/api.md).
 | [Stable distribution](../theory/probability/stable_distribution.md) | [Distributions with heavy tails](tutorial-19-distributions-with-heavy-tails.md) |
 | [Empirical copula](../theory/probability/empirical_copula.md) | [Risks that come together](tutorial-20-dependent-risks.md) |
 | [Vine copula](../theory/probability/vine_copula.md) | [Risks that come together](tutorial-20-dependent-risks.md) |
+| [No-U-turn sampling](../theory/probability/no_u_turn_sampling.md) | [Learning from few data](tutorial-21-learning-from-few-data.md) |
+| [Hierarchical normal model](../theory/probability/hierarchical_normal_model.md) | [Learning from few data](tutorial-21-learning-from-few-data.md) |
+| [Gaussian variational inference](../theory/probability/gaussian_variational_inference.md) | [Learning from few data](tutorial-21-learning-from-few-data.md) |
 
 ## Run the notebooks
 

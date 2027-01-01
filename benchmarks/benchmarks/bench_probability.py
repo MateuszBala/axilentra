@@ -4,6 +4,8 @@ Each ``setup`` creates its data as arrays and runs the method once, so that the 
 the backend is not measured.
 """
 
+from importlib.util import find_spec
+
 import numpy as np
 
 from axilentra import probability
@@ -248,3 +250,49 @@ class VineCopula:
 
     def time_copula(self, structure, observations, variables):
         probability.vine_copula(self.values, self.points, self.order, structure=structure)
+
+
+def _require_pymc():
+    """Skip a benchmark without PyMC, which the environments of ASV do not contain."""
+    if find_spec("pymc") is None:
+        raise NotImplementedError("see README.md for the benchmarks with PyMC")
+
+
+class BayesianMethods:
+    """Run the methods with PyMC. A large part of the time is the compilation of the model."""
+
+    timeout = 300
+
+    def setup(self):
+        _require_pymc()
+        import pymc as pm
+
+        rng = np.random.default_rng(SEED)
+        with pm.Model() as self.model:
+            x = pm.Normal("x", 0, 10, shape=5)
+            pm.Normal("y", x, 1, observed=rng.normal(size=(100, 5)))
+        probability.no_u_turn_sampling(self.model, 1000)
+
+    def time_sampling(self):
+        probability.no_u_turn_sampling(self.model, 1000)
+
+    def time_approximation(self):
+        probability.gaussian_variational_inference(self.model)
+
+
+class HierarchicalNormalModel:
+    """Draw 8000 rows. Time and memory grow with the number of groups."""
+
+    params = [2, 8, 300]
+    param_names = ["groups"]
+    timeout = 300
+
+    def setup(self, groups):
+        _require_pymc()
+        rng = np.random.default_rng(SEED)
+        self.errors = rng.uniform(1, 3, groups)
+        self.estimates = rng.normal(0, 2, groups) + self.errors * rng.normal(size=groups)
+        probability.hierarchical_normal_model(self.estimates, self.errors, 8000)
+
+    def time_model(self, groups):
+        probability.hierarchical_normal_model(self.estimates, self.errors, 8000)

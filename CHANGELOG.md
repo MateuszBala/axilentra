@@ -44,6 +44,18 @@ series, the public API may change between releases.
   also the method for the catalog entry C0096.
 - `axilentra.probability.vine_copula`: a model of the dependence of several variables, with one copula
   for each pair. It returns `axilentra.results.VineCopula` and needs the new extra `pyvinecopulib`.
+- `axilentra.probability.no_u_turn_sampling`: draws from the posterior distribution of a PyMC model, and
+  checks of their reliability, returned as `axilentra.results.MarkovChainSample`. It needs the new extra
+  `pymc`.
+- `axilentra.probability.hierarchical_normal_model`: better estimates for similar groups, such as
+  schools or studies, returned as `axilentra.results.HierarchicalNormalModel`. It needs the extra `pymc`.
+- `axilentra.probability.gaussian_variational_inference`: a normal approximation of the posterior
+  distribution of a PyMC model, returned as `axilentra.results.GaussianVariationalInference`. It needs
+  the extra `pymc`.
+- `axilentra.errors.ConvergenceWarning`: a warning that the result of an iterative calculation may be
+  inaccurate.
+- The attribute `result` of `axilentra.errors.ConvergenceError`: the unreliable result, for methods that
+  document it.
 - `axilentra.array_tools.check_distribution` and `axilentra.array_tools.PROBABILITY_TOLERANCE`: a
   check of probabilities that must have the sum 1, and its tolerance.
 - `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and
