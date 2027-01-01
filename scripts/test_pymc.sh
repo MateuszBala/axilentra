@@ -3,7 +3,8 @@
 #       the coverage of their backends. The project environment (.venv) is not
 #       changed.
 # Arguments: [--minimum] [PYTEST_OPTION ...]
-#       --minimum uses the oldest version of PyMC that pyproject.toml allows.
+#       --minimum uses the oldest versions of PyMC and Numba that pyproject.toml
+#       allows.
 # Last edited: 2027-01-01
 # Script version: 1.0.0
 
@@ -20,15 +21,19 @@ cd "$ROOT_DIR"
 RUN=(uv run --isolated --no-default-groups --group pymc-test --extra pymc)
 if [[ "${1:-}" == "--minimum" ]]; then
   shift
-  VERSION="$(sed -nE 's/^pymc = \["pymc>=([0-9.]+)"\]$/\1/p' pyproject.toml)"
-  if [[ -z "$VERSION" ]]; then
+  # For example: pymc = ["pymc>=6.5", "numba>=0.68"]
+  mapfile -t OLDEST < <(sed -nE 's/^pymc = \[(.*)\]$/\1/p' pyproject.toml | grep -oE '[a-z]+>=[0-9.]+')
+  if [[ "${OLDEST[0]:-}" != pymc* ]]; then
     echo "Error: could not read the minimum version of PyMC from pyproject.toml." >&2
     exit 1
   fi
-  RUN+=(--with "pymc==$VERSION")
+  for requirement in "${OLDEST[@]}"; do
+    RUN+=(--with "${requirement/>=/==}")
+  done
 fi
 
-"${RUN[@]}" python -c 'import numpy, pymc; print("PyMC", pymc.__version__, "NumPy", numpy.__version__)'
+"${RUN[@]}" python -c 'import numba, numpy, pymc
+print("PyMC", pymc.__version__, "NumPy", numpy.__version__, "Numba", numba.__version__)'
 # The options of pyproject.toml are replaced, because they leave these tests out.
 "${RUN[@]}" pytest -q -o addopts='' --doctest-modules \
   --cov --cov-config=tests/with_pymc/coverage.toml --cov-report=term-missing \
