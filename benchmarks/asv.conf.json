@@ -50,6 +50,7 @@
         "build": [],
         "numpy": [],
         "packaging": [],
+        "pymc": [],
         "python-picard": [],
         "pyvinecopulib": [],
         "scikit-learn": [],
