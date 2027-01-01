@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Sequence, Set
 from typing import Literal, cast
 
 from numpy.typing import ArrayLike
@@ -78,8 +78,8 @@ def vine_copula(
         ``NaN``, below 0, or above 1. Also if a value is ``NaN``, a column is constant, or two
         columns depend on each other too strongly for an accurate density. Also if at least two
         columns have many equal values, such as ratings from 1 to 5. This means that one value
-        fills more than 40% of the rows, or that the repeated smallest and the repeated largest
-        value together fill more than 30%. The message names these columns.
+        fills more than 40% of the rows, or that the rows with a repeated smallest or largest
+        value fill more than 30%. The message names these columns.
     OverflowError
         If a Python integer exceeds the range of double precision.
     axilentra.errors.UnknownBackendError
@@ -144,12 +144,13 @@ def vine_copula(
     """
     check_table(values, "values", "give a table with one variable per column")
     check_table(points, "points", "write a single point as [[0.5, 0.5]]")
+    message = "order must be a list of whole column numbers, such as [0, 1, 2], and not of names"
+    if isinstance(order, Set):  # A set does not keep the order.
+        raise TypeError(message)
     try:
         columns = [check_integer(column, "order", minimum=0) for column in order]
     except TypeError as error:
-        raise TypeError(
-            "order must be a list of column numbers, such as [0, 1, 2], and not of names"
-        ) from error
+        raise TypeError(message) from error
     for name, choice in (("structure", structure), ("criterion", criterion)):
         if not isinstance(choice, str):
             raise TypeError(f"{name} must be a string")

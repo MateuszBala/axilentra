@@ -293,7 +293,7 @@ def _check_strength(pair: VinePair) -> None:
         raise ValueError(
             f"{name} depend on each other too strongly for an accurate density: remove one of "
             "them; another order or structure may also help (the best family for this pair is "
-            f"{pair.family} with the parameter {parameter:.3g}, and the limit is {limit:g})"
+            f"{pair.family} with the parameter {parameter:.4g}, and the limit is {limit:g})"
         )
 
 

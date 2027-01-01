@@ -541,6 +541,19 @@ def test_family_of_simulated_data_is_found(family: str, parameters: list[float])
                 assert pair.parameters[0] == pytest.approx(parameters[0], rel=0.15)
 
 
+def test_no_family_is_left_out_before_the_comparison() -> None:
+    # Arrange: with its own selection in advance, the package finds the normal copula here, although
+    # the criterion of the Frank copula is better by 3.4.
+    values = np.random.default_rng(53).normal(size=(200, 2))
+    values[:, 1] += 0.5 * values[:, 0]
+
+    # Act
+    result = vine_copula(values, [[0.5, 0.5]], [0, 1])
+
+    # Assert
+    assert result.pairs[0].family == "frank"
+
+
 def test_criteria_can_select_different_models() -> None:
     # Arrange: independent data, in which AIC finds relations that do not exist
     values = np.random.default_rng(0).standard_normal((1000, 4))
@@ -671,11 +684,27 @@ def test_errors_of_the_package_are_found_by_moving_the_probabilities(
     assert np.isnan(result.density).all()
 
 
-def test_one_of_both_attempts_is_enough_to_refuse_a_point(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Arrange: the first attempt changes the logarithm by 0.0003 and the second one by 0.034.
-    trees = repeat_pair(("joe", 180, (11.123102416249994,)), 4)
+@pytest.mark.parametrize(
+    ("pair", "point"),
+    [
+        # The first attempt changes the logarithm by 0.0003 and the second one by 0.034.
+        (
+            ("joe", 180, (11.123102416249994,)),
+            [0.2858765898711052, 0.9714943276058248, 0.2939542187603511, 0.2904620695705711],
+        ),
+        # The first attempt changes it by 0.031 and the second one by 0.00003.
+        (
+            ("gumbel", 0, (16.029862103419763,)),
+            [0.9151774600315128, 0.8157120745091071, 0.9158552447657474, 0.8518382967114495],
+        ),
+    ],
+)
+def test_one_of_both_attempts_is_enough_to_refuse_a_point(
+    pair: Pair, point: list[float], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    trees = repeat_pair(pair, 4)
     use_model(monkeypatch, trees, "chain")
-    point = [0.2858765898711052, 0.9714943276058248, 0.2939542187603511, 0.2904620695705711]
     values = np.random.default_rng(1).random((20, 4))
 
     # Act
@@ -728,7 +757,7 @@ def test_strong_relations_within_the_limits_are_accurate(
     [
         (("joe", 0, (28.0,)), "columns 0 and 1 depend .* joe with the parameter 28, .* is 15"),
         (("gumbel", 90, (40.0,)), "gumbel with the parameter 40, and the limit is 19.9"),
-        (("clayton", 180, (27.95,)), "clayton with the parameter 27.9, and the limit is 27.9"),
+        (("clayton", 180, (27.95,)), "clayton with the parameter 27.95, and the limit is 27.9"),
         (("frank", 0, (25.0,)), "frank with the parameter 25, and the limit is 20"),
         (("gaussian", 0, (-0.9999999,)), "columns 0 and 1 carry almost the same information"),
     ],
@@ -839,6 +868,13 @@ def test_limits_for_equal_values() -> None:
     with pytest.raises(ValueError, match="columns 0, 1, 2 .* equal values .* less rounded data"):
         vine_copula(np.ceil(positions * 5), [[0.5] * 3], range(3))
     assert np.isfinite(vine_copula(np.ceil(positions * 10), [[0.5] * 3], range(3)).density)
+    for share, message in ((0.39, None), (0.45, "columns 0, 1, 2 .* equal values")):
+        middle = np.where(np.abs(positions - 0.5) < share / 2, 0.5, positions)
+        if message is None:
+            assert len(vine_copula(middle, [[0.5] * 3], range(3)).pairs) == 3
+        else:
+            with pytest.raises(ValueError, match=message):
+                vine_copula(middle, [[0.5] * 3], range(3))
 
 
 def test_limit_for_the_same_order() -> None:
@@ -885,11 +921,12 @@ def test_unsuitable_data_raise(structure: str, change: Any, message: str) -> Non
         ({"order": [1, 2, 3]}, ValueError, "from 0 to 2 once"),
         ({"order": [0, 1]}, ValueError, "from 0 to 2 once"),
         ({"order": [0, 1, -1]}, ValueError, "order must be at least 0"),
-        ({"order": [0.0, 1.0, 2.0]}, TypeError, "list of column numbers"),
-        ({"order": [False, True, 2]}, TypeError, "list of column numbers"),
-        ({"order": np.array([False, True, True])}, TypeError, "list of column numbers"),
-        ({"order": ["a", "b", "c"]}, TypeError, "list of column numbers, such as .* names"),
-        ({"order": None}, TypeError, "list of column numbers"),
+        ({"order": [0.0, 1.0, 2.0]}, TypeError, "list of whole column numbers"),
+        ({"order": [False, True, 2]}, TypeError, "list of whole column numbers"),
+        ({"order": np.array([False, True, True])}, TypeError, "list of whole column numbers"),
+        ({"order": ["a", "b", "c"]}, TypeError, "list of whole column numbers, such as .* names"),
+        ({"order": {2, 0, 1}}, TypeError, "list of whole column numbers"),
+        ({"order": None}, TypeError, "list of whole column numbers"),
         ({"structure": None}, TypeError, "structure must be a string"),
         ({"criterion": np.array(["bic", "aic"])}, TypeError, "criterion must be a string"),
         ({"structure": "C-vine"}, ValueError, "'chain' or 'star', not 'C-vine'"),

@@ -421,7 +421,7 @@ The function refuses a number that would be wrong. There are three cases.
 - two columns with the same or exactly the opposite order in more than three quarters of the rows. They
   carry the same information, so remove one;
 - at least two columns with many equal values. "Many" means that one value fills more than 40% of the
-  rows, or that the repeated smallest and the repeated largest value together fill more than 30%. Such
+  rows, or that the rows with a repeated smallest or largest value fill more than 30%. Such
   data create relations that do not exist. One column of this kind is allowed.
 
 The last limit is a rule of thumb, and data just below it also suffer. In two independent columns with
