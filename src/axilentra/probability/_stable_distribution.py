@@ -2,19 +2,21 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from axilentra.array_tools import check_number
+import numpy as np
+
+from axilentra.array_tools import check_choice, check_number
 from axilentra.probability._distribution_tools import create_distribution
 from axilentra.results import Distribution
 
 
 def stable_distribution(
-    stability: float,
-    skew: float,
+    stability: float | np.floating[Any],
+    skew: float | np.floating[Any],
     *,
-    location: float = 0,
-    scale: float = 1,
+    location: float | np.floating[Any] = 0,
+    scale: float | np.floating[Any] = 1,
     parameterization: Literal["S0", "S1"] = "S1",
     backend: str | None = None,
 ) -> Distribution:
@@ -108,10 +110,11 @@ def stable_distribution(
     the skewness 0.5. It also happens for about one in several hundred ordinary quantiles,
     those very close to the center.
 
-    With the default backend, 100,000 points take about ten seconds, and 1,000 quantiles
-    about one second. For a stability below about 0.17 and a skewness that is 1 or -1, or
-    almost, quantiles extremely close to the end of the distribution raise
-    `axilentra.errors.ConvergenceError`.
+    With the default backend, 100,000 points take about 5 seconds, and 1,000 quantiles less than
+    one second. :doc:`/guide/performance` describes the computer. For a stability below about
+    0.3 and a skewness that is 1 or -1, or almost, quantiles extremely close to the end of the
+    distribution raise `axilentra.errors.ConvergenceError`. Above 0.17, this concerns only
+    probabilities below about 1e-22.
 
     See :doc:`/theory/probability/stable_distribution` for the theory, worked examples, and a
     detailed comparison of the backends.
@@ -129,10 +132,7 @@ def stable_distribution(
     skew = check_number(skew, "skew")
     if abs(skew) > 1:
         raise ValueError(f"skew must be from -1 to 1, not {skew}")
-    if not isinstance(parameterization, str):
-        raise TypeError("parameterization must be a string")
-    if parameterization not in ("S0", "S1"):
-        raise ValueError(f"parameterization must be 'S0' or 'S1', not {parameterization!r}")
+    check_choice(parameterization, "parameterization", ("S0", "S1"))
     return create_distribution(
         "stable_distribution",
         {"stability": stability, "skew": skew},

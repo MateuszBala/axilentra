@@ -271,7 +271,9 @@ class BayesianMethods:
         with pm.Model() as self.model:
             x = pm.Normal("x", 0, 10, shape=5)
             pm.Normal("y", x, 1, observed=rng.normal(size=(100, 5)))
+        # The first call of each method also fills the cache of the compiler.
         probability.no_u_turn_sampling(self.model, 1000)
+        probability.gaussian_variational_inference(self.model)
 
     def time_sampling(self):
         probability.no_u_turn_sampling(self.model, 1000)

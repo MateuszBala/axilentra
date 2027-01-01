@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, SupportsIndex, cast
+from typing import TYPE_CHECKING, Any, SupportsIndex, cast
+
+import numpy as np
 
 from axilentra._dispatch import resolve_backend
 from axilentra.array_tools import check_integer, check_number
@@ -18,7 +20,7 @@ def no_u_turn_sampling(
     *,
     warmup: SupportsIndex = 1000,
     chains: SupportsIndex = 4,
-    target_accept: float = 0.9,
+    target_accept: float | np.floating[Any] = 0.9,
     seed: SupportsIndex = 0,
     backend: str | None = None,
 ) -> MarkovChainSample:
@@ -100,11 +102,13 @@ def no_u_turn_sampling(
     the distribution, nothing shows it. If you forget the argument ``observed`` of a variable, the
     model has no data, and the result is only what you assumed before.
 
-    All chains run one after the other in one process. During the calculation, the function switches
-    off the PyTensor setting ``numba__fastmath``, and then restores its previous value. The whole
-    program shares this setting. If another thread uses PyMC at the same time, its results can
-    differ slightly, and a change that it makes to this setting is undone. A program with one thread
-    does not have to do anything.
+    All chains run one after the other in one process. During the calculation, the function
+    switches off the PyTensor setting ``numba__fastmath``, and then restores its previous value.
+    The whole program shares the settings of PyTensor, so calls in several threads run one after
+    the other. If another thread uses PyMC directly at the same time, its results can differ
+    slightly, and PyTensor can stay slow until the program ends. Use separate processes in this
+    case, and start them before the calculations. A process that is copied during a calculation
+    keeps the temporary settings.
 
     The calculation takes :math:`O(c (w + n) L g)` time for :math:`c` chains, :math:`w` steps of
     warmup, :math:`n` draws, :math:`L` steps per path, at most 1023, and the time :math:`g` for one

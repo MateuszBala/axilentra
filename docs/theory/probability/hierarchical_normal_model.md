@@ -31,6 +31,13 @@ entry is [C0263](../../IMPLEMENTATION_PROGRESS.md#c0263).
 
 ## Axilentra usage
 
+The function needs PyMC, which the `pymc` extra installs. This extra does not work with NumPy 2.6 yet, see the
+[installation guide](../../guide/installation.md#requirements).
+
+```bash
+python -m pip install "axilentra[pymc]"
+```
+
 ```python
 from axilentra.probability import hierarchical_normal_model
 
@@ -58,8 +65,7 @@ error is 15, so much of the 28 is probably luck. The chance that the true effect
 The full signature is
 `hierarchical_normal_model(estimates, standard_errors, draws, *, spread_scale=None, seed=0, backend=None)`.
 See the [API reference](../../api/probability.md) for accepted types and errors. The function is
-available from version 0.5.0. It needs the extra `pymc`, which you install with
-`pip install "axilentra[pymc]"`.
+available from version 0.5.0.
 
 **Give the standard error, not the standard deviation.** If an estimate is the mean of $n$ values with
 the standard deviation $d$, its standard error is $d / \sqrt{n}$.
@@ -141,7 +147,7 @@ average of the estimates with these weights. $Q$ says how much the groups differ
 errors. If there are no real differences, it is about $J - 1$, and then $T$ is 0.
 
 $T$ is a well-known estimate of the variance between groups, by DerSimonian and Laird
-{footcite:p}`dersimonian-1986` (p. 183). Yang and coauthors repeat it in modern notation
+{footcite:p}`dersimonian-1986`. Yang and coauthors repeat it in modern notation
 {footcite:p}`yang-2025`. **The rest of the rule is our own choice** and does not come from a publication:
 we add the squared median standard error, so that $A$ is never 0, and we take the median, so that one
 very inaccurate group has little influence.

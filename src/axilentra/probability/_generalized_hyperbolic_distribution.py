@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+import numpy as np
+
 from axilentra.array_tools import check_number
 from axilentra.probability._distribution_tools import create_distribution
 from axilentra.results import Distribution
 
 
 def generalized_hyperbolic_distribution(
-    order: float,
-    tail: float,
-    skew: float,
+    order: float | np.floating[Any],
+    tail: float | np.floating[Any],
+    skew: float | np.floating[Any],
     *,
-    location: float = 0,
-    scale: float = 1,
+    location: float | np.floating[Any] = 0,
+    scale: float | np.floating[Any] = 1,
     backend: str | None = None,
 ) -> Distribution:
     r"""Create the generalized hyperbolic distribution.
@@ -88,7 +92,7 @@ def generalized_hyperbolic_distribution(
 
     SciPy computes one point after another, and it integrates the density for the cumulative
     probability and the quantile. So 20,000 points of the cumulative probability or 1,000
-    quantiles take one to two seconds.
+    quantiles take about one second. :doc:`/guide/performance` describes the computer.
 
     See :doc:`/theory/probability/generalized_hyperbolic_distribution` for the theory and worked
     examples.

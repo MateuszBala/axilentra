@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import SupportsIndex, cast
+from typing import Any, SupportsIndex, cast
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -26,7 +26,7 @@ def hierarchical_normal_model(
     standard_errors: ArrayLike,
     draws: SupportsIndex,
     *,
-    spread_scale: float | None = None,
+    spread_scale: float | np.floating[Any] | None = None,
     seed: SupportsIndex = 0,
     backend: str | None = None,
 ) -> HierarchicalNormalModel:
@@ -55,7 +55,8 @@ def hierarchical_normal_model(
         Expected difference between groups, in the units of ``estimates``. ``None`` calculates it
         from the data. It matters most for two or three groups. If you know from other sources how
         much such groups differ, give a slightly larger number. A much too small number makes the
-        groups almost equal and the intervals too short, often without a warning.
+        groups almost equal and the intervals too short, often without a warning. To notice this,
+        compare ``spread_scale`` of the result with the differences between the estimates.
     seed : int, default 0
         Non-negative seed of the random numbers. On the same computer, with the same versions of
         the packages, the same seed gives the same draws.
@@ -129,9 +130,11 @@ def hierarchical_normal_model(
     The model assumes normal effects. A group that is really different is moved too much.
 
     During the calculation, the function switches off the PyTensor setting ``numba__fastmath``, and
-    then restores its previous value. The whole program shares this setting. If another thread uses
-    PyMC at the same time, its results can differ slightly, and a change that it makes to this
-    setting is undone. A program with one thread does not have to do anything.
+    then restores its previous value. The whole program shares the settings of PyTensor, so calls
+    in several threads run one after the other. If another thread uses PyMC directly at the same
+    time, its results can differ slightly, and PyTensor can stay slow until the program ends. Use
+    separate processes in this case, and start them before the calculations. A process that is
+    copied during a calculation keeps the temporary settings.
 
     The calculation takes :math:`O(S J + n J)` time and :math:`O(S + n J)` memory for :math:`J`
     groups, :math:`n` draws, and :math:`S` steps of the sampler.

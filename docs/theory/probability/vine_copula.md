@@ -28,6 +28,12 @@ In Axilentra, the method identifier is `probability.vine_copula` and the source 
 
 ## Axilentra usage
 
+The function needs the package pyvinecopulib, which the `pyvinecopulib` extra installs:
+
+```bash
+python -m pip install "axilentra[pyvinecopulib]"
+```
+
 ```python
 import numpy as np
 
@@ -58,8 +64,7 @@ columns 0 and 2 have no relation of their own: the column 1 explains it complete
 
 The full signature is `vine_copula(values, points, order, *, structure="chain", criterion="bic",
 backend=None)`. See the [API reference](../../api/probability.md) for accepted types and errors. The
-function is available from version 0.5.0. It needs the extra `pyvinecopulib`, which you install with `pip
-install "axilentra[pyvinecopulib]"`.
+function is available from version 0.5.0.
 
 **Points are positions, not values.** A position is a number from 0 to 1, as on the page of the empirical
 copula. Write the positions of a point in the order of the columns of `values`, and not in the order of
@@ -215,8 +220,8 @@ description, and still fits worse. But it is not useless.
 
 - The columns follow each other in time or space: take the **chain**.
 - One measured column influences all others: take the **star**, with this column first.
-- You do not know: fit both with the same data and the same `criterion`, and compare the BIC. Do not take
-  a small difference seriously, such as 2 or 3.
+- You do not know: fit both with the same data and the same `criterion`, and compare the BIC. If
+  the difference is below 2, the data do not decide. From 2 to 6, you have only a hint.
 - With two or three columns, both can describe the same models. Then only the order matters.
 - All pairs are related in the same way: on average, it does not matter. We simulated 200 tables with 400
   rows and four normal columns that share one common influence. The star had the lower BIC 106 times, and
@@ -482,8 +487,8 @@ larger.
 | Processes arrays in bulk | Yes; one step for each pair |
 | Random numbers | None: the same input gives the same result |
 
-With 500 rows and 1,000 points, the function took 0.1 seconds for 3 columns, 0.4 for 5, 1.7 for 10, and 7
-for 20 on our computer.
+With 500 rows and 1,000 points, the function took 0.1 seconds for 3 columns, 0.3 for 5, 1.4 for 10, and 6
+for 20 [on our computer](../../guide/performance.md#times-on-the-theory-pages).
 
 - **Units:** they do not matter, because only the order within a column counts.
 - **Number of pairs:** it grows quickly: 3 for 3 columns, 45 for 10, and 190 for 20. Each can add

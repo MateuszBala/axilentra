@@ -9,6 +9,8 @@ import inspect
 import math
 import pickle
 import sys
+import threading
+import warnings
 from collections.abc import Callable
 from typing import Any
 
@@ -541,6 +543,103 @@ def test_skewed_student_t_beyond_ordinary_numbers() -> None:
         points = [5e-324, 1e-308, -3e61, 1e300]
         for evaluate in (distribution_cumulative, distribution_density):
             assert np.isfinite(evaluate(skewed_student_t_distribution(5, 0.3), points)).all()
+
+
+def test_hyperbolic_probability_does_not_depend_on_the_settings_for_rounding() -> None:
+    # Arrange
+    distribution = normal_inverse_gaussian_distribution(1000, 900)
+
+    # Act & Assert: the density is so small that its product with the spread is not a normal number.
+    with np.errstate(all="raise"):
+        assert distribution_cumulative(distribution, 11) == 1
+
+
+@pytest.mark.parametrize(
+    ("degrees_of_freedom", "point", "probability", "density"),
+    [
+        (0.1, 1e155, 1.3198724418623538e-16, 1.3198724418623539e-172),
+        (0.1, 1e300, 4.1738031371732017e-31, 0),
+        (0.5, 1e155, 1.0141455301466057e-78, 5.0707276507330287e-234),
+        (0.5, 1e300, 3.207009754142229e-151, 0),
+    ],
+)
+def test_student_t_very_far_from_the_center(
+    degrees_of_freedom: float, point: float, probability: float, density: float
+) -> None:
+    # Arrange
+    distribution = student_t_distribution(degrees_of_freedom)
+
+    # Act & Assert
+    with np.errstate(all="raise"):
+        found = distribution_cumulative(distribution, [-point, point])
+        np.testing.assert_allclose(found, [probability, 1 - probability], rtol=1e-12)
+        np.testing.assert_allclose(
+            distribution_density(distribution, [-point, point]), density, rtol=1e-12
+        )
+
+
+def test_tails_have_no_jump_where_the_formula_changes() -> None:
+    # Arrange: the formula changes at 1e150.
+    points = np.array([-1.001e150, -0.999e150])
+    ratio = 0.999 / 1.001
+
+    # Act & Assert
+    for nu in (0.1, 0.9, 1.5):
+        low, high = distribution_cumulative(student_t_distribution(nu), points)
+        assert low / high == pytest.approx(ratio**nu, rel=1e-12)
+    low, high = distribution_cumulative(skewed_student_t_distribution(2.01, 0.3), points)
+    assert low / high == pytest.approx(ratio**2.01, rel=1e-12)
+
+
+def test_hyperbolic_distributions_of_several_threads_keep_warnings_visible(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: the first call waits until the second one hides the warnings, too, and the second one
+    # ends last.
+    stats = pytest.importorskip("scipy.stats")
+    distribution = generalized_hyperbolic_distribution(1, 1.5, 0.3)
+    second_started, first_ended = threading.Event(), threading.Event()
+    calls: list[int] = []
+    integrate = stats.genhyperbolic.cdf
+
+    def wait(*args: Any) -> Any:
+        calls.append(threading.get_ident())
+        if len(calls) == 1:
+            second_started.wait(1)
+        else:
+            second_started.set()
+            first_ended.wait(1)
+        return integrate(*args)
+
+    def evaluate() -> None:
+        distribution_cumulative(distribution, -1)
+        first_ended.set()
+
+    monkeypatch.setattr(stats.genhyperbolic, "cdf", wait)
+    filters = list(warnings.filters)
+    threads = [threading.Thread(target=evaluate) for _ in range(2)]
+
+    # Act
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    # Assert
+    assert len(set(calls)) == 2
+    assert list(warnings.filters) == filters
+
+
+def test_johnson_su_density_very_far_from_the_center() -> None:
+    # Arrange
+    distribution = johnson_su_distribution(1, 0.05)
+    expected = [7.9308073491657553e-235, 1.3725926163446404e-228, 0, 0]
+
+    # Act & Assert
+    with np.errstate(all="raise"):
+        found = distribution_density(distribution, [1e155, -1e160, math.inf, -math.inf])
+        assert distribution_density(johnson_su_distribution(0, 1e306), 1e155) == 0
+    np.testing.assert_allclose(found, expected, rtol=1e-12)
 
 
 def test_wrong_results_of_scipy_become_errors() -> None:

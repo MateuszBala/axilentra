@@ -10,7 +10,7 @@ from numpy.typing import ArrayLike, NDArray
 from axilentra.array_tools import (
     PROBABILITY_TOLERANCE,
     check_finite,
-    to_real_array,
+    to_double_array,
 )
 from axilentra.results import DempsterShaferCombination
 
@@ -55,10 +55,7 @@ def _to_masses(masses: ArrayLike) -> NDArray[np.float64]:
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    numbers = to_real_array(masses, "masses")
-    if numbers.dtype == np.bool_:
-        raise TypeError("masses must be real numbers, not booleans")
-    table = np.asarray(numbers, dtype=np.float64)
+    table = to_double_array(masses, "masses")
     sources, subsets = table.shape
     if sources == 0:
         raise ValueError("masses must have at least one row: give one row for each source")

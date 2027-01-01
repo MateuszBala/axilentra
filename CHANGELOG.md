@@ -43,10 +43,12 @@ series, the public API may change between releases.
 - `axilentra.probability.empirical_copula`: how often several variables are low at the same time. It is
   also the method for the catalog entry C0096.
 - `axilentra.probability.vine_copula`: a model of the dependence of several variables, with one copula
-  for each pair. It returns `axilentra.results.VineCopula` and needs the new extra `pyvinecopulib`.
+  for each pair. It returns `axilentra.results.VineCopula`, which contains an
+  `axilentra.results.VinePair` for each pair, and needs the new extra `pyvinecopulib`.
 - `axilentra.probability.no_u_turn_sampling`: draws from the posterior distribution of a PyMC model, and
   checks of their reliability, returned as `axilentra.results.MarkovChainSample`. It needs the new extra
-  `pymc`.
+  `pymc`. This extra does not work with NumPy 2.6 yet, so its installation replaces a newer NumPy with
+  version 2.5.
 - `axilentra.probability.hierarchical_normal_model`: better estimates for similar groups, such as
   schools or studies, returned as `axilentra.results.HierarchicalNormalModel`. It needs the extra `pymc`.
 - `axilentra.probability.gaussian_variational_inference`: a normal approximation of the posterior
@@ -58,6 +60,8 @@ series, the public API may change between releases.
   document it.
 - `axilentra.array_tools.check_distribution` and `axilentra.array_tools.PROBABILITY_TOLERANCE`: a
   check of probabilities that must have the sum 1, and its tolerance.
+- `axilentra.array_tools.check_choice` and `axilentra.array_tools.to_double_array`: a check of an option
+  given as text, and a conversion that rejects booleans.
 - `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and
   the spread of the sample, without overflow.
 
@@ -67,6 +71,8 @@ series, the public API may change between releases.
   different lengths, and for text are clearer.
 - `axilentra.array_tools.check_single_variable` and `axilentra.array_tools.check_table` have the new
   optional parameter `advice` for the error message.
+- `axilentra.array_tools.to_real_array` converts a pandas table with the data type `boolean` to booleans, and
+  not to `float64`, as for a NumPy array of booleans.
 
 ### Fixed
 

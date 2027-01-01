@@ -7,7 +7,7 @@ from typing import Literal, SupportsIndex, cast
 from numpy.typing import ArrayLike
 
 from axilentra._dispatch import resolve_backend
-from axilentra.array_tools import check_declared_type, check_integer, count_dimensions
+from axilentra.array_tools import check_choice, check_declared_type, check_integer, count_dimensions
 from axilentra.results import PolynomialChaosBasis
 
 
@@ -106,8 +106,7 @@ def polynomial_chaos_basis(
     check_declared_type(points, "points")
     dimensions = count_dimensions(points, "points")
     degree = check_integer(degree, "degree", minimum=0)
-    if polynomials not in ("hermite", "legendre"):
-        raise ValueError(f"polynomials must be 'hermite' or 'legendre', not {polynomials!r}")
+    check_choice(polynomials, "polynomials", ("hermite", "legendre"))
     run = resolve_backend(
         "probability.polynomial_chaos_basis",
         backend,

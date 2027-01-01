@@ -1341,8 +1341,9 @@ The 95% intervals of both methods. Left: the seals. Right: the eight schools.
 
 ### Which result do you use?
 
-The rule is simple. If there is a warning, use the sampler. If there is no warning, the approximation is a
-good first look. For a conclusion that matters, run the sampler once as well.
+The rule is simple. If there is a warning, follow its advice first: for example, subtract the mean from the
+predictors of a regression, or check the formula of a derived value. If the warning stays, use the sampler.
+If there is no warning, the approximation is a good first look. For a conclusion that matters, run the sampler once as well.
 
 ### Exercises
 
@@ -1418,7 +1419,7 @@ Before you use an approximation, answer these questions:
 - Are the data part of the model? If you forget the argument `observed`, the result is only what you assumed
   before, and no warning has to appear.
 - Did I subtract the mean from the predictors of a regression?
-- Is there a `ConvergenceWarning`? Then use the sampler.
+- Is there a `ConvergenceWarning`? Then follow its advice, and use the sampler if the warning stays.
 - Did the sampler have divergent steps with this model? Then solve this first, with a larger
   `target_accept` or another form of the model.
 - Are all quantities that I report part of the model?

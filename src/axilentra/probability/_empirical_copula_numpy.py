@@ -5,8 +5,7 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from axilentra.array_tools import to_sample_and_points
-from axilentra.probability._copula_tools import check_positions, find_ranks
+from axilentra.probability._copula_tools import check_positions, find_ranks, to_copula_input
 
 _BLOCK_SIZE = 2**20
 
@@ -36,11 +35,7 @@ def empirical_copula(values: ArrayLike, points: ArrayLike) -> NDArray[np.float64
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    sample, targets = to_sample_and_points(values, points)
-    if sample.shape[1] < 2:
-        raise ValueError(
-            "values must have at least two columns: a copula describes the relation of variables"
-        )
+    sample, targets = to_copula_input(values, points)
     check_positions(targets)
     positions = find_ranks(sample) / (len(sample) + 1)
     if np.isnan(positions).any():

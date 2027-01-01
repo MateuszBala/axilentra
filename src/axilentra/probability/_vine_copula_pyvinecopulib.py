@@ -14,8 +14,7 @@ import numpy as np
 import pyvinecopulib as pv
 from numpy.typing import ArrayLike, NDArray
 
-from axilentra.array_tools import to_sample_and_points
-from axilentra.probability._copula_tools import check_positions, find_ranks
+from axilentra.probability._copula_tools import check_positions, find_ranks, to_copula_input
 from axilentra.results import VineCopula, VinePair
 
 _FAMILIES = {
@@ -83,12 +82,8 @@ def vine_copula(
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    sample, targets = to_sample_and_points(values, points)
+    sample, targets = to_copula_input(values, points)
     columns = sample.shape[1]
-    if columns < 2:
-        raise ValueError(
-            "values must have at least two columns: a copula describes the relation of variables"
-        )
     if sorted(order) != list(range(columns)):
         raise ValueError(
             f"order must contain each column number from 0 to {columns - 1} once, not {list(order)}"

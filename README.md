@@ -72,6 +72,9 @@ mean([1, 2, 6])  # 3.0
 quantile([1, 2, 6], 0.5)  # 2.0, the median
 ```
 
+The [documentation](https://axilentra.readthedocs.io/en/latest/) contains guides, tutorials, and the theory of
+each method.
+
 ### Install From PyPI
 
 Released versions are published on [PyPI](https://pypi.org/project/axilentra/).
@@ -86,6 +89,9 @@ Some methods need SciPy or scikit-learn. To install them too:
 ```bash
 python -m pip install "axilentra[scipy,scikit-learn]"
 ```
+
+A few methods need other packages, such as PyMC. The
+[installation guide](https://axilentra.readthedocs.io/en/latest/guide/installation.html) lists all extras.
 
 To try unreleased changes, install from source.
 

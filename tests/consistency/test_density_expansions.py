@@ -586,7 +586,7 @@ def test_series_far_from_the_values_is_zero(recwarn: pytest.WarningsRecorder) ->
         (["1", "2"], [0], TypeError, "values"),
         ([1j, 2], [0], TypeError, "real numbers"),
         (np.ma.masked_array([1.0, 2.0], [True, False]), [0], TypeError, "values"),
-        ([[1, 2]], [[0, 1]], UnsupportedCapabilityError, "dimension"),
+        ([[1, 2]], [[0, 1]], UnsupportedCapabilityError, "one dimension, not 2: select one column"),
         ([0, 5e-324], [0], OverflowError, "density"),
         ([1e308, 1.1e308, 1.2e308], [0], OverflowError, "sum"),
     ],

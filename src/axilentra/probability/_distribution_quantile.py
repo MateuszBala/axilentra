@@ -7,7 +7,7 @@ from typing import overload
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from axilentra.array_tools import to_real_array
+from axilentra.array_tools import to_double_array
 from axilentra.errors import ConvergenceError
 from axilentra.probability._distribution_tools import check_type, evaluate_distribution
 from axilentra.results import Distribution
@@ -89,10 +89,8 @@ def distribution_quantile(
     2.1318
     """
     check_type(distribution)
-    array = to_real_array(probabilities, "probabilities")
-    if array.dtype == bool:
-        raise TypeError("probabilities must be real numbers, not booleans")
-    flat = np.asarray(array, dtype=np.float64).ravel()
+    array = to_double_array(probabilities, "probabilities")
+    flat = array.ravel()
     outside = (flat < 0) | (flat > 1)
     if outside.any():
         raise ValueError(f"probabilities must be from 0 to 1, not {flat[outside][0]}")

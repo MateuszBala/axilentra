@@ -169,6 +169,10 @@ numbers.
 
 **Describing how variables depend on each other**
 
+`vine_copula` needs the extra `pyvinecopulib`. Install it with
+`python -m pip install "axilentra[pyvinecopulib]"`. If the topic is new to you, start with the guide
+[Vine copulas, step by step](../theory/guides/vine_copulas.md).
+
 | Method | What it does | Backends | Extra | Theory |
 | --- | --- | --- | --- | --- |
 | `empirical_copula` | Computes how often several variables are low at the same time. | `"numpy"` | — | [Empirical copula](../theory/probability/empirical_copula.md) |
@@ -194,7 +198,14 @@ compares them with examples.
 
 **Learning unknown numbers from data**
 
-These methods need the extra `pymc`. Install it with `python -m pip install "axilentra[pymc]"`.
+These methods need the extra `pymc`. Install it with `python -m pip install "axilentra[pymc]"`. It does not
+work with NumPy 2.6 yet, so pip and uv replace a newer NumPy with version 2.5. The
+[installation guide](../guide/installation.md#requirements) explains how to avoid this.
+
+If the topic is new to you, start with the guide
+[Bayesian sampling, step by step](../theory/guides/bayesian_sampling.md). The guides to
+[hierarchical models](../theory/guides/hierarchical_models.md) and
+[variational inference](../theory/guides/variational_inference.md) continue from there.
 
 | Method | What it does | Backends | Extra | Theory |
 | --- | --- | --- | --- | --- |
@@ -214,6 +225,11 @@ known.
   If draws diverge, use a larger `target_accept` or another form of the model instead. The approximation
   is not always faster, and it was clearly faster only for a model for which it warned.
   Its means are often good, but its standard deviations can be clearly wrong.
+
+The number `draws` has a different meaning in each function. `no_u_turn_sampling` returns this many draws
+for each chain, so the default of 4 chains gives four times as many. `hierarchical_normal_model` returns
+exactly this many rows. In `gaussian_variational_inference`, it is the number of draws from the finished
+approximation.
 
 All three check their own result. A problem that may change the result gives an
 `axilentra.errors.ConvergenceWarning`. If the result is not usable, they raise
@@ -238,6 +254,8 @@ These rules hold for every function:
   `NaN` as an interval that is empty or unknown, the three functions that evaluate a distribution
   return `NaN` for a point that is `NaN`, and `empirical_copula` returns only `NaN` if the data contain
   `NaN`.
+- In a pandas `Series`, `pandas.NA` counts as `NaN`. A `DataFrame` with `pandas.NA` in one of several
+  columns raises `TypeError`, also in the functions that accept `NaN`.
 - The expansions of a density are approximations. They can be negative.
 - Probabilities must have the sum 1, with a tolerance of 0.000001. A larger difference raises an error,
   because a wrong sum is usually a sign of wrong data. Within the tolerance, most functions use the

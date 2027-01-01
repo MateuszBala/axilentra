@@ -25,6 +25,7 @@ __all__ = [
     "PROBABILITY_TOLERANCE",
     "REAL_TYPES",
     "check_axis",
+    "check_choice",
     "check_declared_type",
     "check_distribution",
     "check_finite",
@@ -56,6 +57,7 @@ __all__ = [
     "scale_to_unit",
     "sum_real_array",
     "sum_real_numbers",
+    "to_double_array",
     "to_numbers",
     "to_observations",
     "to_real_array",
@@ -346,10 +348,40 @@ def check_number(
     number = float(cast(Any, value))
     inside = (above < number if minimum is None else minimum <= number) and number < below
     if not (inside and math.isfinite(number)):
-        limits = [f"above {above:g}" if minimum is None else f"at least {minimum:g}"]
-        limits += [] if below == math.inf else [f"below {below:g}"]
-        raise ValueError(f"{name} must be finite and {' and '.join(limits)}, not {number}")
+        limits = ["finite"]
+        if minimum is not None:
+            limits.append(f"at least {minimum:g}")
+        elif above != -math.inf:
+            limits.append(f"above {above:g}")
+        if below != math.inf:
+            limits.append(f"below {below:g}")
+        raise ValueError(f"{name} must be {' and '.join(limits)}, not {number}")
     return number
+
+
+def check_choice(value: object, name: str, choices: Sequence[str]) -> None:
+    """Require one of several texts.
+
+    Parameters
+    ----------
+    value : object
+        Text given by the caller.
+    name : str
+        Name of the parameter for error messages.
+    choices : sequence of str
+        Allowed texts.
+
+    Raises
+    ------
+    TypeError
+        If ``value`` is not a string.
+    ValueError
+        If ``value`` is not allowed.
+    """
+    if not isinstance(value, str):
+        raise TypeError(f"{name} must be a string")
+    if value not in choices:
+        raise ValueError(f"{name} must be {' or '.join(map(repr, choices))}, not {value!r}")
 
 
 def to_numbers(values: ArrayLike, name: str) -> NDArray[np.float64]:
@@ -377,12 +409,10 @@ def to_numbers(values: ArrayLike, name: str) -> NDArray[np.float64]:
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    numbers = to_real_array(values, name)
-    if numbers.dtype == np.bool_:
-        raise TypeError(f"{name} must be real numbers, not booleans")
+    numbers = to_double_array(values, name)
     if numbers.ndim > 1:
         raise ValueError(f"{name} must be one number or a one-dimensional sequence")
-    return np.asarray(numbers, dtype=np.float64)
+    return numbers
 
 
 def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
@@ -555,9 +585,12 @@ def count_dimensions(values: object, name: str = "values") -> int:
             break
         current = current[0]
     if dimensions == 0:
+        kind = type(values).__name__
+        if isinstance(values, np.ndarray):
+            kind = "an array without dimensions"
         raise TypeError(
             f"{name} must be a sequence or an array with at least one dimension, "
-            f"such as a list, not {type(values).__name__}"
+            f"such as a list, not {kind}"
         )
     return dimensions
 
@@ -733,9 +766,45 @@ def to_real_array(values: ArrayLike, name: str = "values") -> NDArray[Any]:
                 kind = "text" if dtype.kind in ("U", "S", "T") else dtype
                 raise TypeError(f"{name} must be real numbers of at most 64 bits, not {kind}")
         check_real_elements(array.ravel(), name)
-        return array.astype(np.float64)
+        # pandas also uses objects for a table of nullable booleans. For numbers, this search ends
+        # at the first element.
+        only_booleans = array.size > 0 and all(type(element) is bool for element in array.flat)
+        return array.astype(np.bool_ if only_booleans else np.float64)
     check_declared_type(array, name)
     return array
+
+
+def to_double_array(values: ArrayLike, name: str = "values") -> NDArray[np.float64]:
+    """Convert input to double precision and reject booleans.
+
+    Use this for numbers such as probabilities, for which a boolean is probably a mistake. If only a
+    part of the values are booleans, they become 0 and 1, as in NumPy.
+
+    Parameters
+    ----------
+    values : array_like
+        Real numbers of any shape.
+    name : str, default "values"
+        Name of the parameter for error messages.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``float64`` array of the same shape. It can share memory with the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are booleans or not supported real numbers.
+    ValueError
+        If nested sequences have unequal lengths.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    numbers = to_real_array(values, name)
+    if numbers.dtype == np.bool_:
+        raise TypeError(f"{name} must be real numbers, not booleans")
+    return np.asarray(numbers, dtype=np.float64)
 
 
 def sum_real_numbers(values: Sequence[float] | NDArray[Any]) -> float:

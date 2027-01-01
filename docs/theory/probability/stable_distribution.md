@@ -312,21 +312,22 @@ backend `"scipy"` always uses the defaults.
 
 **What our solution costs.** To be fair, it has disadvantages too:
 
-- It is about 730 lines of difficult code, with comments, that Axilentra must maintain. SciPy has many more
+- It is almost 800 lines of difficult code, with comments, that Axilentra must maintain. SciPy has many more
   users who can find mistakes. To compensate for this, the tests compare our results with exact formulas,
   with values from mpmath, and with SciPy in the range where SciPy is right. At 91 random points with a
   stability from 0.6 to 2, the largest difference from mpmath was $2 \cdot 10^{-16}$.
 - It accepts only a stability of at least 0.1. The backend `"scipy"` has the same limit here.
-- It is not fast in absolute terms. 100,000 points took 7 to 11 seconds on our busy computer, and 1,000
-  quantiles about 1 second. A simple distribution needs a small fraction of this.
+- It is not fast in absolute terms. 100,000 points took between 4 and 5 seconds [on our
+  computer](../../guide/performance.md#times-on-the-theory-pages), and 1,000 quantiles 0.3 seconds. A
+  simple distribution needs a small fraction of this.
 
 It is not slower than SciPy, though. On the same computer, with the stability 1.5 and the skew 0.5:
 
 | Task | Backend `"numpy"` | Backend `"scipy"` |
 | --- | --- | --- |
-| 2,000 densities | 0.2 s | 3.1 s |
-| 2,000 cumulative probabilities | 0.2 s | 0.5 s |
-| 200 quantiles | 0.2 s | 2.3 s |
+| 2,000 densities | 0.08 s | 0.63 s |
+| 2,000 cumulative probabilities | 0.08 s | 0.17 s |
+| 200 quantiles | 0.06 s | 0.58 s |
 
 The times depend on the computer. Look at the ratios.
 
@@ -504,6 +505,7 @@ is smallest on the imaginary axis. All calculations use the form S0, because it 
   limit on one side. For a stability close to 0.1, some quantiles are so close to this limit that the distance
   has only a few correct digits. They raise `ConvergenceError`. For the stability 0.1, this starts at a
   probability of about $10^{-5}$, for 0.12 at $10^{-7}$, for 0.14 at $10^{-12}$, and for 0.16 at $10^{-17}$.
+  Above 0.17, it concerns only probabilities below about $10^{-22}$, and from 0.3 on, we found no such case.
   The same can happen if the skew is almost 1 or −1.
 - **Equality:** two distributions with different backends or different forms are not equal, even if they
   describe the same curve.

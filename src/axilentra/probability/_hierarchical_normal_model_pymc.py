@@ -14,6 +14,7 @@ from axilentra.array_tools import check_overflow
 from axilentra.probability._hierarchical_tools import find_mismatch, find_scale
 from axilentra.probability._pymc_tools import (
     diagnose_chains,
+    exact_arithmetic,
     failure,
     judge_chains,
     run_chains,
@@ -66,7 +67,8 @@ def _draw_mean_and_spread(
     import pymc as pm
     import pytensor.tensor as pt
 
-    with pm.Model(model=None) as model:  # None: independent of a surrounding model of the caller
+    # None: independent of a surrounding model of the caller
+    with exact_arithmetic(), pm.Model(model=None) as model:
         spread = pm.HalfCauchy("spread", scale, initval=1.0)
         # The uncertainty of the mean grows with the spread. In units of this width, it does not,
         # so the sampler needs no steps of very different sizes.

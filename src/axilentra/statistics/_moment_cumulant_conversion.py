@@ -8,7 +8,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from axilentra._dispatch import resolve_backend
-from axilentra.array_tools import check_declared_type, count_dimensions
+from axilentra.array_tools import check_choice, check_declared_type, count_dimensions
 
 
 def moment_cumulant_conversion(
@@ -98,10 +98,7 @@ def moment_cumulant_conversion(
     >>> moment_cumulant_conversion([0, 1, 0, 0], "moments").tolist()
     [0.0, 1.0, 0.0, 3.0]
     """
-    if not isinstance(target, str):
-        raise TypeError("target must be a string")
-    if target not in ("cumulants", "moments"):
-        raise ValueError(f"target must be 'cumulants' or 'moments', not {target!r}")
+    check_choice(target, "target", ("cumulants", "moments"))
     check_declared_type(values)
     run = resolve_backend(
         "statistics.moment_cumulant_conversion", backend, dimensions=count_dimensions(values)

@@ -20,7 +20,7 @@ from conftest import WRONG_MODELS, assert_same, build, measurement, undefined
 
 from axilentra.errors import ConvergenceError, ConvergenceWarning
 from axilentra.probability import no_u_turn_sampling
-from axilentra.probability._pymc_tools import diagnose_chains
+from axilentra.probability._pymc_tools import diagnose_chains, exact_arithmetic
 from axilentra.results import MarkovChainSample
 
 
@@ -32,7 +32,10 @@ def sample() -> MarkovChainSample:
 
 
 def test_draws_agree_with_the_exact_distribution(sample: MarkovChainSample) -> None:
+    # Arrange
     error = float(sample.standard_errors["x"])
+
+    # Assert
     assert abs(sample.draws["x"].mean() - 58 / 5) < 5 * error
     assert error < 0.1
     assert sample.draws["x"].std() == pytest.approx((16 / 5) ** 0.5, rel=0.08)
@@ -40,7 +43,10 @@ def test_draws_agree_with_the_exact_distribution(sample: MarkovChainSample) -> N
 
 
 def test_form_of_the_result(sample: MarkovChainSample) -> None:
+    # Arrange
     names = ["x", "table", "empty", "double", "constant", "large"]
+
+    # Assert
     for field in ("draws", "convergence_ratios", "effective_sizes", "standard_errors"):
         assert list(getattr(sample, field)) == names
     assert sample.draws["table"].shape == (4, 1000, 2, 3)
@@ -218,11 +224,13 @@ def test_diagnostics_of_independent_and_separate_chains() -> None:
 
 @pytest.mark.parametrize(("body", "message"), WRONG_MODELS)
 def test_a_wrong_model_is_rejected(body: Callable[[], object], message: str) -> None:
+    # Act & Assert
     with pytest.raises(ValueError, match=message):
         no_u_turn_sampling(build(body), 100)
 
 
 def test_something_else_than_a_model_is_rejected() -> None:
+    # Act & Assert
     with pytest.raises(TypeError, match="model must be a pymc.Model, not int"):
         no_u_turn_sampling(5, 100)  # type: ignore[arg-type]
 
@@ -233,6 +241,7 @@ def _funnel() -> None:
 
 
 def test_a_narrow_funnel_is_an_error() -> None:
+    # Act & Assert
     with pytest.raises(ConvergenceError, match="diverged.* Use a target_accept closer to 1"):
         no_u_turn_sampling(build(_funnel), 500)
 
@@ -282,13 +291,17 @@ def test_ctrl_c_stops_all_chains(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_an_error_names_missing_data_and_undefined_values_too() -> None:
+    # Arrange
     def far_peaks() -> None:
         x = pm.NormalMixture("x", [0.5, 0.5], [-40, 40], [1, 1])
         pm.Deterministic("root", pt.sqrt(x))
 
+    # Act & Assert
     with pytest.raises(ConvergenceError) as caught:
         no_u_turn_sampling(build(far_peaks), 200, warmup=200, chains=8)
     message = str(caught.value)
+
+    # Assert
     assert "the chains disagree" in message
     assert "'root' is infinite or NaN in" in message
     assert "The model has no data, so check whether" in message
@@ -300,10 +313,13 @@ def _ordered() -> None:
 
 
 def test_a_model_that_is_impossible_only_at_the_start_is_sampled() -> None:
+    # Act
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", ConvergenceWarning)  # the edge of the region
         result = no_u_turn_sampling(build(_ordered), 1000)
     first, second = np.moveaxis(result.draws["x"], -1, 0)
+
+    # Assert
     assert (first < second).all()
     # The smaller one of two standard normal numbers has the mean -1 / sqrt(pi).
     assert first.mean() == pytest.approx(-1 / np.sqrt(np.pi), abs=0.1)
@@ -389,3 +405,71 @@ def test_two_threads_do_not_change_the_results() -> None:
     assert pytensor.config.numba__fastmath is setting
     for seed in (0, 1):
         assert_same(results[seed], no_u_turn_sampling(measurement(), 300, seed=seed))
+
+
+def test_overlapping_threads_do_not_leave_pytensor_in_a_slow_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: PyTensor changes its mode for a moment. The first call waits until the second one has
+    # changed the mode, too, and the second one restores it last.
+    mode = pytensor.config.mode
+    second_started, first_ended = threading.Event(), threading.Event()
+    sample = pm.sample
+    calls = []
+
+    def sample_with_other_mode(*args: Any, **options: Any) -> Any:
+        calls.append(threading.get_ident())
+        first = len(calls) == 1
+        with pytensor.config.change_flags(mode="FAST_COMPILE"):
+            if first:
+                second_started.wait(3)
+            else:
+                second_started.set()
+                first_ended.wait(3)
+        if first:
+            first_ended.set()
+        return sample(*args, **options)
+
+    monkeypatch.setattr(pm, "sample", sample_with_other_mode)
+    threads = [
+        threading.Thread(target=no_u_turn_sampling, args=(measurement(), 500)) for _ in range(2)
+    ]
+
+    # Act
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    # Assert
+    assert len(set(calls)) == 2
+    assert pytensor.config.mode == mode
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="this system cannot copy a process")
+@pytest.mark.filterwarnings("ignore:.*fork:DeprecationWarning")
+def test_a_copied_process_does_not_wait_for_a_thread_that_it_does_not_have() -> None:
+    # Arrange
+    started, finish = threading.Event(), threading.Event()
+
+    def hold() -> None:
+        with exact_arithmetic():
+            started.set()
+            finish.wait(30)
+
+    thread = threading.Thread(target=hold)
+    thread.start()
+    started.wait(30)
+
+    # Act
+    child = os.fork()
+    if child == 0:
+        signal.alarm(10)  # ends the new process if it waits forever
+        with exact_arithmetic():
+            os._exit(0)
+    status = os.waitpid(child, 0)[1]
+    finish.set()
+    thread.join()
+
+    # Assert
+    assert status == 0

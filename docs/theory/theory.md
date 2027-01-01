@@ -88,6 +88,10 @@ probability/hellinger_distance.md
 probability/polynomial_chaos_basis.md
 ```
 
+The guides teach one topic in small steps, with examples and exercises. If you want to learn from data with
+PyMC and the topic is new to you, start with
+[Bayesian sampling, step by step](guides/bayesian_sampling.md).
+
 ```{toctree}
 :maxdepth: 1
 :caption: Guides

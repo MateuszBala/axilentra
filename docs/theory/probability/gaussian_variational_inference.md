@@ -30,6 +30,13 @@ identifier is `probability.gaussian_variational_inference` and the source catalo
 
 ## Axilentra usage
 
+The function needs PyMC, which the `pymc` extra installs. This extra does not work with NumPy 2.6 yet, see the
+[installation guide](../../guide/installation.md#requirements).
+
+```bash
+python -m pip install "axilentra[pymc]"
+```
+
 ```python
 import pymc as pm
 
@@ -57,7 +64,7 @@ hand.
 The full signature is
 `gaussian_variational_inference(model, *, iterations=20_000, draws=4000, seed=0, backend=None)`. See the
 [API reference](../../api/probability.md) for accepted types and errors. The function is available from
-version 0.5.0. It needs the extra `pymc`, which you install with `pip install "axilentra[pymc]"`.
+version 0.5.0.
 
 **Put every quantity that you need into the model.** The function judges only the variables of the model.
 Sums and differences that you calculate later from `draws` are not checked, and their uncertainty can be
@@ -254,7 +261,7 @@ are our own, from tests with known distributions. The last one is necessary beca
 meaning if all weights are almost equal.
 
 (variational-misses)=
-### Three errors without a warning
+### Three errors, often without a warning
 
 **No warning does not prove that the uncertainty is right.** We know three cases. Here are the standard
 deviations:
@@ -263,14 +270,15 @@ deviations:
 | --- | --- | --- | --- |
 | Heavy tails: t-distribution, 3 degrees of freedom | 1.73 | 1.25 to 1.27 | 0.09 to 0.11 |
 | Two peaks at −5 and 5 with the width 1 | 5.10 | 0.99 to 1.01 | below 0.01 |
-| Sum of 20 variables, correlation 0.1, from `draws` | 7.6 | 4.3 to 4.4 | 0.05 |
+| Sum of 20 variables, correlation 0.1, from `draws` | 7.6 | 4.3 to 4.5 | 0.04 to 0.08 |
 
 1. **Heavy tails.** The weights would show the problem only with points far away, and $q$ almost never
    goes there.
 2. **A missed peak.** The approximation fits one peak perfectly. It has no point in the other one, so it
    cannot know about it.
-3. **Sums from `draws`.** Each of the 20 standard deviations is only about 3% too small. This is no
-   reason for a warning. But in the sum, all small errors point in the same direction.
+3. **Sums from `draws`.** Each of the 20 standard deviations is only about 3% too small. This is
+   usually no reason for a warning: only two of ten runs with different seeds gave one. But in the sum, all
+   small errors point in the same direction.
 
 There is a remedy for the third case. Add the sum to the model:
 
@@ -278,7 +286,7 @@ There is a remedy for the third case. Add the sum to the model:
 pm.Deterministic("total", pm.math.sum(x))
 ```
 
-Then the function judges it as well: `correction` rises from 0.05 to 0.72, and you get the warning. This
+Then the function judges it as well: `correction` rises from about 0.05 to 0.72, and you get the warning. This
 does not repair the number, which stays 4.3. It only tells you that you need [no-U-turn
 sampling](no_u_turn_sampling.md).
 

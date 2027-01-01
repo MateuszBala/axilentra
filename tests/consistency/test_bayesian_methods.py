@@ -47,23 +47,33 @@ CALLS: list[Callable[..., Any]] = [
 
 
 def test_scale_by_hand() -> None:
+    # Act
     # Q = 4, and the variance between groups is 2 / (0.09 - 0.0033 / 0.09) = 37.5; the median is 5.
     found = find_scale(np.array([10.0, 20, 30]), np.array([5.0, 5, 10]))
+
+    # Assert
     assert found == pytest.approx(62.5**0.5)
 
 
 def test_scale_of_groups_without_visible_differences_is_the_median_error() -> None:
+    # Act & Assert
     assert find_scale(*SCHOOLS) == pytest.approx(11)
 
 
 @pytest.mark.parametrize("factor", [2.0**40, 1e150, 1e-150])
 def test_scale_follows_the_units(factor: float) -> None:
+    # Arrange
     y, s = SCHOOLS
+
+    # Act & Assert
     assert find_scale(y * factor + 3 * factor, s * factor) == pytest.approx(11 * factor)
 
 
 def test_one_useless_group_does_not_change_the_scale() -> None:
+    # Act
     found = find_scale(np.array([10.0, 12, 11, 11]), np.array([1.0, 1, 1, 1000]))
+
+    # Assert
     assert found == pytest.approx(1)
 
 
@@ -186,7 +196,10 @@ def test_mismatch_of_extreme_numbers_is_finite(scale: float, error: float) -> No
 
 
 def test_source_is_vectorized() -> None:
+    # Act
     result = checks.check_source_file(str(_hierarchical_tools.__file__))
+
+    # Assert
     assert result.passed, result.details
 
 
@@ -209,29 +222,34 @@ def test_source_is_vectorized() -> None:
 def test_wrong_groups_are_rejected(
     estimates: list[float], errors: list[float], message: str
 ) -> None:
+    # Act & Assert
     with pytest.raises(ValueError, match=message):
         hierarchical_normal_model(estimates, errors, 10)
 
 
 def test_a_table_of_groups_is_rejected() -> None:
+    # Act & Assert
     with pytest.raises(UnsupportedCapabilityError, match="standard_errors must have one dimension"):
         hierarchical_normal_model([1, 2], [[1, 1]], 10)
 
 
 @pytest.mark.parametrize("values", [["a", "b"], [1j, 2], np.ma.array([1.0, 2])])
 def test_groups_of_an_unsupported_type_are_rejected(values: Any) -> None:
+    # Act & Assert
     with pytest.raises(TypeError):
         hierarchical_normal_model(values, [1, 1], 10)
 
 
 @pytest.mark.parametrize("scale", [0, -1, np.nan, np.inf])
 def test_spread_scale_outside_the_limits_is_rejected(scale: float) -> None:
+    # Act & Assert
     with pytest.raises(ValueError, match="spread_scale must be finite and above 0"):
         hierarchical_normal_model([1, 2], [1, 1], 10, spread_scale=scale)
 
 
 @pytest.mark.parametrize("scale", [True, "1", [1.0]])
 def test_spread_scale_of_an_unsupported_type_is_rejected(scale: Any) -> None:
+    # Act & Assert
     with pytest.raises(TypeError, match="spread_scale"):
         hierarchical_normal_model([1, 2], [1, 1], 10, spread_scale=scale)
 
@@ -248,6 +266,7 @@ def test_spread_scale_of_an_unsupported_type_is_rejected(scale: Any) -> None:
     ],
 )
 def test_options_of_the_sampler_outside_the_limits_are_rejected(options: dict[str, Any]) -> None:
+    # Act & Assert
     with pytest.raises(ValueError, match=next(iter(options))):
         no_u_turn_sampling(None, **{"draws": 100} | options)  # type: ignore[arg-type]
 
@@ -256,6 +275,7 @@ def test_options_of_the_sampler_outside_the_limits_are_rejected(options: dict[st
 def test_options_of_the_hierarchical_model_outside_the_limits_are_rejected(
     options: dict[str, Any],
 ) -> None:
+    # Act & Assert
     with pytest.raises(ValueError, match=next(iter(options))):
         hierarchical_normal_model([1, 2], [1, 1], **{"draws": 10} | options)
 
@@ -264,18 +284,21 @@ def test_options_of_the_hierarchical_model_outside_the_limits_are_rejected(
 def test_options_of_the_approximation_outside_the_limits_are_rejected(
     options: dict[str, Any],
 ) -> None:
+    # Act & Assert
     with pytest.raises(ValueError, match=next(iter(options))):
         gaussian_variational_inference(None, **options)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("call", CALLS)
 def test_a_seed_that_is_not_an_integer_is_rejected(call: Callable[..., Any]) -> None:
+    # Act & Assert
     with pytest.raises(TypeError, match="seed must be an integer"):
         call(seed=1.0)
 
 
 @pytest.mark.parametrize("call", CALLS)
 def test_an_unknown_backend_is_rejected(call: Callable[..., Any]) -> None:
+    # Act & Assert
     with pytest.raises(UnknownBackendError, match="'pymc'"):
         call(backend="numpy")
 
@@ -283,5 +306,6 @@ def test_an_unknown_backend_is_rejected(call: Callable[..., Any]) -> None:
 @pytest.mark.skipif(find_spec("pymc") is not None, reason="PyMC is installed")
 @pytest.mark.parametrize("call", CALLS)
 def test_the_missing_extra_is_named(call: Callable[..., Any]) -> None:
+    # Act & Assert
     with pytest.raises(BackendUnavailableError, match=r"axilentra\[pymc\]"):
         call()

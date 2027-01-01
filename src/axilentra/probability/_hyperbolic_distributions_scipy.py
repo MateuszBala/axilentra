@@ -7,7 +7,6 @@ compute into errors.
 
 from __future__ import annotations
 
-import warnings
 from collections.abc import Mapping
 from typing import Any
 
@@ -17,6 +16,7 @@ from scipy import stats
 from scipy.optimize import elementwise
 from scipy.special import kve
 
+from axilentra._warnings import hide_warnings
 from axilentra.errors import ConvergenceError, UnsupportedCapabilityError
 from axilentra.probability._distribution_backends import WHOLE_LINE, PointError, run_standard
 
@@ -145,8 +145,7 @@ class _StandardDistribution:
         """
         density = self.find_density(points)
         result = np.zeros(points.shape)
-        with warnings.catch_warnings(), np.errstate(all="ignore"):
-            warnings.simplefilter("ignore")
+        with hide_warnings(), np.errstate(all="ignore"):
             for side, function in (
                 (False, stats.genhyperbolic.cdf),
                 (True, stats.genhyperbolic.sf),
@@ -154,8 +153,8 @@ class _StandardDistribution:
                 chosen = (density > 0) & (upper == side)
                 if chosen.any():
                     result[chosen] = function(points[chosen], *self.shape)
-        # A missed peak gives 0, although the density is not small.
-        lost = np.isnan(density) | ((result == 0) & (density * self.deviation > 1e-15))
+            # A missed peak gives 0, although the density is not small.
+            lost = np.isnan(density) | ((result == 0) & (density * self.deviation > 1e-15))
         if strict and lost.any():
             raise PointError(
                 "SciPy cannot integrate the density at the point {point}", points[lost][0]

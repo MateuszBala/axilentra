@@ -28,6 +28,7 @@ def approximation() -> GaussianVariationalInference:
 def test_a_normal_distribution_is_found_exactly(
     approximation: GaussianVariationalInference,
 ) -> None:
+    # Assert
     assert approximation.means["x"] == pytest.approx(58 / 5, abs=0.05 * 1.79)
     assert approximation.standard_deviations["x"] == pytest.approx((16 / 5) ** 0.5, rel=0.05)
     # The bound reaches the logarithm of the evidence, log N(12; 10, 20).
@@ -38,7 +39,10 @@ def test_a_normal_distribution_is_found_exactly(
 
 
 def test_form_of_the_result(approximation: GaussianVariationalInference) -> None:
+    # Arrange
     names = ["x", "table", "empty", "double", "constant", "large"]
+
+    # Assert
     for field in ("means", "standard_deviations", "draws"):
         assert list(getattr(approximation, field)) == names
     assert approximation.draws["table"].shape == (4000, 2, 3)
@@ -53,8 +57,11 @@ def test_same_seed_repeats_the_result_without_output(
     capfd: pytest.CaptureFixture[str],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
+    # Act
     with np.errstate(all="raise"), caplog.at_level(logging.DEBUG, logger="pymc"):
         again = gaussian_variational_inference(measurement())
+
+    # Assert
     assert_same(approximation, again)
     assert not caplog.records
     assert capfd.readouterr() == ("", "")
@@ -139,9 +146,12 @@ def test_only_the_shape_of_the_weights_can_give_a_warning() -> None:
 
 
 def test_a_skewed_distribution_gets_a_too_large_deviation() -> None:
+    # Act & Assert
     # For an exponential distribution, the mean is exact, and the deviation is sqrt(e - 1), not 1.
     with pytest.warns(ConvergenceWarning):
         result = gaussian_variational_inference(build(lambda: pm.Exponential("x", 1)))
+
+    # Assert
     assert result.means["x"] == pytest.approx(1, abs=0.05)
     assert result.standard_deviations["x"] == pytest.approx((np.e - 1) ** 0.5, rel=0.05)
     # Inverse weights would give a shape near 2.6.
@@ -266,10 +276,13 @@ def test_a_constant_does_not_change() -> None:
 
 
 def test_the_seed_changes_the_draws() -> None:
+    # Act
     first, second = (
         gaussian_variational_inference(build(_standard), iterations=5000, seed=seed)
         for seed in (0, 1)
     )
+
+    # Assert
     assert not np.isin(first.draws["x"], second.draws["x"]).any()
     assert not np.array_equal(first.lower_bounds, second.lower_bounds)
 
@@ -277,44 +290,58 @@ def test_the_seed_changes_the_draws() -> None:
 def test_the_number_of_draws_does_not_change_the_approximation(
     approximation: GaussianVariationalInference,
 ) -> None:
+    # Act
     other = gaussian_variational_inference(measurement(), draws=7)
+
+    # Assert
     assert other.draws["table"].shape == (7, 2, 3)
     np.testing.assert_array_equal(other.means["x"], approximation.means["x"])
 
 
 def test_more_draws_than_the_checks_need_are_returned() -> None:
+    # Act
     result = gaussian_variational_inference(build(_standard), draws=60_000, iterations=5000)
+
+    # Assert
     assert np.unique(result.draws["x"]).shape == (60_000,)
 
 
 @pytest.mark.parametrize(("body", "message"), WRONG_MODELS)
 def test_a_wrong_model_is_rejected(body: Callable[[], object], message: str) -> None:
+    # Act & Assert
     with pytest.raises(ValueError, match=message):
         gaussian_variational_inference(build(body))
 
 
 def test_another_start_helps_if_the_density_is_0_at_the_usual_one() -> None:
+    # Arrange
     def without_0(start: float | None) -> None:
         x = pm.Normal("x", 0, 1, initval=start)
         pm.Potential("hole", pt.switch(pt.eq(x, 0), -np.inf, 0.0))
 
+    # Act & Assert
     with pytest.raises(ValueError, match="because of hole.* the argument initval"):
         gaussian_variational_inference(build(lambda: without_0(None)))
     result = gaussian_variational_inference(build(lambda: without_0(1.0)))
+
+    # Assert
     assert result.means["x"] == pytest.approx(0, abs=0.05)
     assert result.standard_deviations["x"] == pytest.approx(1, rel=0.05)
 
 
 def test_a_warning_about_a_model_without_data_says_so() -> None:
+    # Arrange
     def related() -> None:
         x = pm.Normal("x", 0, 1)
         pm.Normal("y", x, 0.3)
 
+    # Act & Assert
     with pytest.warns(ConvergenceWarning, match="The model has no data, so check whether"):
         gaussian_variational_inference(build(related))
 
 
 def test_something_else_than_a_model_is_rejected() -> None:
+    # Act & Assert
     with pytest.raises(TypeError, match="model must be a pymc.Model, not int"):
         gaussian_variational_inference(5)  # type: ignore[arg-type]
 
@@ -348,7 +375,12 @@ def test_an_infinite_density_during_the_run_is_an_error(monkeypatch: pytest.Monk
 
 @pytest.mark.slow
 def test_variables_in_very_different_units() -> None:
+    # Arrange
     scales = np.geomspace(0.01, 100, 5)
     model = build(lambda: pm.Normal("x", 10 * scales, scales, shape=5))
+
+    # Act
     result = gaussian_variational_inference(model)
+
+    # Assert
     np.testing.assert_allclose(result.standard_deviations["x"], scales, rtol=0.05)

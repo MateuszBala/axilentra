@@ -1027,9 +1027,11 @@ mostly so far down that it is refused. This table is the same for one direction 
 changes is how far you have to go. With one direction, two typical places are about 1.4 apart, and a step
 of the length 2.4 crosses most of the landscape. With fifty directions, they are about 10 apart. (The
 difference has the variance $1 + 1 = 2$ in each direction. The squares of all directions add up, as in the
-theorem of Pythagoras. So the square of the distance is about $50 \cdot 2 = 100$.) Steps of this length are practically never accepted. The steps that are accepted are
-short compared with the landscape, and so the walk crawls. The next chapter uses more knowledge about the
-landscape than its height.
+theorem of Pythagoras. So the square of the distance is about $50 \cdot 2 = 100$.)
+
+But steps of the length 10 are practically never accepted. The steps that are accepted are short compared
+with the landscape, and so the walk crawls. The next chapter uses more knowledge about the landscape than
+its height.
 
 ### Exercises
 
@@ -1942,9 +1944,10 @@ Without `look_at`, our run stops with this error:
 
 > ConvergenceError: The draws are not usable: the chains disagree: R-hat is 1.143 for 'v'; the draws are
 > worth only 16 independent ones for 'v'; 433 draw(s) diverged, so a part of the distribution may be
-> missing. Use a target_accept closer to 1. If that does not help, write the model in another form; see the
-> theory page. The model has no data, so check whether the argument 'observed' of a variable is missing. The
-> attribute 'result' of this error contains the result, to find out what went wrong
+> missing. Use a target_accept closer to 1. If that does not help, write the model in another form, see
+> https://axilentra.readthedocs.io/en/latest/theory/probability/no_u_turn_sampling.html.
+> The model has no data, so check whether the argument 'observed' of a variable is missing. The attribute
+> 'result' of this error contains the result, to find out what went wrong
 
 You can now read every word of it. (This model has no data on purpose.) Never hide such a message in real
 work. Here, we do it only to look at the draws.
