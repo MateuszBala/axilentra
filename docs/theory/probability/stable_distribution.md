@@ -504,6 +504,7 @@ is smallest on the imaginary axis. All calculations use the form S0, because it 
   limit on one side. For a stability close to 0.1, some quantiles are so close to this limit that the distance
   has only a few correct digits. They raise `ConvergenceError`. For the stability 0.1, this starts at a
   probability of about $10^{-5}$, for 0.12 at $10^{-7}$, for 0.14 at $10^{-12}$, and for 0.16 at $10^{-17}$.
+  The same can happen if the skew is almost 1 or −1.
 - **Equality:** two distributions with different backends or different forms are not equal, even if they
   describe the same curve.
 - **Parameters are not estimated:** the functions evaluate a distribution that you describe.

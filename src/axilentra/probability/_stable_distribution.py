@@ -109,8 +109,9 @@ def stable_distribution(
     those very close to the center.
 
     With the default backend, 100,000 points take about ten seconds, and 1,000 quantiles
-    about one second. For a stability below about 0.15 with the skewness 1 or -1, quantiles
-    extremely close to the end of the distribution raise `axilentra.errors.ConvergenceError`.
+    about one second. For a stability below about 0.17 and a skewness that is 1 or -1, or
+    almost, quantiles extremely close to the end of the distribution raise
+    `axilentra.errors.ConvergenceError`.
 
     See :doc:`/theory/probability/stable_distribution` for the theory, worked examples, and a
     detailed comparison of the backends.
