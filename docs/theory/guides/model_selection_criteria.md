@@ -857,7 +857,8 @@ criterion.
 
 The [theory page of the vine copula](../probability/vine_copula.md) shows when to choose which criterion
 there. If you want to learn the method itself, read the guide [Vine copulas, step by
-step](vine_copulas.md).
+step](vine_copulas.md). The advanced notebook of the tutorial [Risks that come
+together](../../tutorials/tutorial-20-dependent-risks.md) uses it with real questions.
 
 ### Exercises
 

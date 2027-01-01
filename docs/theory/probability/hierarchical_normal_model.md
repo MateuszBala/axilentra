@@ -19,6 +19,8 @@ The input is one estimate and one standard error for each group. The result cont
 quantities: the common mean, the spread between the groups, and the true effect of each group. A *draw*
 is one plausible value. Thousands of them show the whole uncertainty, and you answer questions by
 counting. The page on [no-U-turn sampling](no_u_turn_sampling.md) explains this idea from the beginning.
+If the topic is new to you, read the guide [Hierarchical models, step by
+step](../guides/hierarchical_models.md) first.
 
 "Hierarchical" means that there are two levels: the groups vary around a common mean, and the
 measurements of each group vary around its true effect. Other names are *random-effects model*, used in
@@ -140,7 +142,7 @@ errors. If there are no real differences, it is about $J - 1$, and then $T$ is 0
 
 $T$ is a well-known estimate of the variance between groups, by DerSimonian and Laird
 {footcite:p}`dersimonian-1986` (p. 183). Yang and coauthors repeat it in modern notation
-{footcite:p}`yang-2024`. **The rest of the rule is our own choice** and does not come from a publication:
+{footcite:p}`yang-2025`. **The rest of the rule is our own choice** and does not come from a publication:
 we add the squared median standard error, so that $A$ is never 0, and we take the median, so that one
 very inaccurate group has little influence.
 
@@ -196,10 +198,10 @@ $\sqrt{s_\text{min}^2 + \tau^2}$; without it, small spreads would be too frequen
 
 The half-Cauchy distribution with the scale $A$ has half of its probability below $A$. It has no peak
 away from 0, and it falls slowly above $A$. So it says "the spread is probably not much larger than $A$",
-but
-it gives way if the data clearly show a larger one. Gelman recommends it for a few groups
-{footcite:p}`gelman-2006`, and Röver and coauthors list it among the usual choices
-{footcite:p}`rover-2021`.
+but it gives way if the data clearly show a larger one. Gelman recommends it if there are few groups, or if
+very large spreads should be unlikely. For about five groups or more, he starts with a flat prior (pages 527
+and 528) {footcite:p}`gelman-2006`. This function uses the half-Cauchy distribution for any number of groups.
+Röver and coauthors list it among the usual choices {footcite:p}`rover-2021`.
 
 How much does $A$ matter? Here are the eight schools with different scales. The function chooses 11:
 

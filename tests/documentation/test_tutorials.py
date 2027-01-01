@@ -87,27 +87,25 @@ def test_tutorial_page_links_both_notebooks_by_their_title(name: str) -> None:
 
 def test_tutorial_and_theory_pages_link_each_other() -> None:
     # Arrange
-    methods = {
-        path.relative_to(THEORY).with_suffix("").as_posix()
-        for path in THEORY.glob("*/*.md")
-        if path.parent.name != "guides"
-    }
+    theory = {path.relative_to(THEORY).with_suffix("").as_posix() for path in THEORY.glob("*/*.md")}
 
     # Act
     from_tutorials = {
-        (path.stem, method)
+        (path.stem, page)
         for path in PAGES.glob("tutorial-*.md")
-        for method in re.findall(r"\(\.\./theory/(\w+/\w+)\.md\)", path.read_text(encoding="utf-8"))
+        for page in re.findall(
+            r"\(\.\./theory/(\w+/\w+)\.md(?:#[\w-]+)?\)", path.read_text(encoding="utf-8")
+        )
     }
     from_theory = {
-        (tutorial, method)
-        for method in methods
+        (tutorial, page)
+        for page in theory
         for tutorial in re.findall(
             r"\(\.\./\.\./tutorials/(.+?)\.md\)",
-            (THEORY / f"{method}.md").read_text(encoding="utf-8"),
+            (THEORY / f"{page}.md").read_text(encoding="utf-8"),
         )
     }
 
     # Assert
     assert from_tutorials == from_theory
-    assert {method for _, method in from_theory} == methods
+    assert {page for _, page in from_theory} == theory  # methods and guides

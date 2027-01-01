@@ -2890,6 +2890,8 @@ Good next steps:
   is.
 - [How to choose a model with AIC and BIC](model_selection_criteria.md): more about the prices of
   chapter 10.
+- [Risks that come together](../../tutorials/tutorial-20-dependent-risks.md): a tutorial with two notebooks that you
+  can run.
 
 The figures are created by
 [`docs/theory/guides/assets/vine_copulas.py`](https://github.com/MateuszBala/axilentra/blob/main/docs/theory/guides/assets/vine_copulas.py).

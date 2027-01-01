@@ -33,3 +33,7 @@ The theory pages explain the methods, their limits, and further examples:
   groups.
 - [Gaussian variational inference](../theory/probability/gaussian_variational_inference.md): an approximation for
   models that are too slow to sample, and how to judge it.
+
+Three guides teach the same topics in small steps, with exercises: [Bayesian
+sampling](../theory/guides/bayesian_sampling.md), [hierarchical models](../theory/guides/hierarchical_models.md), and
+[variational inference](../theory/guides/variational_inference.md).
