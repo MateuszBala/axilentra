@@ -94,6 +94,9 @@ probability/polynomial_chaos_basis.md
 
 guides/model_selection_criteria.md
 guides/vine_copulas.md
+guides/bayesian_sampling.md
+guides/hierarchical_models.md
+guides/variational_inference.md
 ```
 
 Theory pages cite verified sources from the shared BibTeX database at
