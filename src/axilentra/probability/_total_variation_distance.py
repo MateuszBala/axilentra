@@ -51,7 +51,8 @@ def total_variation_distance(p: ArrayLike, q: ArrayLike, *, backend: str | None 
     See Also
     --------
     hellinger_distance : A distance that reacts more strongly to changes of rare cells.
-    bhattacharyya_distance : Plan how many observations tell two distributions apart.
+    bhattacharyya_distance : Plan how many observations tell two known distributions apart.
+    minkowski_distance : The same without the factor 1/2 for the power 1.
 
     Notes
     -----

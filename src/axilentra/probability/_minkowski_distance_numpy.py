@@ -35,6 +35,8 @@ def _check_power(power: object) -> float:
         If the value is not a supported real number.
     ValueError
         If it is below 1 or NaN.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
     """
     if isinstance(power, bool | np.bool_) or not is_real_type(type(power)):
         raise TypeError("power must be a real number")
@@ -61,8 +63,12 @@ def _check_widths(widths: ArrayLike, count: int) -> NDArray[np.float64]:
 
     Raises
     ------
+    TypeError
+        If the elements are booleans or not supported real numbers.
     ValueError
         If the number of widths is wrong, or a width is not positive and finite.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
     """
     sizes = to_double_array(widths, "widths")
     check_finite(sizes, "widths")
@@ -73,7 +79,8 @@ def _check_widths(widths: ArrayLike, count: int) -> NDArray[np.float64]:
         )
     if not (sizes > 0).all():
         raise ValueError(
-            "widths must be positive: list the limits of the cells in increasing order"
+            "widths must be positive. If numpy.diff calculates them, list the limits of the "
+            "cells in increasing order"
         )
     return sizes
 

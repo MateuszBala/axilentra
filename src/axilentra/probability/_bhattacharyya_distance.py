@@ -68,9 +68,12 @@ def bhattacharyya_distance(p: ArrayLike, q: ArrayLike, *, backend: str | None = 
     The distances of independent features add up. :math:`n` independent observations
     therefore have the distance :math:`n B`.
 
-    Sums that differ from 1 within the tolerance change the result by less than
-    :math:`10^{-12}`, because the function divides the sum of the roots by the mean of both
-    sums. The order of the cells and the distance between them do not matter.
+    The function divides the sum of the roots by the mean of both sums. If all numbers of a
+    list are too large or too small by the same factor, within the tolerance, the result
+    therefore changes by less than :math:`10^{-12}`. An error in a single cell can change
+    it more, above all in a cell that should be empty.
+
+    The order of the cells and the distance between them do not matter.
 
     The calculation takes :math:`O(k)` time and memory for :math:`k` cells.
 

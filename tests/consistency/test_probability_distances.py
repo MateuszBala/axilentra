@@ -121,7 +121,7 @@ def test_unsupported_input_raises(name: str) -> None:
     cases: list[tuple[Any, type[Exception], str | None]] = [
         ([], ValueError, "at least one probability"),
         ([1 + 1e-17, -1e-17], ValueError, "not be negative"),
-        ([1, 1], ValueError, "sum 1, not 2: divide counts .* densities, first"),
+        ([1, 1], ValueError, "sum 1, not 2: divide counts .* Multiply densities"),
         ([0.5, 0.5 + 2e-6], ValueError, "sum 1"),
         ([math.nan, 1], ValueError, "finite"),
         ([math.inf, 0], ValueError, "finite"),
@@ -325,10 +325,14 @@ def test_bhattacharyya_of_equal_rounded_distributions_is_zero() -> None:
 
 def test_bhattacharyya_corrects_the_error_of_the_sums() -> None:
     # Arrange
-    p = np.array([0.3, 0.7])
+    p, q = np.array([0.36, 0.64]), np.array([0.64, 0.36])
 
-    # Act & Assert
-    assert bhattacharyya_distance(p * (1 + 9e-7), p * (1 - 9e-7)) < 1e-12
+    # Act & Assert: also for different lists, and for two errors with the same sign.
+    for first in (1 - 9e-7, 1 + 9e-7):
+        for second in (1 - 9e-7, 1 + 9e-7):
+            assert bhattacharyya_distance(p * first, p * second) < 1e-12
+            result = bhattacharyya_distance(p * first, q * second)
+            assert result == pytest.approx(math.log(25 / 24), rel=0, abs=1e-12)
 
 
 def test_bhattacharyya_of_known_distributions() -> None:
@@ -459,6 +463,13 @@ def test_minkowski_is_a_metric_and_limited() -> None:
     assert minkowski_distance(p, r, 1, widths=[1, 2, 3, 4, 5]) == pytest.approx(2 * v, rel=1e-15)
 
 
+def test_minkowski_keeps_the_error_of_the_sums() -> None:
+    # Act & Assert: the documentation promises that the sums are not corrected.
+    for total in (1 - 9e-7, 1 + 9e-7):
+        result = minkowski_distance([total, 0], [0, total], 1)
+        assert result == pytest.approx(2 * total, rel=1e-15)
+
+
 def test_minkowski_of_extreme_widths() -> None:
     # Act & Assert: the result can leave the range, also if the calculation gives NaN inside.
     for power in (600, math.inf):
@@ -468,6 +479,9 @@ def test_minkowski_of_extreme_widths() -> None:
         minkowski_distance([1, 0], [0, 1], 600, widths=[1e-309, 1])
     result = minkowski_distance([1, 0], [0, 1], 1, widths=[1e-309, 1])
     assert result == 2
+    # The inverse of the width is not a float, but the height of the density is.
+    result = minkowski_distance([1e-10, 1 - 1e-10], [0, 1], math.inf, widths=[1e-309, 1])
+    assert result == pytest.approx(1e299, rel=1e-13)
     with np.errstate(all="raise"):
         assert minkowski_distance([1, 0, 1e-310], [0, 1, 0], 600, widths=[1, 2, 3]) > 0.99
 
@@ -497,7 +511,7 @@ def test_unsuitable_powers_raise(power: Any, error: type[Exception], message: st
     [
         ([1], ValueError, "one number for each of the 2 cells, not 1: .*numpy.diff"),
         ([0, 1, 2], ValueError, "one number for each of the 2 cells, not 3"),
-        ([1, 0], ValueError, "positive: .*increasing order"),
+        ([1, 0], ValueError, "positive. If .*increasing order"),
         ([1, -1], ValueError, "positive"),
         ([1, math.nan], ValueError, "finite"),
         ([1, math.inf], ValueError, "finite"),

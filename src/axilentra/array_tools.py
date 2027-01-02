@@ -525,8 +525,9 @@ def check_distribution_pair(
         If a Python integer exceeds the range of double precision.
     """
     advice = (
-        "divide counts or rounded numbers by their sum in float64. If they are densities, first "
-        "multiply them by the widths of the cells"
+        "divide counts or rounded numbers by their sum in float64. Count measurements in cells "
+        "first, for example with numpy.histogram, and add cells for values outside the limits. "
+        "Multiply densities by the widths of the cells"
     )
     first, second = check_distribution(p, "p", advice), check_distribution(q, "q", advice)
     if len(first) != len(second):

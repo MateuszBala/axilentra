@@ -37,7 +37,8 @@ def minkowski_distance(
         larger differences more weight, and ``math.inf`` returns only the largest one.
     widths : array_like or None, default None
         Width of each cell, in the order of ``p``: a one-dimensional sequence of positive
-        numbers, for example ``numpy.diff`` of the limits of the cells. The function then
+        finite numbers, one for each cell, with the same types of elements as ``p``. Use
+        ``numpy.diff`` of the limits of the cells, not the limits themselves. The function then
         compares the heights of the densities, :math:`p_i / w_i`. With ``None``, it
         compares the probabilities, and the result depends on the number of cells.
     backend : str or None, default None
