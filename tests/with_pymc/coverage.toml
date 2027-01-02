@@ -1,0 +1,10 @@
+# Coverage of the files that the other tests leave out, because they need PyMC.
+[tool.coverage.run]
+include = ["*/probability/_*_pymc.py", "*/probability/_pymc_tools.py"]
+# The default before Python 3.14 also slows down the code of PyMC, by about half in `hierarchical_normal_model`.
+core = "sysmon"
+
+[tool.coverage.report]
+show_missing = true
+precision = 2
+fail_under = 95

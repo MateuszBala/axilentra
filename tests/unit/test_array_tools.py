@@ -39,8 +39,9 @@ def test_every_function_is_public_and_listed() -> None:
     functions = [node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)]
 
     # Assert
+    constants = ["MAX_DIMENSIONS", "PROBABILITY_TOLERANCE", "REAL_TYPES"]
     assert not [name for name in functions if name.startswith("_")]
-    assert sorted([*functions, "MAX_DIMENSIONS", "REAL_TYPES"]) == array_tools.__all__
+    assert sorted([*functions, *constants]) == array_tools.__all__
 
 
 @pytest.mark.parametrize(
@@ -140,8 +141,10 @@ def test_check_declared_type_accepts_real_and_undeclared_data(values: Any) -> No
         (TIMES, "timedelta64"),
         (np.array([1j]), "complex128"),
         (np.array([1], dtype=object), "object"),
+        (np.array(["0.5"]), "not text$"),
+        (np.array([b"0.5"]), "not text$"),
     ],
-    ids=["masked", "times", "complex", "object"],
+    ids=["masked", "times", "complex", "object", "text", "bytes"],
 )
 def test_check_declared_type_rejects_other_data(values: Any, message: str) -> None:
     # Act & Assert
@@ -179,7 +182,7 @@ def test_check_axis_returns_a_python_integer(axis: Any) -> None:
     assert result == axis
 
 
-@pytest.mark.parametrize("axis", [True, 1.0, "0", None, (0,)])
+@pytest.mark.parametrize("axis", [True, np.True_, 1.0, "0", None, (0,)])
 def test_check_axis_rejects_other_types(axis: Any) -> None:
     # Act & Assert
     with pytest.raises(TypeError, match="axis must be an integer"):
@@ -236,6 +239,45 @@ def test_count_dimensions_rejects_text_and_values_without_dimensions(values: Any
     # Act & Assert
     with pytest.raises(TypeError, match="values must be"):
         array_tools.count_dimensions(values)
+
+
+def test_count_dimensions_describes_an_array_without_dimensions() -> None:
+    # Act & Assert
+    with pytest.raises(TypeError, match="such as a list, not an array without dimensions"):
+        array_tools.count_dimensions(np.array(1.0))
+    with pytest.raises(TypeError, match="such as a list, not float64"):
+        array_tools.count_dimensions(np.float64(1.0))
+
+
+def test_to_double_array_rejects_booleans() -> None:
+    # Act & Assert
+    assert array_tools.to_double_array([[1, 2]], "p").tolist() == [[1.0, 2.0]]
+    assert array_tools.to_double_array(np.float32(0.5), "p").dtype == np.float64
+    with pytest.raises(TypeError, match="p must be real numbers, not booleans"):
+        array_tools.to_double_array([[True, False]], "p")
+
+
+def test_check_choice() -> None:
+    # Act & Assert
+    array_tools.check_choice("b", "kind", ("a", "b"))
+    with pytest.raises(ValueError, match="kind must be 'a' or 'b', not 'c'"):
+        array_tools.check_choice("c", "kind", ("a", "b"))
+    for wrong in (None, 1, ["a"]):
+        with pytest.raises(TypeError, match="kind must be a string"):
+            array_tools.check_choice(wrong, "kind", ("a", "b"))
+
+
+@pytest.mark.parametrize("dtype", ["bool", "boolean"])
+def test_to_real_array_keeps_booleans_of_a_pandas_table(dtype: str) -> None:
+    # Arrange
+    table = pd.DataFrame({"a": [True, False], "b": [False, True]}, dtype=dtype)
+
+    # Act
+    result = array_tools.to_real_array(table)
+
+    # Assert
+    assert result.dtype == np.bool_
+    np.testing.assert_array_equal(result, [[True, False], [False, True]])
 
 
 def test_find_nested_arrays_searches_each_level() -> None:
@@ -316,8 +358,8 @@ def test_to_real_array_rejects_other_data(values: Any) -> None:
 
 def test_to_real_array_reports_ragged_and_too_large_input() -> None:
     # Act & Assert
-    with pytest.raises(ValueError, match="inhomogeneous"):
-        array_tools.to_real_array([[1, 2], [3]])
+    with pytest.raises(ValueError, match="table must have rows of equal length, .* inhomogeneous"):
+        array_tools.to_real_array([[1, 2], [3]], "table")
     with pytest.raises(OverflowError):
         array_tools.to_real_array([10**400])
 
@@ -422,7 +464,14 @@ def test_check_integer_returns_a_python_integer(value: Any) -> None:
 
 
 @pytest.mark.parametrize(
-    ("value", "error"), [(1.0, TypeError), ("1", TypeError), (True, TypeError), (1, ValueError)]
+    ("value", "error"),
+    [
+        (1.0, TypeError),
+        ("1", TypeError),
+        (True, TypeError),
+        (np.True_, TypeError),
+        (1, ValueError),
+    ],
 )
 def test_check_integer_rejects_other_values(value: Any, error: type[Exception]) -> None:
     # Act & Assert
@@ -552,6 +601,20 @@ def test_check_number_rejects_numbers_outside(value: Any) -> None:
         array_tools.check_number(value, "size", above=0, below=2)
 
 
+@pytest.mark.parametrize(
+    ("limits", "message"),
+    [
+        ({}, "be finite, not"),
+        ({"minimum": 2}, "finite and at least 2, not"),
+        ({"below": 2}, "finite and below 2, not"),
+    ],
+)
+def test_check_number_names_only_real_limits(limits: dict[str, float], message: str) -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match=message):
+        array_tools.check_number(math.nan, "size", **limits)
+
+
 @pytest.mark.parametrize("value", [True, np.True_, "1", None, 1j, [1.0], np.array(1.0)])
 def test_check_number_rejects_other_types(value: Any) -> None:
     # Act & Assert
@@ -629,6 +692,32 @@ def test_scale_to_unit_can_be_undone(axis: int | None) -> None:
         np.testing.assert_array_equal(np.ldexp(scaled, exponent), values)
 
 
+@pytest.mark.parametrize("unit", [1e-300, 1.0, 1e308])
+def test_scale_sample_and_points_does_not_depend_on_the_unit(unit: float) -> None:
+    # Arrange: the mean is -0.4, and the largest deviation is 1.7.
+    sample = np.array([[-1.7], [1.3], [-0.8]]) * unit
+    points = np.array([[1.7], [-0.4], [-1.7]]) * unit
+
+    # Act: the difference of the first point and the mean overflows for the largest unit.
+    deviations, positions, scale = array_tools.scale_sample_and_points(sample, points)
+
+    # Assert
+    np.testing.assert_allclose(deviations.ravel() * 1.7, [-1.3, 1.7, -0.4], rtol=1e-14)
+    np.testing.assert_allclose(positions.ravel() * 1.7, [2.1, 0, -1.3], rtol=1e-14, atol=1e-15)
+    np.testing.assert_allclose(scale, [[1.7 * unit]], rtol=1e-15)
+
+
+@pytest.mark.parametrize("value", [0.0, 0.1, 1e308])
+def test_scale_sample_and_points_gives_zeros_for_equal_values(value: float) -> None:
+    # Act: the mean of three times 0.1 has a rounding error.
+    deviations, _, _ = array_tools.scale_sample_and_points(
+        np.array([[value]] * 3) / 3, np.array([[2.1]])
+    )
+
+    # Assert
+    assert deviations.tolist() == [[0], [0], [0]]
+
+
 def test_pairwise_distances_of_one_variable_do_not_underflow() -> None:
     # Act & Assert: the square of the distance is below the smallest number.
     result = array_tools.pairwise_distances(np.array([[1e-200]]), np.array([[0.0]]))
@@ -673,6 +762,16 @@ def test_check_probabilities_reports_huge_integers() -> None:
         array_tools.check_probabilities(huge)
 
 
+def test_check_distribution() -> None:
+    # Act & Assert
+    assert array_tools.check_distribution([1, 0], "p").tolist() == [1.0, 0.0]
+    for values in ([], 1.0, [0.5, 0.4], [1.5, -0.5], [math.nan, 1], [[1.0]]):
+        with pytest.raises(ValueError, match="^p must"):
+            array_tools.check_distribution(values, "p")
+    with pytest.raises(TypeError, match="^p must be real numbers, not booleans"):
+        array_tools.check_distribution([True, False], "p")
+
+
 def test_error_messages_name_the_given_parameter() -> None:
     """The caller's name of a parameter appears in the error."""
     # Arrange: a name other than the default.
@@ -681,8 +780,19 @@ def test_error_messages_name_the_given_parameter() -> None:
         array_tools.check_finite(np.array([np.nan]), "y")
     with pytest.raises(ValueError, match="^y must have two dimensions"):
         array_tools.to_observations([1.0], "y")
-    with pytest.raises(ValueError, match="^y must contain at least one"):
+    with pytest.raises(ValueError, match="^y must not be empty"):
         array_tools.to_sample([], "y")
+    for value, kind in ((4, "int"), (None, "NoneType"), ({1.0}, "set")):
+        with pytest.raises(TypeError, match=f"^y must be .* such as a list, not {kind}$"):
+            array_tools.count_dimensions(value, "y")
+
+
+def test_single_point_is_explained() -> None:
+    # Act & Assert
+    with pytest.raises(ValueError, match="1 dimension, .* not 0: put a single point into a list"):
+        array_tools.to_sample_and_points([1, 2], 0)
+    with pytest.raises(ValueError, match="1 dimension, like the values, not 2$"):
+        array_tools.to_sample_and_points([1, 2], [[0]])
 
 
 def test_moments_of_deviations_of_each_sample() -> None:

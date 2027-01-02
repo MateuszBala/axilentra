@@ -44,7 +44,7 @@ pyenv install 3.13.12
 
 `3.13.12` is an example of an exact version. Use the patch release you need
 to reproduce an environment, or a current patch release in one of the
-minor series tested by Axilentra (3.12, 3.13, or 3.14).
+minor series tested by Axilentra (3.13 or 3.14).
 
 ## Use that Python for Axilentra
 
@@ -89,7 +89,9 @@ targets use `uv` to run tools in the project's local environment.
 | --- | --- |
 | `make test` | Runs the standard test suite with pytest, excluding release-procedure tests. |
 | `make test-release` | Runs release-procedure tests explicitly when preparing a release. |
-| `make test-minimum` | Tests the backends with the oldest supported versions of their dependencies, without changing `.venv`. |
+| `make test-minimum` | Tests the backends with the oldest supported versions of their dependencies, without changing `.venv`. It leaves out PyMC. |
+| `make test-pymc` | Tests the methods that use PyMC in a temporary environment, because PyMC needs an older NumPy than the other tests use. It takes two to three minutes and leaves out the tests marked as slow. To add them, use `make test-pymc PYMC_TEST_OPTIONS=`. |
+| `make test-pymc-minimum` | Runs the same tests with the oldest supported version of PyMC. |
 | `make check-distribution ARTIFACT=wheel` | Builds the package, installs it in a temporary environment, and verifies that every registered backend loads. Use `ARTIFACT=sdist` for the source distribution. |
 | `make lint` | Runs Ruff's lint checks without changing files. |
 | `make format` | Reformats files in place with Ruff. |

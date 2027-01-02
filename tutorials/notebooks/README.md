@@ -33,7 +33,7 @@ notebooks/
 
 ## Quick Start
 
-Use Python 3.12 or later and [uv](https://docs.astral.sh/uv/). The notebooks need a checkout
+Use Python 3.13 or later and [uv](https://docs.astral.sh/uv/). The notebooks need a checkout
 of the repository, because the PyPI package does not contain them:
 
 ```bash
@@ -51,7 +51,8 @@ make init
 
 `make init` creates a separate `.venv` for JupyterLab and Matplotlib and
 installs Axilentra in editable mode from the repository
-root. The import
+root. PyMC 6.5 needs a NumPy version below 2.6, so this environment uses NumPy
+2.5.5, even if a newer version exists. The import
 check prints the version from that checkout. If your system Python is too
 old, see the [installation guide](../../docs/guide/installation.md).
 

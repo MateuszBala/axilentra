@@ -2219,6 +2219,737 @@ _METHODS: tuple[MethodInfo, ...] = (
             ),
         ),
     ),
+    MethodInfo(
+        id="probability.edgeworth_expansion",
+        catalog_ids=("E0371",),
+        summary="Approximates a density from its cumulants, with the terms ordered by size.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._cumulant_expansions_numpy:edgeworth_expansion",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite points, and finite cumulants with a positive variance.",
+                ),
+                complexity=Complexity(
+                    time="O(K^3 + m K)",
+                    auxiliary_space="O(K^2 + m)",
+                    variables="K is the number of cumulants and m of points.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.gram_charlier_expansion",
+        catalog_ids=("E0372",),
+        summary="Approximates a density from its cumulants, with the terms ordered by degree.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._cumulant_expansions_numpy:gram_charlier_expansion",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite points, and finite cumulants with a positive variance.",
+                ),
+                complexity=Complexity(
+                    time="O(K^2 + m K)",
+                    auxiliary_space="O(K + m)",
+                    variables="K is the number of cumulants and m of points.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.gauss_hermite_series",
+        catalog_ids=("E0373",),
+        summary="Estimates a density from data by a sum of Hermite functions.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._gauss_hermite_series_numpy:gauss_hermite_series",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite values that are not all equal, and finite points.",
+                ),
+                complexity=Complexity(
+                    time="O((n + m) (d + 1))",
+                    auxiliary_space="O(n + m)",
+                    variables="n is the number of values, m of points, and d is the degree.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.hellinger_distance",
+        catalog_ids=("C0258",),
+        summary="Measures how much two discrete distributions differ.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._hellinger_distance_numpy:hellinger_distance",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=tuple(name for name in _REAL_DTYPES if name != "bool"),
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Probabilities of the same cells, each with the sum 1.",
+                ),
+                complexity=Complexity(
+                    time="O(k)",
+                    auxiliary_space="O(k)",
+                    variables="k is the number of cells.",
+                    assumptions="None.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.akaike_weights",
+        catalog_ids=("E0142",),
+        summary="Computes weights of models from an information criterion.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._model_combination_numpy:akaike_weights",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Values without NaN and minus infinity, at least one of them finite.",
+                ),
+                complexity=Complexity(
+                    time="O(k)",
+                    auxiliary_space="O(k)",
+                    variables="k is the number of models.",
+                    assumptions="None.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.inverse_error_weighting",
+        catalog_ids=("E0145",),
+        summary="Weights models in inverse proportion to their mean square errors.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._model_combination_numpy:inverse_error_weighting",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite errors; each model has at least one error other than 0.",
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n k)",
+                    variables="n is the number of observations and k of models.",
+                    assumptions="None.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.bates_granger_combination",
+        catalog_ids=("E0143",),
+        summary="Finds the weights of models with the smallest mean square error together.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._model_combination_numpy:bates_granger_combination",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite, linearly independent errors of fewer models than observations.",
+                ),
+                complexity=Complexity(
+                    time="O(n k^2)",
+                    auxiliary_space="O(n k)",
+                    variables="n is the number of observations and k of models.",
+                    assumptions="None.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.bayesian_model_averaging",
+        catalog_ids=("C0049", "C0050"),
+        summary="Combines the predictions of models by their probabilities.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._model_combination_numpy:bayesian_model_averaging",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("prior",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite means and variances, and at least one possible model.",
+                ),
+                complexity=Complexity(
+                    time="O(m k)",
+                    auxiliary_space="O(m k)",
+                    variables="m is the number of predicted points and k of models.",
+                    assumptions="The evidence of each model is known.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.interval_intersection",
+        catalog_ids=("E0144",),
+        summary="Finds the numbers that belong to all given intervals.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._interval_intersection_numpy:interval_intersection",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("axis",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Lower ends that do not exceed the upper ends.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of intervals.",
+                    assumptions="None.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.dempster_shafer_combination",
+        catalog_ids=("C0117",),
+        summary="Combines the evidence of independent sources with Dempster's rule.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._dempster_shafer_combination_numpy:dempster_shafer_combination",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=tuple(name for name in _REAL_DTYPES if name != "bool"),
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Masses of 2^d subsets, with the sum 1 for each source.",
+                ),
+                complexity=Complexity(
+                    time="O(n * 3^d)",
+                    auxiliary_space="O(n * 2^d)",
+                    variables="n is the number of sources, d the number of possible outcomes.",
+                    assumptions="None.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.interval_probability_expectation",
+        catalog_ids=("C0282",),
+        summary="Finds the limits of an expected value for intervals of probabilities.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._interval_probability_expectation_numpy:interval_probability_expectation",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Intervals of probabilities that at least one distribution fits.",
+                ),
+                complexity=Complexity(
+                    time="O(n log n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of outcomes.",
+                    assumptions="None.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.polynomial_chaos_basis",
+        catalog_ids=("C0485",),
+        summary="Computes the polynomials of a polynomial chaos expansion.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._polynomial_chaos_basis_numpy:polynomial_chaos_basis",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("polynomials",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Finite points; from -1 to 1 for Legendre polynomials.",
+                ),
+                complexity=Complexity(
+                    time="O(n d p)",
+                    auxiliary_space="O(n p)",
+                    variables="n is the number of points, d of variables, and p of polynomials.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.student_t_distribution",
+        catalog_ids=("C0648",),
+        summary="Creates Student's t-distribution.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._classical_distributions_scipy:student_t_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least 0.1 degrees of freedom.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points.",
+                    assumptions="Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.skewed_student_t_distribution",
+        catalog_ids=("C0616",),
+        summary="Creates the skewed t-distribution of Hansen.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._classical_distributions_scipy:skewed_student_t_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="More than 2 degrees of freedom.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points.",
+                    assumptions="Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.generalized_error_distribution",
+        catalog_ids=("C0230",),
+        summary="Creates the generalized error distribution.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._classical_distributions_scipy:generalized_error_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A shape up to 20.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points.",
+                    assumptions="Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.johnson_su_distribution",
+        catalog_ids=("C0295",),
+        summary="Creates the Johnson SU distribution.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._classical_distributions_scipy:johnson_su_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A positive tail parameter.",
+                ),
+                complexity=Complexity(
+                    time="O(n)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points.",
+                    assumptions="Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.generalized_hyperbolic_distribution",
+        catalog_ids=("C0234",),
+        summary="Creates the generalized hyperbolic distribution.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._hyperbolic_distributions_scipy:generalized_hyperbolic_distribution",
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain=(
+                        "Orders from -10 to 10, tail parameters from 0.01 to 10,000, a skewness "
+                        "up to 99% of the tail parameter, and a standard deviation up to 5,000 "
+                        "times the scale."
+                    ),
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points and k of density evaluations for each.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.normal_inverse_gaussian_distribution",
+        catalog_ids=("C0431",),
+        summary="Creates the normal inverse Gaussian distribution.",
+        default_backend="scipy",
+        backends=(
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._hyperbolic_distributions_scipy:generalized_hyperbolic_distribution",
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain=(
+                        "Tail parameters from 0.01 to 10,000, a skewness up to 99% of the tail "
+                        "parameter, and a standard deviation up to 5,000 times the scale."
+                    ),
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points and k of density evaluations for each.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.stable_distribution",
+        catalog_ids=("C0014", "C0581"),
+        summary="Creates a stable distribution, also called alpha-stable or Lévy stable.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._stable_distribution_numpy:stable_distribution",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale", "parameterization"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A stability from 0.1 to 2.",
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points and k of nodes for each.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+            ),
+            BackendInfo(
+                name="scipy",
+                implementation="axilentra.probability._stable_distribution_scipy:stable_distribution",
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=None,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("location", "scale", "parameterization"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A stability of 1, or from 0.1 to 2 and at least 0.007 away from 1.",
+                ),
+                complexity=Complexity(
+                    time="O(n k)",
+                    auxiliary_space="O(n)",
+                    variables="n is the number of points and k of density evaluations for each.",
+                    assumptions="k does not grow with n. Excludes the output.",
+                ),
+                dependency=OptionalDependency(package="scipy", import_name="scipy", extra="scipy"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.empirical_copula",
+        catalog_ids=("C0170", "C0096"),
+        summary="Computes how often several variables are low at the same time.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._empirical_copula_numpy:empirical_copula",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=(),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least two variables, and points from 0 to 1.",
+                ),
+                complexity=Complexity(
+                    time="O(d n log n + m n d)",
+                    auxiliary_space="O(n d + m d)",
+                    variables="n is the number of observations, d of variables, and m of points.",
+                    assumptions="Excludes the output.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.vine_copula",
+        catalog_ids=("C0715",),
+        summary="Describes the dependence of several variables by a copula for each pair.",
+        default_backend="pyvinecopulib",
+        backends=(
+            BackendInfo(
+                name="pyvinecopulib",
+                implementation="axilentra.probability._vine_copula_pyvinecopulib:vine_copula",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=2,
+                    max_dimensions=2,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("structure", "criterion"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least 10 rows, and points from 0 to 1.",
+                ),
+                complexity=Complexity(
+                    time="O(s n d^2 + m d^2)",
+                    auxiliary_space="O(n d + m d + d^2)",
+                    variables=(
+                        "n is the number of observations, d of variables, m of points, and s of "
+                        "steps of the optimization."
+                    ),
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(
+                    package="pyvinecopulib", import_name="pyvinecopulib", extra="pyvinecopulib"
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.no_u_turn_sampling",
+        catalog_ids=("C0380",),
+        summary="Draws from the posterior distribution of a PyMC model.",
+        default_backend="pymc",
+        backends=(
+            BackendInfo(
+                name="pymc",
+                implementation=(
+                    "axilentra.probability._no_u_turn_sampling_pymc:no_u_turn_sampling"
+                ),
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=0,
+                    dtypes=("model",),
+                    parameters=("warmup", "chains", "target_accept", "seed"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A PyMC model with continuous unknown variables.",
+                ),
+                complexity=Complexity(
+                    time="O(c (w + n) L g)",
+                    auxiliary_space="O(c (w + n) d)",
+                    variables=(
+                        "c is the number of chains, w of steps of warmup, n of draws, L of steps "
+                        "per path, at most 1023, and d of variables; g is the time for one "
+                        "derivative of the density."
+                    ),
+                    assumptions="The number of steps per path depends on the model.",
+                ),
+                dependency=OptionalDependency(package="pymc", import_name="pymc", extra="pymc"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.hierarchical_normal_model",
+        catalog_ids=("C0263",),
+        summary="Combines estimates of similar groups with a hierarchical normal model.",
+        default_backend="pymc",
+        backends=(
+            BackendInfo(
+                name="pymc",
+                implementation=(
+                    "axilentra.probability._hierarchical_normal_model_pymc:hierarchical_normal_model"
+                ),
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=_REAL_DTYPES,
+                    parameters=("spread_scale", "seed"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="At least two groups, and positive standard errors.",
+                ),
+                complexity=Complexity(
+                    time="O(S J + n J)",
+                    auxiliary_space="O(S + n J)",
+                    variables=(
+                        "J is the number of groups, n of draws, and S of steps of the sampler."
+                    ),
+                    assumptions="The number of steps depends on the data.",
+                ),
+                dependency=OptionalDependency(package="pymc", import_name="pymc", extra="pymc"),
+            ),
+        ),
+    ),
+    MethodInfo(
+        id="probability.gaussian_variational_inference",
+        catalog_ids=("C0710",),
+        summary="Approximates the posterior distribution of a PyMC model by normal ones.",
+        default_backend="pymc",
+        backends=(
+            BackendInfo(
+                name="pymc",
+                implementation=(
+                    "axilentra.probability._gaussian_variational_inference_pymc:gaussian_variational_inference"
+                ),
+                supports_vectorization=False,
+                capabilities=Capabilities(
+                    min_dimensions=0,
+                    max_dimensions=0,
+                    dtypes=("model",),
+                    parameters=("iterations", "draws", "seed"),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="A PyMC model with continuous unknown variables.",
+                ),
+                complexity=Complexity(
+                    time="O((10 I + S) g)",
+                    auxiliary_space="O(I + S d)",
+                    variables=(
+                        "I is the number of iterations, S of draws for the diagnostics, at least "
+                        "50000, and d of variables; g is the time for one derivative of the "
+                        "density."
+                    ),
+                    assumptions="The number of iterations is fixed by the caller.",
+                ),
+                dependency=OptionalDependency(package="pymc", import_name="pymc", extra="pymc"),
+            ),
+        ),
+    ),
 )
 _ALIASES: tuple[MethodAlias, ...] = ()
 _RETIRED: tuple[RetiredMethod, ...] = ()

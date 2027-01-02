@@ -451,10 +451,12 @@ of the day probably lies. The dashed line is above the band, so the difference i
 
 ## Tutorials
 
-This tutorial uses the method in practice, with a simple and an advanced notebook:
+These tutorials use the method in practice, each with a simple and an advanced notebook:
 
 - [Finding unusual readings](../../tutorials/tutorial-02-unusual-readings.md): a summary of the
   readings, column by column.
+- [Describing data with errors and changing conditions](../../tutorials/tutorial-12-robust-and-local-summaries.md):
+  the median of several forecasts.
 
 ## References and Further Reading
 

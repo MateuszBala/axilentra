@@ -4,7 +4,10 @@
 
 You can [install Axilentra](guide/installation.md) and use its [statistical methods](api/statistics.md). They describe one
 quantity, compare samples, measure relations between variables, find a simple structure in tables, and estimate curves and
-limits. The [tutorials](tutorials/tutorials.md) help you to choose a method by your question.
+limits. The first [methods for probability and uncertainty](api/probability.md) approximate a density from cumulants or
+from data, describe quantities with rare large values and the dependence of several variables, and learn unknown numbers
+from few data. They also combine models, intervals, and evidence, limit an expected value, compare distributions, and
+describe uncertain inputs. The [tutorials](tutorials/tutorials.md) help you to choose a method by your question.
 The package is pre-alpha, and these are its only numerical methods. See the [API reference](api/api.md) for what is available.
 
 ## How is Axilentra different from SciPy?

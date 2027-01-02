@@ -8,8 +8,7 @@ from numpy.typing import ArrayLike, NDArray
 
 from axilentra.array_tools import (
     check_finite,
-    scale_deviations,
-    sum_real_array,
+    scale_sample_and_points,
     to_sample_and_points,
 )
 
@@ -58,13 +57,7 @@ def kernel_density(
     check_finite(sample)
     check_finite(targets, "points")
 
-    _, scale = scale_deviations(sample, axis=0)
-    mean = sum_real_array(sample, axis=0) / len(sample)
-    deviations = (sample - mean) / np.where(scale == 0, 1.0, scale)
-    # Remove the rounding error of the mean, here and from the points below. For
-    # equal values, the deviations become exactly 0.
-    shift = deviations.mean(axis=0)
-    deviations -= shift
+    deviations, positions, scale = scale_sample_and_points(sample, targets)
     if len(sample) <= sample.shape[1] or not deviations.any(axis=0).all():
         raise _without_spread()
     # Combinations of the variables that are uncorrelated and have the variance 1.
@@ -76,7 +69,7 @@ def kernel_density(
     lengths = lengths / np.sqrt(len(sample) - 1)
     transform = directions.T / lengths
     with np.errstate(all="ignore"):
-        distances = np.clip((targets - mean) / scale - shift, -_FARTHEST, _FARTHEST)
+        distances = np.clip(positions, -_FARTHEST, _FARTHEST)
         try:
             estimate = scipy.stats.gaussian_kde(
                 (deviations @ transform).T, bw_method=bandwidth_factor

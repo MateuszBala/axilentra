@@ -29,6 +29,8 @@ descriptions say so.
 .. autofunction:: axilentra.array_tools.to_sample_and_points
 
 .. autofunction:: axilentra.array_tools.to_numbers
+
+.. autofunction:: axilentra.array_tools.to_double_array
 ```
 
 ## Check input
@@ -46,11 +48,17 @@ These functions raise an error for unsuitable input.
 
 .. autofunction:: axilentra.array_tools.check_number
 
+.. autofunction:: axilentra.array_tools.check_choice
+
 .. autofunction:: axilentra.array_tools.check_single_variable
 
 .. autofunction:: axilentra.array_tools.check_table
 
 .. autofunction:: axilentra.array_tools.check_probabilities
+
+.. autofunction:: axilentra.array_tools.check_distribution
+
+.. autodata:: axilentra.array_tools.PROBABILITY_TOLERANCE
 
 .. autofunction:: axilentra.array_tools.check_finite
 
@@ -94,6 +102,8 @@ These functions raise an error for unsuitable input.
 
 ```{eval-rst}
 .. autofunction:: axilentra.array_tools.scale_deviations
+
+.. autofunction:: axilentra.array_tools.scale_sample_and_points
 
 .. autofunction:: axilentra.array_tools.normalize_deviations
 

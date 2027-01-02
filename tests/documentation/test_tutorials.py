@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 NOTEBOOKS = ROOT / "tutorials/notebooks/notebooks"
 PAGES = ROOT / "docs/tutorials"
-THEORY = ROOT / "docs/theory/statistics"
+THEORY = ROOT / "docs/theory"
 
 
 def find_tutorials(variant: str) -> set[str]:
@@ -86,22 +86,26 @@ def test_tutorial_page_links_both_notebooks_by_their_title(name: str) -> None:
 
 
 def test_tutorial_and_theory_pages_link_each_other() -> None:
+    # Arrange
+    theory = {path.relative_to(THEORY).with_suffix("").as_posix() for path in THEORY.glob("*/*.md")}
+
     # Act
     from_tutorials = {
-        (path.stem, method)
+        (path.stem, page)
         for path in PAGES.glob("tutorial-*.md")
-        for method in re.findall(
-            r"\(\.\./theory/statistics/(\w+)\.md\)", path.read_text(encoding="utf-8")
+        for page in re.findall(
+            r"\(\.\./theory/(\w+/\w+)\.md(?:#[\w-]+)?\)", path.read_text(encoding="utf-8")
         )
     }
     from_theory = {
-        (tutorial, path.stem)
-        for path in THEORY.glob("*.md")
+        (tutorial, page)
+        for page in theory
         for tutorial in re.findall(
-            r"\(\.\./\.\./tutorials/(.+?)\.md\)", path.read_text(encoding="utf-8")
+            r"\(\.\./\.\./tutorials/(.+?)\.md\)",
+            (THEORY / f"{page}.md").read_text(encoding="utf-8"),
         )
     }
 
     # Assert
     assert from_tutorials == from_theory
-    assert {method for _, method in from_theory} == {path.stem for path in THEORY.glob("*.md")}
+    assert {page for _, page in from_theory} == theory  # methods and guides

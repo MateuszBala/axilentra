@@ -17,7 +17,8 @@ undocumented names, and catalog entries are not public interfaces. The
 pre-alpha package exposes version information, experimental method discovery,
 experimental error and result types, experimental vectorization diagnostics,
 experimental [input tools](api/array_tools.md), and its first experimental
-[numerical methods](api/statistics.md).
+numerical methods in the modules [statistics](api/statistics.md) and
+[probability](api/probability.md).
 
 An interface explicitly marked **experimental** is exempt from the normal
 compatibility and deprecation guarantees. Mark it in its reference page and

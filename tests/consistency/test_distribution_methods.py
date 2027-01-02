@@ -355,6 +355,20 @@ def test_density_follows_the_units(scale: float) -> None:
     np.testing.assert_allclose(both, kernel_density(table, [[2, 5]]), rtol=1e-12)
 
 
+def test_density_at_a_point_whose_distance_from_the_mean_overflows() -> None:
+    # Arrange: 1.7e308 minus the mean, -0.4e308, exceeds double precision.
+    values, points = [-1.7, 1.3, -0.8], [1.7]
+
+    # Act
+    result = kernel_density([1e308 * x for x in values], [1e308 * x for x in points])
+
+    # Assert: the density in the usual unit, about 0.118, divided by 1e308. The result is
+    # a subnormal number, which has fewer digits.
+    np.testing.assert_allclose(
+        result, kernel_density(values, points) / 1e154 / 1e154, rtol=1e-12, atol=1e-322
+    )
+
+
 def test_density_far_from_the_values_is_zero(recwarn: pytest.WarningsRecorder) -> None:
     # Act
     result = kernel_density([1, 2, 4], [1e4, -1.7e308, 1.7e308])

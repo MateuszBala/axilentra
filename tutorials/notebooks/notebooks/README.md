@@ -35,6 +35,12 @@ Start here. These notebooks give the basic intuition for each topic.
 | [Finding How Long A Reaction Takes](simple/tutorial-13-relations-with-a-delay.ipynb) | Relate two tables, search for a delay with lagged correlations, and check it |
 | [Cleaning A Table That Follows A Few Patterns](simple/tutorial-14-simple-structure-in-tables.ipynb) | Find the number of patterns in a noisy table, reduce the noise, and repair wrong readings |
 | [Drawing A Curve Through Noisy Measurements](simple/tutorial-15-curves-with-known-shape.ipynb) | Fit curves from their direction, their shape, or their smoothness, and see what wrong knowledge does (needs the `scipy` extra) |
+| [Finding How Long Several Requests Take Together](simple/tutorial-16-sums-of-waiting-times.ipynb) | Draw the density of a total from the cumulants of its parts, compare three methods, and handle negative values |
+| [Combining Three Weather Forecasts](simple/tutorial-17-combining-models.ipynb) | Weight forecasts by their past errors, judge them on new days, and find where several ranges agree |
+| [Finding A Fault With Incomplete Evidence](simple/tutorial-18-incomplete-knowledge.ipynb) | Combine two sensors that each point to several faults, and find the limits of an expected profit from ranges of probabilities |
+| [Estimating How Rare A Large Loss Is](simple/tutorial-19-distributions-with-heavy-tails.ipynb) | Compare the normal distribution with one that has heavy tails, find limits, and check them with data (needs the `scipy` extra) |
+| [Do Strong Wind And High Waves Come Together?](simple/tutorial-20-dependent-risks.ipynb) | Count how often two quantities are extreme on the same day, and compare the result with chance |
+| [Will The New Seals Hold?](simple/tutorial-21-learning-from-few-data.ipynb) | Learn a failure rate from 60 tests with a model in PyMC, draw a curve with its uncertainty, and decide (needs the `pymc` extra) |
 
 ### Advanced
 
@@ -58,6 +64,12 @@ problems whose interpretation is less obvious.
 | [Checking Relations In Slowly Changing Data](advanced/tutorial-13-relations-with-a-delay-advanced.ipynb) | Avoid false alarms from slow changes, confirm a delay, and compare several means with targets (needs the `scipy` extra) |
 | [Finding The Sources Behind Air Pollution](advanced/tutorial-14-simple-structure-in-tables-advanced.ipynb) | Repair wrong readings and unequal errors, count the sources of a mixture, and find them without negative numbers (needs the `scikit-learn` extra) |
 | [Removing Noise But Keeping Jumps](advanced/tutorial-15-curves-with-known-shape-advanced.ipynb) | Estimate the noise, choose a window for each minute, and find a threshold by simulation |
+| [Choosing The Number Of Cumulants For Measured Times](advanced/tutorial-16-sums-of-waiting-times-advanced.ipynb) | Choose the number of measured cumulants without knowing the truth, and draw data with two groups (needs the `scipy` extra) |
+| [Choosing Between Curves, Or Using All Of Them](advanced/tutorial-17-combining-models-advanced.ipynb) | Weight models of different complexity, combine their predictions with an honest uncertainty, and find which input matters most |
+| [Deciding When The Sources Contradict Each Other](advanced/tutorial-18-incomplete-knowledge-advanced.ipynb) | Weaken a source that sometimes says nothing useful, recognize evidence counted twice, and compare decisions whose limits overlap |
+| [Choosing A Distribution For Extreme Values](advanced/tutorial-19-distributions-with-heavy-tails-advanced.ipynb) | Find the parameters of seven distributions, compare them on new days, and add up days and very large claims (needs the `scipy` extra) |
+| [Planning For A Storm: How Many Ferries Are Late Together?](advanced/tutorial-20-dependent-risks-advanced.ipynb) | Build a model of four related columns, choose its structure and its criterion, check it, and turn it into a decision (needs the `pyvinecopulib` and `scipy` extras) |
+| [Which School Has The Best Course?](advanced/tutorial-21-learning-from-few-data-advanced.ipynb) | Combine uncertain results of eight schools, write the same model in two forms, and find out why one of them fails (needs the `pymc` extra) |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a

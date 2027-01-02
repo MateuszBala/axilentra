@@ -15,9 +15,9 @@
 
 [![CI](https://github.com/MateuszBala/axilentra/actions/workflows/ci.yaml/badge.svg)](https://github.com/MateuszBala/axilentra/actions/workflows/ci.yaml)
 [![Version](https://img.shields.io/badge/version-0.4.0-informational)](https://github.com/MateuszBala/axilentra/releases)
-[![Implemented methods](https://img.shields.io/badge/methods-51-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
-[![Implementation progress](https://img.shields.io/badge/progress-4.3%25-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
-[![Standard Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)]()
+[![Implemented methods](https://img.shields.io/badge/methods-75-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
+[![Implementation progress](https://img.shields.io/badge/progress-6.4%25-red)](https://github.com/MateuszBala/axilentra/blob/main/docs/CATALOG_STATUS.md#delivery-status)
+[![Standard Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)]()
 [![Standard Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)]()
 [![Standard Python](https://img.shields.io/badge/Python-3.14-blue?logo=python&logoColor=white)]()
 [![Documentation Status](https://readthedocs.org/projects/axilentra/badge/?version=stable)](https://axilentra.readthedocs.io/en/stable/?badge=stable)
@@ -61,8 +61,9 @@ Axilentra is designed for researchers, scientists, quantitative analysts, data s
 
 ## Quick Start
 
-Axilentra is pre-alpha. It provides its first
-[statistical methods](https://github.com/MateuszBala/axilentra/blob/main/docs/api/statistics.md):
+Axilentra is pre-alpha. It provides
+[statistical methods](https://github.com/MateuszBala/axilentra/blob/main/docs/api/statistics.md) and its first
+[methods for probability and uncertainty](https://github.com/MateuszBala/axilentra/blob/main/docs/api/probability.md):
 
 ```python
 from axilentra.statistics import mean, quantile
@@ -71,10 +72,13 @@ mean([1, 2, 6])  # 3.0
 quantile([1, 2, 6], 0.5)  # 2.0, the median
 ```
 
+The [documentation](https://axilentra.readthedocs.io/en/latest/) contains guides, tutorials, and the theory of
+each method.
+
 ### Install From PyPI
 
 Released versions are published on [PyPI](https://pypi.org/project/axilentra/).
-With Python 3.12 or later:
+With Python 3.13 or later:
 
 ```bash
 python -m pip install axilentra
@@ -86,11 +90,14 @@ Some methods need SciPy or scikit-learn. To install them too:
 python -m pip install "axilentra[scipy,scikit-learn]"
 ```
 
+A few methods need other packages, such as PyMC. The
+[installation guide](https://axilentra.readthedocs.io/en/latest/guide/installation.html) lists all extras.
+
 To try unreleased changes, install from source.
 
 ### Install From Source
 
-From the root of your checkout, with Python 3.12 or later and
+From the root of your checkout, with Python 3.13 or later and
 [uv](https://docs.astral.sh/uv/) available:
 
 ```bash

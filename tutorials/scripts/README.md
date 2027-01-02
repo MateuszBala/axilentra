@@ -10,7 +10,7 @@ A collection of Python scripts demonstrating practical uses of the **axilentra**
 
 ## Setup
 
-Use Python 3.12 or later and [uv](https://docs.astral.sh/uv/). When a script
+Use Python 3.13 or later and [uv](https://docs.astral.sh/uv/). When a script
 is available, run it from the repository root with
 `uv run python tutorials/scripts/<script-name>.py`, replacing `<script-name>`
 with the filename from the index below.

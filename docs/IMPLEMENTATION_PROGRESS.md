@@ -450,59 +450,61 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
 ## axilentra.probability (46)
 
-- [ ] **C0014** — Alpha-Stable Distribution (additional density evaluation cost) — ADAPTER? `scipy` — `0.5.0`
+- [x] **C0014** — Alpha-Stable Distribution (additional density evaluation cost) — IMPLEMENTED — `numpy`, `scipy` — `0.5.0`
 
   (c0014)=
   <a name="c0014"></a>
-- [ ] **C0048** — Bayesian Inference (sampling) — ADAPTER? `pymc` — `0.5.0`
+- [x] **C0048** — Bayesian Inference (sampling) — FAMILY — `0.5.0`
+
+  A group of methods without a function of its own. Delivered member: [C0380](#c0380) MCMC.
 
   (c0048)=
   <a name="c0048"></a>
-- [ ] **C0049** — Bayesian Model Averaging — NATIVE? — no candidate identified — `0.5.0`
+- [x] **C0049** — Bayesian Model Averaging — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0049)=
   <a name="c0049"></a>
-- [ ] **C0050** — Bayesian Model Averaging (M models, C model cost) — NATIVE? — no candidate identified — `0.5.0`
+- [x] **C0050** — Bayesian Model Averaging (M models, C model cost) — ALIAS — [C0049](#c0049), as `probability.bayesian_model_averaging` — `0.5.0`
 
   (c0050)=
   <a name="c0050"></a>
-- [ ] **C0096** — Copula Functions (empirical copula) — ADAPTER? `copulae` — `0.5.0`
+- [x] **C0096** — Copula Functions (empirical copula) — ALIAS — [C0170](#c0170), as `probability.empirical_copula` — `0.5.0`
 
   (c0096)=
   <a name="c0096"></a>
-- [ ] **C0117** — Dempster–Shafer Theory (exact up to O(4^d) for dense mass functions) — NATIVE? — no candidate identified — `0.5.0`
+- [x] **C0117** — Dempster–Shafer Theory (exact up to O(4^d) for dense mass functions) — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0117)=
   <a name="c0117"></a>
-- [ ] **C0170** — Empirical Copula — ADAPTER? `copulae` — `0.5.0`
+- [x] **C0170** — Empirical Copula — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0170)=
   <a name="c0170"></a>
-- [ ] **C0230** — Generalized Error Distribution — ADAPTER? `arch` — `0.5.0`
+- [x] **C0230** — Generalized Error Distribution — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0230)=
   <a name="c0230"></a>
-- [ ] **C0234** — Generalized Hyperbolic — ADAPTER? `scipy` — `0.5.0`
+- [x] **C0234** — Generalized Hyperbolic — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0234)=
   <a name="c0234"></a>
-- [ ] **C0258** — Hellinger Distance (histogram) — NATIVE? — no candidate identified — `0.5.0`
+- [x] **C0258** — Hellinger Distance (histogram) — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0258)=
   <a name="c0258"></a>
-- [ ] **C0263** — Hierarchical Bayesian Models (MCMC) — ADAPTER? `pymc` — `0.5.0`
+- [x] **C0263** — Hierarchical Bayesian Models (MCMC) — IMPLEMENTED — `pymc` — `0.5.0`
 
   (c0263)=
   <a name="c0263"></a>
-- [ ] **C0282** — Imprecise Probability Theory — NATIVE? — no candidate identified — `0.5.0`
+- [x] **C0282** — Imprecise Probability Theory — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0282)=
   <a name="c0282"></a>
-- [ ] **C0295** — Johnson SU — ADAPTER? `scipy` — `0.5.0`
+- [x] **C0295** — Johnson SU — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0295)=
   <a name="c0295"></a>
-- [ ] **C0380** — MCMC — ADAPTER? `pymc` — `0.5.0`
+- [x] **C0380** — MCMC — IMPLEMENTED — `pymc` — `0.5.0`
 
   (c0380)=
   <a name="c0380"></a>
@@ -510,7 +512,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0401)=
   <a name="c0401"></a>
-- [ ] **C0431** — Normal Inverse Gaussian — ADAPTER? `scipy` — `0.5.0`
+- [x] **C0431** — Normal Inverse Gaussian — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0431)=
   <a name="c0431"></a>
@@ -522,7 +524,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0468)=
   <a name="c0468"></a>
-- [ ] **C0485** — Polynomial Chaos Expansion (basis evaluation) — ADAPTER? `chaospy` — `0.5.0`
+- [x] **C0485** — Polynomial Chaos Expansion (basis evaluation) — IMPLEMENTED — `numpy` — `0.5.0`
 
   (c0485)=
   <a name="c0485"></a>
@@ -538,7 +540,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0491)=
   <a name="c0491"></a>
-- [ ] **C0581** — Lévy Stable Distributions — ADAPTER? `scipy` — `0.5.0`
+- [x] **C0581** — Lévy Stable Distributions — ALIAS — [C0014](#c0014), as `probability.stable_distribution` — `0.5.0`
 
   (c0581)=
   <a name="c0581"></a>
@@ -550,11 +552,11 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0594)=
   <a name="c0594"></a>
-- [ ] **C0616** — Skewed Student-t — ADAPTER? `arch` — `0.5.0`
+- [x] **C0616** — Skewed Student-t — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0616)=
   <a name="c0616"></a>
-- [ ] **C0648** — Student-t — ADAPTER? `arch` — `0.5.0`
+- [x] **C0648** — Student-t — IMPLEMENTED — `scipy` — `0.5.0`
 
   (c0648)=
   <a name="c0648"></a>
@@ -574,27 +576,27 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
 
   (c0708)=
   <a name="c0708"></a>
-- [ ] **C0710** — Variational Inference (I iterations, model cost) — ADAPTER? `pymc` — `0.5.0`
+- [x] **C0710** — Variational Inference (I iterations, model cost) — IMPLEMENTED — `pymc` — `0.5.0`
 
   (c0710)=
   <a name="c0710"></a>
-- [ ] **C0715** — Vine Copulas (fixed structure O(In d²)) — ADAPTER? `pyvinecopulib` — `0.5.0`
+- [x] **C0715** — Vine Copulas (fixed structure O(In d²)) — IMPLEMENTED — `pyvinecopulib` — `0.5.0`
 
   (c0715)=
   <a name="c0715"></a>
-- [ ] **E0142** — Akaike Weights — AUDIT — select adapter or native — `0.5.0`
+- [x] **E0142** — Akaike Weights — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0142)=
   <a name="e0142"></a>
-- [ ] **E0143** — Bates–Granger Combination — AUDIT — select adapter or native — `0.5.0`
+- [x] **E0143** — Bates–Granger Combination — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0143)=
   <a name="e0143"></a>
-- [ ] **E0144** — Interval Intersection — AUDIT — select adapter or native — `0.5.0`
+- [x] **E0144** — Interval Intersection — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0144)=
   <a name="e0144"></a>
-- [ ] **E0145** — Inverse Error Weighting — AUDIT — select adapter or native — `0.5.0`
+- [x] **E0145** — Inverse Error Weighting — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0145)=
   <a name="e0145"></a>
@@ -611,17 +613,17 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   (e0148)=
   <a name="e0148"></a>
 
-- [ ] **E0371** — Edgeworth Expansion — NATIVE? — no candidate identified — `0.5.0`
+- [x] **E0371** — Edgeworth Expansion — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0371)=
   <a name="e0371"></a>
 
-- [ ] **E0372** — Gram–Charlier Expansion (type A) — NATIVE? — no candidate identified — `0.5.0`
+- [x] **E0372** — Gram–Charlier Expansion (type A) — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0372)=
   <a name="e0372"></a>
 
-- [ ] **E0373** — Gauss–Hermite Series — NATIVE? — no candidate identified — `0.5.0`
+- [x] **E0373** — Gauss–Hermite Series — IMPLEMENTED — `numpy` — `0.5.0`
 
   (e0373)=
   <a name="e0373"></a>

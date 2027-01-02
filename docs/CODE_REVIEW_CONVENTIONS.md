@@ -41,7 +41,7 @@ a feature still belongs in the same PR. See the
    [contribution language rule](CONTRIBUTION.md#language-rule).
 2. The author runs checks relevant to the change, particularly `make check`
    and, for documentation, `make docs-check`. Report results and reasons for
-   skipped checks. CI validates Python 3.12–3.14 and builds the documentation;
+   skipped checks. CI validates Python 3.13 and 3.14 and builds the documentation;
    do not attribute tests to it that it does not run.
 3. For changes to numerical methods, the author uses the
    [implementation checklist](IMPLEMENTATION_CHECKLIST.md) and identifies

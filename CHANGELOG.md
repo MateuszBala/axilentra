@@ -7,6 +7,83 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Added
+
+- `axilentra.probability`: a new module with methods for probability distributions and
+  uncertainty.
+- `axilentra.probability.edgeworth_expansion` and
+  `axilentra.probability.gram_charlier_expansion`: an approximate density from cumulants. They
+  accept at most 90 cumulants, and raise `ValueError` if rounding errors could spoil the result.
+- `axilentra.probability.gauss_hermite_series`: an estimate of a density from data by a sum of
+  Hermite functions.
+- `axilentra.probability.akaike_weights`, `axilentra.probability.inverse_error_weighting`, and
+  `axilentra.probability.bates_granger_combination`: weights for a combination of several models.
+- `axilentra.probability.bayesian_model_averaging`: the mean and the variance of several models
+  together, returned as `axilentra.results.BayesianModelAveraging`. It is also the method for the
+  catalog entry C0050.
+- `axilentra.probability.interval_intersection`: the numbers that belong to all given intervals,
+  returned as `axilentra.results.Interval`.
+- `axilentra.probability.hellinger_distance`: how much two discrete distributions differ.
+- `axilentra.probability.polynomial_chaos_basis`: the polynomials of a polynomial chaos expansion,
+  returned as `axilentra.results.PolynomialChaosBasis`.
+- `axilentra.probability.dempster_shafer_combination`: the combined evidence of independent
+  sources about sets of outcomes, returned as `axilentra.results.DempsterShaferCombination`.
+- `axilentra.probability.interval_probability_expectation`: the limits of an expected value if
+  probabilities are known only as intervals, returned as `axilentra.results.Interval`.
+- `axilentra.probability.student_t_distribution`, `axilentra.probability.skewed_student_t_distribution`,
+  `axilentra.probability.generalized_error_distribution`, `axilentra.probability.johnson_su_distribution`,
+  `axilentra.probability.generalized_hyperbolic_distribution`, and
+  `axilentra.probability.normal_inverse_gaussian_distribution`: distributions of one variable. They
+  return `axilentra.results.Distribution` and need the extra `scipy`.
+- `axilentra.probability.stable_distribution`: stable distributions, also for the catalog entry C0581.
+  The default backend is an own algorithm that needs only NumPy. The backend `"scipy"` is optional.
+- `axilentra.probability.distribution_density`, `axilentra.probability.distribution_cumulative`, and
+  `axilentra.probability.distribution_quantile`: the density, the probability of a value up to a
+  point, and the quantile of such a distribution.
+- `axilentra.probability.empirical_copula`: how often several variables are low at the same time. It is
+  also the method for the catalog entry C0096.
+- `axilentra.probability.vine_copula`: a model of the dependence of several variables, with one copula
+  for each pair. It returns `axilentra.results.VineCopula`, which contains an
+  `axilentra.results.VinePair` for each pair, and needs the new extra `pyvinecopulib`.
+- `axilentra.probability.no_u_turn_sampling`: draws from the posterior distribution of a PyMC model, and
+  checks of their reliability, returned as `axilentra.results.MarkovChainSample`. It needs the new extra
+  `pymc`. This extra does not work with NumPy 2.6 yet, so its installation replaces a newer NumPy with
+  version 2.5.
+- `axilentra.probability.hierarchical_normal_model`: better estimates for similar groups, such as
+  schools or studies, returned as `axilentra.results.HierarchicalNormalModel`. It needs the extra `pymc`.
+- `axilentra.probability.gaussian_variational_inference`: a normal approximation of the posterior
+  distribution of a PyMC model, returned as `axilentra.results.GaussianVariationalInference`. It needs
+  the extra `pymc`.
+- `axilentra.errors.ConvergenceWarning`: a warning that the result of an iterative calculation may be
+  inaccurate.
+- The attribute `result` of `axilentra.errors.ConvergenceError`: the unreliable result, for methods that
+  document it.
+- `axilentra.array_tools.check_distribution` and `axilentra.array_tools.PROBABILITY_TOLERANCE`: a
+  check of probabilities that must have the sum 1, and its tolerance.
+- `axilentra.array_tools.check_choice` and `axilentra.array_tools.to_double_array`: a check of an option
+  given as text, and a conversion that rejects booleans.
+- `axilentra.array_tools.scale_sample_and_points`: a sample and points relative to the mean and
+  the spread of the sample, without overflow.
+
+### Changed
+
+- Axilentra needs Python 3.13 or newer. Python 3.12 is no longer supported, because it has received only
+  security fixes since April 2025. With Python 3.12, `pip` and `uv` install version 0.4.0, which has no
+  `axilentra.probability`. To use newer versions, create an environment with Python 3.13 or 3.14.
+- The error messages for an empty sample, for a single number instead of a sequence, for rows of
+  different lengths, and for text are clearer.
+- `axilentra.array_tools.check_single_variable` and `axilentra.array_tools.check_table` have the new
+  optional parameter `advice` for the error message.
+- `axilentra.array_tools.to_real_array` converts a pandas table with the data type `boolean` to booleans, and
+  not to `float64`, as for a NumPy array of booleans.
+
+### Fixed
+
+- `axilentra.statistics.kernel_density` returned 0 at a point whose difference from the mean
+  exceeds double precision, although the density is larger than 0.
+- With NumPy 2.1 and 2.2, arguments that must be integers, such as `axis`, accepted the NumPy booleans
+  `numpy.True_` and `numpy.False_`. They now raise `TypeError`, as with newer versions of NumPy.
+
 ## [0.4.0] - 2026-12-31
 
 This release adds 30 statistical methods for the shape of data, comparisons of two samples, robust and

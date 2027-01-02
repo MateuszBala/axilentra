@@ -201,12 +201,17 @@ The series is used, for example, to describe the spectral lines of galaxies {foo
 
 | Expansion | Coefficients | Order of the terms | Behavior |
 | --- | --- | --- | --- |
-| Edgeworth | Cumulants | Powers of $q^{-1/2}$ | Can diverge, but the size of the last term shows the size of the error |
+| Edgeworth | Cumulants | Powers of $q^{-1/2}$ | Can diverge, but the last term hints at the size of the error |
 | Gram–Charlier | Cumulants or moments | Degree of the polynomial | Often diverges |
 | Gauss–Hermite | Integrals with the weight $\varphi$ | Degree of the polynomial | Converges for many densities, but gives no estimate of the error |
 
 Blinnikov and Moessner compare the three expansions and recommend the Edgeworth series to
 estimate how far a distribution is from a normal one {footcite:p}`blinnikov-1998`.
+
+Axilentra calculates all three: see the pages on the
+[Edgeworth expansion](../probability/edgeworth_expansion.md), the
+[Gram–Charlier expansion](../probability/gram_charlier_expansion.md), and the
+[Gauss–Hermite series](../probability/gauss_hermite_series.md).
 
 ### Limits of the interpretation
 
@@ -545,10 +550,12 @@ higher order.
 
 ## Tutorials
 
-This tutorial uses the method in practice, with a simple and an advanced notebook:
+These tutorials use the method in practice, each with a simple and an advanced notebook:
 
 - [Describing a distribution](../../tutorials/tutorial-05-shape-of-a-distribution.md): the mean,
   variance, and asymmetry of a total.
+- [Sums of waiting times](../../tutorials/tutorial-16-sums-of-waiting-times.md): the density
+  of a total, and how many measured cumulants to use.
 
 ## References and Further Reading
 

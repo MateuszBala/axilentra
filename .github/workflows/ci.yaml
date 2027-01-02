@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13", "3.14"]
+        python-version: ["3.13", "3.14"]
 
     steps:
       - name: Checkout repository
@@ -50,13 +50,45 @@ jobs:
       - name: Test with the minimum supported dependencies
         run: make test-minimum
 
+  pymc:
+    name: pymc ${{ matrix.version }} (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # These tests take minutes, so each job runs them once.
+        include:
+          - python-version: "3.14"
+            version: newest
+            target: test-pymc
+          - python-version: "3.13"
+            version: minimum
+            target: test-pymc-minimum
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Test the methods with PyMC
+        run: make ${{ matrix.target }}
+
   package-install:
     name: install ${{ matrix.artifact }} (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13", "3.14"]
+        python-version: ["3.13", "3.14"]
         artifact: ["wheel", "sdist"]
 
     steps:

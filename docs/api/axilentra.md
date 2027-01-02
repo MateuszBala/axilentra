@@ -3,7 +3,8 @@
 The top-level package exposes version information. Experimental method
 discovery, error, result, and vectorization diagnostic APIs are available from
 the submodules below. The [input tools](array_tools.md) and the numerical
-methods, starting with [axilentra.statistics](statistics.md), have their own pages.
+methods in [axilentra.statistics](statistics.md) and
+[axilentra.probability](probability.md) have their own pages.
 
 ## Package version
 
@@ -58,8 +59,10 @@ location given in `BackendInfo.implementation`; it can change in any release.
 
 These public types are experimental and may change between releases. Method
 lookup raises `UnknownMethodError`. Iterative methods raise `ConvergenceError`
-instead of returning an unfinished result. Methods with a `backend` parameter
-raise the other errors.
+instead of returning an unfinished result. A few of them add the unreliable result to the error, as its
+attribute `result`. If a result is usable but may be inaccurate, they return it and give a
+`ConvergenceWarning`. Methods with a `backend` parameter raise the other errors, and so do the three
+functions that evaluate a distribution with the backend that was selected earlier.
 
 An unavailable or unsuitable backend is never replaced with another one. To
 use a different backend, select it explicitly.
@@ -76,6 +79,8 @@ use a different backend, select it explicitly.
 .. autoclass:: axilentra.errors.BackendUnavailableError
 
 .. autoclass:: axilentra.errors.ConvergenceError
+
+.. autoclass:: axilentra.errors.ConvergenceWarning
 ```
 
 ## Experimental optimization result

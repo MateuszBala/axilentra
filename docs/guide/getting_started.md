@@ -41,8 +41,9 @@ print(mean([[1, 2], [3, 6]], axis=1, backend="numpy"))
 ```
 
 This prints `[1.5 4.5]`. The [theory page](../theory/statistics/arithmetic_mean.md)
-explains the method and helps you choose a backend. The [API
-reference](../api/statistics.md) lists the other statistical methods. The
+explains the method and helps you choose a backend. The API
+reference lists the other [statistical methods](../api/statistics.md) and the
+[methods for probability and uncertainty](../api/probability.md). The
 [tutorials](../tutorials/tutorials.md) solve practical problems step by step. You can
 read them on GitHub. To run them, you need a source checkout, because the PyPI package
 does not contain them: follow the [notebook

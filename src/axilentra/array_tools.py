@@ -22,9 +22,12 @@ from axilentra.errors import UnsupportedCapabilityError
 
 __all__ = [
     "MAX_DIMENSIONS",
+    "PROBABILITY_TOLERANCE",
     "REAL_TYPES",
     "check_axis",
+    "check_choice",
     "check_declared_type",
+    "check_distribution",
     "check_finite",
     "check_integer",
     "check_number",
@@ -50,9 +53,11 @@ __all__ = [
     "normalize_deviations",
     "pairwise_distances",
     "scale_deviations",
+    "scale_sample_and_points",
     "scale_to_unit",
     "sum_real_array",
     "sum_real_numbers",
+    "to_double_array",
     "to_numbers",
     "to_observations",
     "to_real_array",
@@ -62,6 +67,10 @@ __all__ = [
 
 #: Largest number of dimensions of a NumPy array and of nested sequences.
 MAX_DIMENSIONS = 64
+
+#: Largest accepted difference between 1 and the sum of the probabilities of a
+#: distribution. It leaves room for probabilities in single precision.
+PROBABILITY_TOLERANCE = 1e-6
 
 #: Types of supported real numbers: `int`, `float`, and the NumPy scalars of at
 #: most 64 bits. `bool` is a subclass of `int`.
@@ -201,9 +210,10 @@ def check_declared_type(values: object, name: str = "values") -> None:
     """
     if is_masked_array(values):
         raise TypeError(f"{name}: masked arrays are not supported")
-    dtype = getattr(values, "dtype", None)
+    dtype: Any = getattr(values, "dtype", None)
     if isinstance(getattr(dtype, "kind", None), str) and not is_real_dtype(dtype):
-        raise TypeError(f"{name} must be real numbers of at most 64 bits, not {dtype}")
+        kind = "text" if dtype.kind in ("U", "S", "T") else dtype
+        raise TypeError(f"{name} must be real numbers of at most 64 bits, not {kind}")
 
 
 def check_real_elements(values: Sequence[object] | NDArray[Any], name: str = "values") -> None:
@@ -256,7 +266,7 @@ def check_axis(axis: object, dimensions: int) -> int:
     ValueError
         If ``axis`` is out of range.
     """
-    if isinstance(axis, bool) or not hasattr(axis, "__index__"):
+    if isinstance(axis, bool | np.bool_) or not hasattr(axis, "__index__"):
         raise TypeError("axis must be an integer")
     index = operator.index(cast(Any, axis))
     if not -dimensions <= index < dimensions:
@@ -288,7 +298,7 @@ def check_integer(value: object, name: str, *, minimum: int) -> int:
     ValueError
         If ``value`` is smaller than ``minimum``.
     """
-    if isinstance(value, bool) or not hasattr(value, "__index__"):
+    if isinstance(value, bool | np.bool_) or not hasattr(value, "__index__"):
         raise TypeError(f"{name} must be an integer")
     number = operator.index(cast(Any, value))
     if number < minimum:
@@ -338,10 +348,40 @@ def check_number(
     number = float(cast(Any, value))
     inside = (above < number if minimum is None else minimum <= number) and number < below
     if not (inside and math.isfinite(number)):
-        limits = [f"above {above:g}" if minimum is None else f"at least {minimum:g}"]
-        limits += [] if below == math.inf else [f"below {below:g}"]
-        raise ValueError(f"{name} must be finite and {' and '.join(limits)}, not {number}")
+        limits = ["finite"]
+        if minimum is not None:
+            limits.append(f"at least {minimum:g}")
+        elif above != -math.inf:
+            limits.append(f"above {above:g}")
+        if below != math.inf:
+            limits.append(f"below {below:g}")
+        raise ValueError(f"{name} must be {' and '.join(limits)}, not {number}")
     return number
+
+
+def check_choice(value: object, name: str, choices: Sequence[str]) -> None:
+    """Require one of several texts.
+
+    Parameters
+    ----------
+    value : object
+        Text given by the caller.
+    name : str
+        Name of the parameter for error messages.
+    choices : sequence of str
+        Allowed texts.
+
+    Raises
+    ------
+    TypeError
+        If ``value`` is not a string.
+    ValueError
+        If ``value`` is not allowed.
+    """
+    if not isinstance(value, str):
+        raise TypeError(f"{name} must be a string")
+    if value not in choices:
+        raise ValueError(f"{name} must be {' or '.join(map(repr, choices))}, not {value!r}")
 
 
 def to_numbers(values: ArrayLike, name: str) -> NDArray[np.float64]:
@@ -369,12 +409,10 @@ def to_numbers(values: ArrayLike, name: str) -> NDArray[np.float64]:
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    numbers = to_real_array(values, name)
-    if numbers.dtype == np.bool_:
-        raise TypeError(f"{name} must be real numbers, not booleans")
+    numbers = to_double_array(values, name)
     if numbers.ndim > 1:
         raise ValueError(f"{name} must be one number or a one-dimensional sequence")
-    return np.asarray(numbers, dtype=np.float64)
+    return numbers
 
 
 def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
@@ -404,6 +442,58 @@ def check_probabilities(probabilities: ArrayLike) -> NDArray[np.float64]:
     array = to_numbers(probabilities, "probabilities")
     if not np.all((array >= 0) & (array <= 1)):
         raise ValueError("probabilities must be between 0 and 1")
+    return array
+
+
+def check_distribution(
+    probabilities: ArrayLike,
+    name: str,
+    advice: str = "divide counts or rounded numbers by their sum in float64",
+) -> NDArray[np.float64]:
+    """Check the probabilities of a discrete distribution and convert them.
+
+    The function does not divide by the sum, because a wrong sum is usually a sign of
+    wrong data.
+
+    Parameters
+    ----------
+    probabilities : array_like
+        One-dimensional sequence with the probability of each cell.
+    name : str
+        Name of the parameter for error messages.
+    advice : str, default "divide counts or rounded numbers by their sum in float64"
+        What to do if the sum is not 1, for the error message.
+
+    Returns
+    -------
+    numpy.ndarray
+        One-dimensional ``float64`` array. It can share memory with the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are booleans or not supported real numbers.
+    ValueError
+        If there is not exactly one dimension, there are no numbers, a number is
+        negative, ``NaN`` or infinite, or the sum differs from 1 by more than
+        `PROBABILITY_TOLERANCE`.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    array = to_numbers(probabilities, name)
+    if array.ndim != 1 or len(array) == 0:
+        raise ValueError(f"{name} must be a sequence with at least one probability")
+    check_finite(array, name)
+    if (array < 0).any():
+        raise ValueError(
+            f"{name} must not be negative: replace tiny negative numbers from rounding with 0"
+        )
+    with np.errstate(over="ignore"):
+        total = array.sum()
+    if not abs(total - 1) <= PROBABILITY_TOLERANCE:
+        raise ValueError(
+            f"{name} must contain probabilities with the sum 1, not {total:.9g}: {advice}"
+        )
     return array
 
 
@@ -495,11 +585,19 @@ def count_dimensions(values: object, name: str = "values") -> int:
             break
         current = current[0]
     if dimensions == 0:
-        raise TypeError(f"{name} must be a sequence or an array with at least one dimension")
+        kind = type(values).__name__
+        if isinstance(values, np.ndarray):
+            kind = "an array without dimensions"
+        raise TypeError(
+            f"{name} must be a sequence or an array with at least one dimension, "
+            f"such as a list, not {kind}"
+        )
     return dimensions
 
 
-def check_single_variable(values: object, name: str) -> None:
+def check_single_variable(
+    values: object, name: str, advice: str = "select one column of a table"
+) -> None:
     """Require a sample of one variable without converting it.
 
     Parameters
@@ -508,6 +606,8 @@ def check_single_variable(values: object, name: str) -> None:
         Sample given by the caller.
     name : str
         Name of the parameter for error messages.
+    advice : str, default "select one column of a table"
+        What to do with a table, for the error message.
 
     Raises
     ------
@@ -520,11 +620,15 @@ def check_single_variable(values: object, name: str) -> None:
     dimensions = count_dimensions(values, name)
     if dimensions != 1:
         raise UnsupportedCapabilityError(
-            f"{name} must have one dimension, not {dimensions}: select one column of a table"
+            f"{name} must have one dimension, not {dimensions}: {advice}"
         )
 
 
-def check_table(values: object, name: str = "values") -> None:
+def check_table(
+    values: object,
+    name: str = "values",
+    advice: str = "give a table with one observation per row, also for one variable",
+) -> None:
     """Require a table without converting it.
 
     Parameters
@@ -533,6 +637,8 @@ def check_table(values: object, name: str = "values") -> None:
         Table given by the caller.
     name : str, default "values"
         Name of the parameter for error messages.
+    advice : str, default "give a table with one observation per row, also for one variable"
+        What to do with another number of dimensions, for the error message.
 
     Raises
     ------
@@ -545,8 +651,7 @@ def check_table(values: object, name: str = "values") -> None:
     dimensions = count_dimensions(values, name)
     if dimensions != 2:
         raise UnsupportedCapabilityError(
-            f"{name} must have two dimensions, not {dimensions}: give a table with one "
-            "observation per row, also for one variable"
+            f"{name} must have two dimensions, not {dimensions}: {advice}"
         )
 
 
@@ -635,7 +740,14 @@ def to_real_array(values: ArrayLike, name: str = "values") -> NDArray[Any]:
     `find_nested_arrays` does not search.
     """
     # Subclasses are kept here to recognize masked arrays.
-    array = np.asanyarray(values)
+    try:
+        array = np.asanyarray(values)
+    except ValueError as error:
+        if "inhomogeneous" not in str(error):
+            raise
+        raise ValueError(
+            f"{name} must have rows of equal length, but the shape is inhomogeneous"
+        ) from error
     nested = find_nested_arrays(values, array.ndim)
     dtypes = []
     # The converted parts are not kept, because they can be large.
@@ -651,11 +763,48 @@ def to_real_array(values: ArrayLike, name: str = "values") -> NDArray[Any]:
             # NumPy turns times in nanoseconds into integers without a unit
             # when it combines them with objects, so check them before that.
             if dtype.kind != "O" and not is_real_dtype(dtype):
-                raise TypeError(f"{name} must be real numbers of at most 64 bits, not {dtype}")
+                kind = "text" if dtype.kind in ("U", "S", "T") else dtype
+                raise TypeError(f"{name} must be real numbers of at most 64 bits, not {kind}")
         check_real_elements(array.ravel(), name)
-        return array.astype(np.float64)
+        # pandas also uses objects for a table of nullable booleans. For numbers, this search ends
+        # at the first element.
+        only_booleans = array.size > 0 and all(type(element) is bool for element in array.flat)
+        return array.astype(np.bool_ if only_booleans else np.float64)
     check_declared_type(array, name)
     return array
+
+
+def to_double_array(values: ArrayLike, name: str = "values") -> NDArray[np.float64]:
+    """Convert input to double precision and reject booleans.
+
+    Use this for numbers such as probabilities, for which a boolean is probably a mistake. If only a
+    part of the values are booleans, they become 0 and 1, as in NumPy.
+
+    Parameters
+    ----------
+    values : array_like
+        Real numbers of any shape.
+    name : str, default "values"
+        Name of the parameter for error messages.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``float64`` array of the same shape. It can share memory with the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are booleans or not supported real numbers.
+    ValueError
+        If nested sequences have unequal lengths.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    numbers = to_real_array(values, name)
+    if numbers.dtype == np.bool_:
+        raise TypeError(f"{name} must be real numbers, not booleans")
+    return np.asarray(numbers, dtype=np.float64)
 
 
 def sum_real_numbers(values: Sequence[float] | NDArray[Any]) -> float:
@@ -775,7 +924,9 @@ def to_observations(values: ArrayLike, name: str = "values") -> NDArray[np.float
     if array.ndim != 2:
         raise ValueError(f"{name} must have two dimensions, not {array.ndim}")
     if 0 in array.shape:
-        raise ValueError(f"{name} must contain at least one observation and one variable")
+        raise ValueError(
+            f"{name} must not be empty: give at least one observation and one variable"
+        )
     return array
 
 
@@ -843,7 +994,11 @@ def to_sample_and_points(
     targets = np.asarray(to_real_array(points, "points"), dtype=np.float64)
     if targets.ndim != array.ndim:
         plural = "" if array.ndim == 1 else "s"
-        raise ValueError(f"points must have {array.ndim} dimension{plural}, like the values")
+        advice = ": put a single point into a list" if targets.ndim == 0 else ""
+        raise ValueError(
+            f"points must have {array.ndim} dimension{plural}, like the values, "
+            f"not {targets.ndim}{advice}"
+        )
     if array.ndim == 1:
         array, targets = array[:, np.newaxis], targets[:, np.newaxis]
     sample = to_observations(array)
@@ -956,6 +1111,53 @@ def scale_deviations(
         # now equal to 0, 1 or -1, so they become exactly 0.
         deviations -= deviations.mean(axis=axis, keepdims=True)
     return deviations, scale
+
+
+def scale_sample_and_points(
+    sample: NDArray[np.float64], points: NDArray[np.float64]
+) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+    """Express a sample and points relative to the mean and spread of the sample.
+
+    Parameters
+    ----------
+    sample : numpy.ndarray
+        Finite real numbers in double precision, with at least one observation per
+        row and one variable per column.
+    points : numpy.ndarray
+        Finite points with the same columns.
+
+    Returns
+    -------
+    deviations : numpy.ndarray
+        Deviations of the sample from its mean, divided by the scale. They are exactly 0
+        for a variable whose values are equal. Its positions and scale have no meaning
+        then, because the scale can be a rounding error.
+    positions : numpy.ndarray
+        The same for the points. They are infinite if a point is too far away for double
+        precision.
+    scale : numpy.ndarray
+        Largest magnitude of the deviations of each variable, as one row.
+
+    Raises
+    ------
+    OverflowError
+        If a sum or a deviation of the sample exceeds the range of double precision.
+    """
+    # This also checks the overflow. The mean, which the points need too, is not returned.
+    _, scale = scale_deviations(sample, axis=0)
+    scale = np.where(scale == 0, 1.0, scale)
+    mean = sum_real_array(sample, axis=0) / len(sample)
+    with np.errstate(all="ignore"):
+        deviations = (sample - mean) / scale
+        differences = points - mean
+        # A difference of very large numbers can overflow although its ratio does not.
+        positions = np.where(
+            np.isfinite(differences), differences / scale, points / scale - mean / scale
+        )
+        # Remove the rounding error of the mean from both. For equal values, the
+        # deviations become exactly 0.
+        shift = deviations.mean(axis=0)
+        return deviations - shift, positions - shift, scale
 
 
 def normalize_deviations(table: NDArray[np.float64]) -> NDArray[np.float64]:

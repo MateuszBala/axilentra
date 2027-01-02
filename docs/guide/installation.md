@@ -5,8 +5,9 @@ checkout to try unreleased changes.
 
 ## Requirements
 
-- Python 3.12 or newer. Continuous integration tests Python 3.12, 3.13, and
-  3.14 on Ubuntu; other platforms are not currently covered by that matrix.
+- Python 3.13 or newer. Continuous integration tests Python 3.13 and 3.14
+  on Ubuntu; other platforms are not currently covered by that matrix.
+  Version 0.4.0 is the last one that supports Python 3.12.
 - [uv](https://docs.astral.sh/uv/) or pip to install the package into an
   isolated Python environment. Installing from source also needs Git to clone
   the repository.
@@ -15,12 +16,22 @@ The installation includes NumPy 2.1 or newer, the only required dependency. The
 `numpy` extra of versions 0.2.0 and 0.2.1 is no longer needed.
 
 Some methods need SciPy 1.18 or newer, and others scikit-learn 1.8 or newer. An alternative backend of
-the independent component analysis needs python-picard 0.8.1 or newer. The extras `scipy`,
-`scikit-learn`, and `picard` install them. The
-[API reference](../api/statistics.md) names the methods:
+the independent component analysis needs python-picard 0.8.1 or newer. The vine copula needs
+pyvinecopulib 1.0.1 or newer, which also installs Matplotlib, NetworkX, and pydot. The extras `scipy`,
+`scikit-learn`, `picard`, and `pyvinecopulib` install these packages. The API references for
+[statistics](../api/statistics.md) and [probability](../api/probability.md) name the methods:
 
 ```bash
-python -m pip install "axilentra[scipy,scikit-learn,picard]"
+python -m pip install "axilentra[scipy,scikit-learn,picard,pyvinecopulib]"
+```
+
+Three methods learn unknown numbers from data with [PyMC](https://www.pymc.io) 6.5 or newer. It installs
+about 30 packages, among them a compiler for numerical code, and it does not work with NumPy 2.6 yet.
+Together with this extra, pip or uv therefore installs NumPy 2.5. If you need the newest NumPy for other
+work, install the extra in an environment of its own:
+
+```bash
+python -m pip install "axilentra[pymc]"
 ```
 
 In an environment created with uv, use `uv pip install` instead of `python -m pip install`.
@@ -34,7 +45,7 @@ requirements are maintained.
 
 Check for a site-provided Python before building your own. If the cluster
 uses environment modules, run `module avail python` or consult its software
-catalog. Load a module supplying Python 3.12 or newer using the site's
+catalog. Load a module supplying Python 3.13 or newer using the site's
 instructions and verify the version before creating a virtual environment.
 Use the same module when running the environment in a batch job.
 
@@ -88,7 +99,7 @@ interactive shell setup, downloads, or builds in the job.
 
 ## Install from PyPI
 
-In an activated virtual environment with Python 3.12 or newer, install the
+In an activated virtual environment with Python 3.13 or newer, install the
 latest release and verify it:
 
 ```bash
@@ -122,7 +133,7 @@ as well, run `uv sync --extra docs`.
 
 ### With pip
 
-From the repository root, create a virtual environment using Python 3.12 or
+From the repository root, create a virtual environment using Python 3.13 or
 newer and activate it. On Linux or macOS:
 
 ```bash
@@ -144,8 +155,11 @@ python -m pip install .
 python -c "import axilentra; print(axilentra.__version__)"
 ```
 
+To add extras, name them after the dot, for example `python -m pip install ".[scipy,scikit-learn]"`
+or `python -m pip install ".[pymc]"`.
+
 If you already use Conda, you can create an isolated environment with
-`conda create -n axilentra python=3.12 pip`, activate it with
+`conda create -n axilentra python=3.13 pip`, activate it with
 `conda activate axilentra`, and run the same two commands. This installs
 Axilentra with pip from the checkout, not from a Conda channel.
 
@@ -155,12 +169,18 @@ Axilentra with pip from the checkout, not from a Conda channel.
   index may not mirror PyPI. Check the
   [released versions](https://pypi.org/project/axilentra/), or
   [install from source](#install-from-source).
+- **Version 0.4.0 is installed instead of a newer one:** you use Python 3.12. Newer
+  versions need Python 3.13 or later.
 - **Python version rejected:** check the version used to create the
   environment with `python --version` (or `python3 --version`). Recreate the
-  environment with Python 3.12 or later. If the cluster's default Python is
+  environment with Python 3.13 or later. If the cluster's default Python is
   too old, see [Choosing Python on a computing cluster](#choosing-python-on-a-computing-cluster).
 - **`ModuleNotFoundError: No module named 'axilentra'`:** use `uv run` from
   the checkout if you installed with uv. If you used pip, activate the
   environment in which you ran `python -m pip install .` before importing.
+- **`ImportError: Numba needs NumPy 2.5 or less`:** NumPy was updated after you installed
+  the extra `pymc`, which does not work with NumPy 2.6 yet. Run
+  `python -m pip install "axilentra[pymc]" "numpy<2.6"`, or use a separate environment for
+  the methods with PyMC.
 
 Once the import works, continue to [Getting started](getting_started.md).

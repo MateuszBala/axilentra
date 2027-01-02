@@ -224,7 +224,7 @@ def test_cross_correlation_requires_matching_rows() -> None:
         cross_correlation_matrix(TABLE, [1, 2, 3, 4, 5])
     with pytest.raises(UnsupportedCapabilityError, match="x must have two dimensions, not 1"):
         cross_correlation_matrix([1, 2, 3, 4, 5], TABLE)
-    with pytest.raises(ValueError, match="y must contain at least one"):
+    with pytest.raises(ValueError, match="y must not be empty"):
         cross_correlation_matrix(TABLE, np.empty((5, 0)))
     for wrong in ([["a"]] * 5, [[None]] * 5, np.ones((5, 1), dtype=complex)):
         with pytest.raises(TypeError, match="^y must be real numbers"):

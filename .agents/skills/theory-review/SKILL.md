@@ -24,8 +24,9 @@ the third question.
 2. **Coverage.** Map each implemented method and distinct variant to its
    identifier, public API, and theory page, following section 3 of the standard.
    Report missing, incomplete, placeholder, or orphaned pages.
-3. **Content.** Check each page against section 4 of the standard. Justify every
-   item marked not applicable.
+3. **Content.** Check each page against section 4 of the standard, and each
+   guide in `docs/theory/guides/` against section 9. Justify every item marked
+   not applicable.
 4. **Mathematics.** Verify definitions, assumptions, domains, derivations, and
    claims about convergence, stability, or complexity against an authoritative
    source or your own checked reasoning. A heuristic is not a proof, an

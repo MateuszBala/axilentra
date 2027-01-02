@@ -58,6 +58,51 @@ statistics/distance_correlation.md
 statistics/distance_correlation_matrix.md
 ```
 
+```{toctree}
+:maxdepth: 1
+:caption: Probability
+
+probability/edgeworth_expansion.md
+probability/gram_charlier_expansion.md
+probability/gauss_hermite_series.md
+probability/student_t_distribution.md
+probability/skewed_student_t_distribution.md
+probability/generalized_error_distribution.md
+probability/johnson_su_distribution.md
+probability/generalized_hyperbolic_distribution.md
+probability/normal_inverse_gaussian_distribution.md
+probability/stable_distribution.md
+probability/empirical_copula.md
+probability/vine_copula.md
+probability/akaike_weights.md
+probability/inverse_error_weighting.md
+probability/bates_granger_combination.md
+probability/bayesian_model_averaging.md
+probability/no_u_turn_sampling.md
+probability/hierarchical_normal_model.md
+probability/gaussian_variational_inference.md
+probability/interval_intersection.md
+probability/dempster_shafer_combination.md
+probability/interval_probability_expectation.md
+probability/hellinger_distance.md
+probability/polynomial_chaos_basis.md
+```
+
+The guides teach one topic in small steps, with examples and exercises. If you want to learn from data with
+PyMC and the topic is new to you, start with
+[Bayesian sampling, step by step](guides/bayesian_sampling.md).
+
+```{toctree}
+:maxdepth: 1
+:caption: Guides
+
+guides/model_selection_criteria.md
+guides/vine_copulas.md
+guides/bayesian_sampling.md
+guides/hierarchical_models.md
+guides/variational_inference.md
+```
+
 Theory pages cite verified sources from the shared BibTeX database at
 `docs/theory/theory.bib`. Contributors should follow the
 [theory documentation standard](../AXILENTRA_THEORY_DOCUMENTATION_STANDARD.md)

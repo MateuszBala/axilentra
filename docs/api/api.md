@@ -10,5 +10,6 @@ and deprecation rules.
 
 axilentra.md
 array_tools.md
+probability.md
 statistics.md
 ```
