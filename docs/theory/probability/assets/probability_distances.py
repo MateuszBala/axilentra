@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from axilentra.probability import total_variation_distance
+from axilentra.probability import minkowski_distance, total_variation_distance
 
 ASSETS = Path(__file__).resolve().parent
 BLUE = "#1f5f99"
@@ -207,6 +207,97 @@ def draw_bhattacharyya_advanced(example: Example) -> None:
     save(figure, "bhattacharyya_distance_advanced")
 
 
+def draw_minkowski_definition() -> None:
+    """Show the distance of two shops against the power, and the effect of splitting cells."""
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9))
+    last_year = [0.30, 0.30, 0.20, 0.15, 0.05, 0]
+    powers = np.linspace(1, 10, 181)
+    for shares, color, style, label in (
+        ([0.40, 0.20, 0.20, 0.15, 0.05, 0], BLUE, "-", "first shop: one large move"),
+        ([0.36, 0.24, 0.26, 0.09, 0.05, 0], ORANGE, "--", "second shop: smaller moves"),
+    ):
+        distances = [minkowski_distance(last_year, shares, power) for power in powers]
+        left.plot(powers, distances, style, color=color, label=label)
+    left.set(xlabel="power", ylabel="distance", title="Choice of the power", ylim=(0, 0.26))
+    left.legend(fontsize="small")
+
+    parts = np.arange(1, 101)
+    first, second = np.array([0.5, 0.5]), np.array([0.25, 0.75])
+    for power, color, style, label in (
+        (1, GRAY, "-", "power 1"),
+        (2, BLUE, "-", "power 2"),
+        (math.inf, ORANGE, "-", "infinite power"),
+    ):
+        split = [
+            minkowski_distance(np.repeat(first / c, c), np.repeat(second / c, c), power)
+            for c in parts
+        ]
+        right.plot(parts, np.divide(split, split[0]), style, color=color, label=label)
+    wide = [
+        minkowski_distance(
+            np.repeat(first / c, c), np.repeat(second / c, c), 2, widths=np.full(2 * c, 1 / c)
+        )
+        for c in parts
+    ]
+    right.plot(
+        parts, np.divide(wide, wide[0]), ":", color="black", linewidth=3, label="with widths"
+    )
+    right.set(xscale="log", yscale="log", xlabel="parts of each cell", ylabel="relative distance")
+    right.set_title("The same distributions in finer cells")
+    right.legend(fontsize="small", loc="lower left")
+    save(figure, "minkowski_distance_definition")
+
+
+def draw_minkowski_example(example: Example) -> None:
+    """Show the densities of the weights in both offices."""
+    figure, places = plt.subplots(1, 2, figsize=(10, 3.7))
+    for axes, (office, limits) in zip(places, example["limits"].items(), strict=True):
+        widths = np.diff(limits)
+        axes.stairs(example["may"] / widths, limits, fill=True, color=LIGHT, label="May")
+        axes.stairs(
+            example["june"] / widths, limits, baseline=None, color=BLUE, linewidth=2, label="June"
+        )
+        axes.set(xlabel="weight (kg)", title=office.capitalize())
+        axes.legend(fontsize="small")
+    places[0].set_ylabel("density (1/kg)")
+    save(figure, "minkowski_distance_example")
+
+
+def draw_minkowski_advanced(example: Example) -> None:
+    """Show the service times in two kinds of cells, and the distance for all widths."""
+    figure, places = plt.subplots(1, 2, figsize=(10, 3.9), sharey=True)
+    x = np.linspace(0, 8, 201)
+    samples = (("before", 2, ORANGE), ("after", 1, BLUE))
+    for axes, width in zip(places, (0.5, 0.05), strict=True):
+        limits = np.linspace(0, 8, round(8 / width) + 1)
+        for name, mean, color in samples:
+            heights = example["sample_shares"](example[name], limits) / width
+            axes.stairs(heights, limits, fill=True, color=color, alpha=0.45, label=name)
+            axes.plot(x, np.exp(-x / mean) / mean, color=color, linewidth=1)
+        axes.set(xlabel="service time (minutes)", title=f"Cells of {width:g} minutes")
+    places[0].set_ylabel("density (1/minute)")
+    places[0].legend(fontsize="small")
+    save(figure, "minkowski_distance_data")
+
+    figure, axes = plt.subplots(figsize=(7, 4.2))
+    columns = (
+        ("samples, without widths", ORANGE, "s--"),
+        ("samples, with widths", BLUE, "o-"),
+        ("true probabilities, with widths", GRAY, "^-"),
+        ("root of the part of chance", LIGHT, "d-"),
+    )
+    for distances, (label, color, style) in zip(example["distances"].T, columns, strict=True):
+        axes.plot(example["cells"], distances, style, color=color, markersize=5, label=label)
+    axes.axhline(1 / math.sqrt(12), **LEVEL)
+    axes.set(xscale="log", xlabel="width of the cells (minutes)", ylabel="distance", ylim=(0, 0.48))
+    axes.set_xticks([2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01])
+    axes.xaxis.set_major_formatter("{x:g}")
+    axes.minorticks_off()
+    axes.invert_xaxis()
+    axes.legend(fontsize="small", loc="upper left", ncols=2)
+    save(figure, "minkowski_distance_advanced")
+
+
 if __name__ == "__main__":
     _, simple, advanced = run_examples("total_variation_distance")
     draw_variation_definition()
@@ -216,3 +307,7 @@ if __name__ == "__main__":
     draw_bhattacharyya_definition()
     draw_bhattacharyya_example(simple)
     draw_bhattacharyya_advanced(advanced)
+    _, simple, advanced = run_examples("minkowski_distance")
+    draw_minkowski_definition()
+    draw_minkowski_example(simple)
+    draw_minkowski_advanced(advanced)

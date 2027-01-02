@@ -67,9 +67,9 @@ So no question of the form "does the value lie in these cells?" has answers whos
 by more than $V$. Gibbs and Su give both forms in section 2 {footcite:p}`gibbs-2002`.
 
 **Another version is two times larger.** Some sources omit the factor $1/2$; their distance lies
-between 0 and 2. Kitsos and Nisiotis use this version in the equation (7) {footcite:p}`kitsos-2022`,
-and Gibbs and Su point out the difference. Check the definition before you compare numbers from two
-programs.
+between 0 and 2. It is the [Minkowski distance](minkowski_distance.md) with the power 1. Kitsos and
+Nisiotis use this version in the equation (7) {footcite:p}`kitsos-2022`, and Gibbs and Su point out
+the difference. Check the definition before you compare numbers from two programs.
 
 ## Theory and mathematical reasoning
 
@@ -97,8 +97,8 @@ $$
 \text{smallest probability of an error} = \frac{1 - V}{2} .
 $$ (variation-guess)
 
-Kailath gives this relation in the equations (44) and (47) for general probabilities of the two
-distributions {footcite:p}`kailath-1967`. The equation here is the case of equal probabilities.
+This follows from the equations (44) and (47) of Kailath {footcite:p}`kailath-1967`, if both distributions
+are equally probable.
 
 ### It is a metric
 

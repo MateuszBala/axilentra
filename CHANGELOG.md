@@ -13,6 +13,8 @@ series, the public API may change between releases.
   discrete distributions.
 - `axilentra.probability.bhattacharyya_distance`: how little two discrete distributions overlap. It is
   infinite if they have no common cell.
+- `axilentra.probability.minkowski_distance`: how much two discrete distributions differ, for a power from 1
+  to infinity. With the widths of the cells, it compares densities.
 - `axilentra.array_tools.check_distribution_pair`: a shared check of two discrete distributions.
 
 ## [0.5.0] - 2027-01-02

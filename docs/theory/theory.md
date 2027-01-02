@@ -87,6 +87,7 @@ probability/interval_probability_expectation.md
 probability/hellinger_distance.md
 probability/total_variation_distance.md
 probability/bhattacharyya_distance.md
+probability/minkowski_distance.md
 probability/polynomial_chaos_basis.md
 ```
 
