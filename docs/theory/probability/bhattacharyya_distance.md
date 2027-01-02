@@ -137,7 +137,7 @@ $$
 n \ge \frac{\ln \left( 1 / (2 \varepsilon) \right)}{B} .
 $$ (bhattacharyya-plan)
 
-This plan is safe, but it usually asks for more than necessary. It is exact if every cell either has the same
+This plan is safe, but it usually asks for more than necessary. Apart from rounding up to at least one observation, it is exact if every cell either has the same
 probability in both lists or is empty in one of them. The advanced example shows a typical difference.
 
 ### Joining cells hides differences
@@ -172,7 +172,11 @@ become smaller. Compare only results for the same cells.
 
 - *Passing the cells in a different order.* The function compares the first number with the first, the
   second with the second, and so on. It cannot notice a wrong order, and it ignores the labels of a pandas
-  `Series`. The method `value_counts` sorts by frequency, so bring both results into the same order first.
+  `Series`. The method `value_counts` sorts by frequency. For two `Series`,
+  `old, new = old.align(new, fill_value=0)` brings both into the same order, also if a category is missing in
+  one of them.
+- *Using different cells for `p` and `q`.* Join cells until both lists have the same limits. The function can
+  only compare the number of cells. It cannot notice different limits.
 - *Using it where a metric is necessary,* for example in a search that skips candidates with the rule
   that a detour is never shorter.
 - *Averaging distances.* One infinite distance makes the mean infinite. Use the Hellinger distance.

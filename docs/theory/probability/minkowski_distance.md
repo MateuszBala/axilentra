@@ -169,9 +169,9 @@ limits $\dots, -4, 0, 4, \dots$ give only 0.395.
 **Fine cells approach the integral.** With widths, the result approaches {eq}`minkowski-integral` if the
 cells become narrow and the probabilities are exact. Without widths, it approaches 0 for every $r > 1$.
 
-This holds if both distributions have densities. If a single value has a positive probability, such as a
-waiting time of exactly 0, the result without widths does not approach 0, and the result with widths can grow
-without a limit. The integral itself can also be infinite, if a density has no upper limit.
+This holds if both distributions have densities. Suppose that a single value, such as a waiting
+time of exactly 0, has different probabilities in the two distributions. Then the result without widths does
+not approach 0, and for every $r > 1$ the result with widths grows without a limit. The integral itself can also be infinite, if a density has no upper limit.
 
 ### Samples add chance
 
@@ -215,7 +215,9 @@ small $w_i$, so this part grows without a limit. The advanced example shows the 
 
 - *Passing the cells in a different order.* The function compares the first number with the first, the
   second with the second, and so on. It cannot notice a wrong order, and it ignores the labels of a pandas
-  `Series`. The method `value_counts` sorts by frequency, so bring both results into the same order first.
+  `Series`. The method `value_counts` sorts by frequency. For two `Series`,
+  `old, new = old.align(new, fill_value=0)` brings both into the same order, also if a category is missing in
+  one of them.
 - *Using different cells for `p` and `q`.* The widths do not correct this. Join cells until both lists have the
   same limits. The function can only compare the number of cells.
 - *Comparing results for different cells without `widths`.* More cells give a smaller distance, even if

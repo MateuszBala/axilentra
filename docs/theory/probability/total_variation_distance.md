@@ -142,7 +142,9 @@ chance*. For 20 equal cells and two samples of 100 values, it is 0.25: a quarter
 seems to move although nothing has changed.
 
 The level is a mean, not a limit. Without any difference, almost half of all pairs of samples can lie above
-it. Only a distance far above the level suggests a real difference. For a limit that chance exceeds in only
+it. How far above it a distance must be depends on the number of cells. In simulations with equal cells,
+chance exceeded 2.5 times the level in 5% of the cases for 2 cells, 1.3 times for 20 cells, and only 1.04
+times for 1000 cells. For a limit that chance exceeds in only
 5% of the cases, use a simulation as in the [tutorial](../../tutorials/tutorial-22-changes-of-shares.md).
 
 The formula needs independent samples. It does not apply if the same people answer twice, as in the simple
@@ -172,10 +174,14 @@ example below.
 
 - *Passing the cells in a different order.* The function compares the first number with the first, the
   second with the second, and so on. It cannot notice a wrong order, and it ignores the labels of a pandas
-  `Series`. The method `value_counts` sorts by frequency, so bring both results into the same order first.
+  `Series`. The method `value_counts` sorts by frequency. For two `Series`,
+  `old, new = old.align(new, fill_value=0)` brings both into the same order, also if a category is missing in
+  one of them.
+- *Using different cells for `p` and `q`.* Join cells until both lists have the same limits. The function can
+  only compare the number of cells. It cannot notice different limits.
 - *Comparing with a source that omits the factor $1/2$.* Its numbers are two times larger.
 - *Reading every distance above 0 as a change.* Distances near the level by chance
-  {eq}`variation-chance` say nothing, and slightly larger ones say little.
+  {eq}`variation-chance` say nothing. How much larger a distance must be depends on the number of cells.
 - *Comparing several features one by one.* They can agree separately and differ together. The advanced
   example shows this.
 - *Expecting that near cells count less.* The method does not know which cells are neighbors.

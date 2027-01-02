@@ -252,11 +252,11 @@ Another computer can give slightly different numbers.
 
 **Which distance?**
 
-- Choose `total_variation_distance` if you must explain the result: it is the share of the probability that
-  moved.
+- Choose `total_variation_distance` if you must explain the result: it is the smallest share of the
+  probability that must move.
 - Choose `hellinger_distance` if changes of rare cells matter more, and you need a metric.
-- Choose `bhattacharyya_distance` to combine independent features, or to plan how many observations are
-  enough to recognize one of two known distributions. It is not a metric.
+- Choose `bhattacharyya_distance` to combine independent features, or to plan how many independent
+  observations are enough to recognize one of two known distributions. It is not a metric.
 - Choose `minkowski_distance` if large differences should count more, or to compare the densities of
   histograms with its argument `widths`.
 
