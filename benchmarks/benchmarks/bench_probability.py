@@ -97,6 +97,12 @@ class DistributionsAndIntervals:
 
     methods = {
         "hellinger_distance": lambda p, q: probability.hellinger_distance(p, q),
+        "total_variation_distance": lambda p, q: probability.total_variation_distance(p, q),
+        "bhattacharyya_distance": lambda p, q: probability.bhattacharyya_distance(p, q),
+        "minkowski_distance": lambda p, q: probability.minkowski_distance(p, q, 3),
+        "minkowski_distance (widths)": lambda p, q: probability.minkowski_distance(
+            p, q, 3, widths=p + q
+        ),
         "akaike_weights": lambda p, q: probability.akaike_weights(p),
         "interval_intersection": lambda p, q: probability.interval_intersection(p - 1, q),
         "interval_probability_expectation": lambda p, q: (
