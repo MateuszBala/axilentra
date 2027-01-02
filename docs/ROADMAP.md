@@ -15,7 +15,7 @@ See `IMPLEMENTATION_PROGRESS.md` for ID-level scope and `MILESTONES.md`. A dispo
 - [0.2.2 (released, 2026-12-29)](#022-released-2026-12-29)
 - [0.3.0 (released, 2026-12-30)](#030-released-2026-12-30)
 - [0.4.0 (released, 2026-12-31)](#040-released-2026-12-31)
-- [0.5.0 (planned, —)](#050-planned-)
+- [0.5.0 (released, 2027-01-02)](#050-released-2027-01-02)
 - [0.6.0 (planned, —)](#060-planned-)
 - [0.7.0 (planned, —)](#070-planned-)
 - [0.8.0 (planned, —)](#080-planned-)
@@ -314,25 +314,36 @@ The release is published as
 - [x] Registry metadata, user documentation and changelog updated; no unrecorded API break.
 - [x] Common Definition of Done satisfied.
 
-## 0.5.0 (planned, —)
+## 0.5.0 (released, 2027-01-02)
 
 **Scope:** axilentra.probability — catalog and extensions — part 1.
 
 ### TODO
 
-- [ ] Audit and deliver the 25 assigned catalog entries: [C0014](IMPLEMENTATION_PROGRESS.md#c0014), [C0048](IMPLEMENTATION_PROGRESS.md#c0048), [C0096](IMPLEMENTATION_PROGRESS.md#c0096), [C0170](IMPLEMENTATION_PROGRESS.md#c0170), [C0230](IMPLEMENTATION_PROGRESS.md#c0230), [C0234](IMPLEMENTATION_PROGRESS.md#c0234), [C0263](IMPLEMENTATION_PROGRESS.md#c0263), [C0295](IMPLEMENTATION_PROGRESS.md#c0295), [C0380](IMPLEMENTATION_PROGRESS.md#c0380), [C0431](IMPLEMENTATION_PROGRESS.md#c0431), [C0485](IMPLEMENTATION_PROGRESS.md#c0485), [C0581](IMPLEMENTATION_PROGRESS.md#c0581), [C0616](IMPLEMENTATION_PROGRESS.md#c0616), [C0648](IMPLEMENTATION_PROGRESS.md#c0648), [C0710](IMPLEMENTATION_PROGRESS.md#c0710), [C0715](IMPLEMENTATION_PROGRESS.md#c0715), [E0142](IMPLEMENTATION_PROGRESS.md#e0142), [E0143](IMPLEMENTATION_PROGRESS.md#e0143), [C0049](IMPLEMENTATION_PROGRESS.md#c0049), [C0050](IMPLEMENTATION_PROGRESS.md#c0050), [C0117](IMPLEMENTATION_PROGRESS.md#c0117), [C0258](IMPLEMENTATION_PROGRESS.md#c0258), [C0282](IMPLEMENTATION_PROGRESS.md#c0282), [E0144](IMPLEMENTATION_PROGRESS.md#e0144), [E0145](IMPLEMENTATION_PROGRESS.md#e0145).
-- [ ] Add the Edgeworth and Gram–Charlier (type A) expansions of a density from cumulants to `axilentra.probability`. Use the Hermite polynomials of NumPy (`numpy.polynomial.hermite_e`). Document that a truncated expansion can be negative and is suitable only near the normal distribution. Entries: [E0371](IMPLEMENTATION_PROGRESS.md#e0371), [E0372](IMPLEMENTATION_PROGRESS.md#e0372).
-- [ ] Add the Gauss–Hermite series of a density to `axilentra.probability`. Its coefficients are averages over the data or integrals of a density, not functions of the cumulants. Document that it gives no estimate of its error. Entry: [E0373](IMPLEMENTATION_PROGRESS.md#e0373).
-- [ ] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
-- [ ] Expose canonical names and aliases through the registry; add documentation and examples.
+- [x] Audit and deliver the 25 assigned catalog entries: [C0014](IMPLEMENTATION_PROGRESS.md#c0014), [C0048](IMPLEMENTATION_PROGRESS.md#c0048), [C0096](IMPLEMENTATION_PROGRESS.md#c0096), [C0170](IMPLEMENTATION_PROGRESS.md#c0170), [C0230](IMPLEMENTATION_PROGRESS.md#c0230), [C0234](IMPLEMENTATION_PROGRESS.md#c0234), [C0263](IMPLEMENTATION_PROGRESS.md#c0263), [C0295](IMPLEMENTATION_PROGRESS.md#c0295), [C0380](IMPLEMENTATION_PROGRESS.md#c0380), [C0431](IMPLEMENTATION_PROGRESS.md#c0431), [C0485](IMPLEMENTATION_PROGRESS.md#c0485), [C0581](IMPLEMENTATION_PROGRESS.md#c0581), [C0616](IMPLEMENTATION_PROGRESS.md#c0616), [C0648](IMPLEMENTATION_PROGRESS.md#c0648), [C0710](IMPLEMENTATION_PROGRESS.md#c0710), [C0715](IMPLEMENTATION_PROGRESS.md#c0715), [E0142](IMPLEMENTATION_PROGRESS.md#e0142), [E0143](IMPLEMENTATION_PROGRESS.md#e0143), [C0049](IMPLEMENTATION_PROGRESS.md#c0049), [C0050](IMPLEMENTATION_PROGRESS.md#c0050), [C0117](IMPLEMENTATION_PROGRESS.md#c0117), [C0258](IMPLEMENTATION_PROGRESS.md#c0258), [C0282](IMPLEMENTATION_PROGRESS.md#c0282), [E0144](IMPLEMENTATION_PROGRESS.md#e0144), [E0145](IMPLEMENTATION_PROGRESS.md#e0145).
+- [x] Add the Edgeworth and Gram–Charlier (type A) expansions of a density from cumulants to `axilentra.probability`. Use the Hermite polynomials of NumPy (`numpy.polynomial.hermite_e`). Document that a truncated expansion can be negative and is suitable only near the normal distribution. Entries: [E0371](IMPLEMENTATION_PROGRESS.md#e0371), [E0372](IMPLEMENTATION_PROGRESS.md#e0372).
+- [x] Add the Gauss–Hermite series of a density to `axilentra.probability`. Its coefficients are averages over the data or integrals of a density, not functions of the cumulants. Document that it gives no estimate of its error. Entry: [E0373](IMPLEMENTATION_PROGRESS.md#e0373).
+- [x] Verify candidate package APIs, licenses and compatibility; implement missing algorithms natively where justified.
+- [x] Expose canonical names and aliases through the registry; add documentation and examples.
+
+The methods were delivered in [#49](https://github.com/MateuszBala/axilentra/pull/49), [#50](https://github.com/MateuszBala/axilentra/pull/50), [#51](https://github.com/MateuszBala/axilentra/pull/51), [#52](https://github.com/MateuszBala/axilentra/pull/52), [#53](https://github.com/MateuszBala/axilentra/pull/53), and
+[#54](https://github.com/MateuszBala/axilentra/pull/54). The guides to the Bayesian methods are in
+[#55](https://github.com/MateuszBala/axilentra/pull/55), and the corrections after the review of the whole release are in
+[#56](https://github.com/MateuszBala/axilentra/pull/56). Python 3.12 was dropped in
+[#57](https://github.com/MateuszBala/axilentra/pull/57). Of the 28 entries, 24 are implemented, 3 are aliases, and 1 is a family; see the
+[catalog status](CATALOG_STATUS.md).
+
+The release is published as
+[v0.5.0](https://github.com/MateuszBala/axilentra/releases/tag/v0.5.0) and on
+[PyPI](https://pypi.org/project/axilentra/0.5.0/).
 
 ### DoD
 
-- [ ] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
-- [ ] The Edgeworth, Gram–Charlier, and Gauss–Hermite expansions are delivered under their extension IDs, or explicitly dispositioned with rationale.
-- [ ] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
-- [ ] Registry metadata, user documentation and changelog updated; no unrecorded API break.
-- [ ] Common Definition of Done satisfied.
+- [x] Every assigned ID is implemented, linked to a tested canonical alias, or explicitly dispositioned with rationale (non-algorithm, duplicate or deferred).
+- [x] The Edgeworth, Gram–Charlier, and Gauss–Hermite expansions are delivered under their extension IDs, or explicitly dispositioned with rationale.
+- [x] Implemented methods pass reference, edge-case and backend contract tests; optional dependencies tested in isolation.
+- [x] Registry metadata, user documentation and changelog updated; no unrecorded API break.
+- [x] Common Definition of Done satisfied.
 
 ## 0.6.0 (planned, —)
 
