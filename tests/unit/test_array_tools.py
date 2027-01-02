@@ -772,6 +772,18 @@ def test_check_distribution() -> None:
         array_tools.check_distribution([True, False], "p")
 
 
+def test_check_distribution_pair() -> None:
+    # Act
+    first, second = array_tools.check_distribution_pair([1, 0], [0.5, 0.5])
+
+    # Assert
+    assert (first.tolist(), second.tolist()) == ([1.0, 0.0], [0.5, 0.5])
+    with pytest.raises(ValueError, match="^q must .* sum 1, not 2: .* widths of the cells"):
+        array_tools.check_distribution_pair([1, 0], [1, 1])
+    with pytest.raises(ValueError, match="same cells, but have 1 and 2 numbers"):
+        array_tools.check_distribution_pair([1], [0.5, 0.5])
+
+
 def test_error_messages_name_the_given_parameter() -> None:
     """The caller's name of a parameter appears in the error."""
     # Arrange: a name other than the default.

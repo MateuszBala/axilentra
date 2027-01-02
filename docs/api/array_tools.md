@@ -58,6 +58,8 @@ These functions raise an error for unsuitable input.
 
 .. autofunction:: axilentra.array_tools.check_distribution
 
+.. autofunction:: axilentra.array_tools.check_distribution_pair
+
 .. autodata:: axilentra.array_tools.PROBABILITY_TOLERANCE
 
 .. autofunction:: axilentra.array_tools.check_finite

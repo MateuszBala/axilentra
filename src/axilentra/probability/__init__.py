@@ -3,6 +3,7 @@
 from axilentra.probability._akaike_weights import akaike_weights
 from axilentra.probability._bates_granger_combination import bates_granger_combination
 from axilentra.probability._bayesian_model_averaging import bayesian_model_averaging
+from axilentra.probability._bhattacharyya_distance import bhattacharyya_distance
 from axilentra.probability._dempster_shafer_combination import dempster_shafer_combination
 from axilentra.probability._distribution_cumulative import distribution_cumulative
 from axilentra.probability._distribution_density import distribution_density
@@ -32,12 +33,14 @@ from axilentra.probability._polynomial_chaos_basis import polynomial_chaos_basis
 from axilentra.probability._skewed_student_t_distribution import skewed_student_t_distribution
 from axilentra.probability._stable_distribution import stable_distribution
 from axilentra.probability._student_t_distribution import student_t_distribution
+from axilentra.probability._total_variation_distance import total_variation_distance
 from axilentra.probability._vine_copula import vine_copula
 
 __all__ = [
     "akaike_weights",
     "bates_granger_combination",
     "bayesian_model_averaging",
+    "bhattacharyya_distance",
     "dempster_shafer_combination",
     "distribution_cumulative",
     "distribution_density",
@@ -61,5 +64,6 @@ __all__ = [
     "skewed_student_t_distribution",
     "stable_distribution",
     "student_t_distribution",
+    "total_variation_distance",
     "vine_copula",
 ]

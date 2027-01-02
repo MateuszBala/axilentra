@@ -28,6 +28,7 @@ __all__ = [
     "check_choice",
     "check_declared_type",
     "check_distribution",
+    "check_distribution_pair",
     "check_finite",
     "check_integer",
     "check_number",
@@ -495,6 +496,44 @@ def check_distribution(
             f"{name} must contain probabilities with the sum 1, not {total:.9g}: {advice}"
         )
     return array
+
+
+def check_distribution_pair(
+    p: ArrayLike, q: ArrayLike
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Check two discrete distributions of the same cells and convert them.
+
+    Parameters
+    ----------
+    p, q : array_like
+        One-dimensional sequences with the probabilities of the same cells.
+
+    Returns
+    -------
+    p, q : numpy.ndarray
+        One-dimensional ``float64`` arrays of equal length. They can share memory with
+        the input.
+
+    Raises
+    ------
+    TypeError
+        If the elements are booleans or not supported real numbers.
+    ValueError
+        If an argument is not a distribution, as in `check_distribution`, or the lengths
+        differ.
+    OverflowError
+        If a Python integer exceeds the range of double precision.
+    """
+    advice = (
+        "divide counts or rounded numbers by their sum in float64. If they are densities, first "
+        "multiply them by the widths of the cells"
+    )
+    first, second = check_distribution(p, "p", advice), check_distribution(q, "q", advice)
+    if len(first) != len(second):
+        raise ValueError(
+            f"p and q must describe the same cells, but have {len(first)} and {len(second)} numbers"
+        )
+    return first, second
 
 
 def check_finite(values: NDArray[Any], name: str = "values") -> None:
