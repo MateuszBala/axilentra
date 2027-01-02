@@ -45,6 +45,9 @@ Axilentra can do. Choose a question:
 | Are a few tests enough to be sure that a product is safe? | [Learning from few data](tutorial-21-learning-from-few-data.md) |
 | Which of several similar groups is really the best, if each result is uncertain? | [Learning from few data](tutorial-21-learning-from-few-data.md) |
 | What can I do if a sampler warns or fails? | [Learning from few data](tutorial-21-learning-from-few-data.md) |
+| Which shop, group, or period changed the most, if I know only shares? | [Comparing changes of shares](tutorial-22-changes-of-shares.md) |
+| Two pairs of histograms have cells of different widths. Which pair differs more? | [Comparing changes of shares](tutorial-22-changes-of-shares.md) |
+| Is a difference between two reports more than chance? | [Comparing changes of shares](tutorial-22-changes-of-shares.md) |
 
 ```{toctree}
 :hidden:
@@ -71,6 +74,7 @@ tutorial-18-incomplete-knowledge.md
 tutorial-19-distributions-with-heavy-tails.md
 tutorial-20-dependent-risks.md
 tutorial-21-learning-from-few-data.md
+tutorial-22-changes-of-shares.md
 ```
 
 ## Simple and advanced notebooks
@@ -157,6 +161,9 @@ arguments and errors, see the [API reference](../api/api.md).
 | [No-U-turn sampling](../theory/probability/no_u_turn_sampling.md) | [Learning from few data](tutorial-21-learning-from-few-data.md) |
 | [Hierarchical normal model](../theory/probability/hierarchical_normal_model.md) | [Learning from few data](tutorial-21-learning-from-few-data.md) |
 | [Gaussian variational inference](../theory/probability/gaussian_variational_inference.md) | [Learning from few data](tutorial-21-learning-from-few-data.md) |
+| [Total variation distance](../theory/probability/total_variation_distance.md) | [Comparing changes of shares](tutorial-22-changes-of-shares.md) |
+| [Bhattacharyya distance](../theory/probability/bhattacharyya_distance.md) | [Comparing changes of shares](tutorial-22-changes-of-shares.md) |
+| [Minkowski distance](../theory/probability/minkowski_distance.md) | [Comparing changes of shares](tutorial-22-changes-of-shares.md) |
 
 ## Run the notebooks
 

@@ -361,7 +361,7 @@ def test_hellinger_accepts_rounded_sums_only() -> None:
     [
         ([], ValueError, "at least one probability"),
         ([1 + 1e-17, -1e-17], ValueError, "not be negative: replace tiny .* rounding with 0"),
-        ([1, 1], ValueError, "sum 1, not 2: divide counts .* densities, first"),
+        ([1, 1], ValueError, "sum 1, not 2: divide counts .* Multiply densities by the widths"),
         ([math.nan, 1], ValueError, "finite"),
         ([math.inf, 0], ValueError, "finite"),
         ([True, False], TypeError, "not booleans"),

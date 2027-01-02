@@ -7,7 +7,7 @@ import math
 import numpy as np
 from numpy.typing import ArrayLike
 
-from axilentra.array_tools import check_distribution, scale_to_unit
+from axilentra.array_tools import check_distribution_pair, scale_to_unit
 
 
 def hellinger_distance(p: ArrayLike, q: ArrayLike) -> float:
@@ -32,15 +32,7 @@ def hellinger_distance(p: ArrayLike, q: ArrayLike) -> float:
     OverflowError
         If a Python integer exceeds the range of double precision.
     """
-    advice = (
-        "divide counts or rounded numbers by their sum in float64. If they are densities, first "
-        "multiply them by the widths of the cells"
-    )
-    first, second = check_distribution(p, "p", advice), check_distribution(q, "q", advice)
-    if len(first) != len(second):
-        raise ValueError(
-            f"p and q must describe the same cells, but have {len(first)} and {len(second)} numbers"
-        )
+    first, second = check_distribution_pair(p, q)
     with np.errstate(all="ignore"):
         roots = np.sqrt(first) + np.sqrt(second)
         # This equals the difference of the roots. For close numbers, their difference is

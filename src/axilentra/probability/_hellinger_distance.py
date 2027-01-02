@@ -50,6 +50,9 @@ def hellinger_distance(p: ArrayLike, q: ArrayLike, *, backend: str | None = None
 
     See Also
     --------
+    total_variation_distance : The share of the probability that must move.
+    bhattacharyya_distance : Adds up over independent observations, but is not a metric.
+    minkowski_distance : Differences with a chosen weight for large ones, also for densities.
     axilentra.statistics.kolmogorov_smirnov_distance : Compare two samples without cells.
     axilentra.statistics.energy_distance : Compare two samples without cells.
 

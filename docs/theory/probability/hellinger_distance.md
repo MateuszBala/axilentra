@@ -70,6 +70,9 @@ $$
 B(p, q) = \sum_{i=1}^{k} \sqrt{p_i q_i} , \qquad H^2 = 1 - B .
 $$ (hellinger-overlap)
 
+The negative logarithm of the coefficient is the [Bhattacharyya distance](bhattacharyya_distance.md). On that
+page, the letter $B$ stands for the distance.
+
 To see that both forms agree, multiply out the square:
 $\frac{1}{2} \sum (p_i + q_i - 2\sqrt{p_i q_i}) = \frac{1}{2}(1 + 1 - 2B)$.
 
@@ -97,7 +100,7 @@ The square $H^2$ does not have the third property.
 
 ### Relation to the moved share
 
-The *total variation distance* $V = \frac{1}{2} \sum |p_i - q_i|$ is the share of the probability
+The [total variation distance](total_variation_distance.md) $V = \frac{1}{2} \sum |p_i - q_i|$ is the share of the probability
 that must move to other cells to turn $p$ into $q$. It is easier to explain than $H$, and each one
 limits the other:
 

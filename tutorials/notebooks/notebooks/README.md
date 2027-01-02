@@ -41,6 +41,7 @@ Start here. These notebooks give the basic intuition for each topic.
 | [Estimating How Rare A Large Loss Is](simple/tutorial-19-distributions-with-heavy-tails.ipynb) | Compare the normal distribution with one that has heavy tails, find limits, and check them with data (needs the `scipy` extra) |
 | [Do Strong Wind And High Waves Come Together?](simple/tutorial-20-dependent-risks.ipynb) | Count how often two quantities are extreme on the same day, and compare the result with chance |
 | [Will The New Seals Hold?](simple/tutorial-21-learning-from-few-data.ipynb) | Learn a failure rate from 60 tests with a model in PyMC, draw a curve with its uncertainty, and decide (needs the `pymc` extra) |
+| [Which Shop Changed The Most?](simple/tutorial-22-changes-of-shares.ipynb) | Compare shares with three distances, and choose the one that fits your question |
 
 ### Advanced
 
@@ -70,6 +71,7 @@ problems whose interpretation is less obvious.
 | [Choosing A Distribution For Extreme Values](advanced/tutorial-19-distributions-with-heavy-tails-advanced.ipynb) | Find the parameters of seven distributions, compare them on new days, and add up days and very large claims (needs the `scipy` extra) |
 | [Planning For A Storm: How Many Ferries Are Late Together?](advanced/tutorial-20-dependent-risks-advanced.ipynb) | Build a model of four related columns, choose its structure and its criterion, check it, and turn it into a decision (needs the `pyvinecopulib` and `scipy` extras) |
 | [Which School Has The Best Course?](advanced/tutorial-21-learning-from-few-data-advanced.ipynb) | Combine uncertain results of eight schools, write the same model in two forms, and find out why one of them fails (needs the `pymc` extra) |
+| [Two Clinics With Different Reports](advanced/tutorial-22-changes-of-shares-advanced.ipynb) | Compare reports with cells of different widths, separate a change from chance, and plan the number of observations |
 
 To write a new one, start from [`template.ipynb`](template.ipynb) and follow the
 [contributor instructions](../README.md#writing-a-tutorial). Add a link and a

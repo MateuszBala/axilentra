@@ -628,17 +628,17 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   (e0373)=
   <a name="e0373"></a>
 
-- [ ] **E0374** — Total Variation Distance — NATIVE? — no candidate identified — `0.6.0`
+- [x] **E0374** — Total Variation Distance — IMPLEMENTED — `numpy` — `0.6.0`
 
   (e0374)=
   <a name="e0374"></a>
 
-- [ ] **E0375** — Bhattacharyya Distance — NATIVE? — no candidate identified — `0.6.0`
+- [x] **E0375** — Bhattacharyya Distance — IMPLEMENTED — `numpy` — `0.6.0`
 
   (e0375)=
   <a name="e0375"></a>
 
-- [ ] **E0376** — Minkowski Distance (Lr, between densities) — NATIVE? — no candidate identified — `0.6.0`
+- [x] **E0376** — Minkowski Distance (Lr, between densities) — IMPLEMENTED — `numpy` — `0.6.0`
 
   (e0376)=
   <a name="e0376"></a>
