@@ -8,7 +8,7 @@ grows without a limit. It is infinite if no cell has a positive probability in b
 
 Its main advantage is that it *adds up*. If one observation has the distance $B$, then $n$ independent
 observations have the distance $nB$. This gives a quick and safe plan for the question: how many
-observations do I need to tell two distributions apart?
+observations do I need to recognize from which of two *known* distributions they come?
 
 It has one important disadvantage. In spite of its name, it is **not a metric**: the direct way from
 one distribution to another can be longer than a way through a third one. Use the [Hellinger
@@ -63,12 +63,13 @@ B(p, q) = -\ln C(p, q) .
 $$ (bhattacharyya-definition)
 
 In words: multiply the two probabilities of each cell, take the root, add up, and take the logarithm
-without its minus sign. This is the definition of Kailath, equations (7) and (8)
-{footcite:p}`kailath-1967`, written for cells as in equation (33) of Cha {footcite:p}`cha-2007`.
+without its minus sign. This is the definition of Kailath, equations (7) and (8), and (58)
+for cells {footcite:p}`kailath-1967`. Cha lists it as equation (33), but the text there wrongly gives a range
+from 0 to 1 {footcite:p}`cha-2007`.
 
 **Take care with names.** The page of the [Hellinger distance](hellinger_distance.md) writes $B$ for the
-coefficient. Here, $B$ is the distance and $C$ the coefficient. Some programs return the coefficient
-under a similar name.
+coefficient. Here, $B$ is the distance and $C$ the coefficient. Before you compare numbers with another
+program, check which of the two it returns: for equal lists, the distance is 0 and the coefficient is 1.
 
 ## Theory and mathematical reasoning
 
@@ -97,10 +98,10 @@ $$
 \qquad \text{so} \qquad -\ln \cos\theta > -2 \ln \cos(\theta/2) .
 $$ (bhattacharyya-detour)
 
-The left side is the direct distance, and the right side the way through the middle. The detour is
-*always* shorter. For small angles, $B \approx \theta^2 / 2$: half the angle gives a quarter of the
-distance, and two quarters are only one half. Kailath shows the same with three normal distributions on
-page 53.
+The left side is the direct distance, and the right side the way through the middle. For two different
+lists, this detour is *always* shorter. For small angles, $B \approx \theta^2 / 2$: half the angle gives a quarter of the
+distance, and two quarters are only one half. Kailath names three normal distributions as another
+example on page 53.
 
 ### Independent observations add up
 
@@ -118,7 +119,8 @@ $$ (bhattacharyya-sum)
 
 ### How many observations are enough?
 
-A fair coin selects one of the distributions, and you see $n$ independent values from it. The best rule
+A fair coin selects one of the distributions, and you see $n$ independent values from it. Both
+distributions are known. If you must estimate them from samples, you need more observations. The best rule
 is wrong with the probability $(1 - V)/2$, where $V$ is the [total variation
 distance](total_variation_distance.md) of the $n$ values together. The limits
 $H^2 \le V \le H\sqrt{2 - H^2}$ and $H^2 = 1 - C^n$ give
@@ -135,7 +137,8 @@ $$
 n \ge \frac{\ln \left( 1 / (2 \varepsilon) \right)}{B} .
 $$ (bhattacharyya-plan)
 
-This plan is safe, but it asks for more than necessary. The advanced example shows by how much.
+This plan is safe, but it usually asks for more than necessary. It is exact if every cell either has the same
+probability in both lists or is empty in one of them. The advanced example shows a typical difference.
 
 ### Joining cells hides differences
 
@@ -155,9 +158,10 @@ become smaller. Compare only results for the same cells.
 - **Calculation:** the function computes $\ln(1 + H^2 / C)$, with the differences of the roots in
   $H^2$. This equals {eq}`bhattacharyya-definition`, because $H^2 + C = 1$. The simple way over
   $-\ln C$ loses its digits for close lists and can even give a negative number.
-- **Tolerance of the sum:** the formula divides the overlap by the mean of both sums. An error of the
-  sums within the tolerance therefore changes the result by less than $10^{-12}$, and equal lists give
-  exactly 0.
+- **Tolerance of the sum:** the formula divides the overlap by the mean of both sums. If all numbers of a list
+  are too large or too small by the same factor, within the tolerance, the result changes by less than
+  $10^{-12}$. Equal lists give exactly 0. An error in a single cell can change the result more, above all in a
+  cell that should be empty.
 - **Infinite result:** the result is infinite only if no cell has a positive probability in both lists.
   There is no warning. The largest finite result is about 744.
 - **Negative numbers, missing values, and infinities in the input:** they raise `ValueError`.
@@ -166,6 +170,9 @@ become smaller. Compare only results for the same cells.
 
 **Frequent mistakes:**
 
+- *Passing the cells in a different order.* The function compares the first number with the first, the
+  second with the second, and so on. It cannot notice a wrong order, and it ignores the labels of a pandas
+  `Series`. The method `value_counts` sorts by frequency, so bring both results into the same order first.
 - *Using it where a metric is necessary,* for example in a search that skips candidates with the rule
   that a detour is never shorter.
 - *Averaging distances.* One infinite distance makes the mean infinite. Use the Hellinger distance.
@@ -176,7 +183,7 @@ become smaller. Compare only results for the same cells.
 
 Use the Bhattacharyya distance when:
 
-- you plan how many independent observations tell two distributions apart;
+- you plan how many independent observations tell two known distributions apart;
 - you combine several independent features, and want to see how much each one contributes;
 - you select features or signals that separate two classes well.
 
@@ -428,14 +435,13 @@ error crosses it earlier, at 26 parts.
 This tutorial uses the method in practice, with a simple and an advanced notebook:
 
 - [Comparing changes of shares](../../tutorials/tutorial-22-changes-of-shares.md): a shop that sells a new
-  product, and the number of patients needed to notice a change.
+  product, and the number of patients needed to tell two known distributions apart.
 
 ## References and Further Reading
 
-Kailath defines the distance and the coefficient, gives the example against the metric on page 53, the
-angle in equation (41), and the limits of the error in equation (49). Equation (50) of the same paper is
-printed without a factor 2, so it is not used here. Cha gives the version for cells
-{footcite:p}`cha-2007`. Kitsos and Nisiotis give the relation to the Hellinger distance on page 72
+Kailath defines the distance and the coefficient, names the example against the metric on page 53, gives the
+angle just before equation (41), and the limits of the error in equation (49). Equation (58) is
+the version for cells. Equation (50) is printed without a factor 2, so it is not used here. Kitsos and Nisiotis give the relation to the Hellinger distance on page 72
 {footcite:p}`kitsos-2022`.
 
 ```{footbibliography}

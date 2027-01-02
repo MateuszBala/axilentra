@@ -12,7 +12,7 @@ differences get more weight. With an infinite power, only the largest difference
 
 The method can also use the widths of the cells. It then compares *densities*: the probability for each
 minute, kilogram, or other unit. This matters, because a wide cell collects more probability than a
-narrow one. For every power except 1, the result with the widths differs from the result without them.
+narrow one. For every power except 1, the widths can change the result.
 
 Other names are *Lr distance* and *Lp distance*. The powers 1, 2, and infinity are also known as the city
 block, Euclidean, and Chebyshev distance. You need the idea of a probability and of a power with its root.
@@ -124,7 +124,9 @@ the equation (4).
 
 For a fixed power from 1 and fixed widths, $L_r$ is a metric: it is 0 only for equal lists, both directions
 have the same distance, and a detour is never shorter. The last property is Minkowski's inequality, which
-gave the distance its name. Nielsen states it as Theorem 1.
+gave the distance its name. Nielsen states it as Theorem 1 for finite powers and a space of the size 1. If
+all widths are multiplied by a constant, $L_r$ is only multiplied by another constant, so the size does not
+matter. For the infinite power, the property follows from $|a + b| \le |a| + |b|$ in each cell.
 
 Below 1, a detour can be shorter. Take $r = 1/2$ and the lists
 
@@ -167,6 +169,10 @@ limits $\dots, -4, 0, 4, \dots$ give only 0.395.
 **Fine cells approach the integral.** With widths, the result approaches {eq}`minkowski-integral` if the
 cells become narrow and the probabilities are exact. Without widths, it approaches 0 for every $r > 1$.
 
+This holds if both distributions have densities. If a single value has a positive probability, such as a
+waiting time of exactly 0, the result without widths does not approach 0, and the result with widths can grow
+without a limit. The integral itself can also be infinite, if a density has no upper limit.
+
 ### Samples add chance
 
 The shares $\hat{p}_i$ and $\hat{q}_i$ from two independent samples of the sizes $n$ and $m$ differ from the
@@ -207,11 +213,18 @@ small $w_i$, so this part grows without a limit. The advanced example shows the 
 
 **Frequent mistakes:**
 
+- *Passing the cells in a different order.* The function compares the first number with the first, the
+  second with the second, and so on. It cannot notice a wrong order, and it ignores the labels of a pandas
+  `Series`. The method `value_counts` sorts by frequency, so bring both results into the same order first.
+- *Using different cells for `p` and `q`.* The widths do not correct this. Join cells until both lists have the
+  same limits. The function can only compare the number of cells.
 - *Comparing results for different cells without `widths`.* More cells give a smaller distance, even if
   nothing else has changed, see {eq}`minkowski-splitting`.
 - *Passing densities as `p` and `q`.* The function divides by the widths itself. Densities usually do not
   have the sum 1, and then raise `ValueError`.
-- *Passing the limits of the cells as `widths`.* There is one limit more than cells. Use `numpy.diff`.
+- *Passing the limits of the cells as `widths`.* All limits together are one more than the cells, so the
+  function refuses them. But it cannot notice a list with only the upper limits. Add the lowest limit and use
+  `numpy.diff`: `numpy.diff([0, 1, 5])` gives `[1, 4]`.
 - *Comparing a result in minutes with one in hours.*
 - *Giving a width to a cell without an end,* such as "more than 60 minutes". Its density is not defined.
   Choose a finite limit, or leave out `widths`.
@@ -245,7 +258,7 @@ Avoid it, or take care, when:
 :alt: Two plots. Left, the distance against the power from 1 to 10 for two shops. Both curves fall. The shop with several smaller moves starts higher, at 0.24, the curves cross near the power 1.4, and the shop with one large move stays above, at 0.107 against 0.069 for the power 10. Right, the distance relative to the original cells if each cell is split into up to 100 parts, on logarithmic scales. With widths, and for the power 1, it stays at 1. Without widths, it falls to 0.1 for the power 2 and to 0.01 for an infinite power.
 
 Left: two shops with the same shares in the last year, for different powers. Right: the effect of
-splitting each cell into equal parts.
+splitting each cell into equal parts. The line for the power 1 lies under the line with widths.
 ```
 
 On the left, the curves cross: for a low power, the shop with many small moves has changed more, and for a

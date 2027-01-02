@@ -70,6 +70,9 @@ $$
 B(p, q) = \sum_{i=1}^{k} \sqrt{p_i q_i} , \qquad H^2 = 1 - B .
 $$ (hellinger-overlap)
 
+The negative logarithm of the coefficient is the [Bhattacharyya distance](bhattacharyya_distance.md). On that
+page, the letter $B$ stands for the distance.
+
 To see that both forms agree, multiply out the square:
 $\frac{1}{2} \sum (p_i + q_i - 2\sqrt{p_i q_i}) = \frac{1}{2}(1 + 1 - 2B)$.
 

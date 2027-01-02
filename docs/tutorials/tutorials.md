@@ -46,7 +46,7 @@ Axilentra can do. Choose a question:
 | Which of several similar groups is really the best, if each result is uncertain? | [Learning from few data](tutorial-21-learning-from-few-data.md) |
 | What can I do if a sampler warns or fails? | [Learning from few data](tutorial-21-learning-from-few-data.md) |
 | Which shop, group, or period changed the most, if I know only shares? | [Comparing changes of shares](tutorial-22-changes-of-shares.md) |
-| How do I compare two histograms with cells of different widths? | [Comparing changes of shares](tutorial-22-changes-of-shares.md) |
+| Two pairs of histograms have cells of different widths. Which pair differs more? | [Comparing changes of shares](tutorial-22-changes-of-shares.md) |
 | Is a difference between two reports more than chance? | [Comparing changes of shares](tutorial-22-changes-of-shares.md) |
 
 ```{toctree}

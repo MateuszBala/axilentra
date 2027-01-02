@@ -10,9 +10,9 @@ list into the other. It is 0 for equal lists, and 1 if no cell has a positive pr
 This meaning makes it the easiest distance to explain. A distance of 0.15 between two years says that
 at least 15 of 100 customers pay in another way, if the customers are the same.
 
-There is a second meaning. Someone draws one value from one of two distributions, and you must guess
-from which. The distance tells how good the best guess can be. At 0 you can only toss a coin, and at 1
-you are always right.
+There is a second meaning. Someone tosses a fair coin to choose one of two distributions, and
+draws one value from it. You must guess from which. The distance tells how good the best guess can be. At 0 you can
+only toss a coin yourself, and at 1 you are always right.
 
 The method compares distributions whose cells are known. You need only the idea of a probability. Some
 texts call it the *variational distance*. To compare two samples without cells, see the
@@ -125,8 +125,8 @@ only results for the same cells.
 
 ### Two samples never agree exactly
 
-Take two samples of the sizes $n$ and $m$ from the *same* distribution, and count the values in $k$
-cells. The shares differ by chance, so the distance is above 0. How large is it usually?
+Take two independent samples of the sizes $n$ and $m$ from the *same* distribution, and count the values
+in $k$ cells. The shares differ by chance, so the distance is above 0. How large is it usually?
 
 In large samples, the difference of the two shares of the cell $i$ has nearly a normal distribution
 with the mean 0 and the variance $p_i (1 - p_i)(1/n + 1/m)$. The mean of the absolute value of such a
@@ -140,6 +140,13 @@ $$ (variation-chance)
 For $k$ cells with equal probabilities, the last sum is $\sqrt{k - 1}$. This number is the *level by
 chance*. For 20 equal cells and two samples of 100 values, it is 0.25: a quarter of the probability
 seems to move although nothing has changed.
+
+The level is a mean, not a limit. Without any difference, almost half of all pairs of samples can lie above
+it. Only a distance far above the level suggests a real difference. For a limit that chance exceeds in only
+5% of the cases, use a simulation as in the [tutorial](../../tutorials/tutorial-22-changes-of-shares.md).
+
+The formula needs independent samples. It does not apply if the same people answer twice, as in the simple
+example below.
 
 ## Properties, computational characteristics, and limitations
 
@@ -163,8 +170,12 @@ seems to move although nothing has changed.
 
 **Frequent mistakes:**
 
+- *Passing the cells in a different order.* The function compares the first number with the first, the
+  second with the second, and so on. It cannot notice a wrong order, and it ignores the labels of a pandas
+  `Series`. The method `value_counts` sorts by frequency, so bring both results into the same order first.
 - *Comparing with a source that omits the factor $1/2$.* Its numbers are two times larger.
-- *Reading every distance above 0 as a change.* Compare it with {eq}`variation-chance` first.
+- *Reading every distance above 0 as a change.* Distances near the level by chance
+  {eq}`variation-chance` say nothing, and slightly larger ones say little.
 - *Comparing several features one by one.* They can agree separately and differ together. The advanced
   example shows this.
 - *Expecting that near cells count less.* The method does not know which cells are neighbors.
@@ -180,7 +191,7 @@ Use the total variation distance when:
 Avoid it, or take care, when:
 
 - changes of rare cells matter most. Use the [Hellinger distance](hellinger_distance.md);
-- you plan how many observations tell two distributions apart. The [Bhattacharyya
+- you plan how many observations tell two known distributions apart. The [Bhattacharyya
   distance](bhattacharyya_distance.md) simply adds up over observations;
 - the cells have an order and the size of a shift matters. Use the [Cramér
   distance](../statistics/cramer_distance.md) or the [energy distance](../statistics/energy_distance.md);
@@ -420,8 +431,8 @@ features together, it is far above this level.
   that two distributions are equal.
 - The number of combinations grows fast, and the level by chance grows with it. Ten features with two
   values already give 1024 cells.
-- A distance from samples is usually a little too large, because chance adds to it. Judge a rule with
-  new data, as in this example.
+- On average, a distance from samples is too large, above all if the true distance is small. Judge a rule
+  with new data, as in this example.
 - The error {eq}`variation-guess` assumes that both machines make equally many parts.
 
 ## Tutorials

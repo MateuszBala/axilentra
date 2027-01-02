@@ -20,7 +20,7 @@ each shop is the most changed one for some question. So you learn to choose the 
 
 Two clinics report their waiting times, one minute by minute and the other one in steps of 10 minutes. A simple
 comparison prefers the wrong clinic. You correct it, find out how large a distance is by chance alone, and estimate how
-many patients are needed to notice a change.
+many patients are needed to recognize from which of two known distributions they come.
 
 ## Theory
 
