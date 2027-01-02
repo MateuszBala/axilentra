@@ -6,7 +6,7 @@ without the rearranged formulas of the code under test.
 
 import math
 from collections.abc import Callable
-from decimal import Decimal, localcontext
+from decimal import MAX_EMAX, MIN_EMIN, Decimal, localcontext
 from fractions import Fraction
 from typing import Any
 
@@ -17,6 +17,7 @@ from axilentra.errors import UnknownBackendError, UnsupportedCapabilityError
 from axilentra.probability import (
     bhattacharyya_distance,
     hellinger_distance,
+    minkowski_distance,
     total_variation_distance,
 )
 from axilentra.registry import get_method
@@ -42,10 +43,32 @@ def exact_bhattacharyya(p: Any, q: Any) -> float:
         return float(((sum(first) + sum(second)) / 2 / overlap).ln())
 
 
+def exact_minkowski(p: Any, q: Any, power: float, widths: Any = None) -> float:
+    """Follow the definition for densities with 60 digits and a wide range of exponents."""
+    with localcontext() as context:
+        context.prec, context.Emax, context.Emin = 60, MAX_EMAX, MIN_EMIN
+        sizes = [Decimal(float(w)) for w in (np.ones(len(p)) if widths is None else widths)]
+        gaps = [abs(Fraction(float(a)) - Fraction(float(b))) for a, b in zip(p, q, strict=True)]
+        heights = [
+            Decimal(gap.numerator) / Decimal(gap.denominator) / size
+            for gap, size in zip(gaps, sizes, strict=True)
+        ]
+        if power == math.inf:
+            return float(max(heights))
+        r = Decimal(power)
+        terms = (size * height**r for height, size in zip(heights, sizes, strict=True) if height)
+        return float(sum(terms, Decimal(0)) ** (1 / r))
+
+
 # The catalog entry and the reference of each distance.
 DISTANCES: dict[str, tuple[Callable[..., float], str, Callable[..., float]]] = {
     "total_variation_distance": (total_variation_distance, "E0374", exact_total_variation),
     "bhattacharyya_distance": (bhattacharyya_distance, "E0375", exact_bhattacharyya),
+    "minkowski_distance": (
+        lambda p, q, **options: minkowski_distance(p, q, 2, **options),
+        "E0376",
+        lambda p, q: exact_minkowski(p, q, 2),
+    ),
 }
 
 
@@ -186,6 +209,7 @@ def test_random_distributions_match_the_definition(name: str, concentration: flo
             assert distance(p, p) == 0
 
 
+@pytest.mark.parametrize("name", ["total_variation_distance", "bhattacharyya_distance"])
 def test_merged_cells_never_increase_and_split_cells_keep_the_distance(name: str) -> None:
     # Arrange: a division by 2 is exact, so the split distributions are not rounded.
     distance = DISTANCES[name][0]
@@ -333,6 +357,165 @@ def test_bhattacharyya_of_independent_features_adds_up() -> None:
     together = bhattacharyya_distance(np.outer(p, r).ravel(), np.outer(q, s).ravel())
     separate = bhattacharyya_distance(p, q) + bhattacharyya_distance(r, s)
     assert together == pytest.approx(separate, rel=1e-13)
+
+
+# Minkowski distance.
+
+
+@pytest.mark.parametrize(
+    ("widths", "expected"),
+    [
+        (None, [1 / 2, math.sqrt(1 / 8), 1 / 4]),
+        ([1, 1], [1 / 2, math.sqrt(1 / 8), 1 / 4]),
+        ([1 / 2, 1 / 2], [1 / 2, 1 / 2, 1 / 2]),
+        ([1, 4], [1 / 2, math.sqrt(5 / 64), 1 / 4]),
+    ],
+)
+def test_minkowski_of_small_examples(widths: Any, expected: list[float]) -> None:
+    # Act
+    results = [
+        minkowski_distance([0.5, 0.5], [0.25, 0.75], power, widths=widths)
+        for power in (1, 2, math.inf)
+    ]
+
+    # Assert
+    assert results == pytest.approx(expected, rel=1e-15)
+
+
+@pytest.mark.parametrize("power", [1, 1.5, 2, 3, 20, 600, 1e5, 1e12, math.inf])
+def test_minkowski_matches_the_definition(power: float) -> None:
+    # Arrange: the direct formula underflows or overflows for the higher powers.
+    generator = np.random.default_rng(9)
+
+    # Act & Assert: the rounded exponent of the width limits the accuracy for extreme widths.
+    for digits, tolerance in ((0, 3e-15), (3, 3e-15), (100, 1e-13), (300, 1e-13)):
+        for cells in (1, 2, 9, 40):
+            p, q = generator.dirichlet(np.ones(cells), 2)
+            widths = 10 ** generator.uniform(-digits, digits, cells)
+            result = minkowski_distance(p, q, power, widths=widths if digits else None)
+            expected = exact_minkowski(p, q, power, widths if digits else None)
+            assert result == pytest.approx(expected, rel=tolerance, abs=0)
+
+
+def test_minkowski_agrees_with_scipy() -> None:
+    # Arrange
+    distance = pytest.importorskip("scipy.spatial.distance")
+    generator = np.random.default_rng(10)
+    p, q = generator.dirichlet(np.ones(12), 2)
+    widths = generator.uniform(0.1, 3, 12)
+
+    # Act & Assert: its weights are the widths, and its points are the heights.
+    for power in (1, 1.7, 2, 4):
+        expected = distance.minkowski(p / widths, q / widths, power, w=widths)
+        assert minkowski_distance(p, q, power, widths=widths) == pytest.approx(expected, rel=1e-13)
+
+
+def test_minkowski_of_known_densities() -> None:
+    # Arrange: exponential distributions with the means 1 and 2, in cells of growing width.
+    edges = np.append(0, np.geomspace(1e-3, 80, 4001))
+    p, q = (-np.diff(np.exp(-edges / mean)) for mean in (1, 2))
+    widths = np.diff(edges)
+
+    # Act & Assert
+    result = minkowski_distance(p, q, 2, widths=widths)
+    assert result == pytest.approx(1 / math.sqrt(12), rel=1e-5)
+    assert minkowski_distance(p, q, math.inf, widths=widths) == pytest.approx(1 / 2, rel=1e-3)
+
+
+@pytest.mark.parametrize("power", [1, 2, 7.5, math.inf])
+def test_minkowski_of_split_and_merged_cells(power: float) -> None:
+    # Arrange: divisions by 4 are exact, so the split distributions are not rounded.
+    generator = np.random.default_rng(11)
+
+    # Act & Assert
+    for _ in range(50):
+        p, q = generator.dirichlet(np.ones(8), 2)
+        widths = generator.uniform(0.1, 5, 8)
+        with_widths = minkowski_distance(p, q, power, widths=widths)
+        merged = [x.reshape(4, 2).sum(axis=1) for x in (p, q, widths)]
+        assert minkowski_distance(*merged[:2], power, widths=merged[2]) <= with_widths * (1 + 1e-14)
+        split = [np.repeat(x / 4, 4) for x in (p, q, widths)]
+        result = minkowski_distance(*split[:2], power, widths=split[2])
+        assert result == pytest.approx(with_widths, rel=5e-15)
+        # Without widths, the number of cells changes the result.
+        factor = 4 ** (1 / power - 1)
+        expected = minkowski_distance(p, q, power) * factor
+        assert minkowski_distance(*split[:2], power) == pytest.approx(expected, rel=5e-15)
+
+
+def test_minkowski_is_a_metric_and_limited() -> None:
+    # Arrange
+    generator = np.random.default_rng(12)
+
+    # Act & Assert
+    for power in (1, 1.3, 2, 10, math.inf):
+        for _ in range(50):
+            p, q, r = generator.dirichlet(np.full(5, 0.4), 3)
+            direct = minkowski_distance(p, r, power)
+            detour = minkowski_distance(p, q, power) + minkowski_distance(q, r, power)
+            assert direct <= detour * (1 + 1e-14)
+            assert direct <= 2 ** (1 / power) * (1 + 1e-14)
+    v = total_variation_distance(p, r)
+    assert minkowski_distance(p, r, 1, widths=[1, 2, 3, 4, 5]) == pytest.approx(2 * v, rel=1e-15)
+
+
+def test_minkowski_of_extreme_widths() -> None:
+    # Act & Assert: the result can leave the range, also if the calculation gives NaN inside.
+    for power in (600, math.inf):
+        with pytest.raises(OverflowError, match="exceeds the range"):
+            minkowski_distance([1, 0], [0, 1], power, widths=[1e-309, 1e-309])
+    with pytest.raises(OverflowError, match="exceeds the range"):
+        minkowski_distance([1, 0], [0, 1], 600, widths=[1e-309, 1])
+    result = minkowski_distance([1, 0], [0, 1], 1, widths=[1e-309, 1])
+    assert result == 2
+    with np.errstate(all="raise"):
+        assert minkowski_distance([1, 0, 1e-310], [0, 1, 0], 600, widths=[1, 2, 3]) > 0.99
+
+
+@pytest.mark.parametrize(
+    ("power", "error", "message"),
+    [
+        (0.5, ValueError, "at least 1, not 0.5; infinity is allowed"),
+        (math.nan, ValueError, "at least 1"),
+        (-math.inf, ValueError, "at least 1"),
+        (True, TypeError, "real number"),
+        ("2", TypeError, "real number"),
+        (None, TypeError, "real number"),
+        (Decimal("Infinity"), TypeError, "real number"),
+        (np.array([math.inf]), TypeError, "real number"),
+        (10**400, OverflowError, None),
+    ],
+)
+def test_unsuitable_powers_raise(power: Any, error: type[Exception], message: str | None) -> None:
+    # Act & Assert
+    with pytest.raises(error, match=message):
+        minkowski_distance([0.5, 0.5], [0.25, 0.75], power)
+
+
+@pytest.mark.parametrize(
+    ("widths", "error", "message"),
+    [
+        ([1], ValueError, "one number for each of the 2 cells, not 1: .*numpy.diff"),
+        ([0, 1, 2], ValueError, "one number for each of the 2 cells, not 3"),
+        ([1, 0], ValueError, "positive: .*increasing order"),
+        ([1, -1], ValueError, "positive"),
+        ([1, math.nan], ValueError, "finite"),
+        ([1, math.inf], ValueError, "finite"),
+        ([1, 10**400], OverflowError, None),
+        (0.5, TypeError, None),
+        ([True, True], TypeError, None),
+        ([[1, 1]], UnsupportedCapabilityError, "one dimension"),
+        (np.array([1, 2], dtype="timedelta64[h]"), TypeError, None),
+        (np.ma.masked_array([1, 2], [True, False]), TypeError, None),
+    ],
+)
+@pytest.mark.parametrize("power", [1, 2])
+def test_unsuitable_widths_raise(
+    power: float, widths: Any, error: type[Exception], message: str | None
+) -> None:
+    # Act & Assert: the widths are checked for the power 1, too, although they change nothing.
+    with pytest.raises(error, match=message):
+        minkowski_distance([0.5, 0.5], [0.25, 0.75], power, widths=widths)
 
 
 # Relations between the distances.

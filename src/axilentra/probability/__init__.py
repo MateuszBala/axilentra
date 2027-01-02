@@ -25,6 +25,7 @@ from axilentra.probability._interval_probability_expectation import (
 )
 from axilentra.probability._inverse_error_weighting import inverse_error_weighting
 from axilentra.probability._johnson_su_distribution import johnson_su_distribution
+from axilentra.probability._minkowski_distance import minkowski_distance
 from axilentra.probability._no_u_turn_sampling import no_u_turn_sampling
 from axilentra.probability._normal_inverse_gaussian_distribution import (
     normal_inverse_gaussian_distribution,
@@ -58,6 +59,7 @@ __all__ = [
     "interval_probability_expectation",
     "inverse_error_weighting",
     "johnson_su_distribution",
+    "minkowski_distance",
     "no_u_turn_sampling",
     "normal_inverse_gaussian_distribution",
     "polynomial_chaos_basis",

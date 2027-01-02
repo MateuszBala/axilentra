@@ -638,7 +638,7 @@ Later comprehensive AI/DNN expansion is outside this baseline; it needs a separa
   (e0375)=
   <a name="e0375"></a>
 
-- [ ] **E0376** — Minkowski Distance (Lr, between densities) — NATIVE? — no candidate identified — `0.6.0`
+- [x] **E0376** — Minkowski Distance (Lr, between densities) — IMPLEMENTED — `numpy` — `0.6.0`
 
   (e0376)=
   <a name="e0376"></a>

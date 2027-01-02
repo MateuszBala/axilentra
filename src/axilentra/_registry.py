@@ -2388,6 +2388,34 @@ _METHODS: tuple[MethodInfo, ...] = (
         ),
     ),
     MethodInfo(
+        id="probability.minkowski_distance",
+        catalog_ids=("E0376",),
+        summary="Measures how much two distributions differ, with a chosen power.",
+        default_backend="numpy",
+        backends=(
+            BackendInfo(
+                name="numpy",
+                implementation="axilentra.probability._minkowski_distance_numpy:minkowski_distance",
+                supports_vectorization=True,
+                capabilities=Capabilities(
+                    min_dimensions=1,
+                    max_dimensions=1,
+                    dtypes=tuple(name for name in _REAL_DTYPES if name != "bool"),
+                    parameters=("widths",),
+                    devices=("cpu",),
+                    streaming=False,
+                    domain="Probabilities of the same cells, each with the sum 1; positive widths.",
+                ),
+                complexity=Complexity(
+                    time="O(k)",
+                    auxiliary_space="O(k)",
+                    variables="k is the number of cells.",
+                    assumptions="None.",
+                ),
+            ),
+        ),
+    ),
+    MethodInfo(
         id="probability.akaike_weights",
         catalog_ids=("E0142",),
         summary="Computes weights of models from an information criterion.",
