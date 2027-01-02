@@ -97,7 +97,7 @@ The square $H^2$ does not have the third property.
 
 ### Relation to the moved share
 
-The *total variation distance* $V = \frac{1}{2} \sum |p_i - q_i|$ is the share of the probability
+The [total variation distance](total_variation_distance.md) $V = \frac{1}{2} \sum |p_i - q_i|$ is the share of the probability
 that must move to other cells to turn $p$ into $q$. It is easier to explain than $H$, and each one
 limits the other:
 

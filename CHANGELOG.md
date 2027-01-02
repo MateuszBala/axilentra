@@ -7,6 +7,14 @@ series, the public API may change between releases.
 
 ## [Unreleased]
 
+### Added
+
+- `axilentra.probability.total_variation_distance`: the share of probability that differs between two
+  discrete distributions.
+- `axilentra.probability.bhattacharyya_distance`: how little two discrete distributions overlap. It is
+  infinite if they have no common cell.
+- `axilentra.array_tools.check_distribution_pair`: a shared check of two discrete distributions.
+
 ## [0.5.0] - 2027-01-02
 
 This release adds the module `axilentra.probability` with 24 methods: probability distributions, copulas,

@@ -245,6 +245,8 @@ Another computer can give slightly different numbers.
 | Method | What it does | Backends | Extra | Theory |
 | --- | --- | --- | --- | --- |
 | `hellinger_distance` | Measures how much two discrete distributions differ. | `"numpy"` | — | [Hellinger distance](../theory/probability/hellinger_distance.md) |
+| `total_variation_distance` | Measures the share of probability that differs between two distributions. | `"numpy"` | — | [Total variation distance](../theory/probability/total_variation_distance.md) |
+| `bhattacharyya_distance` | Measures how little two discrete distributions overlap. | `"numpy"` | — | [Bhattacharyya distance](../theory/probability/bhattacharyya_distance.md) |
 | `polynomial_chaos_basis` | Computes the polynomials of a polynomial chaos expansion. | `"numpy"` | — | [Polynomial chaos basis](../theory/probability/polynomial_chaos_basis.md) |
 
 These rules hold for every function:
@@ -261,6 +263,7 @@ These rules hold for every function:
   because a wrong sum is usually a sign of wrong data. Within the tolerance, most functions use the
   numbers as they are. `dempster_shafer_combination` with two or more sources, and
   `interval_probability_expectation` if no distribution fits exactly, divide by the sum.
+  `bhattacharyya_distance` removes the error of the sums from its result.
 - Contradictory data raise an error in `dempster_shafer_combination` and
   `interval_probability_expectation`. In `interval_intersection`, they give `NaN`, so that the other
   columns of a table still have a result.
@@ -317,6 +320,10 @@ These rules hold for every function:
 .. autofunction:: axilentra.probability.gaussian_variational_inference
 
 .. autofunction:: axilentra.probability.hellinger_distance
+
+.. autofunction:: axilentra.probability.total_variation_distance
+
+.. autofunction:: axilentra.probability.bhattacharyya_distance
 
 .. autofunction:: axilentra.probability.polynomial_chaos_basis
 ```
