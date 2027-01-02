@@ -426,7 +426,10 @@ features together, it is far above this level.
 
 ## Tutorials
 
-No tutorial covers this method yet.
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Comparing changes of shares](../../tutorials/tutorial-22-changes-of-shares.md): which part of the sales
+  moved to other products, and how large the distance is by chance alone.
 
 ## References and Further Reading
 

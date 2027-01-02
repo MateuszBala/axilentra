@@ -425,7 +425,10 @@ error crosses it earlier, at 26 parts.
 
 ## Tutorials
 
-No tutorial covers this method yet.
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Comparing changes of shares](../../tutorials/tutorial-22-changes-of-shares.md): a shop that sells a new
+  product, and the number of patients needed to notice a change.
 
 ## References and Further Reading
 

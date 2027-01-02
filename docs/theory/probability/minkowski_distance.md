@@ -518,7 +518,10 @@ ordinary error of one pair of samples; another pair can lie below it.
 
 ## Tutorials
 
-No tutorial covers this method yet.
+This tutorial uses the method in practice, with a simple and an advanced notebook:
+
+- [Comparing changes of shares](../../tutorials/tutorial-22-changes-of-shares.md): the choice of the power,
+  and two clinics whose reports have cells of different widths.
 
 ## References and Further Reading
 
